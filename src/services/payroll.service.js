@@ -1,0 +1,62 @@
+import { API_URL } from "@/utils/constants";
+import axios from "axios";
+import { toast } from "sonner";
+
+export const updatePayroll = async (payrollId, data) => {
+  // Simulate API call
+  try {
+    const response = await axios.patch(
+      `${API_URL}/payroll/update-payroll/${payrollId}`,
+      data
+    );
+    console.log(response);
+    if (response.data.success) {
+      console.log(response);
+      return true;
+    } else {
+      toast.error("Failed to update payroll.", {
+        description:
+          response.data.message || "An error occurred while update payroll.",
+      });
+    }
+  } catch (error) {
+    console.error("Error update payroll: ", error);
+    throw error;
+  }
+};
+
+export const getAllPayrolls = async () => {
+  // Simulate API call
+  try {
+    const response = await axios.get(`${API_URL}/payroll`);
+    if (response.data.success) {
+      console.log(response.data.data);
+      return response.data.data;
+    } else {
+      toast.error("Failed to get all payrolls.", {
+        description:
+          response.data.message || "An error occurred while get all payrolls.",
+      });
+    }
+  } catch (error) {
+    console.error("Error getting payrolls: ", error);
+    throw error;
+  }
+};
+
+export const getPayrollByTeacherId = async (teacherId) => {
+  // Simulate API call
+  try {
+    const response = await axios.get(`${API_URL}/payroll/get-payroll/${teacherId}`);
+    console.log(response);
+    if (response.data.success) {
+      return response.data.data;
+    } else {
+      toast.error("Failed to fetch payroll data.");
+    }
+  } catch (error) {
+    console.error("Error fetching payroll: ", error);
+    toast.error("Failed to fetch payroll data.");
+    throw error;
+  }
+};
