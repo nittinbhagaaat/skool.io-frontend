@@ -25,7 +25,7 @@ export const createSession = async (sessionData) => {
 };
 
 export const updateSession = async (sessionData) => {
-  //   // Simulate API call
+    // Simulate API call
   try {
     const response = await axios.patch(
       `${API_URL}/session/update-session`,
@@ -69,17 +69,6 @@ export const deleteSessionById = async (session) => {
     throw error;
   }
 };
-
-// export const getClass = async (id) => {
-//   // Simulate API call
-//   try {
-//     const response = await axios.get(`${API_URL}/class/get-class/${id}`);
-//     return response.data;
-//   } catch (error) {
-//     console.error("Error fetching class:", error);
-//     throw error;
-//   }
-// };
 
 export const getAllSessions = async () => {
   // Simulate API call
