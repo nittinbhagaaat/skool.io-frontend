@@ -86,7 +86,7 @@ export default function AdminFeesList() {
 
   // Handle view details
   const handleViewDetails = (studentId) => {
-    navigate(`/school/fees/details/${studentId}`);
+    navigate(`/school/accounts/fees/details/${studentId}`);
   };
 
   // Format currency

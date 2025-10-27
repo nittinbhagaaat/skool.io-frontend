@@ -6,7 +6,6 @@ import AdminAttendance from "./pages/admin/AdminAttendance";
 import AdminClasses from "./pages/admin/AdminClasses";
 import AdminExaminations from "./pages/admin/AdminExaminations";
 import AdminNotices from "./pages/admin/AdminNotices";
-import AdminSchedule from "./pages/admin/AdminSchedule";
 import AdminStudents from "./pages/admin/AdminStudents";
 import AdminSubjects from "./pages/admin/AdminSubjects";
 import AdminTeachers from "./pages/admin/AdminTeachers";
@@ -42,7 +41,7 @@ import AdminPayrollList from "./pages/admin/admin-payroll/AdminPayrollList";
 import AdminPayroll from "./pages/admin/AdminPayroll";
 import AdminSalary from "./pages/admin/admin-payroll/AdminSalary";
 import AdminOperators from "./pages/admin/AdminOperators";
-import AdminExaminationDetails from "./components/admin/examination/AdminExaminationDetails";
+import AdminExaminationDetails from "./components/admin/examination/AdminCreateDatesheet";
 import AdminFeesList from "./pages/admin/admin-fees/AdminFeesList";
 import AdminSchoolProfile from "./pages/admin/AdminSchoolProfile";
 import AdminSchoolProfilePage from "./pages/admin/admin-profile/AdminSchoolProfilePage";
@@ -56,6 +55,16 @@ import TeacherTasks from "./pages/teacher/TeacherTasks";
 import StudentProfile from "./pages/student/StudentProfile";
 import StudentTasks from "./pages/student/StudentTasks";
 import AdminPromotions from "./pages/admin/AdminPromotions";
+import AdminTimeTable from "./pages/admin/AdminTimeTable";
+import AdminPeriods from "./components/admin/timetable/AdminPeriods";
+import AdminViewPeriods from "./components/admin/timetable/AdminViewPeriods";
+import AdminSchedules from "./components/admin/timetable/AdminSchedules";
+import AdminViewSchedules from "./components/admin/timetable/AdminViewSchedules";
+import AdminCalendar from "./components/admin/timetable/AdminCalendar";
+import AdminTransport from "./pages/admin/AdminTransport";
+import AdminAccounts from "./pages/admin/AdminAccounts";
+import AdminCreateDatesheet from "./components/admin/examination/AdminCreateDatesheet";
+import AdminViewDatesheet from "./components/admin/examination/AdminViewDatesheet";
 
 const App = () => (
   <>
@@ -80,7 +89,14 @@ const App = () => (
         </Route>
         <Route path="classes" element={<AdminClasses />} />
         <Route path="notices" element={<AdminNotices />} />
-        <Route path="schedule" element={<AdminSchedule />} />
+        <Route path="timetable" element={<AdminTimeTable />}>
+          <Route path="schedules" element={<AdminSchedules />} />
+          <Route path="view-schedules" element={<AdminViewSchedules />} />
+          <Route path="periods" element={<AdminPeriods />} />
+          <Route path="view-periods" element={<AdminViewPeriods />} />
+          <Route path="calendar" element={<AdminCalendar />} />
+        </Route>
+        <Route path="transport" element={<AdminTransport />} />
         <Route path="promotions" element={<AdminPromotions />} />
         <Route path="students">
           <Route index element={<AdminStudents />} />
@@ -108,20 +124,20 @@ const App = () => (
             element={<AdminHRRecruit edit={true} />}
           />
         </Route>
-        <Route path="payroll" element={<AdminPayroll />}>
-          <Route index element={<AdminPayrollList />} />
-          <Route path="details/:teacherId" element={<AdminPayrollDetails />} />
+        {/* /school/accounts/expense"  */}
+        <Route path="accounts" element={<AdminAccounts />}>
+          <Route path="payroll" element={<AdminPayrollList />} />
+          <Route path="payroll/details/:teacherId" element={<AdminPayrollDetails />} />
           <Route path="salaries" element={<AdminSalary />} />
-        </Route>
-        <Route path="fees" element={<AdminFees />}>
-          <Route index element={<AdminFeesList />} />
-          <Route path="details/:studentId" element={<AdminFeesDetails />} />
-          {/* <Route path="details/:teacherId" element={<AdminPayrollDetails />} /> */}
-          {/* <Route path="salaries" element={<AdminSalary />} /> */}
+          <Route path="fees" element={<AdminFeesList />} />
+          <Route path="fees/details/:studentId" element={<AdminFeesDetails />} />
+          <Route path="income" element={<AdminFeesDetails />} />
+          <Route path="expense" element={<AdminFeesDetails />} />
         </Route>
         <Route path="examinations">
           <Route index element={<AdminExaminations />} />
-          <Route path=":examId" element={<AdminExaminationDetails />} />
+          <Route path="create-datesheet" element={<AdminCreateDatesheet />} />
+          <Route path="view-datesheet" element={<AdminViewDatesheet />} />
         </Route>
         <Route path="profile" element={<AdminSchoolProfile />}>
           <Route index element={<AdminSchoolProfilePage />} />

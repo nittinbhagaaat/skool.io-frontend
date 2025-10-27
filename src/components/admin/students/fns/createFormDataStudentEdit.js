@@ -21,6 +21,7 @@ const createFormDataStudentEdit = (studentData) => {
   appendIfExists("phone", studentData.phone);
   appendIfExists("password", studentData.password);
   appendIfExists("studentClass", studentData.studentClass);
+  appendIfExists("transport", studentData.transport);
 
   // Boolean field
   formData.append("hasPreviousSchool", studentData.hasPreviousSchool || false);

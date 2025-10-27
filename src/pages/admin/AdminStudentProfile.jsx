@@ -3,12 +3,21 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, MapPin, Users, FileText, Edit, ArrowLeft } from "lucide-react";
+import {
+  User,
+  MapPin,
+  Users,
+  FileText,
+  Edit,
+  ArrowLeft,
+  List,
+} from "lucide-react";
 import BasicInfo from "@/components/admin/students/student-profile/BasicInfo";
 import PersonalInfo from "@/components/admin/students/student-profile/PersonalInfo";
 import FamilyInfo from "@/components/admin/students/student-profile/FamilyInfo";
 import AddressInfo from "@/components/admin/students/student-profile/AddressInfo";
 import DocumentsInfo from "@/components/admin/students/student-profile/DocumentsInfo";
+import AdditionalInfo from "../../components/admin/students/student-profile/AdditionalInfo";
 import { getStudent } from "@/services/student.service";
 
 export function AdminStudentProfile() {
@@ -120,34 +129,41 @@ export function AdminStudentProfile() {
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             {/* TAB TRIGGERS */}
             <div className="border-b border-gray-200">
-              <TabsList className="grid w-full grid-cols-4 h-auto p-0 bg-white rounded-none">
+              <TabsList className="grid w-full grid-cols-3 h-auto p-0 bg-white rounded-none">
                 <TabsTrigger
                   value="personal"
-                  className="data-[state=active]:border-b-2 data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
+                  className="data-[state=active]:border-b-2 cursor-pointer data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
                 >
                   <User className="h-4 w-4 mr-2" />
-                  Personal Info
+                  <span className="hidden sm:inline-block">Personal</span>
                 </TabsTrigger>
                 <TabsTrigger
                   value="family"
-                  className="data-[state=active]:border-b-2 data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
+                  className="data-[state=active]:border-b-2 cursor-pointer data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
                 >
                   <Users className="h-4 w-4 mr-2" />
-                  Family Info
+                  <span className="hidden sm:inline-block">Family</span>
                 </TabsTrigger>
                 <TabsTrigger
                   value="address"
-                  className="data-[state=active]:border-b-2 data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
+                  className="data-[state=active]:border-b-2 cursor-pointer data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
                 >
                   <MapPin className="h-4 w-4 mr-2" />
-                  Address
+                  <span className="hidden sm:inline-block">Address</span>
                 </TabsTrigger>
                 <TabsTrigger
                   value="documents"
-                  className="data-[state=active]:border-b-2 data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
+                  className="data-[state=active]:border-b-2 cursor-pointer data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
                 >
                   <FileText className="h-4 w-4 mr-2" />
-                  Documents
+                  <span className="hidden sm:inline-block">Documents</span>
+                </TabsTrigger>
+                <TabsTrigger
+                  value="additionalInfo"
+                  className="data-[state=active]:border-b-2 cursor-pointer data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
+                >
+                  <List className="h-4 w-4 mr-2" />
+                  <span className="hidden sm:inline-block">Additional</span>
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -163,6 +179,9 @@ export function AdminStudentProfile() {
 
             {/* Documents Tab */}
             <DocumentsInfo student={student} />
+
+            {/* Additional Info Tab */}
+            <AdditionalInfo student={student} />
           </Tabs>
         </Card>
       </div>

@@ -1,15 +1,20 @@
 import {
   Bell,
   Book,
+  Car,
   CardSim,
   CheckCheck,
   CopySlash,
+  Dock,
   Group,
+  HandCoins,
   Home,
+  IdCardIcon,
   LampDesk,
   List,
   Pen,
   PersonStanding,
+  School2,
   Settings,
   TrendingUp,
   User,
@@ -21,13 +26,16 @@ export const schoolMenuItems = [
     icon: Home,
     subItems: [],
   },
-
   {
     title: "Front Desk",
     icon: LampDesk,
     subItems: [
       { title: "Dashboard", url: "/school/front-desk" },
       { title: "Admission", url: "/school/front-desk/admission" },
+      { title: "Visitors", url: "/school/front-desk/visitors" },
+      { title: "Enquiry", url: "/school/front-desk/enquiry" },
+      { title: "Calls", url: "/school/front-desk/calls" },
+      { title: "Feedback", url: "/school/front-desk/feedback" },
     ],
   },
   {
@@ -36,9 +44,19 @@ export const schoolMenuItems = [
     subItems: [
       { title: "Dashboard", url: "/school/hr" },
       { title: "Recruit Teacher", url: "/school/hr/recruit" },
+      { title: "Assign Task", url: "/school/hr/tasks" },
     ],
   },
-
+  {
+    title: "Accounts",
+    icon: HandCoins,
+    subItems: [
+      { title: "Manage income", url: "/school/accounts/income" },
+      { title: "Manage expense", url: "/school/accounts/expense" },
+      { title: "Manage fees", url: "/school/accounts/fees" },
+      { title: "Manage payrolls", url: "/school/accounts/payroll" },
+    ],
+  },
   {
     title: "User Management",
     icon: User,
@@ -49,26 +67,14 @@ export const schoolMenuItems = [
     ],
   },
   {
-    title: "Classes",
-    icon: Group,
-    subItems: [{ title: "List Classes", url: "/school/classes" }],
-  },
-  {
-    title: "Subjects",
-    icon: Book,
+    title: "Academics",
+    icon: School2,
     subItems: [
-      { title: "List Subjects", url: "/school/subjects" },
-      // { title: "Date sheet", url: "/school/subjects" },
-      // { title: "Results", url: "/school/subjects" },
-    ],
-  },
-  {
-    title: "Examination",
-    icon: Pen,
-    subItems: [
+      { title: "Manage Classes", url: "/school/classes" },
+      { title: "Manage Subjects", url: "/school/subjects" },
       { title: "Manage Examinations", url: "/school/examinations" },
-      // { title: "Date sheet", url: "/school/examination/notifications" },
-      // { title: "Results", url: "/school/examination/notifications" },
+      { title: "Promotions", url: "/school/promotions" },
+      { title: "Notices", url: "/school/notices" },
     ],
   },
   {
@@ -80,32 +86,42 @@ export const schoolMenuItems = [
     ],
   },
   {
-    title: "Schedule",
+    title: "Time Table",
     icon: List,
-    subItems: [{ title: "Current Schedule", url: "/school/schedule" }],
-  },
-  {
-    title: "Fees Management",
-    icon: CardSim,
-    subItems: [{ title: "Manage Fees", url: "/school/fees" }],
-  },
-  {
-    title: "Payroll",
-    icon: CopySlash,
     subItems: [
-      { title: "Manage Payroll", url: "/school/payroll" },
-      { title: "Manage Salaries", url: "/school/payroll/salaries" },
+      { title: "Schedules", url: "/school/timetable/schedules" },
+      { title: "Periods", url: "/school/timetable/periods" },
+      { title: "Calendar", url: "/school/timetable/calendar" },
     ],
   },
   {
-    title: "Notices",
-    icon: Bell,
-    subItems: [{ title: "List Notices", url: "/school/notices" }],
+    title: "Transport",
+    icon: Car,
+    subItems: [{ title: "List Transports", url: "/school/transport" }],
   },
   {
-    title: "Promotions",
-    icon: TrendingUp,
-    subItems: [{ title: "Promote Students", url: "/school/promotions" }],
+    title: "Certificates",
+    icon: IdCardIcon,
+    subItems: [
+      {
+        title: "Transfer Certificate",
+        url: "/school/certificates/transfer-certificate",
+      },
+      {
+        title: "Transfer Certificate",
+        url: "/school/certificates/transfer-certificate",
+      },
+    ],
+  },
+  {
+    title: "Reports",
+    icon: Dock,
+    subItems: [
+      { title: "Students", url: "/school/reports/students" },
+      { title: "Teachers", url: "/school/reports/students" },
+      { title: "Fees", url: "/school/reports/fees" },
+      { title: "Payroll", url: "/school/reports/payroll" },
+    ],
   },
   {
     title: "Settings",

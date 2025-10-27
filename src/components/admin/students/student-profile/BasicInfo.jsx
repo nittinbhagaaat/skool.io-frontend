@@ -22,7 +22,7 @@ const BasicInfo = ({ student }) => {
       <div className="px-8 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-center">
           {/* Student Image */}
-          <div className="lg:col-span-1 flex justify-center lg:justify-start">
+          <div className="lg:col-span-1 flex justify-center items-center lg:justify-start">
             <div className="relative">
               <img
                 src={
@@ -44,7 +44,7 @@ const BasicInfo = ({ student }) => {
           </div>
 
           {/* Basic Info */}
-          <div className="lg:col-span-3 text-white">
+          <div className="lg:col-span-3 max-sm:flex max-sm:flex-col max-md:items-center text-white">
             <h2 className="text-3xl font-bold mb-2 uppercase">
               {student.name}
             </h2>
@@ -53,15 +53,15 @@ const BasicInfo = ({ student }) => {
                 <div className="space-y-2 bg-red-50 border border-black w-fit px-5 py-2 rounded-lg text-red-700">
                   <div className="flex items-center gap-2">
                     <GraduationCap className="h-4 w-4" />
-                    <span className="">{student.studentClass.className}</span>
+                    <span className="text-xs">{student.studentClass.className}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <AtSign className="h-4 w-4" />
-                    <span>{student.username}</span>
+                    <span className="text-xs">{student.username}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Bookmark className="h-4 w-4" />
-                    <span>{student.admissionNumber}</span>
+                    <span className="text-xs">{student.admissionNumber}</span>
                   </div>
                 </div>
               </div>
@@ -69,44 +69,44 @@ const BasicInfo = ({ student }) => {
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <Mail className="h-4 w-4" />
-                  <span className="text-sm">{student.email}</span>
+                  <span className="text-xs">{student.email}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Phone className="h-4 w-4" />
-                  <span className="text-sm">{student.phone}</span>
+                  <span className="text-xs">{student.phone}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4" />
-                  <span className="text-sm">
+                  <span className="text-xs">
                     DOB: {new Date(student.dob).toLocaleDateString()}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Heart className="h-4 w-4" />
-                  <span className="text-sm">Blood: {student.bloodGroup}</span>
+                  <span className="text-xs">Blood: {student.bloodGroup}</span>
                 </div>
               </div>
 
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4" />
-                  <span className="text-sm">
+                  <span className="text-xs">
                     {student.address.city}, {student.address.state}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <UserCheck className="h-4 w-4" />
-                  <span className="text-sm">
+                  <span className="text-xs">
                     Guardian: {student.guardian.name}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Globe className="h-4 w-4" />
-                  <span className="text-sm">{student.nationality}</span>
+                  <span className="text-xs">{student.nationality}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4" />
-                  <span className="text-sm">
+                  <span className="text-xs">
                     Joined:{" "}
                     {new Date(student.admissionDate).toLocaleDateString()}
                   </span>

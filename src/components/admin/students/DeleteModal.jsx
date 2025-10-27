@@ -13,18 +13,21 @@ import {
 import { Trash2 } from "lucide-react";
 import { deleteStudent } from "@/services/student.service";
 
-async function handleDelete(student) {
-  await deleteStudent(student._id);
+async function handleDelete(student, refresh) {
+  const isDeleted = await deleteStudent(student._id);
+  if (isDeleted) {
+    refresh();
+  }
 }
 
-const DeleteModal = ({ student }) => {
+const DeleteModal = ({ student, refresh }) => {
   return (
     <AlertDialog>
       {/* TRIGGER */}
       <AlertDialogTrigger asChild>
         <div className="text-red-600 focus:text-red-600 px-2 rounded hover:bg-red-50 hover:text-red-700 outline-none p-1">
           <span className="flex items-center gap-2">
-            <Trash2 className="h-4 w-4 mr-2" />
+            <Trash2 className="h-4 w-4" />
             Delete
           </span>
         </div>
@@ -41,8 +44,8 @@ const DeleteModal = ({ student }) => {
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction
-            className={"bg-red-600 text-white hover:bg-red-700"}
-            onClick={() => handleDelete(student)}
+            className={"bg-red-700 text-white hover:bg-red-800"}
+            onClick={() => handleDelete(student, refresh)}
           >
             Delete
           </AlertDialogAction>

@@ -12,9 +12,7 @@ export const createClass = async (classData) => {
     );
     if (response.data.success) {
       console.log("Class created successfully:", response.data.data);
-      toast.success("Class created successfully!", {
-        description: `Class ${response.data.data.className} has been created.`,
-      });
+      toast.success("Class created successfully!");
       return response.data.data;
     } else {
       toast.error("Failed to create class.", {
@@ -25,9 +23,7 @@ export const createClass = async (classData) => {
     }
   } catch (error) {
     console.error("Error creating class:", error);
-    toast.error("Error creating class.", {
-      description: "An error occurred while creating the class.",
-    });
+    toast.error(error?.response?.data?.message || "Error creating class.");
     throw error;
   }
 };
@@ -73,16 +69,10 @@ export const deleteClassById = async (cls) => {
       });
       return true;
     } else {
-      toast.error("Failed to delete class.", {
-        description:
-          response.data.message ||
-          "An error occurred while deleting the class.",
-      });
+      toast.error("Failed to delete class.");
     }
   } catch (error) {
-    toast.error("Error deleting class.", {
-      description: "An error occurred while deleting the class.",
-    });
+    toast.error(error?.response?.data?.message || "Error deleting class.");
     console.error("Error deleting class:", error);
     throw error;
   }

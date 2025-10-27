@@ -79,11 +79,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
   const [loadingSalaries, setLoadingSalaries] = useState(false); // NEW: loading state
   const navigate = useNavigate();
   const TEACHER_PATH = import.meta.env.VITE_TEACHER_PATH;
-
-  /**
-   * NEW: Fetch salary data from backend
-   * Replace this URL with your actual API endpoint
-   */
+  
   const fetchSalaries = async () => {
     setLoadingSalaries(true);
     try {

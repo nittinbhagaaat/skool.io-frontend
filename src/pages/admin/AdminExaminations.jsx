@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,187 +21,165 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import {
-  Plus,
-  Trash2,
-  Save,
   Calendar,
+  Plus,
+  Edit,
+  Trash2,
+  FileText,
   Eye,
+  UserPlus,
+  CalendarDaysIcon,
   ArrowLeft,
-  GraduationCap,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
-import { getAllClasses } from "@/services/class.service";
 import {
-  createExamination,
-  deleteExaminationById,
   getAllExaminations,
+  createExamination,
+  updateExaminationById,
+  deleteExaminationById,
+  updateExaminationStatus,
 } from "@/services/examination.service";
 
-const AdminExaminations = () => {
+const initialFormState = {
+  name: "",
+  startDate: "",
+  endDate: "",
+};
+
+export default function AdminExaminations() {
   const navigate = useNavigate();
-  const [exams, setExams] = useState([]);
-  const [classList, setClassList] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [examinations, setExaminations] = useState([]);
+  const [form, setForm] = useState(initialFormState);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editingId, setEditingId] = useState(null);
 
-  async function fetchClasses() {
-    try {
-      let classes = await getAllClasses();
-      console.log("Classes:", classes);
-      setClassList(classes || []);
-    } catch (error) {
-      console.error("Error fetching classes:", error);
-      toast.error("Failed to fetch classes");
-    }
-  }
+  // Delete dialog state
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [deletingExam, setDeletingExam] = useState(null);
 
-  async function fetchExams() {
-    try {
-      let exams = await getAllExaminations();
-      console.log("Exams:", exams);
-      setExams(exams || []);
-    } catch (error) {
-      console.error("Error fetching exams:", error);
-      toast.error("Failed to fetch examinations");
-    }
-  }
-
-  // Fixed useEffect
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        await Promise.all([fetchClasses(), fetchExams()]);
-      } catch (error) {
-        console.error("Error loading data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
+    fetchExaminations();
   }, []);
 
-  // Form state
-  const [formData, setFormData] = useState({
-    name: "",
-    startDate: "",
-    endDate: "",
-    selectedClasses: [],
-  });
+  const fetchExaminations = async () => {
+    setLoading(true);
+    try {
+      const data = await getAllExaminations();
+      setExaminations(data || []);
+    } catch (error) {
+      console.error("Error fetching examinations:", error);
+      toast.error("Failed to load examinations");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  // Handle form input changes
-  const handleInputChange = (field, value) => {
-    setFormData((prev) => ({
+  const handleFormChange = (field, value) => {
+    setForm((prev) => ({
       ...prev,
       [field]: value,
     }));
   };
 
-  // Handle class selection
-  const handleClassToggle = (classId) => {
-    setFormData((prev) => ({
-      ...prev,
-      selectedClasses: prev.selectedClasses.includes(classId)
-        ? prev.selectedClasses.filter((id) => id !== classId)
-        : [...prev.selectedClasses, classId],
-    }));
-  };
-
-  // Reset form
-  const resetForm = () => {
-    setFormData({
-      name: "",
-      startDate: "",
-      endDate: "",
-      selectedClasses: [],
-    });
-  };
-
-  // Mock function to simulate adding exam
-  const handleAddExam = async (data) => {
+  const handleToggleStatus = async (examId, currentStatus) => {
     try {
-      let addedExam = await createExamination(data);
-      if (addedExam) {
-        await fetchExams();
-        toast.success("Examination created successfully!");
-      }
+      await updateExaminationStatus(examId, !currentStatus);
+      toast.success(
+        `Examination ${
+          !currentStatus ? "activated" : "deactivated"
+        } successfully!`
+      );
+      fetchExaminations();
     } catch (error) {
-      console.error("Error adding exam:", error);
-      toast.error("Failed to create examination");
+      console.error("Error updating status:", error);
+      toast.error("Failed to update examination status");
     }
   };
 
-  // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (
-      !formData.name ||
-      !formData.startDate ||
-      !formData.endDate ||
-      formData.selectedClasses.length === 0
-    ) {
-      toast.error(
-        "Please fill in all required fields and select at least one class"
-      );
+    if (!form.name || !form.startDate || !form.endDate) {
+      toast.error("Please fill all required fields");
       return;
     }
 
-    if (new Date(formData.startDate) > new Date(formData.endDate)) {
-      toast.error("End date must be after start date");
+    if (new Date(form.startDate) > new Date(form.endDate)) {
+      toast.error("Start date must be before end date");
       return;
     }
 
-    setLoading(true);
+    setSubmitting(true);
+    console.log(form);
 
     try {
-      const classes = classList
-        .filter((cls) => formData.selectedClasses.includes(cls._id))
-        .map((cls) => cls._id);
-
-      const data = {
-        name: formData.name,
-        startDate: formData.startDate,
-        endDate: formData.endDate,
-        classes,
-      };
-      console.log("Submitting data:", data);
-      await handleAddExam(data);
-
-      resetForm();
-    } catch (error) {
-      console.error("Submit error:", error);
-      toast.error("Operation failed. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Handle delete
-  const handleDelete = async (id) => {
-    try {
-      setLoading(true);
-      let isDel = await deleteExaminationById(id);
-      if (isDel) {
-        await fetchExams();
-        toast.success("Examination deleted successfully!");
+      if (isEditing) {
+        const result = await updateExaminationById(editingId, form);
+        if (result) {
+          handleReset();
+          fetchExaminations();
+        }
+      } else {
+        const result = await createExamination(form);
+        if (result) {
+          handleReset();
+          fetchExaminations();
+        }
       }
     } catch (error) {
-      console.error("Error deleting exam:", error);
-      toast.error("Failed to delete examination");
+      console.error("Error saving examination:", error);
+      toast.error("Failed to save examination");
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
-  // Handle view details
-  const handleViewDetails = (examId) => {
-    navigate(`/school/examinations/${examId}`);
+  const handleEdit = (exam) => {
+    setForm({
+      name: exam.name || "",
+      startDate: exam.startDate
+        ? new Date(exam.startDate).toISOString().split("T")[0]
+        : "",
+      endDate: exam.endDate
+        ? new Date(exam.endDate).toISOString().split("T")[0]
+        : "",
+    });
+    setIsEditing(true);
+    setEditingId(exam._id);
+  };
+
+  const handleDeleteClick = (exam) => {
+    setDeletingExam(exam);
+    setIsDeleteOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deletingExam) return;
+
+    try {
+      const result = await deleteExaminationById(deletingExam._id);
+      if (result) {
+        setIsDeleteOpen(false);
+        setDeletingExam(null);
+        fetchExaminations();
+      }
+    } catch (error) {
+      console.error("Error deleting examination:", error);
+      toast.error(error.message || "Failed to delete examination");
+      setIsDeleteOpen(false);
+    }
+  };
+
+  const handleReset = () => {
+    setForm(initialFormState);
+    setIsEditing(false);
+    setEditingId(null);
   };
 
   const formatDate = (dateString) => {
@@ -212,12 +190,13 @@ const AdminExaminations = () => {
     });
   };
 
-  // Show loading state
-  if (loading && exams.length === 0 && classList.length === 0) {
+  if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen gap-3">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-700"></div>
-        <p className="text-gray-600">Loading...</p>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-red-700 mx-auto"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
       </div>
     );
   }
@@ -226,302 +205,275 @@ const AdminExaminations = () => {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm rounded-xl">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Examination Management
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    Create and manage examinations
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <Badge variant="secondary" className="px-3 py-1">
-                  {exams.length} Total Exams
-                </Badge>
+        <Card className="shadow-sm p-0">
+          <CardContent className="p-6 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Button
+                variant="ghost"
+                onClick={() => navigate(-1)}
+                className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </Button>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">
+                  Examination Management
+                </h1>
+                <p className="text-sm text-gray-600 mt-1">
+                  Create and manage school examinations
+                </p>
               </div>
             </div>
-          </div>
-        </div>
+            <div className="flex gap-2">
+              <Button
+                className="bg-red-700 hover:bg-red-800 text-white flex-1"
+                onClick={() =>
+                  navigate("/school/examinations/create-datesheet")
+                }
+              >
+                <CalendarDaysIcon className="w-4 h-4" />
+                Create Datesheet
+              </Button>
+              <Button
+                className="bg-red-700 hover:bg-red-800 text-white flex-1"
+                onClick={() => navigate("/school/examinations/view-datesheet")}
+              >
+                <Eye className="w-4 h-4" />
+                View Datesheet
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
 
+        {/* Main Content */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left Side - Form */}
+          {/* Left: Form */}
           <div className="lg:col-span-1">
-            <Card className="sticky top-6">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+            <Card className="shadow-sm sticky top-6 p-0">
+              <CardContent className="p-6">
+                <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                   <Plus className="h-5 w-5 text-red-700" />
-                  Add New Examination
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
+                  {isEditing ? "Edit Examination" : "Add New Examination"}
+                </h2>
+
                 <form onSubmit={handleSubmit} className="space-y-4">
-                  {/* Examination Name */}
+                  {/* Name */}
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-gray-700">
-                      Examination Name <span className="text-red-700">*</span>
+                    <Label className="text-sm font-medium flex items-center gap-2">
+                      <FileText className="h-4 w-4 text-red-700" />
+                      Examination Name *
                     </Label>
                     <Input
                       type="text"
-                      placeholder="Enter examination name"
-                      value={formData.name}
-                      onChange={(e) =>
-                        handleInputChange("name", e.target.value)
-                      }
-                      className="border-gray-300"
-                      required
+                      placeholder="e.g., Mid-Term Exam 2025"
+                      value={form.name}
+                      onChange={(e) => handleFormChange("name", e.target.value)}
+                      disabled={submitting}
+                      className="h-10"
                     />
                   </div>
 
                   {/* Start Date */}
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-gray-700">
-                      Start Date <span className="text-red-700">*</span>
+                    <Label className="text-sm font-medium flex items-center gap-2">
+                      <Calendar className="h-4 w-4 text-red-700" />
+                      Start Date *
                     </Label>
                     <Input
                       type="date"
-                      value={formData.startDate}
+                      value={form.startDate}
                       onChange={(e) =>
-                        handleInputChange("startDate", e.target.value)
+                        handleFormChange("startDate", e.target.value)
                       }
-                      className="border-gray-300"
-                      required
+                      disabled={submitting}
+                      className="h-10"
                     />
                   </div>
 
                   {/* End Date */}
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-gray-700">
-                      End Date <span className="text-red-700">*</span>
+                    <Label className="text-sm font-medium flex items-center gap-2">
+                      <Calendar className="h-4 w-4 text-red-700" />
+                      End Date *
                     </Label>
                     <Input
                       type="date"
-                      value={formData.endDate}
+                      value={form.endDate}
                       onChange={(e) =>
-                        handleInputChange("endDate", e.target.value)
+                        handleFormChange("endDate", e.target.value)
                       }
-                      className="border-gray-300"
-                      required
+                      disabled={submitting}
+                      className="h-10"
                     />
                   </div>
 
-                  {/* Classes Selection */}
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium text-gray-700">
-                      Select Classes <span className="text-red-700">*</span>
-                    </Label>
-                    <div className="border border-gray-300 rounded-lg p-4 space-y-3 max-h-60 overflow-y-auto bg-gray-50">
-                      {classList.length > 0 ? (
-                        classList.map((cls) => (
-                          <div
-                            key={cls._id}
-                            className="flex items-center space-x-3"
-                          >
-                            <Checkbox
-                              id={`class-${cls._id}`}
-                              checked={formData.selectedClasses.includes(
-                                cls._id
-                              )}
-                              onCheckedChange={() => handleClassToggle(cls._id)}
-                              className="data-[state=checked]:bg-red-700 data-[state=checked]:border-red-700"
-                            />
-                            <Label
-                              htmlFor={`class-${cls._id}`}
-                              className="text-sm font-medium cursor-pointer"
-                            >
-                              {cls.className}
-                            </Label>
-                          </div>
-                        ))
-                      ) : (
-                        <p className="text-sm text-gray-500 text-center py-4">
-                          No classes available
-                        </p>
-                      )}
-                    </div>
-                    {formData.selectedClasses.length > 0 && (
-                      <p className="text-xs text-gray-500">
-                        {formData.selectedClasses.length} class(es) selected
-                      </p>
-                    )}
-                  </div>
-                  <div className="p-2 text-sm text-red-700 bg-red-50 rounded-lg border-red-700 border">
-                    <b>Note:</b> You can not edit an exam once it has been
-                    created. Please ensure all details are correct before
-                    submitting.
-                  </div>
-
-                  {/* Form Actions */}
+                  {/* Action Buttons */}
                   <div className="flex gap-3 pt-4">
                     <Button
                       type="submit"
-                      className="flex-1 bg-red-700 hover:bg-red-800"
-                      disabled={loading}
+                      disabled={submitting}
+                      className="flex-1 bg-red-700 hover:bg-red-800 h-11"
                     >
-                      {loading ? (
+                      {submitting ? (
                         <>
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
-                          Adding...
+                          <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
+                          {isEditing ? "Updating..." : "Adding..."}
                         </>
                       ) : (
                         <>
-                          <Save className="h-4 w-4 mr-2" />
-                          Add Exam
+                          <Plus className="h-4 w-4 mr-2" />
+                          {isEditing ? "Update Exam" : "Add Exam"}
                         </>
                       )}
                     </Button>
+                    {isEditing && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handleReset}
+                        disabled={submitting}
+                        className="h-11 px-6"
+                      >
+                        Cancel
+                      </Button>
+                    )}
                   </div>
                 </form>
               </CardContent>
             </Card>
           </div>
 
-          {/* Right Side - Examinations Table */}
+          {/* Right: Table */}
           <div className="lg:col-span-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <GraduationCap className="h-5 w-5 text-red-700" />
+            <Card className="shadow-sm p-0">
+              <CardContent className="p-6">
+                <h2 className="text-lg font-semibold text-gray-900 mb-4">
                   All Examinations
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="px-3">
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="bg-gray-50">
-                        <TableHead className="font-semibold text-gray-700">
-                          Name
-                        </TableHead>
-                        <TableHead className="font-semibold text-gray-700">
-                          Start Date
-                        </TableHead>
-                        <TableHead className="font-semibold text-gray-700">
-                          End Date
-                        </TableHead>
-                        <TableHead className="font-semibold text-gray-700">
-                          Classes
-                        </TableHead>
-                        <TableHead className="font-semibold text-gray-700 text-center">
-                          Actions
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {exams.length > 0 ? (
-                        exams.map((exam) => (
-                          <TableRow
-                            key={exam._id}
-                            className="hover:bg-gray-50 border-b border-gray-100"
-                          >
-                            <TableCell className="font-medium text-gray-900">
+                </h2>
+
+                {examinations.length === 0 ? (
+                  <div className="text-center py-12">
+                    <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <p className="text-gray-600 font-medium">
+                      No examinations available
+                    </p>
+                    <p className="text-sm text-gray-500 mt-1">
+                      Add an examination using the form
+                    </p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="font-semibold">#</TableHead>
+                          <TableHead className="font-semibold">Name</TableHead>
+                          <TableHead className="font-semibold">
+                            Start Date
+                          </TableHead>
+                          <TableHead className="font-semibold">
+                            End Date
+                          </TableHead>
+                          <TableHead className="font-semibold">
+                            Status
+                          </TableHead>
+                          <TableHead className="font-semibold text-right">
+                            Actions
+                          </TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {examinations.map((exam, index) => (
+                          <TableRow key={exam._id}>
+                            <TableCell className="font-medium">
+                              {index + 1}
+                            </TableCell>
+                            <TableCell className="font-medium">
                               {exam.name}
                             </TableCell>
+                            <TableCell>{formatDate(exam.startDate)}</TableCell>
+                            <TableCell>{formatDate(exam.endDate)}</TableCell>
                             <TableCell>
-                              <div className="flex items-center gap-2 text-gray-600">
-                                <Calendar className="h-4 w-4" />
-                                {formatDate(exam.startDate)}
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex items-center gap-2 text-gray-600">
-                                <Calendar className="h-4 w-4" />
-                                {formatDate(exam.endDate)}
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex flex-wrap gap-1">
+                              <div className="flex items-center gap-3">
+                                <Switch
+                                  checked={exam.isActive}
+                                  onCheckedChange={() =>
+                                    handleToggleStatus(exam._id, exam.isActive)
+                                  }
+                                  className={`${
+                                    exam.isActive
+                                      ? "data-[state=checked]:bg-green-600 cursor-pointer"
+                                      : "data-[state=unchecked]:bg-red-600 cursor-pointer"
+                                  }`}
+                                />
                                 <Badge
-                                  variant="secondary"
-                                  className="bg-blue-100 text-blue-800"
+                                  className={`${
+                                    exam.isActive
+                                      ? "bg-green-100 text-green-800 border-green-200"
+                                      : "bg-red-100 text-red-800 border-red-200"
+                                  }`}
                                 >
-                                  {exam.classes?.length > 0 &&
-                                  exam.classes?.length === 1
-                                    ? `${exam.classes?.length} class`
-                                    : `${exam.classes?.length} classes`}
+                                  {exam.isActive ? "Active" : "Inactive"}
                                 </Badge>
                               </div>
                             </TableCell>
-                            <TableCell>
-                              <div className="flex items-center justify-center gap-2">
+
+                            <TableCell className="text-right">
+                              <div className="flex justify-end gap-2">
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  onClick={() => handleViewDetails(exam._id)}
-                                  className="border-gray-300"
+                                  onClick={() => handleEdit(exam)}
+                                  className="border-blue-600 text-blue-600 hover:bg-blue-50"
                                 >
-                                  <Eye className="h-4 w-4" />
+                                  <Edit className="h-4 w-4 mr-1" />
+                                  Edit
                                 </Button>
-                                <AlertDialog>
-                                  <AlertDialogTrigger asChild>
-                                    <Button
-                                      size="sm"
-                                      variant="outline"
-                                      className="border-red-300 text-red-700 hover:bg-red-50"
-                                    >
-                                      <Trash2 className="h-4 w-4" />
-                                    </Button>
-                                  </AlertDialogTrigger>
-                                  <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                      <AlertDialogTitle>
-                                        Delete Examination
-                                      </AlertDialogTitle>
-                                      <AlertDialogDescription>
-                                        Are you sure you want to delete "
-                                        {exam.name}"? This action cannot be
-                                        undone.
-                                      </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                      <AlertDialogCancel>
-                                        Cancel
-                                      </AlertDialogCancel>
-                                      <AlertDialogAction
-                                        onClick={() => handleDelete(exam._id)}
-                                        className="bg-red-700 hover:bg-red-800"
-                                      >
-                                        Delete
-                                      </AlertDialogAction>
-                                    </AlertDialogFooter>
-                                  </AlertDialogContent>
-                                </AlertDialog>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleDeleteClick(exam)}
+                                  className="border-red-700 text-red-700 hover:bg-red-50"
+                                >
+                                  <Trash2 className="h-4 w-4 mr-1" />
+                                  Delete
+                                </Button>
                               </div>
                             </TableCell>
                           </TableRow>
-                        ))
-                      ) : (
-                        <TableRow>
-                          <TableCell
-                            colSpan={5}
-                            className="text-center py-8 text-gray-500"
-                          >
-                            No examinations found. Add your first examination
-                            using the form.
-                          </TableCell>
-                        </TableRow>
-                      )}
-                    </TableBody>
-                  </Table>
-                </div>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
         </div>
+
+        {/* Delete Alert Dialog */}
+        <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This will permanently delete the examination{" "}
+                <span className="font-semibold">"{deletingExam?.name}"</span>.
+                This action cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={handleDeleteConfirm}
+                className="bg-red-700 hover:bg-red-800"
+              >
+                Delete Examination
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </div>
   );
-};
-
-export default AdminExaminations;
+}

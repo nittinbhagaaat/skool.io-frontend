@@ -27,6 +27,7 @@ import {
   Users,
   School,
   ArrowLeft,
+  List,
 } from "lucide-react";
 import {
   getStudent,
@@ -37,6 +38,7 @@ import { useNavigate } from "react-router-dom";
 import createFormDataStudentEdit from "./fns/createFormDataStudentEdit";
 import createFormDataStudent from "./fns/createFormDataStudent";
 import { getAllClasses } from "@/services/class.service";
+import { getAllTransports } from "@/services/transport.service";
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
 const CATEGORIES = ["General", "OBC", "SC", "ST", "Other"];
@@ -61,6 +63,7 @@ const initialFormState = {
   studentClass: "",
   admissionNumber: "",
   admissionDate: new Date().toISOString().slice(0, 10),
+  transport: "",
   address: {
     street: "",
     city: "",
@@ -104,6 +107,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
   );
   const [loading, setLoading] = useState(false);
   const [classList, setClassList] = useState([]);
+  const [transportList, setTransportList] = useState([]);
   const navigate = useNavigate();
   const STUDENT_PATH = import.meta.env.VITE_STUDENT_PATH;
 
@@ -113,6 +117,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
       setFormData({
         ...studentData,
         studentClass: studentData.studentClass?._id,
+        transport: studentData?.transport?._id
       });
     } catch (error) {
       console.error("Error fetching student data:", error);
@@ -122,6 +127,11 @@ export function StudentAdmissionForm({ edit, studentId }) {
   const fetchClasses = async () => {
     let classes = await getAllClasses();
     setClassList(classes);
+  };
+
+  const fetchTransports = async () => {
+    let transports = await getAllTransports();
+    setTransportList(transports);
   };
 
   const updateFormField = (field, value, section = null) => {
@@ -192,6 +202,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
 
   useEffect(() => {
     fetchClasses();
+    fetchTransports();
     if (edit && studentId) {
       fetchStudentData(studentId);
     }
@@ -705,6 +716,147 @@ export function StudentAdmissionForm({ edit, studentId }) {
                     }
                     placeholder="Enter address"
                   />
+                </div>
+              </div>
+            </div>
+
+            {/* Parents */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Mother */}
+              <div className="bg-blue-50 p-6 rounded-lg">
+                <h3 className="text-lg font-semibold mb-4 text-blue-800">
+                  Mother Information
+                </h3>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="motherName">Mother Name</Label>
+                    <Input
+                      id="motherName"
+                      value={formData.mother.name}
+                      onChange={(e) =>
+                        updateFormField("name", e.target.value, "mother")
+                      }
+                      placeholder="Enter mother name"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="motherPhone">Mother Phone</Label>
+                    <Input
+                      id="motherPhone"
+                      value={formData.mother.phone}
+                      onChange={(e) =>
+                        updateFormField(
+                          "phone",
+                          e.target.value.replace(/\D/g, ""),
+                          "mother"
+                        )
+                      }
+                      placeholder="Enter mother phone"
+                      maxLength={15}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="motherOccupation">Occupation</Label>
+                    <Input
+                      id="motherOccupation"
+                      value={formData.mother.occupation}
+                      onChange={(e) =>
+                        updateFormField("occupation", e.target.value, "mother")
+                      }
+                      placeholder="Enter occupation"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Father */}
+              <div className="bg-green-50 p-6 rounded-lg">
+                <h3 className="text-lg font-semibold mb-4 text-green-800">
+                  Father Information
+                </h3>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="fatherName">Father Name</Label>
+                    <Input
+                      id="fatherName"
+                      value={formData.father.name}
+                      onChange={(e) =>
+                        updateFormField("name", e.target.value, "father")
+                      }
+                      placeholder="Enter father name"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="fatherPhone">Father Phone</Label>
+                    <Input
+                      id="fatherPhone"
+                      value={formData.father.phone}
+                      onChange={(e) =>
+                        updateFormField(
+                          "phone",
+                          e.target.value.replace(/\D/g, ""),
+                          "father"
+                        )
+                      }
+                      placeholder="Enter father phone"
+                      maxLength={15}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="fatherOccupation">Occupation</Label>
+                    <Input
+                      id="fatherOccupation"
+                      value={formData.father.occupation}
+                      onChange={(e) =>
+                        updateFormField("occupation", e.target.value, "father")
+                      }
+                      placeholder="Enter occupation"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div className="flex items-center gap-2 mb-6 pb-4 border-b border-gray-200">
+              <List className="h-6 w-6 text-red-700" />
+              <h2 className="text-xl font-bold text-gray-900">
+                Additional Information
+              </h2>
+            </div>
+
+            {/* Transport */}
+            <div className="bg-red-50 p-6 rounded-lg mb-6">
+              <h3 className="text-lg font-semibold mb-4 text-red-800">
+                Transport
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="space-y-2">
+                  <Label htmlFor="guardianRelation">
+                    Transport <span className="text-red-700">*</span>
+                  </Label>
+                  <Select
+                    value={formData.transport?.route}
+                    onValueChange={(value) =>
+                      updateFormField("transport", value)
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select Transport" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {transportList.map((transport) => (
+                        <SelectItem key={transport?._id} value={transport?._id}>
+                          {transport?.route}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
             </div>

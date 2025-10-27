@@ -1,4 +1,3 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +21,7 @@ import {
 import { Button } from "@/components/ui/button";
 import DeleteModal from "./DeleteModal";
 
-const StudentCard = ({ student }) => {
+const StudentCard = ({ student, refresh }) => {
   const STUDENT_PATH = import.meta.env.VITE_STUDENT_PATH;
   const navigate = useNavigate();
 
@@ -38,7 +37,7 @@ const StudentCard = ({ student }) => {
     <div>
       <Card
         key={student._id}
-        className="group hover:shadow-xl bg-red-100/20 transition-all duration-300 p-0 overflow-hidden"
+        className="group hover:shadow-2xl bg-red-100/20 transition-all duration-300 p-0 overflow-hidden"
       >
         {/* Student Image & Status */}
         <div className="relative p-6 bg-red-700">
@@ -164,7 +163,7 @@ const StudentCard = ({ student }) => {
                 <Edit className="h-4 w-4 mr-2" />
                 Edit Student
               </DropdownMenuItem>
-              <DeleteModal student={student} />
+              <DeleteModal student={student} refresh={refresh} />
             </DropdownMenuContent>
           </DropdownMenu>
         </CardFooter>

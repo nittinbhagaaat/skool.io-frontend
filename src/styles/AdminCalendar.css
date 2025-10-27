@@ -1,0 +1,130 @@
+/* FullCalendar Theme Customization */
+.schedule-calendar {
+  --fc-border-color: #e5e7eb;
+  --fc-button-bg-color: #b91c1c;
+  --fc-button-border-color: #991b1b;
+  --fc-button-hover-bg-color: #991b1b;
+  --fc-button-hover-border-color: #7f1d1d;
+  --fc-button-active-bg-color: #7f1d1d;
+  --fc-button-active-border-color: #7f1d1d;
+  --fc-today-bg-color: #fef2f2;
+}
+
+.schedule-calendar .fc {
+  font-family: inherit;
+}
+
+.schedule-calendar .fc-theme-standard td,
+.schedule-calendar .fc-theme-standard th {
+  border-color: #e5e7eb;
+}
+
+.schedule-calendar .fc-col-header-cell {
+  background-color: #f9fafb;
+  padding: 12px 4px;
+  font-weight: 600;
+  color: #374151;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+.schedule-calendar .fc-timegrid-slot {
+  height: 3rem;
+}
+
+.schedule-calendar .fc-timegrid-slot-label {
+  vertical-align: middle;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.schedule-calendar .fc-event {
+  border-radius: 6px;
+  border-width: 2px;
+  font-size: 0.813rem;
+  padding: 4px 6px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  white-space: pre-line; /* Allows \n to create line breaks */
+}
+
+.schedule-calendar .fc-event:hover {
+  transform: scale(1.02);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.schedule-calendar .fc-event-title {
+  font-weight: 600;
+}
+
+.schedule-calendar .fc-button {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-transform: capitalize;
+  border-radius: 0.375rem;
+  transition: all 0.2s;
+}
+
+.schedule-calendar .fc-button:focus {
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.3);
+}
+
+.schedule-calendar .fc-button-primary:disabled {
+  background-color: #9ca3af;
+  border-color: #9ca3af;
+  opacity: 0.6;
+}
+
+.schedule-calendar .fc-toolbar-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.schedule-calendar .fc-day-today {
+  background-color: var(--fc-today-bg-color) !important;
+}
+
+.schedule-calendar .fc-scrollgrid {
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.schedule-calendar .fc-timegrid-now-indicator-line {
+  border-color: #b91c1c;
+  border-width: 2px;
+}
+
+.schedule-calendar .fc-timegrid-now-indicator-arrow {
+  border-color: #b91c1c;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .schedule-calendar .fc-toolbar {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .schedule-calendar .fc-toolbar-chunk {
+    display: flex;
+    justify-content: center;
+  }
+
+  .schedule-calendar .fc-event {
+    font-size: 0.75rem;
+    padding: 2px 4px;
+  }
+  
+  .schedule-calendar .fc-toolbar-title {
+    font-size: 1rem;
+  }
+  
+  .schedule-calendar .fc-button {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+  }
+}

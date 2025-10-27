@@ -37,7 +37,7 @@ createRoot(document.getElementById("root")).render(
             description: "text-gray-300",
           },
         }}
-        duration={2000}
+        duration={5000}
         richColors
         position="top-right"
       />

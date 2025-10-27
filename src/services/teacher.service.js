@@ -1,11 +1,8 @@
-import useTeacherStore from "@/store/useTeacherStore";
 import axios from "axios";
 import { toast } from "sonner";
 const API_URL = import.meta.env.VITE_API_URL;
 
 export const registerTeacher = async (teacherData) => {
-  const { addTeacher } = useTeacherStore.getState();
-  console.log(teacherData);
   try {
     const response = await axios.post(
       `${API_URL}/teacher/register-teacher`,
@@ -18,29 +15,24 @@ export const registerTeacher = async (teacherData) => {
     );
     console.log(response);
     if (response.data.success) {
-      addTeacher(response.data.data);
-      toast.success("Teacher registered successfully!", {
-        description: response.data.message,
-      });
+      toast.success(
+        response.data.message || "Teacher registered successfully!"
+      );
     }
   } catch (error) {
-    toast.error("Error while registering teacher", {
-      description: error.response?.data?.message || error.message,
-    });
-    console.error(
-      "Error registering teacher:",
-      error.response?.data || error.message
+    toast.error(
+      error.response?.data?.message || "Error while registering teacher"
     );
+    console.error("Error registering teacher:", error.response?.data);
     throw error;
   }
 };
 
 export const loginTeacher = async (teacherData) => {
-  //   const { login } = useStudentStore.getState();
   try {
     const response = await axios.post(
       `${API_URL}/teacher/login-teacher`,
-      teacherData,
+      teacherData
     );
     console.log(response);
     const token = response.headers.get("Authorization");
@@ -65,13 +57,11 @@ export const loginTeacher = async (teacherData) => {
 };
 
 export const getAllTeachers = async () => {
-  const { setTeachers } = useTeacherStore.getState();
   // Simulate API call
   try {
     const response = await axios.get(`${API_URL}/teacher/teachers`);
     console.log(response);
     if (response.data.success) {
-      setTeachers(response.data.data);
       return response.data.data;
     } else {
       return toast.error("Failed to fetch teachers.", {
@@ -86,7 +76,6 @@ export const getAllTeachers = async () => {
 };
 
 export const updateTeacher = async (id, teacherData) => {
-  const { updateTeacherById } = useTeacherStore.getState();
   try {
     console.log(teacherData);
     const response = await axios.patch(
@@ -100,45 +89,32 @@ export const updateTeacher = async (id, teacherData) => {
     );
     console.log(response);
     if (response.data.success) {
-      console.log(response.data.data);
-      updateTeacherById(id, response.data.data);
-      toast.success("Teacher updated successfully!", {
-        description: response.data.message,
-      });
+      toast.success(response.data.message || "Teacher updated successfully!");
     }
   } catch (error) {
-    toast.error("Error while updating teacher", {
-      description: error.response?.data?.message || error.message,
-    });
-    console.error(
-      "Error updating teacher:",
-      error.response?.data || error.message
+    toast.error(
+      error.response?.data?.message || "Error while updating teacher"
     );
+    console.error("Error updating teacher:", error.response?.data);
     throw error;
   }
 };
 
 export const deleteTeacher = async (id) => {
-  const { deleteTeacherById } = useTeacherStore.getState();
   try {
     const response = await axios.delete(
       `${API_URL}/teacher/delete-teacher/${id}`
     );
     console.log(response);
     if (response.data.success) {
-      deleteTeacherById(id);
-      return toast.success("Teacher deleted successfully!", {
-        description: response.data.message,
-      });
+      toast.success(response.data.message || "Teacher deleted successfully!");
+      return true;
     }
   } catch (error) {
-    console.error(
-      "Error deleting teacher:",
-      error.response?.data || error.message
+    console.error("Error deleting teacher:", error.response?.data);
+    return toast.error(
+      error.response?.data?.message || "Error while deleting teacher"
     );
-    return toast.error("Error while deleting teacher", {
-      description: error.response?.data?.message || error.message,
-    });
   }
 };
 
@@ -150,18 +126,13 @@ export const getTeacher = async (id) => {
     if (response.data.success) {
       return response.data.data;
     } else {
-      return toast.error("Failed to fetch teacher.", {
-        description:
-          response.data.message || "An error occurred while fetching teacher.",
-      });
+      return toast.error(response.data.message || "Failed to fetch teacher.");
     }
   } catch (error) {
     console.error("Error fetching teacher:", error);
-    return toast.error("Failed to fetch teacher.", {
-      description:
-        error.response.data.message ||
-        "An error occurred while fetching teacher.",
-    });
+    return toast.error(
+      error.response.data.message || "Failed to fetch teacher."
+    );
   }
 };
 
@@ -173,18 +144,14 @@ export const getTeacherProfile = async () => {
     if (response.data.success) {
       return response.data.data;
     } else {
-      return toast.error("Failed to fetch teacher profile.", {
-        description:
-          response.data.message ||
-          "An error occurred while fetching teacher profile.",
-      });
+      return toast.error(
+        response.data.message || "Failed to fetch teacher profile."
+      );
     }
   } catch (error) {
     console.error("Error fetching teacher profile:", error);
-    return toast.error("Failed to fetch teacher profile.", {
-      description:
-        error.response?.data?.message ||
-        "An error occurred while fetching teacher profile.",
-    });
+    return toast.error(
+      error.response?.data?.message || "Failed to fetch teacher profile."
+    );
   }
 };

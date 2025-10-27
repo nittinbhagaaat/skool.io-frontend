@@ -101,7 +101,7 @@ export default function AdminPayrollList() {
   }, [payrolls]);
 
   const handleDetails = (teacherId) => {
-    navigate(`/school/payroll/details/${teacherId}`);
+    navigate(`/school/accounts/payroll/details/${teacherId}`);
   };
 
   if (loading) {
@@ -117,8 +117,8 @@ export default function AdminPayrollList() {
       {/* Header */}
       <div className="max-w-7xl mx-auto px-6 py-6">
         <div className="bg-white rounded-lg shadow-sm p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+          <div className="flex space-y-4 flex-col sm:flex-row items-center justify-between">
+            <div className="flex max-sm:flex-1 items-center gap-3">
               <button
                 onClick={() => navigate(-1)}
                 className="bg-red-700 hover:bg-red-800 text-white rounded-lg h-10 w-10 flex items-center justify-center cursor-pointer"
@@ -134,18 +134,18 @@ export default function AdminPayrollList() {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex max-sm:flex-1 items-center gap-3">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={fetchPayrollsData}
-                className="border-gray-300"
+                className="border-gray-300 flex-1 rounded-full"
               >
                 <RefreshCw className="h-4 w-4 mr-2" />
                 Refresh
               </Button>
               <Button
-                className="bg-red-700 hover:bg-red-800"
+                className="bg-red-700 hover:bg-red-800 flex-1 rounded-full"
                 size="sm"
                 onClick={() => toast.info("Feature coming soon.")}
               >

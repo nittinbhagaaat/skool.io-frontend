@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -9,10 +9,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, Filter, SortAsc, UserPlus, Users, X, ArrowLeft } from "lucide-react";
+import {
+  Search,
+  Filter,
+  SortAsc,
+  UserPlus,
+  Users,
+  X,
+  ArrowLeft,
+  Loader2,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import TeacherCard from "@/components/admin/teachers/TeacherCard";
-import useTeacherStore from "@/store/useTeacherStore";
+import { getAllTeachers } from "../../services/teacher.service";
 
 const sortOptions = [
   { value: "name", label: "Name (A-Z)" },
@@ -22,9 +31,10 @@ const sortOptions = [
 ];
 
 export default function AdminTeachers() {
-  const teachers = useTeacherStore((state) => state.getTeachers());
+  const [teachers, setTeachers] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState("name");
+  const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState("all");
   const navigate = useNavigate();
 
@@ -78,6 +88,34 @@ export default function AdminTeachers() {
     statusFilter !== "all" ? statusFilter : "",
   ].filter(Boolean).length;
 
+  // FETCH TEACHERS
+  const fetchTeachers = async () => {
+    setLoading(true);
+    try {
+      const allTeachers = await getAllTeachers();
+      setTeachers(allTeachers || []);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchTeachers();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+        <div className="text-center space-y-4">
+          <Loader2 className="h-16 w-16 animate-spin text-red-700 mx-auto" />
+          <p className="text-gray-600 font-medium">Loading teachers...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
@@ -94,7 +132,9 @@ export default function AdminTeachers() {
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div>
-                  <h1 className="text-2xl font-bold text-gray-900">All Teachers</h1>
+                  <h1 className="text-2xl font-bold text-gray-900">
+                    All Teachers
+                  </h1>
                   <p className="text-xs text-gray-500">
                     Manage and view all teachers
                   </p>
@@ -102,10 +142,11 @@ export default function AdminTeachers() {
               </div>
               <div className="flex items-center gap-3">
                 <Badge variant="secondary" className="px-3 py-1">
-                  {filteredAndSortedTeachers.length} of {teachers.length} teachers
+                  {filteredAndSortedTeachers.length} of {teachers.length}{" "}
+                  teachers
                 </Badge>
                 <Button
-                  className="bg-red-700 hover:bg-red-800 text-white"
+                  className="bg-red-700 hover:bg-red-800 text-white flex-1"
                   onClick={() => navigate("/school/hr/recruit")}
                 >
                   <UserPlus className="w-4 h-4 mr-2" />
@@ -198,7 +239,11 @@ export default function AdminTeachers() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredAndSortedTeachers.map((teacher) => (
-              <TeacherCard teacher={teacher} key={teacher._id} />
+              <TeacherCard
+                teacher={teacher}
+                key={teacher._id}
+                refresh={fetchTeachers}
+              />
             ))}
           </div>
         )}
