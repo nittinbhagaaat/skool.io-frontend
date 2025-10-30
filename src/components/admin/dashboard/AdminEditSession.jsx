@@ -33,7 +33,6 @@ export default function AdminEditSession({
     setSubmitting(true);
 
     try {
-      // Trigger parent handler for session update
       handleEditSession(selectedSession);
       setOpen(false);
     } finally {

@@ -199,7 +199,7 @@ export default function AdminTransport() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-blue-700 mx-auto"></div>
+          <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-red-700 mx-auto"></div>
           <p className="text-gray-600">Loading...</p>
         </div>
       </div>
@@ -239,7 +239,7 @@ export default function AdminTransport() {
             <Card className="shadow-sm sticky top-6">
               <CardContent className="p-6">
                 <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <Plus className="h-5 w-5 text-blue-700" />
+                  <Plus className="h-5 w-5 text-red-700" />
                   {isEditing ? "Edit Transport" : "Add New Transport"}
                 </h2>
 
@@ -247,7 +247,7 @@ export default function AdminTransport() {
                   {/* Vehicle Name */}
                   <div className="space-y-2">
                     <Label className="text-sm font-medium flex items-center gap-2">
-                      <Bus className="h-4 w-4 text-blue-700" />
+                      <Bus className="h-4 w-4 text-red-700" />
                       Vehicle Name *
                     </Label>
                     <Input
@@ -265,7 +265,7 @@ export default function AdminTransport() {
                   {/* Vehicle Number */}
                   <div className="space-y-2">
                     <Label className="text-sm font-medium flex items-center gap-2">
-                      <Hash className="h-4 w-4 text-blue-700" />
+                      <Hash className="h-4 w-4 text-red-700" />
                       Vehicle Number *
                     </Label>
                     <Input
@@ -300,7 +300,7 @@ export default function AdminTransport() {
                   {/* Driver Name */}
                   <div className="space-y-2">
                     <Label className="text-sm font-medium flex items-center gap-2">
-                      <User className="h-4 w-4 text-blue-700" />
+                      <User className="h-4 w-4 text-red-700" />
                       Driver Name *
                     </Label>
                     <Input
@@ -318,7 +318,7 @@ export default function AdminTransport() {
                   {/* Route */}
                   <div className="space-y-2">
                     <Label className="text-sm font-medium flex items-center gap-2">
-                      <MapPin className="h-4 w-4 text-blue-700" />
+                      <MapPin className="h-4 w-4 text-red-700" />
                       Route *
                     </Label>
                     <Input
@@ -336,7 +336,7 @@ export default function AdminTransport() {
                   {/* Fees */}
                   <div className="space-y-2">
                     <Label className="text-sm font-medium flex items-center gap-2">
-                      <DollarSign className="h-4 w-4 text-blue-700" />
+                      <DollarSign className="h-4 w-4 text-red-700" />
                       Fees *
                     </Label>
                     <Input
@@ -354,7 +354,7 @@ export default function AdminTransport() {
                     <Button
                       type="submit"
                       disabled={submitting}
-                      className="flex-1 bg-blue-700 hover:bg-blue-800 h-11"
+                      className="flex-1 bg-red-700 hover:bg-red-800 h-11"
                     >
                       {submitting ? (
                         <>
@@ -466,7 +466,7 @@ export default function AdminTransport() {
                                   size="sm"
                                   variant="outline"
                                   onClick={() => handleEdit(transport)}
-                                  className="border-blue-600 text-blue-600 hover:bg-blue-50"
+                                  className="border-blue-600 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
                                 >
                                   <Edit className="h-4 w-4" />
                                 </Button>
@@ -474,7 +474,7 @@ export default function AdminTransport() {
                                   size="sm"
                                   variant="outline"
                                   onClick={() => handleDeleteClick(transport)}
-                                  className="border-red-700 text-red-700 hover:bg-red-50"
+                                  className="border-red-700 text-red-700 hover:text-red-800 hover:bg-red-50"
                                 >
                                   <Trash2 className="h-4 w-4" />
                                 </Button>

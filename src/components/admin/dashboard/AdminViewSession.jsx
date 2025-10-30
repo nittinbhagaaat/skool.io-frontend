@@ -22,8 +22,9 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { deleteSessionById } from "@/services/session.service";
 
 export default function AdminViewSession({ fetchSessions, sessions, loading }) {
-  async function handleDelete() {
-    let isDel = deleteSessionById();
+  async function handleDelete(s) {
+    let isDel = await deleteSessionById(s?._id);
+    console.log(isDel)
     if (isDel) {
       fetchSessions();
     }
@@ -41,7 +42,7 @@ export default function AdminViewSession({ fetchSessions, sessions, loading }) {
           <span className="hidden sm:block">View All Sessions</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-[380px] sm:max-w-md">
         <DialogHeader>
           <DialogTitle>All Sessions </DialogTitle>
           <DialogDescription

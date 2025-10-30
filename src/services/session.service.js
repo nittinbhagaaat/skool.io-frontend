@@ -13,9 +13,10 @@ export const createSession = async (sessionData) => {
     if (response.data.success) {
       console.log("Session created successfully:", response.data.data);
       toast.success("Session created successfully!");
-      return response.data.data;
+      return true;
     } else {
       toast.error(response.data.message);
+      return false;
     }
   } catch (error) {
     console.error(error?.response?.data?.message);
@@ -25,19 +26,20 @@ export const createSession = async (sessionData) => {
 };
 
 export const updateSession = async (sessionData) => {
-    // Simulate API call
+  // Simulate API call
   try {
     const response = await axios.patch(
-      `${API_URL}/session/update-session`,
+      `${API_URL}/session/update-session/${sessionData?._id}`,
       sessionData
     );
     if (response.data.success) {
       const updatedSession = response.data.data;
       console.log(updatedSession);
       toast.success("Session updated successfully!");
-      return updatedSession;
+      return true;
     } else {
       toast.error(response.data.message);
+      return false;
     }
   } catch (error) {
     toast.error(error?.response?.data?.message);
@@ -45,26 +47,21 @@ export const updateSession = async (sessionData) => {
   }
 };
 
-export const deleteSessionById = async (session) => {
+export const deleteSessionById = async (sessionId) => {
   // Simulate API call
   try {
     const response = await axios.delete(
-      `${API_URL}/session/delete-session/${session._id}`
+      `${API_URL}/session/delete-session/${sessionId}`
     );
     if (response.data.success) {
       toast.success("Session deleted successfully!");
       return true;
     } else {
-      toast.error("Failed to delete session.", {
-        description:
-          response.data.message ||
-          "An error occurred while deleting the session.",
-      });
+      toast.error(response.data.message || "Failed to delete session.");
+      return false;
     }
   } catch (error) {
-    toast.error("Error deleting session.", {
-      description: "An error occurred while deleting the session.",
-    });
+    toast.error(error?.response?.data?.message || "Error deleting session.");
     console.error("Error deleting session:", error);
     throw error;
   }

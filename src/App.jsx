@@ -69,6 +69,11 @@ import AdminVisitors from "./pages/admin/AdminVisitors";
 import AdminTeacherTasks from "./pages/admin/AdminTeacherTasks";
 import AdminIncome from "./components/admin/accounts/AdminIncome";
 import AdminExpense from "./components/admin/accounts/AdminExpense";
+import AdminCertificates from "./pages/admin/AdminCertificates";
+import AdminTransferCertificate from "./components/admin/certificate/AdminTransferCertificate";
+import AdminResults from "./pages/admin/AdminResults";
+import AdminCreateResult from "./components/admin/result/AdminCreateResult";
+import AdminViewResult from "./components/admin/result/AdminViewResult";
 
 const App = () => (
   <>
@@ -132,10 +137,16 @@ const App = () => (
         </Route>
         <Route path="accounts" element={<AdminAccounts />}>
           <Route path="payroll" element={<AdminPayrollList />} />
-          <Route path="payroll/details/:teacherId" element={<AdminPayrollDetails />} />
+          <Route
+            path="payroll/details/:teacherId"
+            element={<AdminPayrollDetails />}
+          />
           <Route path="salaries" element={<AdminSalary />} />
           <Route path="fees" element={<AdminFeesList />} />
-          <Route path="fees/details/:studentId" element={<AdminFeesDetails />} />
+          <Route
+            path="fees/details/:studentId"
+            element={<AdminFeesDetails />}
+          />
           <Route path="income" element={<AdminIncome />} />
           <Route path="expense" element={<AdminExpense />} />
         </Route>
@@ -144,6 +155,18 @@ const App = () => (
           <Route path="create-datesheet" element={<AdminCreateDatesheet />} />
           <Route path="view-datesheet" element={<AdminViewDatesheet />} />
         </Route>
+        <Route path="results">
+          <Route index element={<AdminResults />} />
+          <Route path="create-result" element={<AdminCreateResult />} />
+          <Route path="view-result" element={<AdminViewResult />} />
+        </Route>
+        {/* <Route path="certificates">
+          <Route index element={<AdminCertificates />} />
+          <Route
+            path="transfer-certificate"
+            element={<AdminTransferCertificate />}
+          />
+        </Route> */}
         <Route path="profile" element={<AdminSchoolProfile />}>
           <Route index element={<AdminSchoolProfilePage />} />
           <Route path="query" element={<AdminSchoolQuery />} />

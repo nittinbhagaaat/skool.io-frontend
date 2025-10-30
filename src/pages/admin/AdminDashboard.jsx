@@ -221,37 +221,14 @@ export function AdminDashboard() {
   async function handleEditSession(session) {
     try {
       // Trigger parent handler for session update
-      let updatedSchool = await updateSession({ session });
-      setSchool(updatedSchool);
+      let isUpdated = await updateSession({ session });
+      if (isUpdated) {
+        getSchoolData();
+      }
     } catch (err) {
       console.log(err);
     }
   }
-
-  // Custom tooltip
-  // const CustomTooltip = ({ active, payload }) => {
-  //   if (active && payload && payload.length) {
-  //     const data = payload[0].payload;
-  //     return (
-  //       <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-md">
-  //         <div className="flex items-center gap-2 mb-1">
-  //           <div
-  //             className="w-3 h-3 rounded-full"
-  //             style={{ backgroundColor: data.color }}
-  //           ></div>
-  //           <p className="font-semibold text-gray-900">{data.name}</p>
-  //         </div>
-  //         <p className="text-sm text-gray-600">
-  //           Count: {data.value.toLocaleString()}
-  //         </p>
-  //         <p className="text-sm text-gray-600">
-  //           Percentage: {data.percentage}%
-  //         </p>
-  //       </div>
-  //     );
-  //   }
-  //   return null;
-  // };
 
   useEffect(() => {
     getSchoolData();
@@ -326,7 +303,7 @@ export function AdminDashboard() {
                   />
                 </Badge>
                 <div className="flex items-center flex-1 gap-2">
-                  <AdminCreateSession />
+                  <AdminCreateSession fetchSessions={fetchSessions} />
                   <AdminViewSession
                     fetchSessions={fetchSessions}
                     sessions={sessions}

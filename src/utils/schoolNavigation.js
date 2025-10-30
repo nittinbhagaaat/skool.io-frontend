@@ -1,22 +1,15 @@
 import {
-  Bell,
-  Book,
   Car,
-  CardSim,
   CheckCheck,
-  CopySlash,
   Dock,
-  Group,
   HandCoins,
   Home,
-  IdCardIcon,
   LampDesk,
   List,
-  Pen,
   PersonStanding,
   School2,
   Settings,
-  TrendingUp,
+  TicketPercentIcon,
   User,
 } from "lucide-react";
 
@@ -95,24 +88,28 @@ export const schoolMenuItems = [
     ],
   },
   {
+    title: "Results",
+    icon: TicketPercentIcon,
+    subItems: [
+      { title: "Create Result", url: "/school/results/create-result" },
+      { title: "View Result", url: "/school/results/view-result" },
+    ],
+  },
+  {
     title: "Transport",
     icon: Car,
     subItems: [{ title: "List Transports", url: "/school/transport" }],
   },
-  {
-    title: "Certificates",
-    icon: IdCardIcon,
-    subItems: [
-      {
-        title: "Transfer Certificate",
-        url: "/school/certificates/transfer-certificate",
-      },
-      {
-        title: "Transfer Certificate",
-        url: "/school/certificates/transfer-certificate",
-      },
-    ],
-  },
+  // {
+  //   title: "Certificates",
+  //   icon: IdCardIcon,
+  //   subItems: [
+  //     {
+  //       title: "Transfer Certificate",
+  //       url: "/school/certificates/transfer-certificate",
+  //     },
+  //   ],
+  // },
   {
     title: "Reports",
     icon: Dock,

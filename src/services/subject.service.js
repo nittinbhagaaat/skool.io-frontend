@@ -19,7 +19,7 @@ export const createSubject = async (subjectData) => {
       toast.success("Subject created successfully!", {
         description: `Subject ${response.data.data?.subjectName} has been created.`,
       });
-      return (response.data.data);
+      return response.data.data;
     } else {
       toast.error("Failed to create subject.", {
         description:
@@ -49,7 +49,7 @@ export const updateSubjectById = async (id, subjectData) => {
       toast.success("Subject updated successfully!", {
         description: `Subject ${updatedSubject.subjectName} has been updated.`,
       });
-      return (id, updatedSubject);
+      return id, updatedSubject;
     } else {
       toast.error("Failed to update subject.", {
         description:
@@ -75,7 +75,7 @@ export const deleteSubjectById = async (subject) => {
       toast.success("Subject deleted successfully!", {
         description: `Subject with subject name ${subject.subjectName} has been deleted.`,
       });
-      return (true);
+      return true;
     } else {
       toast.error("Failed to delete subject.", {
         description:
@@ -98,7 +98,7 @@ export const getAllSubjects = async () => {
     const response = await axios.get(`${API_URL}/subject/subjects`);
     console.log(response);
     if (response.data.success) {
-      return (response.data.data);
+      return response.data.data;
     } else {
       toast.error("Failed to fetch subjects.", {
         description:
@@ -119,6 +119,18 @@ export const getSubjectsByTeacher = async () => {
     return response?.data?.data;
   } catch (error) {
     console.error("Error fetching subject:", error);
+    throw error;
+  }
+};
+
+export const getSubjectsByClass = async (classId) => {
+  // Simulate API call
+  try {
+    const response = await axios.get(`${API_URL}/subject/class/${classId}`);
+    console.log(response);
+    return response?.data?.data;
+  } catch (error) {
+    console.error("Error fetching subject by class:", error);
     throw error;
   }
 };

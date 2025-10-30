@@ -6,7 +6,7 @@ import { SheetFooter } from "@/components/ui/sheet";
 import { Plus, BookOpen, X } from "lucide-react";
 import { createSession } from "@/services/session.service";
 
-const AdminCreateSession = () => {
+const AdminCreateSession = ({ fetchSessions }) => {
   const [open, setOpen] = useState(false);
   const [session, setSession] = useState("");
   const [loading, setLoading] = useState(false);
@@ -15,7 +15,10 @@ const AdminCreateSession = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      await createSession({ session });
+      const isCreated = await createSession({ session });
+      if (isCreated) {
+        fetchSessions();
+      }
     } finally {
       setSession("");
       setOpen(false);
@@ -29,7 +32,7 @@ const AdminCreateSession = () => {
       <SheetTrigger asChild>
         <Button
           variant="outline"
-          className="gap-2 bg-red-700 text-white flex-1 w-full"
+          className="gap-2 bg-red-700 hover:bg-red-800 text-white hover:text-white flex-1 w-full"
         >
           <Plus className="h-4 w-4" />
           <span className="hidden sm:block">Add Session</span>
