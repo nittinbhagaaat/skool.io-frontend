@@ -212,24 +212,24 @@ export default function AdminPayrollList() {
           <Card className="overflow-hidden shadow-sm p-0">
             <CardContent className="p-0">
               <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader className={"p-2"}>
+                <Table className="w-full">
+                  <TableHeader className="bg-gray-50 border-b border-gray-200">
                     <TableRow className="bg-gray-50 p-2">
-                      <TableHead>Teacher</TableHead>
-                      <TableHead>Contact</TableHead>
-                      <TableHead>Month</TableHead>
-                      <TableHead>Amount</TableHead>
-                      <TableHead>Payment Date</TableHead>
-                      <TableHead className="text-end">Actions</TableHead>
+                      <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">Teacher</TableHead>
+                      <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">Contact</TableHead>
+                      <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">Month</TableHead>
+                      <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">Amount</TableHead>
+                      <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">Payment Date</TableHead>
+                      <TableHead className="text-right py-4 px-6 font-semibold text-gray-700 text-sm">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
-                  <TableBody>
+                  <TableBody className="divide-y divide-gray-100">
                     {filteredPayrolls.map((payroll) => (
                       <TableRow
                         key={payroll._id}
                         className="hover:bg-gray-50 transition-colors"
                       >
-                        <TableCell>
+                        <TableCell className="py-4 px-6">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-semibold">
                               {payroll.teacher?.profileImage ? (
@@ -254,7 +254,7 @@ export default function AdminPayrollList() {
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="py-4 px-6">
                           <div className="space-y-1">
                             <div className="flex items-center gap-1 text-sm text-gray-600">
                               <Phone className="h-3 w-3" />
@@ -268,7 +268,7 @@ export default function AdminPayrollList() {
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="py-4 px-6">
                           <div className="flex items-center gap-2">
                             <Calendar className="h-4 w-4 text-gray-400" />
                             <span className="font-medium">
@@ -276,17 +276,17 @@ export default function AdminPayrollList() {
                             </span>
                           </div>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="py-4 px-6">
                           <span className="font-semibold text-gray-900">
                             {formatCurrency(payroll.amount || 0)}
                           </span>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="py-4 px-6">
                           <span className="text-sm text-gray-600">
                             {formatDate(payroll.paymentDate)}
                           </span>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="py-4 px-6">
                           <div className="flex justify-end gap-2 items-center">
                             <Button
                               size="sm"

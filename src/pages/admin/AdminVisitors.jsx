@@ -111,7 +111,6 @@ export default function AdminVisitors() {
       !form.occupation ||
       !form.date ||
       !form.inTime ||
-      !form.outTime ||
       !form.purpose
     ) {
       toast.error("Please fill all required fields");
@@ -252,7 +251,7 @@ export default function AdminVisitors() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Out Time *</Label>
+                      <Label>Out Time</Label>
                       <Input
                         type="time"
                         value={form.outTime}
@@ -330,7 +329,7 @@ export default function AdminVisitors() {
                     <p className="text-center py-8 text-gray-600">Loading...</p>
                   ) : (
                     <Table>
-                      <TableHeader>
+                      <TableHeader className={"bg-gray-200"}>
                         <TableRow>
                           <TableHead>#</TableHead>
                           <TableHead>Name</TableHead>
@@ -362,8 +361,22 @@ export default function AdminVisitors() {
                               <TableCell>
                                 {visitor.date ? visitor.date.slice(0, 10) : ""}
                               </TableCell>
-                              <TableCell>{visitor.inTime}</TableCell>
-                              <TableCell>{visitor.outTime}</TableCell>
+                              <TableCell
+                                className={`${
+                                  visitor.inTime ? "text-black" : "text-red-700"
+                                }`}
+                              >
+                                <code>{visitor.inTime || "NIL"}</code>
+                              </TableCell>
+                              <TableCell
+                                className={`${
+                                  visitor.outTime
+                                    ? "text-black"
+                                    : "text-red-700"
+                                }`}
+                              >
+                                <code>{visitor.outTime || "NIL"}</code>
+                              </TableCell>
                               <TableCell>{visitor.purpose}</TableCell>
                               <TableCell>{visitor.session}</TableCell>
                               <TableCell className="text-right">
@@ -402,9 +415,7 @@ export default function AdminVisitors() {
               <AlertDialogTitle>Are you sure?</AlertDialogTitle>
               <AlertDialogDescription>
                 This will permanently delete the visitor{" "}
-                <span className="font-semibold">
-                  "{deletingVisitor?.name}"
-                </span>
+                <span className="font-semibold">"{deletingVisitor?.name}"</span>
                 . This action cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>

@@ -25,6 +25,7 @@ import { toast } from "sonner";
 import { getAllClasses } from "@/services/class.service";
 import { getAllFees } from "../../../services/fees.service";
 import { AdminFeesUpdate } from "./AdminFeesUpdate";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export default function AdminFeesList() {
   const navigate = useNavigate();
@@ -201,31 +202,31 @@ export default function AdminFeesList() {
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
           {filteredFees.length > 0 ? (
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
-                  <tr>
-                    <th className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
+              <Table className="w-full">
+                <TableHeader className="bg-gray-50 border-b border-gray-200">
+                  <TableRow>
+                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
                       Student
-                    </th>
-                    <th className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
+                    </TableHead>
+                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
                       Contact
-                    </th>
-                    <th className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
+                    </TableHead>
+                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
                       Fees Status
-                    </th>
-                    <th className="text-right py-4 px-6 font-semibold text-gray-700 text-sm">
+                    </TableHead>
+                    <TableHead className="text-right py-4 px-6 font-semibold text-gray-700 text-sm">
                       Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y divide-gray-100">
                   {filteredFees.map((fees) => (
-                    <tr
+                    <TableRow
                       key={fees?.student._id}
                       className="hover:bg-gray-50 transition-colors"
                     >
                       {/* Student Info */}
-                      <td className="py-4 px-6">
+                      <TableCell className="py-4 px-6">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-semibold">
                             {fees?.student.name?.charAt(0)?.toUpperCase() ||
@@ -240,10 +241,10 @@ export default function AdminFeesList() {
                             </div>
                           </div>
                         </div>
-                      </td>
+                      </TableCell>
 
                       {/* Contact */}
-                      <td className="py-4 px-6">
+                      <TableCell className="py-4 px-6">
                         <div className="space-y-1">
                           {fees?.student.phone && (
                             <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -258,10 +259,10 @@ export default function AdminFeesList() {
                             </div>
                           )}
                         </div>
-                      </td>
+                      </TableCell>
 
                       {/* Fees Status */}
-                      <td className="py-4 px-6">
+                      <TableCell className="py-4 px-6">
                         <div className="space-y-1">
                           <div className="font-semibold text-gray-900">
                             {formatCurrency(fees?.amount)}
@@ -277,10 +278,10 @@ export default function AdminFeesList() {
                             {fees.isPaid ? "Paid" : "Pending"}
                           </Badge>
                         </div>
-                      </td>
+                      </TableCell>
 
                       {/* Actions */}
-                      <td className="py-4 px-6">
+                      <TableCell className="py-4 px-6">
                         <div className="flex items-center justify-end gap-2">
                           <Button
                             variant="outline"
@@ -293,11 +294,11 @@ export default function AdminFeesList() {
                           </Button>
                           <AdminFeesUpdate fees={fees} fetchData={fetchData} />
                         </div>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           ) : (
             <div className="text-center py-12">

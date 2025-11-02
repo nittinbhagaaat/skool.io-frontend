@@ -26,7 +26,7 @@ export const schoolMenuItems = [
       { title: "Dashboard", url: "/school/front-desk" },
       { title: "Admission", url: "/school/front-desk/admission" },
       { title: "Visitors", url: "/school/front-desk/visitors" },
-      // { title: "Enquiry", url: "/school/front-desk/enquiry" },
+      { title: "Enquiry", url: "/school/front-desk/enquiry" },
       // { title: "Calls", url: "/school/front-desk/calls" },
       // { title: "Feedback", url: "/school/front-desk/feedback" },
     ],

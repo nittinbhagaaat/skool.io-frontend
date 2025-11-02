@@ -24,7 +24,6 @@ import StudentNotices from "./pages/student/StudentNotices";
 import { AddSchool } from "./pages/super_admin/AddSchool";
 import SuperAdminDashboard from "./pages/super_admin/SuperAdminDashboard";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
-import { AdminFrontDeskDashboard } from "./pages/admin/admin-front-desk/AdminFrontDeskDashboard";
 import AdminAdmission from "./pages/admin/admin-front-desk/AdminAdmission";
 import AdminFrontDesk from "./pages/admin/AdminFrontDesk";
 import { AdminStudentProfile } from "./pages/admin/AdminStudentProfile";
@@ -35,13 +34,10 @@ import { AdminTeacherProfile } from "./pages/admin/AdminTeacherProfile";
 import AttendanceDetails from "./pages/admin/attendance/AttendanceDetails";
 import AdminStudentAttendance from "./pages/admin/attendance/AdminStudentAttendance";
 import AdminTeacherAttendance from "./pages/admin/attendance/AdminTeacherAttendance";
-import AdminFees from "./components/admin/accounts/AdminFees";
 import AdminPayrollDetails from "./pages/admin/admin-payroll/AdminPayrollDetails";
 import AdminPayrollList from "./pages/admin/admin-payroll/AdminPayrollList";
-import AdminPayroll from "./components/admin/accounts/AdminPayroll";
 import AdminSalary from "./pages/admin/admin-payroll/AdminSalary";
 import AdminOperators from "./pages/admin/AdminOperators";
-import AdminExaminationDetails from "./components/admin/examination/AdminCreateDatesheet";
 import AdminFeesList from "./pages/admin/admin-fees/AdminFeesList";
 import AdminSchoolProfile from "./pages/admin/AdminSchoolProfile";
 import AdminSchoolProfilePage from "./pages/admin/admin-profile/AdminSchoolProfilePage";
@@ -69,11 +65,13 @@ import AdminVisitors from "./pages/admin/AdminVisitors";
 import AdminTeacherTasks from "./pages/admin/AdminTeacherTasks";
 import AdminIncome from "./components/admin/accounts/AdminIncome";
 import AdminExpense from "./components/admin/accounts/AdminExpense";
-import AdminCertificates from "./pages/admin/AdminCertificates";
-import AdminTransferCertificate from "./components/admin/certificate/AdminTransferCertificate";
+// import AdminCertificates from "./pages/admin/AdminCertificates";
+// import AdminTransferCertificate from "./components/admin/certificate/AdminTransferCertificate";
 import AdminResults from "./pages/admin/AdminResults";
 import AdminCreateResult from "./components/admin/result/AdminCreateResult";
 import AdminViewResult from "./components/admin/result/AdminViewResult";
+import AdminFrontDeskDashboard from "./pages/admin/admin-front-desk/AdminFrontDeskDashboard";
+import AdminEnquiry from "./pages/admin/AdminEnquiry";
 
 const App = () => (
   <>
@@ -121,6 +119,7 @@ const App = () => (
           <Route index element={<AdminFrontDeskDashboard />} />
           <Route path="admission" element={<AdminAdmission edit={false} />} />
           <Route path="visitors" element={<AdminVisitors />} />
+          <Route path="enquiry" element={<AdminEnquiry />} />
           <Route
             path="edit-student/:studentId"
             element={<AdminAdmission edit={true} />}

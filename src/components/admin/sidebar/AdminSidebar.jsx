@@ -148,7 +148,7 @@ export function AdminSidebar() {
                           <SidebarMenuSubItem key={subIndex}>
                             <Link to={subItem.url} className="block">
                               <div
-                                className={`px-4 py-2.5 text-sm rounded-md transition-all duration-200 ease-in-out hover:bg-gray-100 hover:text-gray-900 hover:translate-x-1
+                                className={`px-4 py-2.5  text-xs rounded-md transition-all duration-200 ease-in-out hover:bg-gray-100 hover:text-gray-900 hover:translate-x-1
                                   ${
                                     isSubActive
                                       ? "bg-red-50 text-red-700 border-l-2 border-red-700"

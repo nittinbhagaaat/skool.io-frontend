@@ -23,6 +23,8 @@ import {
   Hash,
   MapPin,
   ArrowLeft,
+  IndianRupee,
+  CarFront,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -283,6 +285,7 @@ export default function AdminTransport() {
                   {/* Vehicle Type */}
                   <div className="space-y-2">
                     <Label className="text-sm font-medium">
+                      <CarFront className="h-4 w-4 text-red-700" />
                       Vehicle Type *
                     </Label>
                     <Input
@@ -336,12 +339,12 @@ export default function AdminTransport() {
                   {/* Fees */}
                   <div className="space-y-2">
                     <Label className="text-sm font-medium flex items-center gap-2">
-                      <DollarSign className="h-4 w-4 text-red-700" />
+                      <IndianRupee className="h-4 w-4 text-red-700" />
                       Fees *
                     </Label>
                     <Input
                       type="text"
-                      placeholder="e.g., $500/month"
+                      placeholder="e.g., 500"
                       value={form.fees}
                       onChange={(e) => handleFormChange("fees", e.target.value)}
                       disabled={submitting}
