@@ -4,6 +4,7 @@ import {
   Dock,
   HandCoins,
   Home,
+  IdCardLanyardIcon,
   LampDesk,
   List,
   PersonStanding,
@@ -75,7 +76,7 @@ export const schoolMenuItems = [
     icon: CheckCheck,
     subItems: [
       { title: "Student Attendance", url: "/school/attendance/student" },
-      { title: "Teacher Attendance", url: "/school/attendance/teacher" },
+      // { title: "Teacher Attendance", url: "/school/attendance/teacher" },
     ],
   },
   {
@@ -100,16 +101,24 @@ export const schoolMenuItems = [
     icon: Car,
     subItems: [{ title: "List Transports", url: "/school/transport" }],
   },
-  // {
-  //   title: "Certificates",
-  //   icon: IdCardIcon,
-  //   subItems: [
-  //     {
-  //       title: "Transfer Certificate",
-  //       url: "/school/certificates/transfer-certificate",
-  //     },
-  //   ],
-  // },
+  {
+    title: "Certificates",
+    icon: IdCardLanyardIcon,
+    subItems: [
+      {
+        title: "Transfer Certificate",
+        url: "/school/certificates/transfer-certificate",
+      },
+      {
+        title: "Bonafide Certificate",
+        url: "/school/certificates/bonafide-certificate",
+      },
+      {
+        title: "DOB Certificate",
+        url: "/school/certificates/dob-certificate",
+      },
+    ],
+  },
   {
     title: "Reports",
     icon: Dock,

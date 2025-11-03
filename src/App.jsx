@@ -65,13 +65,15 @@ import AdminVisitors from "./pages/admin/AdminVisitors";
 import AdminTeacherTasks from "./pages/admin/AdminTeacherTasks";
 import AdminIncome from "./components/admin/accounts/AdminIncome";
 import AdminExpense from "./components/admin/accounts/AdminExpense";
-// import AdminCertificates from "./pages/admin/AdminCertificates";
-// import AdminTransferCertificate from "./components/admin/certificate/AdminTransferCertificate";
+import AdminCertificates from "./pages/admin/AdminCertificates";
+import AdminTransferCertificate from "./components/admin/certificate/AdminTransferCertificate";
 import AdminResults from "./pages/admin/AdminResults";
 import AdminCreateResult from "./components/admin/result/AdminCreateResult";
 import AdminViewResult from "./components/admin/result/AdminViewResult";
 import AdminFrontDeskDashboard from "./pages/admin/admin-front-desk/AdminFrontDeskDashboard";
 import AdminEnquiry from "./pages/admin/AdminEnquiry";
+import AdminBonafideCertificate from "./components/admin/certificate/AdminBonafideCertificate";
+import AdminDobCertificate from "./components/admin/certificate/AdminDobCertificate";
 
 const App = () => (
   <>
@@ -159,13 +161,18 @@ const App = () => (
           <Route path="create-result" element={<AdminCreateResult />} />
           <Route path="view-result" element={<AdminViewResult />} />
         </Route>
-        {/* <Route path="certificates">
+        <Route path="certificates">
           <Route index element={<AdminCertificates />} />
           <Route
             path="transfer-certificate"
             element={<AdminTransferCertificate />}
           />
-        </Route> */}
+          <Route
+            path="bonafide-certificate"
+            element={<AdminBonafideCertificate />}
+          />
+          <Route path="dob-certificate" element={<AdminDobCertificate />} />
+        </Route>
         <Route path="profile" element={<AdminSchoolProfile />}>
           <Route index element={<AdminSchoolProfilePage />} />
           <Route path="query" element={<AdminSchoolQuery />} />

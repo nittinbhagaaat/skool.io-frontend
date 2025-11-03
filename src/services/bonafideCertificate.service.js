@@ -1,0 +1,118 @@
+import axios from "axios";
+import { toast } from "sonner";
+const API_URL = import.meta.env.VITE_API_URL;
+
+// CREATE Bonafide Certificate
+export const createBonafideCertificate = async (certificateData) => {
+  try {
+    console.log(API_URL);
+    const response = await axios.post(
+      `${API_URL}/certificate/bonafide/create-certificate`,
+      certificateData
+    );
+    if (response.data.success) {
+      console.log(
+        "Bonafide certificate created successfully:",
+        response.data.data
+      );
+      toast.success("Bonafide certificate created successfully!");
+      return true;
+    } else {
+      toast.error(
+        response.data.message || "Failed to create bonafide certificate."
+      );
+      return false;
+    }
+  } catch (error) {
+    console.error("Error creating bonafide certificate:", error);
+    toast.error("Error creating bonafide certificate.");
+    throw error;
+  }
+};
+
+// UPDATE Bonafide Certificate by ID
+export const updateBonafideCertificateById = async (
+  certificateId,
+  certificateData
+) => {
+  try {
+    const response = await axios.patch(
+      `${API_URL}/certificate/bonafide/update-certificate/${certificateId}`,
+      certificateData
+    );
+    if (response.data.success) {
+      toast.success("Bonafide certificate updated successfully!");
+      return true;
+    } else {
+      toast.error(
+        response.data.message || "Failed to update bonafide certificate."
+      );
+      return false;
+    }
+  } catch (error) {
+    toast.error("Error updating bonafide certificate.");
+    throw error;
+  }
+};
+
+// DELETE Bonafide Certificate by ID
+export const deleteBonafideCertificateById = async (certificateId) => {
+  try {
+    const response = await axios.delete(
+      `${API_URL}/certificate/bonafide/delete-certificate/${certificateId}`
+    );
+    if (response.data.success) {
+      toast.success(
+        response.data.message || "Bonafide certificate deleted successfully!"
+      );
+      return true;
+    } else {
+      toast.error("Failed to delete bonafide certificate.");
+      return false;
+    }
+  } catch (error) {
+    toast.error("Error deleting bonafide certificate.");
+    console.error("Error deleting bonafide certificate:", error);
+    throw error;
+  }
+};
+
+// GET All Bonafide Certificates
+export const getAllBonafideCertificates = async () => {
+  try {
+    const response = await axios.get(`${API_URL}/certificate/bonafide`);
+    console.log(response);
+    if (response.data.success) {
+      console.log(response.data.data);
+      return response.data.data;
+    } else {
+      toast.error(
+        response.data.message || "Failed to fetch bonafide certificates."
+      );
+      return [];
+    }
+  } catch (error) {
+    console.error("Error fetching all bonafide certificates:", error);
+    toast.error("Error fetching bonafide certificates.");
+    throw error;
+  }
+};
+
+// GET Bonafide Certificate by ID
+export const getBonafideCertificateById = async (certificateId) => {
+  try {
+    const response = await axios.get(`${API_URL}/certificate/bonafide/${certificateId}`);
+    if (response.data.success) {
+      return response.data.data;
+    } else {
+      toast.error(
+        response.data.message || "Failed to fetch bonafide certificate."
+      );
+      return null;
+    }
+  } catch (error) {
+    console.error("Error fetching bonafide certificate:", error);
+    toast.error("Error fetching bonafide certificate.");
+    throw error;
+  }
+};
