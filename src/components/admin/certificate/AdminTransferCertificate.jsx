@@ -260,9 +260,9 @@ export default function AdminTransferCertificate() {
               </Button>
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">
-                  Manage Transfer Certificates
+                  Transfer Certificates
                 </h1>
-                <p className="text-sm text-gray-600 mt-1">
+                <p className="text-xs text-gray-600">
                   Add and track student transfer certificates
                 </p>
               </div>

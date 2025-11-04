@@ -148,10 +148,6 @@ export default function AdminBonafideCertificate() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (form.classId === "ALL" || !form.student || !form.dateOfIssue) {
-      toast.error("Please fill all required fields");
-      return;
-    }
     console.log(form);
     setSubmitting(true);
     try {
@@ -159,6 +155,10 @@ export default function AdminBonafideCertificate() {
         await updateBonafideCertificateById(editingId, form);
         toast.success("Certificate updated!");
       } else {
+        if (form.classId === "ALL" || !form.student || !form.dateOfIssue) {
+          toast.error("Please fill all required fields");
+          return;
+        }
         await createBonafideCertificate(form);
         toast.success("Certificate created!");
       }
@@ -253,9 +253,9 @@ export default function AdminBonafideCertificate() {
               </Button>
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">
-                  Manage Bonafide Certificates
+                  Bonafide Certificates
                 </h1>
-                <p className="text-sm text-gray-600 mt-1">
+                <p className="text-xs text-gray-600">
                   Add and track student bonafide certificates
                 </p>
               </div>
@@ -402,7 +402,7 @@ export default function AdminBonafideCertificate() {
                     </>
                   ) : (
                     <>
-                      <Plus className="h-4 w-4 mr-2" />
+                      <Plus className="h-4 w-4" />
                       {isEditing ? "Update Entry" : "Add Entry"}
                     </>
                   )}
@@ -487,7 +487,9 @@ export default function AdminBonafideCertificate() {
                         </TableCell>
                         <TableCell>{cert.place || "-"}</TableCell>
                         <TableCell>{cert.purpose || "-"}</TableCell>
-                        <TableCell><code>{cert.certificateNumber || "-"}</code></TableCell>
+                        <TableCell>
+                          <code>{cert.certificateNumber || "-"}</code>
+                        </TableCell>
                         <TableCell className="text-right space-x-2">
                           <Button
                             size="sm"
