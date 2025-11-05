@@ -98,21 +98,58 @@ export const getAllBonafideCertificates = async () => {
   }
 };
 
-// GET Bonafide Certificate by ID
-export const getBonafideCertificateById = async (certificateId) => {
+// Generate Bonafide Certificate by ID
+export const generateBonafideCertificateById = async (certificateId) => {
   try {
-    const response = await axios.get(`${API_URL}/certificate/bonafide/${certificateId}`);
-    if (response.data.success) {
-      return response.data.data;
-    } else {
-      toast.error(
-        response.data.message || "Failed to fetch bonafide certificate."
-      );
-      return null;
-    }
+    const response = await axios.get(
+      `${API_URL}/certificate/bonafide/generate-certificate/${certificateId}`,
+      {
+        responseType: "blob",
+      }
+    );
+    console.log(response);
+
+    // Create a Blob from the PDF stream
+    const blob = new Blob([response.data], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+
+    // --- Download PDF ---
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "dob_certificate.pdf";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    // Cleanup
+    URL.revokeObjectURL(url);
   } catch (error) {
-    console.error("Error fetching bonafide certificate:", error);
-    toast.error("Error fetching bonafide certificate.");
-    throw error;
+    console.error("Error generating PDF:", error);
+  }
+};
+
+// Print Bonafide Certificate by ID
+export const printBonafideCertificateById = async (certificateId) => {
+  try {
+    const response = await axios.get(
+      `${API_URL}/certificate/bonafide/generate-certificate/${certificateId}`,
+      {
+        responseType: "blob",
+      }
+    );
+    console.log(response);
+
+    // Create a Blob from the PDF stream
+    const blob = new Blob([response.data], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+
+    // --- Print PDF ---
+    const printWindow = window.open(url);
+    printWindow?.print();
+
+    // Cleanup
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error("Error generating PDF:", error);
   }
 };

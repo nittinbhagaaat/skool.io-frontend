@@ -69,7 +69,8 @@ const initialFormState = {
 export default function AdminDobCertificate() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [generating, setGenerating] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [printing, setPrinting] = useState(false);
 
   const [classes, setClasses] = useState([]);
   const [students, setStudents] = useState([]);
@@ -221,23 +222,23 @@ export default function AdminDobCertificate() {
 
   const handleDownload = async (cert) => {
     try {
-      setGenerating(true);
+      setDownloading(true);
       await generateDobCertificateById(cert?._id);
     } catch (error) {
       console.log(error);
     } finally {
-      setGenerating(false);
+      setDownloading(false);
     }
   };
 
   const handlePrint = async (cert) => {
     try {
-      setGenerating(true);
+      setPrinting(true);
       await printDobCertificateById(cert?._id);
     } catch (error) {
       console.log(error);
     } finally {
-      setGenerating(false);
+      setPrinting(false);
     }
   };
 
@@ -510,9 +511,9 @@ export default function AdminDobCertificate() {
                             variant="outline"
                             onClick={() => handleDownload(cert)}
                             className="border-green-600 text-green-600"
-                            disabled={generating}
+                            disabled={downloading}
                           >
-                            {generating ? (
+                            {downloading ? (
                               <Loader className="h-4 w-4" />
                             ) : (
                               <Download className="h-4 w-4" />
@@ -523,8 +524,9 @@ export default function AdminDobCertificate() {
                             variant="outline"
                             onClick={() => handlePrint(cert)}
                             className="border-purple-600 text-purple-600"
+                            disabled={printing}
                           >
-                            {generating ? (
+                            {printing ? (
                               <Loader className="h-4 w-4" />
                             ) : (
                               <Printer className="h-4 w-4" />

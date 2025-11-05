@@ -89,25 +89,6 @@ export const getAllDobCertificates = async () => {
   }
 };
 
-// GET DOB Certificate by ID
-export const getDobCertificateById = async (certificateId) => {
-  try {
-    const response = await axios.get(
-      `${API_URL}/certificate/dob/${certificateId}`
-    );
-    if (response.data.success) {
-      return response.data.data;
-    } else {
-      toast.error(response.data.message || "Failed to fetch DOB certificate.");
-      return null;
-    }
-  } catch (error) {
-    console.error("Error fetching DOB certificate:", error);
-    toast.error("Error fetching DOB certificate.");
-    throw error;
-  }
-};
-
 // Generate DOB Certificate by ID
 export const generateDobCertificateById = async (certificateId) => {
   try {

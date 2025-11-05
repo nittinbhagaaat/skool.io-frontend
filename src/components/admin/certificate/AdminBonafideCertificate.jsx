@@ -42,6 +42,7 @@ import {
   Calendar,
   FileText,
   Award,
+  Loader,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -51,6 +52,8 @@ import {
   createBonafideCertificate,
   updateBonafideCertificateById,
   deleteBonafideCertificateById,
+  generateBonafideCertificateById,
+  printBonafideCertificateById,
 } from "@/services/bonafideCertificate.service";
 
 import { getStudentsByClass } from "@/services/student.service";
@@ -68,6 +71,8 @@ const initialFormState = {
 export default function AdminBonafideCertificate() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [printing, setPrinting] = useState(false);
 
   const [classes, setClasses] = useState([]);
   const [students, setStudents] = useState([]);
@@ -218,12 +223,26 @@ export default function AdminBonafideCertificate() {
     setEditingId(null);
   };
 
-  const handleDownload = (cert) => {
-    alert(`Download certificate for ${cert.student?.name || cert.student}`);
+  const handleDownload = async (cert) => {
+    try {
+      setDownloading(true);
+      await generateBonafideCertificateById(cert?._id);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setDownloading(false);
+    }
   };
 
-  const handlePrint = (cert) => {
-    alert(`Print certificate for ${cert.student?.name || cert.student}`);
+  const handlePrint = async (cert) => {
+    try {
+      setPrinting(true);
+      await printBonafideCertificateById(cert?._id);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setPrinting(false);
+    }
   };
 
   if (loading) {
@@ -512,16 +531,26 @@ export default function AdminBonafideCertificate() {
                             variant="outline"
                             onClick={() => handleDownload(cert)}
                             className="border-green-600 text-green-600"
+                            disabled={downloading}
                           >
-                            <Download className="h-4 w-4" />
+                            {downloading ? (
+                              <Loader className="h-4 w-4" />
+                            ) : (
+                              <Download className="h-4 w-4" />
+                            )}
                           </Button>
                           <Button
                             size="sm"
                             variant="outline"
                             onClick={() => handlePrint(cert)}
                             className="border-purple-600 text-purple-600"
+                            disabled={printing}
                           >
-                            <Printer className="h-4 w-4" />
+                            {printing ? (
+                              <Loader className="h-4 w-4" />
+                            ) : (
+                              <Printer className="h-4 w-4" />
+                            )}
                           </Button>
                         </TableCell>
                       </TableRow>
