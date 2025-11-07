@@ -41,7 +41,7 @@ import {
   Calendar,
   Edit,
   Trash2,
-  Eye,
+  ArrowLeft,
   PartyPopper,
   Hotel,
   Users,

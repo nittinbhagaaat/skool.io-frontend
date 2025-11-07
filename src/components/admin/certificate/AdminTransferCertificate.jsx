@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable no-unused-vars */
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -41,8 +40,8 @@ import {
   Users,
   Calendar,
   FileText,
-  BookOpen,
-  Clock,
+  MapPin,
+  Loader,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -52,6 +51,8 @@ import {
   createTransferCertificate,
   updateTransferCertificateById,
   deleteTransferCertificateById,
+  generateTransferCertificateById,
+  printTransferCertificateById,
 } from "@/services/transferCertificate.service";
 
 import { getStudentsByClass } from "@/services/student.service";
@@ -62,17 +63,15 @@ const initialFormState = {
   classId: "ALL",
   student: "",
   dateOfIssue: "",
-  dateOfWithdrawl: "",
   reason: "",
-  attendance: "",
-  remarks: "",
-  qualifiedForPromotion: "",
-  session: "",
+  place: "",
 };
 
 export default function AdminTransferCertificate() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [printing, setPrinting] = useState(false);
 
   const [classes, setClasses] = useState([]);
   const [students, setStudents] = useState([]);
@@ -112,9 +111,11 @@ export default function AdminTransferCertificate() {
       fetchStudentsByClass(form.classId);
     } else {
       setStudents([]);
-      setForm((prev) => ({ ...prev, student: "" }));
+      if (!isEditing) {
+        setForm((prev) => ({ ...prev, student: "" }));
+      }
     }
-  }, [form.classId]);
+  }, [form.classId, isEditing]);
 
   async function fetchAllData() {
     setLoading(true);
@@ -128,9 +129,6 @@ export default function AdminTransferCertificate() {
       setSessions(sessData || []);
       setCertificates(certData || []);
       setFilteredCertificates(certData || []);
-      if (sessData && sessData.length > 0 && !form.session) {
-        setForm(prev => ({ ...prev, session: sessData[0].session }));
-      }
     } catch (error) {
       toast.error("Failed to load data");
     } finally {
@@ -148,21 +146,11 @@ export default function AdminTransferCertificate() {
   }
 
   const handleFormChange = (field, value) => {
-    setForm(prev => ({ ...prev, [field]: value }));
+    setForm((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (
-      form.classId === "ALL" ||
-      !form.student ||
-      !form.dateOfIssue ||
-      !form.dateOfWithdrawl ||
-      !form.reason
-    ) {
-      toast.error("Please fill all required fields");
-      return;
-    }
     console.log(form);
     setSubmitting(true);
     try {
@@ -170,6 +158,16 @@ export default function AdminTransferCertificate() {
         await updateTransferCertificateById(editingId, form);
         toast.success("Certificate updated!");
       } else {
+        if (
+          form.classId === "ALL" ||
+          !form.student ||
+          !form.dateOfIssue ||
+          !form.reason ||
+          !form.place
+        ) {
+          toast.error("Please fill all required fields");
+          return;
+        }
         await createTransferCertificate(form);
         toast.success("Certificate created!");
       }
@@ -185,19 +183,23 @@ export default function AdminTransferCertificate() {
   };
 
   const handleEdit = (cert) => {
-    setForm({
-      classId: cert.classId || "ALL",
-      student: cert.student._id || cert.student,
+    // First set the form with classId to trigger student fetch
+    const updatedForm = {
+      classId: cert.class?._id || cert.classId || "ALL",
+      student: cert.student?._id || cert.student || "",
       dateOfIssue: cert.dateOfIssue?.slice(0, 10) || "",
-      dateOfWithdrawl: cert.dateOfWithdrawl?.slice(0, 10) || "",
-      reason: cert.reason,
-      attendance: cert.attendance,
-      remarks: cert.remarks,
-      qualifiedForPromotion: cert.qualifiedForPromotion,
-      session: cert.session,
-    });
+      reason: cert.reason || "",
+      place: cert.place || "",
+    };
+
+    setForm(updatedForm);
     setIsEditing(true);
     setEditingId(cert._id);
+
+    // Fetch students for the class if classId exists
+    if (updatedForm.classId && updatedForm.classId !== "ALL") {
+      fetchStudentsByClass(updatedForm.classId);
+    }
   };
 
   const handleDeleteClick = (cert) => {
@@ -225,12 +227,26 @@ export default function AdminTransferCertificate() {
     setEditingId(null);
   };
 
-  const handleDownload = (cert) => {
-    alert(`Download certificate for ${cert.student?.name || cert.student}`);
+  const handleDownload = async (cert) => {
+    try {
+      setDownloading(true);
+      await generateTransferCertificateById(cert?._id);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setDownloading(false);
+    }
   };
 
-  const handlePrint = (cert) => {
-    alert(`Print certificate for ${cert.student?.name || cert.student}`);
+  const handlePrint = async (cert) => {
+    try {
+      setPrinting(true);
+      await printTransferCertificateById(cert?._id);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setPrinting(false);
+    }
   };
 
   if (loading) {
@@ -262,7 +278,7 @@ export default function AdminTransferCertificate() {
                 <h1 className="text-2xl font-bold text-gray-900">
                   Transfer Certificates
                 </h1>
-                <p className="text-xs text-gray-600">
+                <p className="text-sm text-gray-600 mt-1">
                   Add and track student transfer certificates
                 </p>
               </div>
@@ -282,7 +298,9 @@ export default function AdminTransferCertificate() {
           <CardContent className="p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <Plus className="h-5 w-5 text-red-700" />
-              {isEditing ? "Edit Transfer Certificate" : "Add Transfer Certificate"}
+              {isEditing
+                ? "Edit Transfer Certificate"
+                : "Add Transfer Certificate"}
             </h2>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -295,13 +313,15 @@ export default function AdminTransferCertificate() {
                   <Select
                     value={form.classId}
                     onValueChange={(v) => handleFormChange("classId", v)}
-                    disabled={submitting}
+                    disabled={submitting || isEditing}
                   >
                     <SelectTrigger className="h-10">
                       <SelectValue placeholder="Select class" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="ALL">Select class</SelectItem>
+                      <SelectItem value={isEditing ? "Lalalaa" : "ALL"}>
+                        Select class
+                      </SelectItem>
                       {classes.map((cls) => (
                         <SelectItem key={cls._id} value={cls._id}>
                           {cls.className}
@@ -310,6 +330,7 @@ export default function AdminTransferCertificate() {
                     </SelectContent>
                   </Select>
                 </div>
+
                 {/* Student Selector */}
                 <div className="space-y-2">
                   <Label className="text-sm font-medium flex items-center gap-2">
@@ -319,10 +340,16 @@ export default function AdminTransferCertificate() {
                   <Select
                     value={form.student}
                     onValueChange={(v) => handleFormChange("student", v)}
-                    disabled={submitting || form.classId === "ALL"}
+                    disabled={submitting || form.classId === "ALL" || isEditing}
                   >
                     <SelectTrigger className="h-10">
-                      <SelectValue placeholder={form.classId === "ALL" ? "Select class first" : "Select student"} />
+                      <SelectValue
+                        placeholder={
+                          form.classId === "ALL"
+                            ? "Select class first"
+                            : "Select student"
+                        }
+                      />
                     </SelectTrigger>
                     <SelectContent>
                       {students.map((s) => (
@@ -333,6 +360,7 @@ export default function AdminTransferCertificate() {
                     </SelectContent>
                   </Select>
                 </div>
+
                 {/* Date of Issue */}
                 <div className="space-y-2">
                   <Label className="text-sm font-medium flex items-center gap-2">
@@ -342,25 +370,30 @@ export default function AdminTransferCertificate() {
                   <Input
                     type="date"
                     value={form.dateOfIssue}
-                    onChange={(e) => handleFormChange("dateOfIssue", e.target.value)}
+                    onChange={(e) =>
+                      handleFormChange("dateOfIssue", e.target.value)
+                    }
                     disabled={submitting}
                     className="h-10"
                   />
                 </div>
-                {/* Date of Withdrawal */}
+
+                {/* Place */}
                 <div className="space-y-2">
                   <Label className="text-sm font-medium flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-red-700" />
-                    Date of Withdrawal *
+                    <MapPin className="h-4 w-4 text-red-700" />
+                    Place *
                   </Label>
                   <Input
-                    type="date"
-                    value={form.dateOfWithdrawl}
-                    onChange={(e) => handleFormChange("dateOfWithdrawl", e.target.value)}
+                    type="text"
+                    value={form.place}
+                    onChange={(e) => handleFormChange("place", e.target.value)}
                     disabled={submitting}
                     className="h-10"
+                    placeholder="Enter place"
                   />
                 </div>
+
                 {/* Reason */}
                 <div className="space-y-2 md:col-span-2">
                   <Label className="text-sm font-medium flex items-center gap-2">
@@ -372,81 +405,11 @@ export default function AdminTransferCertificate() {
                     value={form.reason}
                     onChange={(e) => handleFormChange("reason", e.target.value)}
                     disabled={submitting}
+                    placeholder="Enter reason for leaving"
                   />
-                </div>
-                {/* Attendance */}
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium flex items-center gap-2">
-                    <Users className="h-4 w-4 text-red-700" />
-                    Attendance (%)
-                  </Label>
-                  <Input
-                    type="number"
-                    min="0"
-                    max="100"
-                    value={form.attendance}
-                    onChange={(e) => handleFormChange("attendance", e.target.value)}
-                    disabled={submitting}
-                    className="h-10"
-                  />
-                </div>
-                {/* Qualified for Promotion */}
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium flex items-center gap-2">
-                    <BookOpen className="h-4 w-4 text-red-700" />
-                    Qualified for Promotion
-                  </Label>
-                  <Select
-                    value={form.qualifiedForPromotion}
-                    onValueChange={(v) => handleFormChange("qualifiedForPromotion", v)}
-                    disabled={submitting}
-                  >
-                    <SelectTrigger className="h-10">
-                      <SelectValue placeholder="Select option" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Yes">Yes</SelectItem>
-                      <SelectItem value="No">No</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                {/* Remarks */}
-                <div className="space-y-2 md:col-span-2">
-                  <Label className="text-sm font-medium flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-red-700" />
-                    Remarks
-                  </Label>
-                  <Input
-                    type="text"
-                    value={form.remarks}
-                    onChange={(e) => handleFormChange("remarks", e.target.value)}
-                    disabled={submitting}
-                  />
-                </div>
-                {/* Session */}
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-red-700" />
-                    Session *
-                  </Label>
-                  <Select
-                    value={form.session}
-                    onValueChange={(v) => handleFormChange("session", v)}
-                    disabled={submitting}
-                  >
-                    <SelectTrigger className="h-10">
-                      <SelectValue placeholder="Select session" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {sessions.map((session) => (
-                        <SelectItem key={session.session} value={session.session}>
-                          {session.session}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
                 </div>
               </div>
+
               <div className="flex gap-3 pt-4 border-t">
                 <Button
                   type="submit"
@@ -484,15 +447,34 @@ export default function AdminTransferCertificate() {
         {/* Table Card */}
         <Card className="shadow-sm">
           <CardContent className="p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">
-              Transfer Certificates
-            </h2>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-gray-900">
+                Transfer Certificates
+              </h2>
+              <Select value={sessionFilter} onValueChange={setSessionFilter}>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="Filter by session" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">All Sessions</SelectItem>
+                  {sessions.map((session) => (
+                    <SelectItem key={session.session} value={session.session}>
+                      {session.session}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
             {filteredCertificates?.length === 0 ? (
               <div className="text-center py-12">
                 <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-600 font-medium">No certificates found.</p>
-                <p className="text-sm text-gray-500 mt-1">Add an entry using the form above.</p>
+                <p className="text-gray-600 font-medium">
+                  No certificates found.
+                </p>
+                <p className="text-sm text-gray-500 mt-1">
+                  Add an entry using the form above.
+                </p>
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -501,11 +483,12 @@ export default function AdminTransferCertificate() {
                     <TableRow>
                       <TableHead>#</TableHead>
                       <TableHead>Student</TableHead>
+                      <TableHead>Admission No</TableHead>
+                      <TableHead>Session</TableHead>
                       <TableHead>Date Of Issue</TableHead>
-                      <TableHead>Withdrawal Date</TableHead>
+                      <TableHead>Place</TableHead>
                       <TableHead>Reason</TableHead>
-                      <TableHead>Attendance</TableHead>
-                      <TableHead>Qualified</TableHead>
+                      <TableHead>Certificate No</TableHead>
                       <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -513,12 +496,21 @@ export default function AdminTransferCertificate() {
                     {filteredCertificates?.map((cert, idx) => (
                       <TableRow key={cert._id}>
                         <TableCell>{idx + 1}</TableCell>
-                        <TableCell>{cert.student?.name || cert.student}</TableCell>
-                        <TableCell>{cert.dateOfIssue?.slice(0, 10) || ""}</TableCell>
-                        <TableCell>{cert.dateOfWithdrawl?.slice(0, 10) || ""}</TableCell>
-                        <TableCell>{cert.reason}</TableCell>
-                        <TableCell>{cert.attendance ?? "-"}</TableCell>
-                        <TableCell>{cert.qualifiedForPromotion ?? "-"}</TableCell>
+                        <TableCell>
+                          {cert.student?.name || cert.student}
+                        </TableCell>
+                        <TableCell>
+                          {cert.student?.admissionNumber || "-"}
+                        </TableCell>
+                        <TableCell>{cert.session || "-"}</TableCell>
+                        <TableCell>
+                          {cert.dateOfIssue?.slice(0, 10) || ""}
+                        </TableCell>
+                        <TableCell>{cert.place || "-"}</TableCell>
+                        <TableCell>{cert.reason || "-"}</TableCell>
+                        <TableCell>
+                          <code>{cert.certificateNumber || "-"}</code>
+                        </TableCell>
                         <TableCell className="text-right space-x-2">
                           <Button
                             size="sm"
@@ -541,16 +533,26 @@ export default function AdminTransferCertificate() {
                             variant="outline"
                             onClick={() => handleDownload(cert)}
                             className="border-green-600 text-green-600"
+                            disabled={downloading}
                           >
-                            <Download className="h-4 w-4" />
+                            {downloading ? (
+                              <Loader className="h-4 w-4" />
+                            ) : (
+                              <Download className="h-4 w-4" />
+                            )}
                           </Button>
                           <Button
                             size="sm"
                             variant="outline"
                             onClick={() => handlePrint(cert)}
                             className="border-purple-600 text-purple-600"
+                            disabled={printing}
                           >
-                            <Printer className="h-4 w-4" />
+                            {printing ? (
+                              <Loader className="h-4 w-4" />
+                            ) : (
+                              <Printer className="h-4 w-4" />
+                            )}
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -568,14 +570,15 @@ export default function AdminTransferCertificate() {
             <AlertDialogHeader>
               <AlertDialogTitle>Are you sure?</AlertDialogTitle>
               <AlertDialogDescription>
-                This will permanently delete this certificate. This action cannot be undone.
+                This will permanently delete this certificate. This action
+                cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleDeleteConfirm}
-                className="bg-red-600 hover:bg-red-700"
+                className="bg-red-700 hover:bg-red-800"
               >
                 Delete Entry
               </AlertDialogAction>

@@ -107,7 +107,7 @@ export const generateDobCertificateById = async (certificateId) => {
     // --- Download PDF ---
     const a = document.createElement("a");
     a.href = url;
-    a.download = "dob_certificate.pdf";
+    a.download = `dob_certificate_${certificateId}.pdf`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

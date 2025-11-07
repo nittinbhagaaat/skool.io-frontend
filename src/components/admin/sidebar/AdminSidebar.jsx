@@ -140,7 +140,7 @@ export function AdminSidebar() {
 
                 {hasSubItems && (
                   <CollapsibleContent className="transition-all duration-200 ease-in-out">
-                    <SidebarMenuSub className="ml-8 mt-1 space-y-1 pb-2">
+                    <SidebarMenuSub className="ml-2 mt-1 space-y-1 pb-2">
                       {item.subItems.map((subItem, subIndex) => {
                         const isSubActive = isPathActive(subItem.url);
 
