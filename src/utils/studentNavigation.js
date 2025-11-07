@@ -1,21 +1,25 @@
 import { Bell, BookAlertIcon, CheckCheck, Home, List, Pen, Settings } from "lucide-react";
 
 export const studentMenuItems = [
+  // DASHBOARD
   {
     title: "Dashboard",
     icon: Home,
     subItems: [],
   },
+  // ATTENDANCE
   {
     title: "Attendance",
     icon: CheckCheck,
     subItems: [{ title: "See Attendance", url: "/student/attendance" }],
   },
+  // TASKS
   {
     title: "Tasks",
     icon: BookAlertIcon,
     subItems: [{ title: "See Tasks", url: "/student/tasks" }],
   },
+  // EXAMINATIONS
   {
     title: "Examination",
     icon: Pen,
@@ -25,6 +29,7 @@ export const studentMenuItems = [
       // { title: "Results", url: "/student/examination/notifications" },
     ],
   },
+  // SCHEDULES
   {
     title: "Schedule",
     icon: List,
@@ -32,11 +37,13 @@ export const studentMenuItems = [
       { title: "View Schedule", url: "/student/schedule" },
     ],
   },
+  // NOTICES
   {
     title: "Notices",
     icon: Bell,
     subItems: [{ title: "View Notices", url: "/student/notices" }],
   },
+  // SETTINGS
   {
     title: "Settings",
     icon: Settings,

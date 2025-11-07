@@ -29,7 +29,7 @@ const NoticeStats = ({ audienceFilter, setAudienceFilter, statistics }) => {
       <Card
         className={`flex-1 cursor-pointer transition-all duration-200 ${
           audienceFilter === "teacher"
-            ? "ring-2 ring-red-500 bg-red-50"
+            ? "ring-2 ring-blue-700 bg-blue-50"
             : "hover:shadow-md"
         }`}
         onClick={() => setAudienceFilter("teacher")}
@@ -38,11 +38,11 @@ const NoticeStats = ({ audienceFilter, setAudienceFilter, statistics }) => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">For Teachers</p>
-              <p className="text-2xl font-bold text-green-600">
+              <p className="text-2xl font-bold text-blue-600">
                 {statistics.teacher}
               </p>
             </div>
-            <GraduationCap className="h-8 w-8 text-green-500" />
+            <GraduationCap className="h-8 w-8 text-blue-500" />
           </div>
         </CardContent>
       </Card>
@@ -59,11 +59,11 @@ const NoticeStats = ({ audienceFilter, setAudienceFilter, statistics }) => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">For Students</p>
-              <p className="text-2xl font-bold text-blue-600">
+              <p className="text-2xl font-bold text-green-600">
                 {statistics.student}
               </p>
             </div>
-            <UserCheck className="h-8 w-8 text-blue-500" />
+            <UserCheck className="h-8 w-8 text-green-500" />
           </div>
         </CardContent>
       </Card>

@@ -39,48 +39,31 @@ export const updateNoticeById = async (id, notice) => {
     if (response.data.success) {
       const updatedNotice = response.data.data;
       console.log(updatedNotice);
-      toast.success("Notice updated successfully!", {
-        description: `Notice ${notice.title} has been updated.`,
-      });
+      toast.success("Notice updated successfully!");
       return updatedNotice;
     } else {
-      toast.error("Failed to update notice.", {
-        description:
-          response.data.message ||
-          "An error occurred while updating the notice.",
-      });
+      toast.error("Failed to update notice.");
     }
   } catch (error) {
-    toast.error("Error updating notice.", {
-      description: "An error occurred while updating the notice.",
-    });
+    toast.error(error?.response.data.message || "Error updating notice.");
     throw error;
   }
 };
 
 export const deleteNoticeById = async (notice) => {
   // Simulate API call
-  console.log(notice);
   try {
     const response = await axios.delete(
-      `${API_URL}/notice/delete-notice/${notice._id}`
+      `${API_URL}/notice/delete-notice/${notice}`
     );
     if (response.data.success) {
-      toast.success("Notice deleted successfully!", {
-        description: `Notice with title ${notice.title} has been deleted.`,
-      });
+      toast.success("Notice deleted successfully!");
     } else {
-      toast.error("Failed to delete notice.", {
-        description:
-          response.data.message ||
-          "An error occurred while deleting the notice.",
-      });
+      toast.error(response.data.message || "Failed to delete notice.");
     }
     return response.data.success;
   } catch (error) {
-    toast.error("Error deleting notice.", {
-      description: "An error occurred while deleting the notice.",
-    });
+    toast.error(error?.response.data.message || "Error deleting notice.");
     console.error("Error deleting notice:", error);
     throw error;
   }

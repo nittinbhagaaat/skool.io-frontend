@@ -74,6 +74,7 @@ import AdminFrontDeskDashboard from "./pages/admin/admin-front-desk/AdminFrontDe
 import AdminEnquiry from "./pages/admin/AdminEnquiry";
 import AdminBonafideCertificate from "./components/admin/certificate/AdminBonafideCertificate";
 import AdminDobCertificate from "./components/admin/certificate/AdminDobCertificate";
+import AdminReports from "./pages/admin/AdminReports";
 
 const App = () => (
   <>
@@ -172,6 +173,9 @@ const App = () => (
             element={<AdminBonafideCertificate />}
           />
           <Route path="dob-certificate" element={<AdminDobCertificate />} />
+        </Route>
+        <Route path="reports">
+          <Route index element={<AdminReports />} />
         </Route>
         <Route path="profile" element={<AdminSchoolProfile />}>
           <Route index element={<AdminSchoolProfilePage />} />

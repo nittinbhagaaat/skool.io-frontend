@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useState, useEffect, useMemo } from "react";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -12,29 +12,23 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
-  Bell,
   Plus,
-  Edit,
-  Trash2,
   Users,
-  Eye,
-  MoreHorizontal,
-  GraduationCap,
-  UserCheck,
-  Filter,
   X,
   ArrowLeft,
+  GraduationCap,
+  UserCheck,
+  Bell,
+  Calendar,
+  User,
+  FileText,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -50,14 +44,15 @@ import NoNotices from "@/components/admin/notice/NoNotices";
 import NoticeStats from "@/components/admin/notice/NoticeStats";
 import LoadingComponent from "@/components/common/LoadingComponent";
 
-// Main AdminNotices Component
 export default function AdminNotices() {
   const navigate = useNavigate();
   const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [editingNotice, setEditingNotice] = useState(null);
-  const [audienceFilter, setAudienceFilter] = useState("all"); // New filter state
+  const [audienceFilter, setAudienceFilter] = useState("all");
+  const [viewingNotice, setViewingNotice] = useState(null);
+  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
 
   // API functions
   const getAllNotices = async () => {
@@ -148,6 +143,11 @@ export default function AdminNotices() {
     setIsSheetOpen(true);
   };
 
+  const handleViewNotice = (notice) => {
+    setViewingNotice(notice);
+    setIsViewDialogOpen(true);
+  };
+
   const handleDeleteNotice = async (noticeId) => {
     try {
       await deleteNotice(noticeId);
@@ -190,43 +190,57 @@ export default function AdminNotices() {
     }
   };
 
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  };
+
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
+        <Card className="shadow-sm border border-gray-200 p-0">
+          <CardContent className="p-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <Button
                   variant="ghost"
                   onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
+                  className="bg-red-700 rounded-md hover:bg-red-800 text-white"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div>
-                  <h1 className="text-2xl font-bold text-gray-900">All Notices</h1>
-                  <p className="text-xs text-gray-500">
-                    Manage and view all notices
+                  <div className="flex items-center gap-3">
+                    <h1 className="text-2xl font-bold text-gray-900">
+                      Notice Board
+                    </h1>
+                    <Badge className="bg-red-100 text-red-700 border-red-200">
+                      <Bell className="w-3 h-3 mr-1" />
+                      {statistics.all}
+                    </Badge>
+                  </div>
+                  <p className="text-sm hidden sm:block text-gray-600 mt-1">
+                    Manage and broadcast notices to teachers and students
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-3 flex-wrap">
                 {/* Audience Filter */}
-                <Badge variant="secondary" className="px-3 py-1">
-                  {statistics.all} Total Notices
-                </Badge>
-
-                <Select value={audienceFilter} onValueChange={setAudienceFilter}>
-                  <SelectTrigger className="w-48 border-red-200 focus:border-red-400">
+                <Select
+                  value={audienceFilter}
+                  onValueChange={setAudienceFilter}
+                >
+                  <SelectTrigger className="w-48 border-gray-300 focus:border-red-400">
                     <SelectValue placeholder="Filter by audience" />
                   </SelectTrigger>
                   <SelectContent>
@@ -255,11 +269,11 @@ export default function AdminNotices() {
                 <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                   <SheetTrigger asChild>
                     <Button
-                      className="bg-red-700 hover:bg-red-800 text-white"
+                      className="bg-red-700 hover:bg-red-800 text-white flex-1"
                       onClick={handleCreateNotice}
                     >
-                      <Plus className="h-4 w-4 mr-2" />
-                      Add Notice
+                      <Plus className="h-4 w-4" />
+                      Create Notice
                     </Button>
                   </SheetTrigger>
                   <SheetContent
@@ -277,8 +291,8 @@ export default function AdminNotices() {
                 </Sheet>
               </div>
             </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
         {/* Statistics Cards */}
         <NoticeStats
@@ -289,36 +303,63 @@ export default function AdminNotices() {
 
         {/* Active Filter Display */}
         {audienceFilter !== "all" && (
-          <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">
-            {getFilterIcon(audienceFilter)}
-            <span className="text-sm font-medium text-red-800">
-              Showing notices: {getFilterLabel(audienceFilter)}
-            </span>
-            <Badge variant="secondary" className="ml-auto">
-              {filteredNotices.length} notices
-            </Badge>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => setAudienceFilter("all")}
-              className="h-6 w-6 p-0 text-red-700 hover:text-red-800 hover:bg-red-100"
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
+          <Card className="border border-red-200 bg-red-50">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 flex-1">
+                  <div className="p-2 bg-white rounded-lg border border-red-200">
+                    {getFilterIcon(audienceFilter)}
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">
+                      Active Filter
+                    </p>
+                    <p className="text-xs text-gray-600">
+                      Showing {getFilterLabel(audienceFilter)} only
+                    </p>
+                  </div>
+                </div>
+                <Badge variant="secondary" className="px-3 py-1">
+                  {filteredNotices.length} notices
+                </Badge>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setAudienceFilter("all")}
+                  className="h-8 w-8 p-0 text-red-700 hover:text-red-800 hover:bg-red-100 rounded-full"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         )}
 
         {/* Notices Grid */}
         {filteredNotices.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredNotices.map((notice) => (
-              <NoticeCard
-                key={notice._id}
-                notice={notice}
-                onEdit={handleEditNotice}
-                onDelete={handleDeleteNotice}
-              />
-            ))}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-gray-900">
+                {audienceFilter === "all"
+                  ? "All Notices"
+                  : `${getFilterLabel(audienceFilter)} Notices`}
+              </h2>
+              <Badge variant="outline" className="text-gray-600">
+                {filteredNotices.length} total
+              </Badge>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {filteredNotices.map((notice) => (
+                <NoticeCard
+                  key={notice._id}
+                  notice={notice}
+                  onEdit={handleEditNotice}
+                  onDelete={handleDeleteNotice}
+                  onView={handleViewNotice}
+                />
+              ))}
+            </div>
           </div>
         ) : (
           <NoNotices
@@ -328,6 +369,125 @@ export default function AdminNotices() {
             setAudienceFilter={setAudienceFilter}
           />
         )}
+
+        {/* View Notice Dialog */}
+        <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
+          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+                <Bell className="h-6 w-6 text-red-700" />
+                Notice Details
+              </DialogTitle>
+              <DialogDescription className="sr-only">
+                View complete notice information
+              </DialogDescription>
+            </DialogHeader>
+
+            {viewingNotice && (
+              <div className="space-y-6">
+                {/* Title */}
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-600 flex items-center gap-2">
+                    <FileText className="h-4 w-4" />
+                    Title
+                  </label>
+                  <p className="text-lg font-semibold text-gray-900">
+                    {viewingNotice.title}
+                  </p>
+                </div>
+
+                {/* Description */}
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-600 flex items-center gap-2">
+                    <FileText className="h-4 w-4" />
+                    Description
+                  </label>
+                  <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                    <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
+                      {viewingNotice.description || viewingNotice.message}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Metadata Grid */}
+                <div className="grid grid-cols-2 gap-4">
+                  {/* Audience */}
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-600 flex items-center gap-2">
+                      <Users className="h-4 w-4" />
+                      Audience
+                    </label>
+                    <Badge
+                      className={`${
+                        viewingNotice.audience === "teacher"
+                          ? "bg-blue-100 text-blue-700 border-blue-200"
+                          : viewingNotice.audience === "student"
+                          ? "bg-green-100 text-green-700 border-green-200"
+                          : "bg-red-100 text-red-700 border-red-200"
+                      }`}
+                    >
+                      {viewingNotice.audience === "teacher" ? (
+                        <GraduationCap className="h-3 w-3 mr-1" />
+                      ) : viewingNotice.audience === "teacher" ? (
+                        <UserCheck className="h-3 w-3 mr-1" />
+                      ) : (
+                        <Users className="h-3 w-3 mr-1" />
+                      )}
+                      {viewingNotice.audience === "teacher"
+                        ? "Teachers"
+                        : viewingNotice.audience === "student"
+                        ? "Students"
+                        : "All"}
+                    </Badge>
+                  </div>
+
+                  {/* Date */}
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-600 flex items-center gap-2">
+                      <Calendar className="h-4 w-4" />
+                      Date Posted
+                    </label>
+                    <p className="text-sm text-gray-900">
+                      {formatDate(viewingNotice.createdAt)}
+                    </p>
+                  </div>
+
+                  {/* Created By */}
+                  {viewingNotice.createdBy && (
+                    <div className="space-y-2 col-span-2">
+                      <label className="text-sm font-medium text-gray-600 flex items-center gap-2">
+                        <User className="h-4 w-4" />
+                        Created By
+                      </label>
+                      <p className="text-sm text-gray-900">
+                        {viewingNotice.createdBy.name || "Admin"}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Footer */}
+                <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+                  <Button
+                    variant="outline"
+                    onClick={() => setIsViewDialogOpen(false)}
+                  >
+                    Close
+                  </Button>
+                  <Button
+                    className="bg-red-700 hover:bg-red-800"
+                    onClick={() => {
+                      setIsViewDialogOpen(false);
+                      handleEditNotice(viewingNotice);
+                    }}
+                  >
+                    Edit Notice
+                  </Button>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

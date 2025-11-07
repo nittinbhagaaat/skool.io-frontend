@@ -135,10 +135,10 @@ export const schoolMenuItems = [
     title: "Reports",
     icon: Dock,
     subItems: [
-      { title: "Students", url: "/school/reports/students" },
-      { title: "Teachers", url: "/school/reports/students" },
-      { title: "Fees", url: "/school/reports/fees" },
-      { title: "Payroll", url: "/school/reports/payroll" },
+      { title: "Coming soon", url: "/school/reports" },
+      // { title: "Teachers", url: "/school/reports/students" },
+      // { title: "Fees", url: "/school/reports/fees" },
+      // { title: "Payroll", url: "/school/reports/payroll" },
     ],
   },
   // SETTINGS

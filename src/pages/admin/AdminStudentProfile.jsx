@@ -53,13 +53,11 @@ export function AdminStudentProfile() {
   };
 
   const goBack = () => {
-    window.history.back();
+    navigate(-1);
   };
 
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
   if (!student) {
