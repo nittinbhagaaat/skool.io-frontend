@@ -28,6 +28,7 @@ import {
   deleteTeacherTaskById,
 } from "@/services/teacherTask.service";
 import { getAllTeachers } from "@/services/teacher.service"; // Update the path to your actual teacher fetching service
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 const initialFormState = {
   teacher: "",
@@ -249,7 +250,7 @@ export default function AdminTeacherTasks() {
                 </div>
                 <div className="overflow-x-auto">
                   {loading ? (
-                    <p className="text-center py-8 text-gray-600">Loading...</p>
+                    <LoadingComponent />
                   ) : (
                     <Table>
                       <TableHeader>

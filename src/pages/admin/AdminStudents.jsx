@@ -24,6 +24,7 @@ import StudentCard from "@/components/admin/students/StudentCard";
 import { getAllStudents } from "@/services/student.service";
 import { getAllClasses } from "@/services/class.service";
 import { toast } from "sonner";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 const sortOptions = [
   { value: "name", label: "Name (A-Z)" },
@@ -120,12 +121,7 @@ export default function AdminStudents() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <div className="text-center space-y-4">
-          <Loader2 className="h-16 w-16 animate-spin text-red-700 mx-auto" />
-          <p className="text-gray-600 font-medium">Loading students...</p>
-        </div>
-      </div>
+      <LoadingComponent />
     );
   }
 

@@ -35,6 +35,7 @@ import { getStudentsByClass } from "@/services/student.service";
 import { markAttendance } from "@/services/attendance.service";
 import { checkAttendance } from "../../../services/attendance.service";
 import { useNavigate } from "react-router-dom";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 export default function TeacherMarkAttendance() {
   const [classes, setClasses] = useState([]);
@@ -295,12 +296,7 @@ export default function TeacherMarkAttendance() {
             </CardHeader>
             <CardContent className="">
               {loading ? (
-                <div className="flex items-center justify-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-700"></div>
-                  <span className="ml-3 text-gray-600">
-                    Loading students...
-                  </span>
-                </div>
+                <LoadingComponent />
               ) : students.length > 0 && !attendanceTaken ? (
                 <>
                   <div className="overflow-x-auto">

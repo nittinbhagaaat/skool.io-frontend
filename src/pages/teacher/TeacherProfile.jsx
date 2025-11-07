@@ -27,6 +27,7 @@ import {
 import { toast } from "sonner";
 import { getTeacherProfile } from "../../services/teacher.service";
 import { TEACHER_PATH } from "../../utils/constants.js";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 const fetchTeacherDetails = async (teacherId) => {
   try {
@@ -89,10 +90,7 @@ export default function TeacherProfile() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen gap-3">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-700"></div>
-        <p className="text-gray-600">Loading...</p>
-      </div>
+      <LoadingComponent />
     );
   }
 

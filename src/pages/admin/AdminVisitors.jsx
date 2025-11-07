@@ -38,6 +38,7 @@ import {
   getAllVisitors,
 } from "@/services/visitor.service";
 import { getAllSessions } from "@/services/session.service"; // adjust the path as needed
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 const initialFormState = {
   name: "",
@@ -326,7 +327,7 @@ export default function AdminVisitors() {
                 </div>
                 <div className="overflow-x-auto">
                   {loading ? (
-                    <p className="text-center py-8 text-gray-600">Loading...</p>
+                    <LoadingComponent />
                   ) : (
                     <Table>
                       <TableHeader className={"bg-gray-200"}>

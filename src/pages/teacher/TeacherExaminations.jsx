@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { getTeacherExaminations } from "../../services/examination.service";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 const fetchAllExaminations = async () => {
   try {
@@ -85,10 +86,7 @@ export default function TeacherExaminations() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen gap-3">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-700"></div>
-        <p className="text-gray-600">Loading...</p>
-      </div>
+      <LoadingComponent />
     );
   }
 

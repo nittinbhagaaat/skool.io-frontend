@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { STUDENT_PATH } from "../../utils/constants";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 // Mock student data based on your image
 const MOCK_STUDENT_DATA = {
@@ -119,10 +121,7 @@ export default function StudentDashboard() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen gap-3">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-700"></div>
-        <p className="text-gray-600">Loading...</p>
-      </div>
+      <LoadingComponent />
     );
   }
 

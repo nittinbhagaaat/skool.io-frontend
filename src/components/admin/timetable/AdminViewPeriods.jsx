@@ -57,6 +57,7 @@ import {
   deletePeriodById,
 } from "@/services/period.service";
 import { useNavigate } from "react-router-dom";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 const DAYS = [
   "Monday",
@@ -245,12 +246,7 @@ export default function AdminViewPeriods() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-red-700 mx-auto"></div>
-          <p className="text-gray-600">Loading...</p>
-        </div>
-      </div>
+      <LoadingComponent />
     );
   }
 
@@ -333,10 +329,7 @@ export default function AdminViewPeriods() {
           <Card className="shadow-sm p-0">
             <CardContent className="p-6">
               {fetchingPeriods ? (
-                <div className="text-center py-12">
-                  <div className="animate-spin rounded-full h-12 w-12 border-t-4 border-red-700 mx-auto"></div>
-                  <p className="text-gray-600 mt-4">Loading periods...</p>
-                </div>
+                <LoadingComponent />
               ) : periods.length === 0 ? (
                 <div className="text-center py-12">
                   <Clock className="h-12 w-12 text-gray-400 mx-auto mb-4" />

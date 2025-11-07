@@ -22,6 +22,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import TeacherCard from "@/components/admin/teachers/TeacherCard";
 import { getAllTeachers } from "../../services/teacher.service";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 const sortOptions = [
   { value: "name", label: "Name (A-Z)" },
@@ -107,12 +108,7 @@ export default function AdminTeachers() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <div className="text-center space-y-4">
-          <Loader2 className="h-16 w-16 animate-spin text-red-700 mx-auto" />
-          <p className="text-gray-600 font-medium">Loading teachers...</p>
-        </div>
-      </div>
+      <LoadingComponent />
     );
   }
 

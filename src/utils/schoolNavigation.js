@@ -15,11 +15,13 @@ import {
 } from "lucide-react";
 
 export const schoolMenuItems = [
+  // DASHBOARD
   {
     title: "Dashboard",
     icon: Home,
     subItems: [],
   },
+  // FRONTDESK
   {
     title: "Front Desk",
     icon: LampDesk,
@@ -32,15 +34,17 @@ export const schoolMenuItems = [
       // { title: "Feedback", url: "/school/front-desk/feedback" },
     ],
   },
+  // HUMAN RESOURCE 
   {
     title: "Human Resource",
     icon: PersonStanding,
     subItems: [
-      { title: "Dashboard", url: "/school/hr" },
+      // { title: "Dashboard", url: "/school/hr" },
       { title: "Recruit Teacher", url: "/school/hr/recruit" },
       { title: "Assign Task", url: "/school/hr/tasks" },
     ],
   },
+  // ACCOUNTS
   {
     title: "Accounts",
     icon: HandCoins,
@@ -51,6 +55,7 @@ export const schoolMenuItems = [
       { title: "Manage payrolls", url: "/school/accounts/payroll" },
     ],
   },
+  // USER MANAGEMENT
   {
     title: "User Management",
     icon: User,
@@ -60,6 +65,7 @@ export const schoolMenuItems = [
       { title: "Operator", url: "/school/operators" },
     ],
   },
+  // ACADEMICS
   {
     title: "Academics",
     icon: School2,
@@ -71,6 +77,7 @@ export const schoolMenuItems = [
       { title: "Notices", url: "/school/notices" },
     ],
   },
+  // ATTENDANCE
   {
     title: "Attendance",
     icon: CheckCheck,
@@ -79,6 +86,7 @@ export const schoolMenuItems = [
       // { title: "Teacher Attendance", url: "/school/attendance/teacher" },
     ],
   },
+  // TIME TABLE
   {
     title: "Time Table",
     icon: List,
@@ -88,6 +96,7 @@ export const schoolMenuItems = [
       { title: "Calendar", url: "/school/timetable/calendar" },
     ],
   },
+  // RESULTS 
   {
     title: "Results",
     icon: TicketPercentIcon,
@@ -96,11 +105,13 @@ export const schoolMenuItems = [
       { title: "View Result", url: "/school/results/view-result" },
     ],
   },
+  // TRANSPORT
   {
     title: "Transport",
     icon: Car,
     subItems: [{ title: "List Transports", url: "/school/transport" }],
   },
+  // CERTIFICATES
   {
     title: "Certificates",
     icon: IdCardLanyardIcon,
@@ -119,6 +130,7 @@ export const schoolMenuItems = [
       },
     ],
   },
+  // REPORTS
   {
     title: "Reports",
     icon: Dock,
@@ -129,6 +141,7 @@ export const schoolMenuItems = [
       { title: "Payroll", url: "/school/reports/payroll" },
     ],
   },
+  // SETTINGS
   {
     title: "Settings",
     icon: Settings,

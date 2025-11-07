@@ -26,6 +26,7 @@ import { getAllClasses } from "@/services/class.service";
 import { getAllFees } from "../../../services/fees.service";
 import { AdminFeesUpdate } from "./AdminFeesUpdate";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 export default function AdminFeesList() {
   const navigate = useNavigate();
@@ -101,9 +102,7 @@ export default function AdminFeesList() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-700"></div>
-      </div>
+     <LoadingComponent />
     );
   }
 

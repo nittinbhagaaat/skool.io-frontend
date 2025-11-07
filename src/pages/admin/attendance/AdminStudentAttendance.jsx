@@ -33,6 +33,7 @@ import { getAllClasses } from "@/services/class.service";
 import { getAllStudents } from "@/services/student.service";
 import AttendanceError from "@/components/admin/attendance/AttendanceError";
 import AttendanceStudentsCard from "@/components/admin/attendance/AttendanceStudentsCard";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 export default function AdminStudentAttendance() {
   const navigate = useNavigate();
@@ -346,22 +347,7 @@ export default function AdminStudentAttendance() {
 
   if (state.isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="text-center space-y-4">
-          <div className="relative">
-            <Loader2 className="h-16 w-16 animate-spin text-red-700 mx-auto" />
-            <div className="absolute inset-0 bg-red-100 rounded-full animate-ping opacity-20"></div>
-          </div>
-          <div className="space-y-2">
-            <h2 className="text-xl font-semibold text-gray-900">
-              Loading Attendance Data
-            </h2>
-            <p className="text-gray-600 max-w-md">
-              Please wait while we fetch classes and student information...
-            </p>
-          </div>
-        </div>
-      </div>
+      <LoadingComponent />
     );
   }
 

@@ -23,6 +23,7 @@ import {
 import { toast } from "sonner";
 import { getTeacherNotices } from "../../services/notice.service";
 import TeacherNoticeDetailsModal from "../../components/teacher/notice/TeacherNoticeDetails";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 const fetchAllNotices = async () => {
   try {
@@ -129,10 +130,7 @@ export default function TeacherNotices() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen gap-3">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-700"></div>
-        <p className="text-gray-600">Loading...</p>
-      </div>
+      <LoadingComponent />
     );
   }
 

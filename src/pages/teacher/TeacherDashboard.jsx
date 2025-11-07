@@ -26,6 +26,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { getTeacherProfile } from "@/services/teacher.service";
 import { TEACHER_PATH } from "../../utils/constants";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 const quickActions = [
   {
@@ -78,9 +79,7 @@ export default function TeacherDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-700"></div>
-      </div>
+      <LoadingComponent />
     );
   }
 

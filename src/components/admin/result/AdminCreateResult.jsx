@@ -27,6 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 const initialForm = { classId: "", studentId: "", examId: "" };
 
@@ -165,9 +166,7 @@ export default function AdminSubjectResults() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        Loading...
-      </div>
+      <LoadingComponent />
     );
   }
 

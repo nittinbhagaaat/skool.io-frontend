@@ -29,6 +29,7 @@ import {
   deleteExpenseById,
 } from "@/services/expense.service";
 import { getAllSessions } from "@/services/session.service";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 const paymentModes = ["Cash", "Online", "Bank Transfer", "Cheque"];
 
@@ -259,7 +260,7 @@ export default function AdminExpense() {
                 </div>
                 <div className="overflow-x-auto">
                   {loading ? (
-                    <p className="text-center py-8 text-gray-600">Loading...</p>
+                    <LoadingComponent />
                   ) : (
                     <Table>
                       <TableHeader>

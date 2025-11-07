@@ -5,6 +5,7 @@ import App from "./App.jsx";
 import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "./components/ui/sonner";
 import axios from "axios";
+import LoadingComponent from "./components/common/LoadingComponent";
 
 axios.interceptors.request.use(
   (request) => {
@@ -20,7 +21,7 @@ axios.interceptors.request.use(
 );
 
 createRoot(document.getElementById("root")).render(
-  <Suspense fallback={<div>Loading...</div>}>
+  <Suspense fallback={<LoadingComponent />}>
     <BrowserRouter>
       {/* <StrictMode> */}
       <App />

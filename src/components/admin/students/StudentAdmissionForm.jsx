@@ -39,6 +39,7 @@ import createFormDataStudentEdit from "./fns/createFormDataStudentEdit";
 import createFormDataStudent from "./fns/createFormDataStudent";
 import { getAllClasses } from "@/services/class.service";
 import { getAllTransports } from "@/services/transport.service";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
 const CATEGORIES = ["General", "OBC", "SC", "ST", "Other"];
@@ -210,9 +211,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
 
   if (!formData)
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        Loading...
-      </div>
+      <LoadingComponent />
     );
 
   return (

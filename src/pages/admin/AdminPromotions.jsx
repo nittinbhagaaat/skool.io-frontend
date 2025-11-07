@@ -44,6 +44,7 @@ import {
   getStudentsByClass,
   promoteStudent,
 } from "../../services/student.service";
+import LoadingComponent from "@/components/common/LoadingComponent";
 // import { promoteStudents } from "../../services/promotion.service";
 
 export default function AdminPromotions() {
@@ -386,10 +387,7 @@ export default function AdminPromotions() {
 
             <CardContent className="p-0">
               {loading ? (
-                <div className="p-12 text-center">
-                  <Loader2 className="h-12 w-12 animate-spin text-red-700 mx-auto mb-4" />
-                  <p className="text-gray-600">Loading students...</p>
-                </div>
+                <LoadingComponent />
               ) : error ? (
                 <div className="p-12 text-center">
                   <AlertCircle className="h-12 w-12 text-red-700 mx-auto mb-4" />

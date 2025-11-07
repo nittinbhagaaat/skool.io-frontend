@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select";
 import { Pencil } from "lucide-react";
 import React, { useState } from "react";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 export default function AdminEditSession({
   session,
@@ -97,10 +98,7 @@ export default function AdminEditSession({
             </DialogFooter>
           </form>
         ) : (
-          <div className="flex items-center flex-col justify-center gap-2">
-            <div className="animate-spin rounded-full h-10 w-10 border-4 border-red-700 border-t-transparent"></div>
-            <p>Loading</p>
-          </div>
+          <LoadingComponent />
         )}
       </DialogContent>
     </Dialog>

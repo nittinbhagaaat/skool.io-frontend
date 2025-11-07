@@ -25,6 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 export default function AdminViewResult() {
   const [classes, setClasses] = useState([]);
@@ -149,9 +150,7 @@ export default function AdminViewResult() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        Loading...
-      </div>
+      <LoadingComponent />
     );
   }
 

@@ -19,6 +19,7 @@ import AddressInfo from "@/components/admin/students/student-profile/AddressInfo
 import DocumentsInfo from "@/components/admin/students/student-profile/DocumentsInfo";
 import AdditionalInfo from "../../components/admin/students/student-profile/AdditionalInfo";
 import { getStudent } from "@/services/student.service";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 export function AdminStudentProfile() {
   const { studentId } = useParams();
@@ -57,12 +58,7 @@ export function AdminStudentProfile() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-700 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading student profile...</p>
-        </div>
-      </div>
+      <LoadingComponent />
     );
   }
 

@@ -56,6 +56,7 @@ import {
   deleteScheduleById,
 } from "@/services/schedule.service";
 import { useNavigate } from "react-router-dom";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 const SCHEDULE_TYPES = [
   { value: "holiday", label: "Holiday", icon: Hotel, color: "bg-orange-500" },
@@ -238,12 +239,7 @@ export default function AdminViewSchedules() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-purple-700 mx-auto"></div>
-          <p className="text-gray-600">Loading...</p>
-        </div>
-      </div>
+      <LoadingComponent />
     );
   }
 

@@ -24,6 +24,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import ClassInfoModal from "@/components/admin/class/ClassInfoModal";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 export default function AdminClasses() {
   const [classes, setClasses] = useState([]);
@@ -45,9 +46,7 @@ export default function AdminClasses() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-700"></div>
-      </div>
+      <LoadingComponent />
     );
   }
 

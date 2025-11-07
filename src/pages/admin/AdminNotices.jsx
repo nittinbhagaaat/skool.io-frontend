@@ -48,6 +48,7 @@ import {
 } from "@/services/notice.service";
 import NoNotices from "@/components/admin/notice/NoNotices";
 import NoticeStats from "@/components/admin/notice/NoticeStats";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 // Main AdminNotices Component
 export default function AdminNotices() {
@@ -191,9 +192,7 @@ export default function AdminNotices() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-700"></div>
-      </div>
+      <LoadingComponent />
     );
   }
 

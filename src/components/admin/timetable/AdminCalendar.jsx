@@ -23,6 +23,7 @@ import "@/styles/AdminCalendar.css";
 import { getCalendarSchedules } from "../../../services/schedule.service";
 import { getPeriodsCalendar } from "../../../services/period.service";
 import { useNavigate } from "react-router-dom";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 export default function AdminCalendar() {
   const [loading, setLoading] = useState(true);
@@ -109,12 +110,7 @@ export default function AdminCalendar() {
 
   if (loading && events.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-blue-700 mx-auto"></div>
-          <p className="text-gray-600">Loading calendar...</p>
-        </div>
-      </div>
+      <LoadingComponent />
     );
   }
 

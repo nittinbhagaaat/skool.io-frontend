@@ -22,6 +22,7 @@ import {
   Eye,
 } from "lucide-react";
 import StudentNoticeDetailsModal from "../../components/student/notices/StudentNoticeDetailsModal";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 // Dummy data
 const DUMMY_NOTICES = [
@@ -172,10 +173,7 @@ export default function StudentNotices() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen gap-3">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-700"></div>
-        <p className="text-gray-600">Loading...</p>
-      </div>
+      <LoadingComponent />
     );
   }
 

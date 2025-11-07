@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { getDashboardData } from "@/services/frontdesk.service";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 const STATUS_COLORS = ["#fbbf24", "#3b82f6", "#34d399", "#ef4444"];
 
@@ -83,31 +84,7 @@ export default function AdminFrontDeskDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col justify-center items-center bg-gray-50">
-        <svg
-          className="animate-spin h-9 w-9 text-indigo-600 mb-3"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <circle
-            className="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            strokeWidth="4"
-          />
-          <path
-            className="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-          />
-        </svg>
-        <span className="text-lg text-indigo-800 font-medium">
-          Loading Dashboard...
-        </span>
-      </div>
+      <LoadingComponent />
     );
   }
 

@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Trash2, Eye, RefreshCcw } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { deleteSessionById } from "@/services/session.service";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 export default function AdminViewSession({ fetchSessions, sessions, loading }) {
   async function handleDelete(s) {
@@ -104,10 +105,7 @@ export default function AdminViewSession({ fetchSessions, sessions, loading }) {
             </Table>
           </ScrollArea>
         ) : (
-          <div className="flex items-center flex-col justify-center gap-2">
-            <div className="animate-spin rounded-full h-10 w-10 border-4 border-red-700 border-t-transparent"></div>
-            <p>Loading</p>
-          </div>
+          <LoadingComponent />
         )}
       </DialogContent>
     </Dialog>

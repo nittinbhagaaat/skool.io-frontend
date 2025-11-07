@@ -6,6 +6,7 @@ import useTeacherStore from "@/store/useTeacherStore";
 import { getTeacher } from "@/services/teacher.service";
 import TeacherInfoCard from "@/components/admin/teachers/teacher-profile/TeacherInfoCard";
 import TeacherTabsSection from "@/components/admin/teachers/teacher-profile/TeacherTabsSection";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 export function AdminTeacherProfile() {
   const { teacherId } = useParams();
@@ -64,12 +65,7 @@ export function AdminTeacherProfile() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-700 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading teacher profile...</p>
-        </div>
-      </div>
+      <LoadingComponent />
     );
   }
 

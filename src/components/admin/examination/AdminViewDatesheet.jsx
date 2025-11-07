@@ -34,6 +34,7 @@ import { useReactToPrint } from "react-to-print";
 import { SCHOOL_PATH } from "@/utils/constants";
 import { useNavigate } from "react-router-dom";
 import { Separator } from "@/components/ui/separator";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 export default function AdminViewDatesheet() {
   const [loading, setLoading] = useState(true);
@@ -145,12 +146,7 @@ export default function AdminViewDatesheet() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-red-700 mx-auto"></div>
-          <p className="text-gray-600">Loading...</p>
-        </div>
-      </div>
+      <LoadingComponent />
     );
   }
 

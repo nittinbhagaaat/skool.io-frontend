@@ -32,6 +32,7 @@ import {
 import { toast } from "sonner";
 import { getStudentExaminations } from "../../services/examination.service";
 import { DATESHEET_PATH } from "../../utils/constants";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 export default function StudentExaminations() {
   const [loading, setLoading] = useState(true);
@@ -124,14 +125,7 @@ export default function StudentExaminations() {
   // Loading State
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="text-center space-y-4">
-          <Loader2 className="h-16 w-16 animate-spin text-red-700 mx-auto" />
-          <h2 className="text-xl font-semibold text-gray-900">
-            Loading Examinations...
-          </h2>
-        </div>
-      </div>
+      <LoadingComponent />
     );
   }
 

@@ -40,6 +40,7 @@ import {
 } from "@/services/enquiry.service";
 import { getAllSessions } from "@/services/session.service";
 import { getAllClasses } from "@/services/class.service";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 const initialFormState = {
   studentName: "",
@@ -391,7 +392,7 @@ export default function AdminEnquiry() {
                 </div>
                 <div className="overflow-x-auto">
                   {loading ? (
-                    <p className="text-center py-8 text-gray-600">Loading...</p>
+                    <LoadingComponent />
                   ) : (
                     <Table>
                       <TableHeader className={"bg-gray-200"}>

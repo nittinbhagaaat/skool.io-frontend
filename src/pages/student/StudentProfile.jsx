@@ -23,6 +23,7 @@ import { useNavigate } from "react-router-dom";
 import { getStudentProfile } from "../../services/student.service";
 import { toast } from "sonner";
 import { STUDENT_PATH } from "../../utils/constants";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 export default function StudentProfile() {
   const navigate = useNavigate();
@@ -85,14 +86,7 @@ export default function StudentProfile() {
   // Loading State
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="text-center space-y-4">
-          <Loader2 className="h-16 w-16 animate-spin text-red-700 mx-auto" />
-          <h2 className="text-xl font-semibold text-gray-900">
-            Loading Profile...
-          </h2>
-        </div>
-      </div>
+      <LoadingComponent />
     );
   }
 

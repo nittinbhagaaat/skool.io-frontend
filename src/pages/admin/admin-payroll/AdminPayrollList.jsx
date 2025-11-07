@@ -28,6 +28,7 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { getAllPayrolls } from "@/services/payroll.service";
 import { TeacherPayrollUpdate } from "../../../components/admin/payroll/TeacherPayrollUpdate";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 export default function AdminPayrollList() {
   const navigate = useNavigate();
@@ -106,9 +107,7 @@ export default function AdminPayrollList() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-700"></div>
-      </div>
+      <LoadingComponent />
     );
   }
 

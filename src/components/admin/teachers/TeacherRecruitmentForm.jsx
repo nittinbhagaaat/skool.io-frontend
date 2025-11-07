@@ -38,6 +38,7 @@ import {
 } from "@/services/teacher.service";
 import createFormDataTeacherEdit from "./fns/createFormDataTeacherEdit";
 import { getAllSalaries } from "@/services/salary.service";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
 const CATEGORIES = ["General", "OBC", "SC", "ST", "Other"];
@@ -194,9 +195,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
 
   if (!formData)
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        Loading...
-      </div>
+      <LoadingComponent />
     );
 
   return (

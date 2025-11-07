@@ -43,6 +43,7 @@ import {
 import { toast } from "sonner";
 import { getStudent } from "@/services/student.service";
 import { getAttendanceForStudent } from "@/services/attendance.service";
+import LoadingComponent from "@/components/common/LoadingComponent";
 
 // Colors for pie chart
 const COLORS = {
@@ -213,14 +214,7 @@ export default function AttendanceDetails() {
 
   if (state.isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="text-center space-y-4">
-          <Loader2 className="h-16 w-16 animate-spin text-red-700 mx-auto" />
-          <h2 className="text-xl font-semibold text-gray-900">
-            Loading Attendance Details
-          </h2>
-        </div>
-      </div>
+      <LoadingComponent />
     );
   }
 
