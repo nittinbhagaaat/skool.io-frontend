@@ -26,6 +26,16 @@ const createFormDataStudentEdit = (studentData) => {
   // Boolean field
   formData.append("hasPreviousSchool", studentData.hasPreviousSchool || false);
 
+  // ✅ Additional Fees - Filter out empty fees and append as JSON
+  if (studentData.additionalFees && studentData.additionalFees.length > 0) {
+    const validAdditionalFees = studentData.additionalFees.filter(
+      (fee) => fee.type && fee.amount
+    );
+    if (validAdditionalFees.length > 0) {
+      formData.append("additionalFees", JSON.stringify(validAdditionalFees));
+    }
+  }
+
   // ✅ Add JSON fields (stringified) - only if they have data
   if (studentData.address && Object.keys(studentData.address).length > 0) {
     formData.append("address", JSON.stringify(studentData.address));

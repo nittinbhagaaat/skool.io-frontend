@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { User, GraduationCap, Edit, ArrowLeft } from "lucide-react";
-import useTeacherStore from "@/store/useTeacherStore";
+import { User, Edit, ArrowLeft } from "lucide-react";
 import { getTeacher } from "@/services/teacher.service";
 import TeacherInfoCard from "@/components/admin/teachers/teacher-profile/TeacherInfoCard";
 import TeacherTabsSection from "@/components/admin/teachers/teacher-profile/TeacherTabsSection";
@@ -13,7 +12,6 @@ export function AdminTeacherProfile() {
   const [teacher, setTeacher] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("personal");
-  const getTeacherById = useTeacherStore((state) => state.getTeacherById);
   const navigate = useNavigate();
 
   // Fetch teacher data
@@ -33,7 +31,7 @@ export function AdminTeacherProfile() {
     if (teacherId) {
       fetchTeacherData();
     }
-  }, [teacherId, getTeacherById]);
+  }, [teacherId]);
 
   // Action handlers
   const handleCall = (phoneNumber) => {

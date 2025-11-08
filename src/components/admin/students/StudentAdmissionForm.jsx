@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,6 @@ import {
   Plus,
   Trash2,
   Save,
-  UserPlus,
   Camera,
   X,
   Repeat2,
@@ -40,6 +40,7 @@ import createFormDataStudent from "./fns/createFormDataStudent";
 import { getAllClasses } from "@/services/class.service";
 import { getAllTransports } from "@/services/transport.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import { toast } from "sonner";
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
 const CATEGORIES = ["General", "OBC", "SC", "ST", "Other"];
@@ -89,6 +90,11 @@ const initialFormState = {
     phone: "",
     occupation: "",
   },
+  additionalFees: [
+    { type: "", amount: "" },
+    { type: "", amount: "" },
+    { type: "", amount: "" },
+  ],
   hasPreviousSchool: false,
   previousSchool: {
     name: "",
@@ -115,11 +121,37 @@ export function StudentAdmissionForm({ edit, studentId }) {
   const fetchStudentData = async () => {
     try {
       const studentData = await getStudent(studentId);
-      setFormData({
-        ...studentData,
-        studentClass: studentData.studentClass?._id,
-        transport: studentData?.transport?._id
-      });
+      
+      // Filter out base tuition fee
+    const additionalFeesFromDB = studentData.fees?.filter(
+      (f) => 
+        f.type !== "Basic Tution Fee" && 
+        f.type !== "Basic Tuition Fee"
+    ) || [];
+    
+    console.log("📚 Additional fees from DB:", additionalFeesFromDB);
+    
+    // Create exactly 3 slots, filling with existing fees first
+    const paddedAdditionalFees = [];
+    
+    for (let i = 0; i < 3; i++) {
+      if (additionalFeesFromDB[i]) {
+        paddedAdditionalFees.push({
+          type: additionalFeesFromDB[i].type,
+          amount: additionalFeesFromDB[i].amount,
+        });
+      } else {
+        paddedAdditionalFees.push({ type: "", amount: "" });
+      }
+    }
+    
+    console.log("📝 Padded additional fees for form:", paddedAdditionalFees);
+    setFormData({
+      ...studentData,
+      studentClass: studentData.studentClass?._id,
+      transport: studentData?.transport?._id,
+      additionalFees: paddedAdditionalFees,
+    });
     } catch (error) {
       console.error("Error fetching student data:", error);
     }
@@ -153,6 +185,15 @@ export function StudentAdmissionForm({ edit, studentId }) {
     });
   };
 
+  const updateAdditionalFee = (index, field, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      additionalFees: prev.additionalFees.map((fee, i) =>
+        i === index ? { ...fee, [field]: value } : fee
+      ),
+    }));
+  };
+
   const addDocument = () => {
     setFormData((prev) => ({
       ...prev,
@@ -183,13 +224,14 @@ export function StudentAdmissionForm({ edit, studentId }) {
     try {
       if (edit) {
         const fd = createFormDataStudentEdit(formData);
+        console.log(fd);
         await updateStudent(formData._id, fd);
       } else {
         const fd = createFormDataStudent(formData);
         await registerStudent(fd);
       }
-      setFormData(initialFormState);
-      navigate("/school/students");
+      // setFormData(initialFormState);
+      // navigate("/school/students");
     } catch (error) {
       console.error("Submission error:", error);
     } finally {
@@ -209,10 +251,22 @@ export function StudentAdmissionForm({ edit, studentId }) {
     }
   }, [edit, studentId]);
 
-  if (!formData)
-    return (
-      <LoadingComponent />
-    );
+  if (!formData) return <LoadingComponent />;
+
+  // Calculate fees
+  const selectedClassData = classList.find(
+    (cls) => cls._id === (formData.studentClass?._id || formData.studentClass)
+  );
+
+  const baseTuitionFee = selectedClassData?.fees || 0;
+
+  const additionalFeesTotal =
+    formData.additionalFees?.reduce(
+      (sum, fee) => sum + (Number(fee.amount) || 0),
+      0
+    ) || 0;
+
+  const totalFees = Number(baseTuitionFee) + Number(additionalFeesTotal);
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -620,7 +674,8 @@ export function StudentAdmissionForm({ edit, studentId }) {
 
             {/* Guardian */}
             <div className="bg-red-50 p-6 rounded-lg mb-6">
-              <h3 className="text-lg font-semibold mb-4 text-red-800">
+              <h3 className="text-lg font-semibold mb-4 text-red-800 flex items-center gap-2">
+                <Users className="h-5 w-5" />
                 Primary Guardian
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -821,6 +876,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
             </div>
           </div>
 
+          {/* Additional Information Section with Fees */}
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
             <div className="flex items-center gap-2 mb-6 pb-4 border-b border-gray-200">
               <List className="h-6 w-6 text-red-700" />
@@ -831,24 +887,31 @@ export function StudentAdmissionForm({ edit, studentId }) {
 
             {/* Transport */}
             <div className="bg-red-50 p-6 rounded-lg mb-6">
-              <h3 className="text-lg font-semibold mb-4 text-red-800">
+              <h3 className="text-lg font-semibold mb-4 text-red-800 flex items-center gap-2">
+                <Users className="h-5 w-5" />
                 Transport
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div className="space-y-2">
-                  <Label htmlFor="guardianRelation">
-                    Transport <span className="text-red-700">*</span>
-                  </Label>
+                  <Label htmlFor="transport">Transport</Label>
                   <Select
-                    value={formData.transport?.route}
+                    value={
+                      formData.transport?._id ||
+                      formData.transport ||
+                      "NO_TRANSPORT"
+                    }
                     onValueChange={(value) =>
-                      updateFormField("transport", value)
+                      updateFormField(
+                        "transport",
+                        value === "NO_TRANSPORT" ? "" : value
+                      )
                     }
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Select Transport" />
                     </SelectTrigger>
                     <SelectContent>
+                      <SelectItem value="NO_TRANSPORT">No Transport</SelectItem>
                       {transportList.map((transport) => (
                         <SelectItem key={transport?._id} value={transport?._id}>
                           {transport?.route}
@@ -860,102 +923,204 @@ export function StudentAdmissionForm({ edit, studentId }) {
               </div>
             </div>
 
-            {/* Parents */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Mother */}
-              <div className="bg-blue-50 p-6 rounded-lg">
-                <h3 className="text-lg font-semibold mb-4 text-blue-800">
-                  Mother Information
-                </h3>
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="motherName">Mother Name</Label>
-                    <Input
-                      id="motherName"
-                      value={formData.mother.name}
-                      onChange={(e) =>
-                        updateFormField("name", e.target.value, "mother")
-                      }
-                      placeholder="Enter mother name"
-                    />
-                  </div>
+            {/* Fees Section */}
+            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 rounded-lg border-2 border-blue-200">
+              <h3 className="text-lg font-semibold mb-6 text-blue-900 flex items-center gap-2">
+                <FileText className="h-5 w-5" />
+                Fee Structure for {selectedClassData?.className || "Selected Class"}
+              </h3>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="motherPhone">Mother Phone</Label>
-                    <Input
-                      id="motherPhone"
-                      value={formData.mother.phone}
-                      onChange={(e) =>
-                        updateFormField(
-                          "phone",
-                          e.target.value.replace(/\D/g, ""),
-                          "mother"
-                        )
-                      }
-                      placeholder="Enter mother phone"
-                      maxLength={15}
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="motherOccupation">Occupation</Label>
-                    <Input
-                      id="motherOccupation"
-                      value={formData.mother.occupation}
-                      onChange={(e) =>
-                        updateFormField("occupation", e.target.value, "mother")
-                      }
-                      placeholder="Enter occupation"
-                    />
+              <div className="space-y-4">
+                {/* Base Tuition Fee - Auto-filled from Class */}
+                <div className="bg-white p-5 rounded-lg border-2 border-blue-300 shadow-sm">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-full flex items-center justify-center text-sm font-bold shadow-md">
+                      <FileText className="h-5 w-5" />
+                    </div>
+                    <div className="flex-1">
+                      <span className="text-sm font-bold text-blue-900">
+                        Base Tuition Fee
+                      </span>
+                      <p className="text-xs text-gray-500">
+                        Auto-assigned from class {selectedClassData?.className}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs text-gray-500">Annual Fee</p>
+                      <p className="text-2xl font-bold text-blue-700">
+                        ₹{baseTuitionFee.toLocaleString("en-IN")}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Father */}
-              <div className="bg-green-50 p-6 rounded-lg">
-                <h3 className="text-lg font-semibold mb-4 text-green-800">
-                  Father Information
-                </h3>
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="fatherName">Father Name</Label>
-                    <Input
-                      id="fatherName"
-                      value={formData.father.name}
-                      onChange={(e) =>
-                        updateFormField("name", e.target.value, "father")
-                      }
-                      placeholder="Enter father name"
-                    />
+                {/* Additional Optional Fees */}
+                <div className="space-y-3">
+                  <p className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                    <Plus className="h-4 w-4" />
+                    Additional Fees (Optional)
+                  </p>
+
+                  {/* Fee 1 - Optional */}
+                  <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="w-8 h-8 bg-gray-400 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                        1
+                      </div>
+                      <span className="text-sm font-semibold text-gray-700">
+                        Additional Fee 1{" "}
+                        <span className="text-gray-400">(Optional)</span>
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="fee1Type" className="text-xs">
+                          Fee Type
+                        </Label>
+                        <Input
+                          id="fee1Type"
+                          value={formData.additionalFees?.[0]?.type || ""}
+                          onChange={(e) =>
+                            updateAdditionalFee(0, "type", e.target.value)
+                          }
+                          placeholder="e.g., Library Fee"
+                          className="text-sm"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="fee1Amount" className="text-xs">
+                          Amount (₹)
+                        </Label>
+                        <Input
+                          id="fee1Amount"
+                          type="number"
+                          value={formData.additionalFees?.[0]?.amount || ""}
+                          onChange={(e) =>
+                            updateAdditionalFee(0, "amount", e.target.value)
+                          }
+                          placeholder="Enter amount"
+                          min="0"
+                          className="text-sm"
+                        />
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="fatherPhone">Father Phone</Label>
-                    <Input
-                      id="fatherPhone"
-                      value={formData.father.phone}
-                      onChange={(e) =>
-                        updateFormField(
-                          "phone",
-                          e.target.value.replace(/\D/g, ""),
-                          "father"
-                        )
-                      }
-                      placeholder="Enter father phone"
-                      maxLength={15}
-                    />
+                  {/* Fee 2 - Optional */}
+                  <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="w-8 h-8 bg-gray-400 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                        2
+                      </div>
+                      <span className="text-sm font-semibold text-gray-700">
+                        Additional Fee 2{" "}
+                        <span className="text-gray-400">(Optional)</span>
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="fee2Type" className="text-xs">
+                          Fee Type
+                        </Label>
+                        <Input
+                          id="fee2Type"
+                          value={formData.additionalFees?.[1]?.type || ""}
+                          onChange={(e) =>
+                            updateAdditionalFee(1, "type", e.target.value)
+                          }
+                          placeholder="e.g., Lab Fee"
+                          className="text-sm"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="fee2Amount" className="text-xs">
+                          Amount (₹)
+                        </Label>
+                        <Input
+                          id="fee2Amount"
+                          type="number"
+                          value={formData.additionalFees?.[1]?.amount || ""}
+                          onChange={(e) =>
+                            updateAdditionalFee(1, "amount", e.target.value)
+                          }
+                          placeholder="Enter amount"
+                          min="0"
+                          className="text-sm"
+                        />
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="fatherOccupation">Occupation</Label>
-                    <Input
-                      id="fatherOccupation"
-                      value={formData.father.occupation}
-                      onChange={(e) =>
-                        updateFormField("occupation", e.target.value, "father")
-                      }
-                      placeholder="Enter occupation"
-                    />
+                  {/* Fee 3 - Optional */}
+                  <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="w-8 h-8 bg-gray-400 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                        3
+                      </div>
+                      <span className="text-sm font-semibold text-gray-700">
+                        Additional Fee 3{" "}
+                        <span className="text-gray-400">(Optional)</span>
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="fee3Type" className="text-xs">
+                          Fee Type
+                        </Label>
+                        <Input
+                          id="fee3Type"
+                          value={formData.additionalFees?.[2]?.type || ""}
+                          onChange={(e) =>
+                            updateAdditionalFee(2, "type", e.target.value)
+                          }
+                          placeholder="e.g., Sports Fee"
+                          className="text-sm"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="fee3Amount" className="text-xs">
+                          Amount (₹)
+                        </Label>
+                        <Input
+                          id="fee3Amount"
+                          type="number"
+                          value={formData.additionalFees?.[2]?.amount || ""}
+                          onChange={(e) =>
+                            updateAdditionalFee(2, "amount", e.target.value)
+                          }
+                          placeholder="Enter amount"
+                          min="0"
+                          className="text-sm"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Total Fee Calculation */}
+                <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-5 rounded-lg border-2 border-green-400 shadow-md">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-600 mb-1">
+                        Total Fee
+                      </p>
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs text-gray-500">
+                          Base: ₹{baseTuitionFee.toLocaleString("en-IN")}
+                        </span>
+                        <span className="text-xs text-gray-500">+</span>
+                        <span className="text-xs text-gray-500">
+                          Additional: ₹
+                          {additionalFeesTotal.toLocaleString("en-IN")}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-3xl font-bold text-green-900">
+                        ₹{totalFees.toLocaleString("en-IN")}
+                      </span>
+                      <p className="text-xs text-gray-500">+ transport (if applicable)</p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1076,22 +1241,6 @@ export function StudentAdmissionForm({ edit, studentId }) {
                       updateFormField(
                         "tcIssueDate",
                         e.target.value,
-                        "previousSchool"
-                      )
-                    }
-                  />
-                </div>
-
-                <div className="space-y-2 sm:col-span-2 lg:col-span-3">
-                  <Label htmlFor="marksheet">Marksheet Upload</Label>
-                  <Input
-                    id="marksheet"
-                    type="file"
-                    accept=".pdf,.jpg,.jpeg,.png"
-                    onChange={(e) =>
-                      updateFormField(
-                        "marksheetPath",
-                        e.target.files?.[0] || null,
                         "previousSchool"
                       )
                     }

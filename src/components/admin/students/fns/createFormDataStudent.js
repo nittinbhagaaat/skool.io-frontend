@@ -1,5 +1,6 @@
 const createFormDataStudent = (formData) => {
   const formDataObj = new FormData();
+
   // Append all primitive fields
   formDataObj.append("name", formData.name || "");
   formDataObj.append("gender", formData.gender || "");
@@ -18,6 +19,9 @@ const createFormDataStudent = (formData) => {
   formDataObj.append("admissionDate", formData.admissionDate || "");
   formDataObj.append("hasPreviousSchool", formData.hasPreviousSchool || false);
 
+  // Transport field
+  formDataObj.append("transport", formData.transport || "");
+
   // File upload
   if (formData.studentImage) {
     formDataObj.append("studentImage", formData.studentImage);
@@ -29,6 +33,14 @@ const createFormDataStudent = (formData) => {
   formDataObj.append("mother", JSON.stringify(formData.mother));
   formDataObj.append("father", JSON.stringify(formData.father));
   formDataObj.append("previousSchool", JSON.stringify(formData.previousSchool));
+
+  // Additional Fees - Filter out empty fees and append as JSON
+  if (formData.additionalFees && formData.additionalFees.length > 0) {
+    const validAdditionalFees = formData.additionalFees.filter(
+      (fee) => fee.type && fee.amount
+    );
+    formDataObj.append("additionalFees", JSON.stringify(validAdditionalFees));
+  }
 
   // Document names
   const documentNames =

@@ -1,10 +1,8 @@
-import useStudentStore from "@/store/useStudentStore";
 import axios from "axios";
 import { toast } from "sonner";
 const API_URL = import.meta.env.VITE_API_URL;
 
 export const registerStudent = async (studentData) => {
-  const { addStudent } = useStudentStore.getState();
   console.log(studentData);
   try {
     const response = await axios.post(
@@ -18,7 +16,6 @@ export const registerStudent = async (studentData) => {
     );
     console.log(response);
     if (response.data.success) {
-      addStudent(response.data.data);
       toast.success("Student registered successfully!", {
         description: response.data.message,
       });
@@ -81,7 +78,6 @@ export const getAllStudents = async () => {
 };
 
 export const updateStudent = async (id, studentData) => {
-  const { updateStudentById } = useStudentStore.getState();
   try {
     console.log(studentData);
     const response = await axios.patch(
@@ -96,7 +92,6 @@ export const updateStudent = async (id, studentData) => {
     console.log(response);
     if (response.data.success) {
       console.log(response.data.data);
-      updateStudentById(id, response.data.data);
       toast.success("Student updated successfully!", {
         description: response.data.message,
       });
@@ -107,21 +102,19 @@ export const updateStudent = async (id, studentData) => {
     });
     console.error(
       "Error updating student:",
-      error.response?.data || error.message
+      error
     );
     throw error;
   }
 };
 
 export const deleteStudent = async (id) => {
-  const { deleteStudentById } = useStudentStore.getState();
   try {
     const response = await axios.delete(
       `${API_URL}/student/delete-student/${id}`
     );
     console.log(response);
     if (response.data.success) {
-      deleteStudentById(id);
       return toast.success("Student deleted successfully!", {
         description: response.data.message,
       });

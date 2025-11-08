@@ -1,4 +1,3 @@
-import useAuthStore from "@/store/useAuthStore";
 import axios from "axios";
 import { toast } from "sonner";
 const API_URL = import.meta.env.VITE_API_URL;
@@ -33,7 +32,6 @@ export const registerSchool = async (schoolData) => {
 };
 
 export const loginSchool = async (schoolData) => {
-  const login = useAuthStore.getState().login;
   try {
     const response = await axios.post(
       `${API_URL}/school/login-school`,
@@ -49,7 +47,6 @@ export const loginSchool = async (schoolData) => {
     if (response.data.success) {
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(response.data.data));
-      login(response.data.data);
       toast.success("School logged in successfully!", {
         description: response.data.message,
       });
