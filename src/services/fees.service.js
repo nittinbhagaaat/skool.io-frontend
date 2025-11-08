@@ -14,21 +14,20 @@ export const updateFees = async (feesId, data) => {
       console.log(response);
       return true;
     } else {
-      toast.error("Failed to update fees.", {
-        description:
-          response.data.message || "An error occurred while update fees.",
-      });
+      toast.error(response.data.message || "Failed to update fees.");
     }
   } catch (error) {
     console.error("Error update fees: ", error);
+    toast.error(error?.response.data.message || "Failed to update fees.");
     throw error;
   }
 };
 
-export const getAllFees = async () => {
+export const getFeesByClass = async (classId) => {
   // Simulate API call
   try {
-    const response = await axios.get(`${API_URL}/fees`);
+    console.log(classId)
+    const response = await axios.get(`${API_URL}/fees/${classId}`);
     if (response.data.success) {
       console.log(response.data.data);
       return response.data.data;

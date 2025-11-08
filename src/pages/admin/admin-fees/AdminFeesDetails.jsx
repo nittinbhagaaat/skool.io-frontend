@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts";
 import {
   ArrowLeft,
   CheckCircle,
@@ -22,6 +22,7 @@ import {
   Calendar,
   RefreshCw,
   Search,
+  CreditCard,
 } from "lucide-react";
 import { toast } from "sonner";
 import { getFeesByStudentId } from "../../../services/fees.service";
@@ -38,24 +39,34 @@ const fetchStudentFeesDetails = async (studentId) => {
   }
 };
 
-const pieColors = { paid: "#10b981", pending: "#f59e0b", overdue: "#ef4444" };
+const pieColors = {
+  paid: "#10b981",
+  pending: "#a855f7",
+  overdue: "#ef4444",
+  partial_paid: "#f59e0b",
+};
 
 const getStatusBadge = (status) => {
   const map = {
     paid: {
       text: "Paid",
-      icon: <CheckCircle className="h-3 w-3 mr-1" />,
+      icon: <CheckCircle className="h-3 w-3" />,
       style: "bg-green-100 text-green-800",
     },
     pending: {
       text: "Pending",
-      icon: <Clock className="h-3 w-3 mr-1" />,
-      style: "bg-yellow-100 text-yellow-800",
+      icon: <Clock className="h-3 w-3" />,
+      style: "bg-purple-100 text-purple-800",
     },
     overdue: {
       text: "Overdue",
-      icon: <AlertCircle className="h-3 w-3 mr-1" />,
+      icon: <AlertCircle className="h-3 w-3" />,
       style: "bg-red-100 text-red-800",
+    },
+    partial_paid: {
+      text: "Partial Paid",
+      icon: <CreditCard className="h-3 w-3" />,
+      style: "bg-yellow-100 text-yellow-800",
     },
   };
   return (
@@ -79,7 +90,7 @@ const formatCurrency = (amount) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
-  }).format(amount);
+  }).format(amount || 0);
 
 export default function AdminFeesDetails() {
   const { studentId } = useParams();
@@ -92,7 +103,7 @@ export default function AdminFeesDetails() {
     setLoading(true);
     try {
       const res = await fetchStudentFeesDetails(studentId);
-      console.log(res);
+      console.log("Fees data:", res);
       setFees(res);
     } catch {
       toast.error("Failed to fetch fees details.");
@@ -121,14 +132,13 @@ export default function AdminFeesDetails() {
     return (
       paymentDate.includes(query) ||
       dueDate.includes(query) ||
-      year.includes(query)
+      year.includes(query) ||
+      (fee.month && fee.month.toLowerCase().includes(query))
     );
   });
 
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
   if (!fees || fees.length === 0) {
@@ -141,63 +151,87 @@ export default function AdminFeesDetails() {
 
   const studentData = fees[0]?.student;
 
-  // Calculate pie data based on filtered fees
-  const stat = { paid: 0, pending: 0, overdue: 0 };
-  const amount = { paid: 0, pending: 0, overdue: 0 };
+// ✅ FIXED VERSION: Clean, accurate status-based fee calculation
+const stat = { paid: 0, pending: 0, overdue: 0, partial_paid: 0 };
+const amount = { paid: 0, pending: 0, overdue: 0 };
 
-  for (let f of filteredFees) {
-    const status = f.status;
-    stat[status] = (stat[status] || 0) + 1;
-    amount[status] = (amount[status] || 0) + (parseFloat(f.amount) || 0);
+// Loop through each filtered fee
+for (const f of filteredFees) {
+  const status = f.status?.toLowerCase?.() || "pending";
+  stat[status] = (stat[status] || 0) + 1;
+
+  const paid = parseFloat(f.paidAmount) || 0;
+  const due = parseFloat(f.dueAmount) || 0;
+  const total = parseFloat(f.amount) || paid + due;
+
+  switch (status) {
+    case "paid":
+      amount.paid += paid || total;
+      break;
+
+    case "partial_paid":
+      amount.paid += paid;
+      amount.pending += due;
+      break;
+
+    case "pending":
+      amount.pending += total;
+      break;
+
+    case "overdue":
+      amount.paid += paid;
+      amount.overdue += due || total;
+      break;
+
+    default:
+      amount.pending += total;
   }
+}
 
-  const pieData = [
-    { name: "Paid", value: amount.paid || 0, color: pieColors.paid },
-    { name: "Pending", value: amount.pending || 0, color: pieColors.pending },
-    { name: "Overdue", value: amount.overdue || 0, color: pieColors.overdue },
-  ];
-  const totalAmount = amount.paid + amount.pending + amount.overdue;
+// ✅ Build pie data (ignore zero-value items)
+const pieData = [
+  { name: "Paid", value: amount.paid, color: pieColors.paid },
+  { name: "Pending", value: amount.pending, color: pieColors.pending },
+  { name: "Overdue", value: amount.overdue, color: pieColors.overdue },
+].filter(item => item.value > 0);
+
+// ✅ Compute total for chart percentage or summary
+const totalAmount = Object.values(amount).reduce((sum, val) => sum + val, 0);
+
+
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
       <div className="max-w-7xl mx-auto px-6 py-6">
-        <div className="bg-white rounded-lg shadow-sm p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => navigate(-1)}
-                className="bg-red-700 hover:bg-red-800 text-white rounded-lg h-10 w-10 flex items-center justify-center cursor-pointer"
-              >
-                <ArrowLeft className="h-5 w-5" />
-              </button>
-              <div>
-                <h1 className="text-xl font-bold text-gray-900">
-                  Fees Management
-                </h1>
-                <p className="text-sm text-gray-600">
-                  Manage student fees and payments
-                </p>
+      {/* Header */}
+        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
+          <div className="px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
+              <div className="flex items-center gap-3">
+                <Button
+                  variant="ghost"
+                  onClick={() => navigate(-1)}
+                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </Button>
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-900">
+                    Fees Management
+                  </h1>
+                  <p className="text-xs text-gray-500">
+                    Manage student fees and payments
+                  </p>
+                </div>
               </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={fetchData}
-                className="border-gray-300"
-              >
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Refresh
-              </Button>
-              <Button
-                className="bg-red-700 hover:bg-red-800"
-                size="sm"
-                onClick={() => toast.info("Feature coming soon.")}
-              >
-                <Download className="h-4 w-4 mr-2" />
-                Export Report
-              </Button>
+                <Button
+                  variant="outline"
+                  onClick={fetchData}
+                  className="hover:bg-gray-50"
+                >
+                  <RefreshCw className="h-4 w-4" />
+                  Refresh
+                </Button>
             </div>
           </div>
         </div>
@@ -216,9 +250,8 @@ export default function AdminFeesDetails() {
                 {studentData?.name || "Student"}
               </h2>
               <div className="text-sm text-gray-600">
-                {studentData?.studentClass?.className || "N/A"} • Roll:{" "}
-                {studentData?.admissionNumber || "N/A"} •{" "}
-                {studentData?.email || "N/A"}
+                {studentData?.studentClass?.className || "N/A"} • {" "}
+                {studentData?.admissionNumber || "N/A"}
               </div>
             </div>
           </div>
@@ -237,53 +270,58 @@ export default function AdminFeesDetails() {
                   {formatCurrency(totalAmount)}
                 </span>
               </div>
-              <ResponsiveContainer width="100%" height={230}>
-                <PieChart>
-                  <Pie
-                    data={pieData}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={80}
-                  >
-                    {pieData.map((entry, idx) => (
-                      <Cell key={`cell-${idx}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip formatter={(value) => formatCurrency(value)} />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="grid grid-cols-3 gap-2 mt-4">
-                <div className="text-center">
-                  <div className="text-xs text-green-600 font-semibold">
+              
+              {/* ✅ Pie Chart */}
+              {pieData.length > 0 ? (
+                <ResponsiveContainer width="100%" height={230}>
+                  <PieChart>
+                    <Pie
+                      data={pieData}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      outerRadius={80}
+                    >
+                      {pieData.map((entry, idx) => (
+                        <Cell key={`cell-${idx}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip formatter={(value) => formatCurrency(value)} />
+                  </PieChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="h-[230px] flex items-center justify-center text-gray-400">
+                  No fee data available
+                </div>
+              )}
+
+              {/* ✅ Stats Grid - Now includes Partial Paid */}
+              <div className="grid sm:grid-cols-3 gap-3 mt-4">
+                <div className="text-center p-3 bg-green-50 rounded-lg">
+                  <div className="text-xs text-green-600 font-semibold mb-1">
                     Paid
                   </div>
-                  <div className="text-xs font-medium">
+                  <div className="text-sm font-bold text-gray-900">
                     {formatCurrency(amount.paid)}
                   </div>
-                  <div className="text-xs text-gray-400">{stat.paid} times</div>
                 </div>
-                <div className="text-center">
-                  <div className="text-xs text-yellow-600 font-semibold">
+
+                <div className="text-center p-3 bg-purple-50 rounded-lg">
+                  <div className="text-xs text-purple-600 font-semibold mb-1">
                     Pending
                   </div>
-                  <div className="text-xs font-medium">
+                  <div className="text-sm font-bold text-gray-900">
                     {formatCurrency(amount.pending)}
                   </div>
-                  <div className="text-xs text-gray-400">
-                    {stat.pending} times
-                  </div>
                 </div>
-                <div className="text-center">
-                  <div className="text-xs text-red-600 font-semibold">
+
+                <div className="text-center p-3 bg-red-50 rounded-lg">
+                  <div className="text-xs text-red-600 font-semibold mb-1">
                     Overdue
                   </div>
-                  <div className="text-xs font-medium">
+                  <div className="text-sm font-bold text-gray-900">
                     {formatCurrency(amount.overdue)}
-                  </div>
-                  <div className="text-xs text-gray-400">
-                    {stat.overdue} times
                   </div>
                 </div>
               </div>
@@ -312,7 +350,7 @@ export default function AdminFeesDetails() {
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                   <Input
                     type="text"
-                    placeholder="Search by date, or year..."
+                    placeholder="Search by month, date, or year..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="pl-10"
@@ -343,7 +381,16 @@ export default function AdminFeesDetails() {
                             </div>
                           </TableCell>
                           <TableCell>
-                            {formatCurrency(fee.amount || 0)}
+                            <div>
+                              <div className="font-semibold">
+                                {formatCurrency(fee.amount || 0)}
+                              </div>
+                              {fee.status !== "paid" && (
+                                <div className="text-xs text-yellow-600">
+                                  Pending: {formatCurrency(fee.dueAmount || 0)}
+                                </div>
+                              )}
+                            </div>
                           </TableCell>
                           <TableCell>{formatDate(fee.dueDate)}</TableCell>
                           <TableCell>{formatDate(fee.paymentDate)}</TableCell>
@@ -353,13 +400,11 @@ export default function AdminFeesDetails() {
                                 fee.paymentMode.slice(1)
                               : "-"}
                           </TableCell>
-                          <TableCell>
-                            {getStatusBadge(fee.isPaid ? "paid" : fee.status)}
-                          </TableCell>
+                          <TableCell>{getStatusBadge(fee.status)}</TableCell>
                           <TableCell>
                             <AdminFeesUpdate
                               fees={fee}
-                              fetchData={fetchStudentFeesDetails}
+                              fetchData={fetchData}
                             />
                           </TableCell>
                         </TableRow>

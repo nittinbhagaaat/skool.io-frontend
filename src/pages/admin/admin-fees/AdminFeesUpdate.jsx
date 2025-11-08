@@ -40,6 +40,7 @@ export const AdminFeesUpdate = ({ fees, fetchData }) => {
   const [loading, setLoading] = useState(false);
   const [paymentMode, setPaymentMode] = useState("");
   const [paymentDate, setPaymentDate] = useState(null);
+  const [amount, setAmount] = useState("");
 
   const handleOpen = () => {
     setIsOpen(true);
@@ -51,8 +52,8 @@ export const AdminFeesUpdate = ({ fees, fetchData }) => {
   };
 
   const handleUpdateFees = async () => {
-    if (!paymentMode) {
-      toast.error("Please select a payment mode");
+    if (!paymentMode || !paymentDate || !amount) {
+      toast.error("Please fill all fields");
       return;
     }
 
@@ -61,6 +62,7 @@ export const AdminFeesUpdate = ({ fees, fetchData }) => {
       const isUpdated = await updateFees(fees?._id, {
         paymentMode,
         paymentDate,
+        amount,
       });
       console.log(isUpdated);
       if (isUpdated) {
@@ -69,10 +71,8 @@ export const AdminFeesUpdate = ({ fees, fetchData }) => {
         handleClose();
         return;
       }
-      toast.error("Fees status update error!");
     } catch (error) {
       console.error("Error updating fees:", error);
-      toast.error("Failed to update fees status");
     } finally {
       setLoading(false);
     }
@@ -172,6 +172,26 @@ export const AdminFeesUpdate = ({ fees, fetchData }) => {
                   value={paymentDate}
                   onChange={(e) => setPaymentDate(e.target.value)}
                   className="pl-10 w-fit"
+                  required
+                />
+              </div>
+            </div>
+            <div className="mt-6 space-y-2">
+              <Label
+                htmlFor="amount"
+                className="text-gray-700 font-medium"
+              >
+                Amount <span className="text-red-700">*</span>
+              </Label>
+              <div className="relative">
+                <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 z-10" />
+                <Input
+                  id="amount"
+                  type="text"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="pl-10 w-fit"
+                  placeholder={"Amount"}
                   required
                 />
               </div>
