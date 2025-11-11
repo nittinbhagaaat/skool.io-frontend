@@ -1,95 +1,174 @@
+// components/public/MobileMenu.jsx
 import { Button } from "@/components/ui/button";
-import { LogOut, Menu, Sparkles, X } from "lucide-react";
+import { Menu, X, GraduationCap, ArrowRight } from "lucide-react";
 import React, { useState } from "react";
 import { publicMenuItems } from "@/utils/publicNavigation";
+import { Link, useLocation } from "react-router-dom";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { AuthForm } from "../../auth/AuthForm";
 
 const MobileMenu = () => {
   const [open, setOpen] = useState(false);
+  const location = useLocation();
+
   const toggleMenu = () => {
     setOpen(!open);
   };
+
+  const isActive = (path) => location.pathname === path;
+
   return (
     <div className="md:hidden block">
       <Button
         onClick={toggleMenu}
-        className="flex items-center text-white bg-black"
+        size="sm"
+        className="bg-red-700 hover:bg-red-800 text-white"
       >
-        <span>
-          <Menu size={28} />
-          <span className="sr-only">Open menu</span>
-        </span>
+        <Menu size={24} />
+        <span className="sr-only">Open menu</span>
       </Button>
+
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side="right"
-          className="w-full sm:w-[400px] p-0 bg-white dark:bg-gray-950 [&>button.absolute]:hidden"
+          className="w-full sm:w-[400px] p-0 bg-white [&>button.absolute]:hidden overflow-y-auto"
         >
           {/* Animated Header */}
           <div className="relative overflow-hidden">
-            <div className="absolute inset-0 bg-red-700"></div>
+            <div className="absolute inset-0 bg-gradient-to-br from-red-700 via-red-800 to-red-900">
+              <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
+            </div>
+            
             <div className="relative p-8 text-white">
-              <div className="flex items-center space-x-3 mb-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm">
-                  <Sparkles size={24} className="text-white" />
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                    <GraduationCap className="h-6 w-6 text-white" />
+                  </div>
+                  <div>
+                    <SheetTitle className="text-2xl font-bold text-white">
+                      School<span className="text-yellow-200">ERP</span>
+                    </SheetTitle>
+                    <SheetDescription className="text-white/80 text-sm">
+                      Navigate to your destination
+                    </SheetDescription>
+                  </div>
                 </div>
-                <div>
-                  <SheetTitle className="text-2xl font-bold text-white">
-                    Menu
-                  </SheetTitle>
-                  <SheetDescription className="text-white/80 text-sm">
-                    Navigate to your destination
-                  </SheetDescription>
-                </div>
+                
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setOpen(false)}
+                  className="text-white hover:bg-white/10"
+                >
+                  <X className="h-6 w-6" />
+                </Button>
               </div>
+            </div>
+
+            {/* Wave Separator */}
+            <div className="absolute bottom-0 left-0 right-0">
+              <svg
+                viewBox="0 0 1440 60"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M0 60L60 52.5C120 45 240 30 360 22.5C480 15 600 15 720 18.75C840 22.5 960 30 1080 33.75C1200 37.5 1320 37.5 1380 37.5L1440 37.5V60H1380C1320 60 1200 60 1080 60C960 60 840 60 720 60C600 60 480 60 360 60C240 60 120 60 60 60H0Z"
+                  fill="white"
+                />
+              </svg>
             </div>
           </div>
 
-          {/* Navigation Grid */}
-          <div className="p-6">
-            <div className="grid grid-cols-1 gap-4 mb-8">
-              {publicMenuItems.map((item) => {
-                const IconComponent = item.icon;
-                return (
-                  <a
-                    key={item.title}
-                    href={item.href}
-                    className="flex items-center space-x-4 p-4 rounded-xl bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200 group border border-gray-200 dark:border-gray-700"
-                    onClick={() => setOpen(false)}
-                  >
-                    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white dark:bg-gray-900 shadow-sm">
-                      <IconComponent
-                        size={20}
-                        className={`${item.color} group-hover:scale-110 transition-transform`}
-                      />
+          {/* Navigation Links */}
+          <div className="p-6 pt-2">
+            <nav className="space-y-2 mb-6">
+              {publicMenuItems.map((item) => (
+                <Link
+                  key={item.title}
+                  to={item.path}
+                  onClick={() => setOpen(false)}
+                  className={`
+                    flex items-center justify-between p-4 rounded-xl 
+                    transition-all duration-200 group
+                    ${
+                      isActive(item.path)
+                        ? "bg-red-700 text-white shadow-lg"
+                        : "bg-gray-50 hover:bg-red-50 text-gray-700 hover:text-red-700"
+                    }
+                  `}
+                >
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`
+                      w-10 h-10 rounded-lg flex items-center justify-center
+                      ${
+                        isActive(item.path)
+                          ? "bg-white/20"
+                          : "bg-white shadow-sm"
+                      }
+                    `}
+                    >
+                      <div
+                        className={`w-2 h-2 rounded-full ${
+                          isActive(item.path) ? "bg-white" : "bg-red-700"
+                        }`}
+                      ></div>
                     </div>
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                        {item.title}
-                      </h3>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">
+                    <div>
+                      <p className="font-semibold">{item.title}</p>
+                      <p
+                        className={`text-xs ${
+                          isActive(item.path)
+                            ? "text-white/80"
+                            : "text-gray-500"
+                        }`}
+                      >
                         Go to {item.title.toLowerCase()}
                       </p>
                     </div>
-                  </a>
-                );
-              })}
+                  </div>
+                  <ArrowRight
+                    className={`h-5 w-5 transition-transform group-hover:translate-x-1 ${
+                      isActive(item.path) ? "text-white" : "text-gray-400"
+                    }`}
+                  />
+                </Link>
+              ))}
+            </nav>
+
+            {/* Divider */}
+            <div className="border-t border-gray-200 my-6"></div>
+
+            {/* CTA Buttons */}
+            <div className="space-y-3">
+              <Link to="/demo" onClick={() => setOpen(false)}>
+                <Button
+                  className="w-full bg-red-700 hover:bg-red-800 text-white font-semibold py-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                >
+                  <GraduationCap className="h-5 w-5 mr-2" />
+                  Get Free Demo
+                </Button>
+              </Link>
+
+              <AuthForm className="w-full" />
             </div>
 
-            {/* Enhanced Login Button */}
-            <div className="space-y-4">
-              <Button
-                className="w-full  bg-black text-white font-semibold py-6 rounded-full flex items-center justify-center space-x-3 shadow-lg hover:shadow-xl transition-all duration-300"
-                onClick={() => setOpen(false)}
-              >
-                <LogOut size={20} />
-                <span className="text-md font-normal">Close</span>
-              </Button>
+            {/* Footer Info */}
+            <div className="mt-8 p-4 bg-gray-50 rounded-xl border border-gray-200">
+              <p className="text-xs text-gray-600 text-center">
+                Need help? Contact us at
+                <br />
+                <span className="font-semibold text-red-700">
+                  support@schoolerp.com
+                </span>
+              </p>
             </div>
           </div>
         </SheetContent>

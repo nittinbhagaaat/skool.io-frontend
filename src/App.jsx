@@ -83,12 +83,17 @@ import AdminPayrollsReport from "./components/admin/reports/AdminPayrollsReport"
 import AdminAttendancesReport from "./components/admin/reports/AdminAttendancesReport";
 import AdminResultsReport from "./components/admin/reports/AdminResultsReport";
 import AdminTransportsReport from "./components/admin/reports/AdminTransportsReport";
+import { HomePage } from "./pages/public/HomePage";
+import { ContactPage } from "./pages/public/ContactPage";
 
 const App = () => (
   <>
     <Routes>
       {/* Public Routes */}
-      <Route path="/" element={<PublicLayout />}></Route>
+      <Route path="/" element={<PublicLayout />}>
+        <Route index element={<HomePage />} />
+        <Route path="contact" element={<ContactPage />} />
+      </Route>
 
       {/* Admin Routes */}
       <Route
