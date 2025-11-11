@@ -51,6 +51,7 @@ const initialFormState = {
   vehicleNumber: "",
   vehicleType: "",
   driverName: "",
+  driverPhone: "",
   route: "",
   fees: "",
 };
@@ -104,6 +105,7 @@ export default function AdminTransport() {
         transport.vehicleName?.toLowerCase().includes(query) ||
         transport.vehicleNumber?.toLowerCase().includes(query) ||
         transport.driverName?.toLowerCase().includes(query) ||
+        transport.driverPhone?.toLowerCase().includes(query) ||
         transport.route?.toLowerCase().includes(query) ||
         transport.fees?.toLowerCase().includes(query)
     );
@@ -126,6 +128,7 @@ export default function AdminTransport() {
       !form.vehicleNumber ||
       !form.vehicleType ||
       !form.driverName ||
+      !form.driverPhone ||
       !form.route ||
       !form.fees
     ) {
@@ -164,6 +167,7 @@ export default function AdminTransport() {
       vehicleNumber: transport.vehicleNumber || "",
       vehicleType: transport.vehicleType || "",
       driverName: transport.driverName || "",
+      driverPhone: transport.driverPhone || "",
       route: transport.route || "",
       fees: transport.fees || "",
     });
@@ -314,6 +318,24 @@ export default function AdminTransport() {
                     />
                   </div>
 
+                  {/* Driver Phone */}
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium flex items-center gap-2">
+                      <User className="h-4 w-4 text-red-700" />
+                      Driver Phone *
+                    </Label>
+                    <Input
+                      type="text"
+                      placeholder="e.g., +91 88888 88888"
+                      value={form.driverPhone}
+                      onChange={(e) =>
+                        handleFormChange("driverPhone", e.target.value)
+                      }
+                      disabled={submitting}
+                      className="h-10"
+                    />
+                  </div>
+
                   {/* Route */}
                   <div className="space-y-2">
                     <Label className="text-sm font-medium flex items-center gap-2">
@@ -436,6 +458,9 @@ export default function AdminTransport() {
                           <TableHead className="font-semibold">
                             Driver
                           </TableHead>
+                          <TableHead className="font-semibold">
+                            Driver Phone
+                          </TableHead>
                           <TableHead className="font-semibold">Route</TableHead>
                           <TableHead className="font-semibold">Fees</TableHead>
                           <TableHead className="font-semibold text-right">
@@ -455,9 +480,10 @@ export default function AdminTransport() {
                             <TableCell>{transport.vehicleNumber}</TableCell>
                             <TableCell>{transport.vehicleType}</TableCell>
                             <TableCell>{transport.driverName}</TableCell>
+                            <TableCell>{transport.driverPhone}</TableCell>
                             <TableCell>{transport.route}</TableCell>
                             <TableCell className="font-semibold text-green-700">
-                              {transport.fees}
+                              ₹{transport.fees}
                             </TableCell>
                             <TableCell className="text-right">
                               <div className="flex justify-end gap-2">

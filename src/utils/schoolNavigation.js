@@ -142,7 +142,7 @@ export const schoolMenuItems = [
       { title: "Fees", url: "/school/reports/fees" },
       { title: "Payroll", url: "/school/reports/payroll" },
       { title: "Attendance", url: "/school/reports/attendance" },
-      { title: "Result Progress", url: "/school/reports/results" },
+      // { title: "Result Progress", url: "/school/reports/results" },
       { title: "Transport", url: "/school/reports/transport" },
     ],
   },

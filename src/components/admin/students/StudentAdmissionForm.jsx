@@ -230,8 +230,8 @@ export function StudentAdmissionForm({ edit, studentId }) {
         const fd = createFormDataStudent(formData);
         await registerStudent(fd);
       }
-      // setFormData(initialFormState);
-      // navigate("/school/students");
+      setFormData(initialFormState);
+      navigate("/school/students");
     } catch (error) {
       console.error("Submission error:", error);
     } finally {

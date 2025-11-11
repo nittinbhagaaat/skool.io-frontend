@@ -100,10 +100,7 @@ export const updateStudent = async (id, studentData) => {
     toast.error("Error while updating student", {
       description: error.response?.data?.message || error.message,
     });
-    console.error(
-      "Error updating student:",
-      error
-    );
+    console.error("Error updating student:", error);
     throw error;
   }
 };
@@ -209,6 +206,29 @@ export const promoteStudent = async (data) => {
     }
   } catch (error) {
     console.error("Error fetching all students:", error);
+    throw error;
+  }
+};
+
+export const updateStudentStatus = async (student, status) => {
+  // Simulate API call
+  try {
+    const response = await axios.patch(
+      `${API_URL}/student/update-status/${student?._id}`,
+      { status }
+    );
+    console.log(response);
+    if (response.data.success) {
+      toast.success(response.data.message);
+      return true;
+    } else {
+      toast.error(response.data.message || "Failed to toggle student status.");
+    }
+  } catch (error) {
+    console.error("Error toggling student status: ", error);
+    toast.error(
+      error.response.data.message || "Failed to toggle student status."
+    );
     throw error;
   }
 };

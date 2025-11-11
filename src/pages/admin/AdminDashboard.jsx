@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import {
   Users,
   UserPlus,
@@ -27,6 +28,10 @@ import {
   CheckCircle,
   SearchSlashIcon,
   IndianRupee,
+  Cake,
+  Bus,
+  Award,
+  Target,
 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { getSchool } from "@/services/school.service";
@@ -40,6 +45,32 @@ export function AdminDashboard() {
   const [school, setSchool] = useState(null);
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [date, setDate] = useState(new Date());
+
+  // Dummy data for birthdays (use backend data if available)
+  const todayBirthdays = school?.birthdays || [
+    {
+      id: 1,
+      name: "Rahul Sharma",
+      class: "Class 10-A",
+      type: "student",
+      age: 16,
+    },
+    {
+      id: 2,
+      name: "Priya Singh",
+      class: "Class 8-B",
+      type: "student",
+      age: 14,
+    },
+    {
+      id: 3,
+      name: "Dr. Amit Kumar",
+      department: "Mathematics",
+      type: "teacher",
+      age: 35,
+    },
+  ];
 
   async function fetchSessions() {
     setLoading(true);
@@ -98,7 +129,7 @@ export function AdminDashboard() {
   ];
 
   // Recent Activities
-  const recentActivities = [
+  const recentActivities = school?.recentActivities || [
     {
       id: 1,
       title: "New student registration",
@@ -110,7 +141,7 @@ export function AdminDashboard() {
     {
       id: 2,
       title: "Fee payment received",
-      description: "Payment of $500 from Alice Smith",
+      description: "Payment of ₹5000 from Alice Smith",
       time: "4 hours ago",
       icon: DollarSign,
       type: "success",
@@ -130,31 +161,6 @@ export function AdminDashboard() {
       time: "1 day ago",
       icon: Settings,
       type: "info",
-    },
-  ];
-
-  // Upcoming Events
-  const upcomingEvents = [
-    {
-      id: 1,
-      title: "Parent-Teacher Meeting",
-      date: "July 25, 2025",
-      time: "10:00 AM",
-      type: "meeting",
-    },
-    {
-      id: 2,
-      title: "Science Fair",
-      date: "July 28, 2025",
-      time: "2:00 PM",
-      type: "event",
-    },
-    {
-      id: 3,
-      title: "Monthly Assessment",
-      date: "August 1, 2025",
-      time: "9:00 AM",
-      type: "exam",
     },
   ];
 
@@ -188,27 +194,32 @@ export function AdminDashboard() {
         return "text-gray-600";
     }
   };
-  const totalUsers = school?.stats?.totalUsers;
+
+  const totalUsers = school?.stats?.totalUsers || 0;
   const userData = [
     {
       name: "Students",
-      value: school?.stats?.totalStudents,
+      value: school?.stats?.totalStudents || 450,
       color: "#2563eb",
       icon: BookOpen,
-      percentage: (
-        (school?.stats?.totalStudents / (school?.stats?.totalUsers - 1)) *
-        100
-      ).toFixed(2),
+      percentage: school?.stats?.totalUsers
+        ? (
+            (school?.stats?.totalStudents / (school?.stats?.totalUsers - 1)) *
+            100
+          ).toFixed(2)
+        : "85.50",
     },
     {
       name: "Teachers",
-      value: school?.stats?.totalTeachers,
+      value: school?.stats?.totalTeachers || 75,
       color: "#dc2626",
       icon: GraduationCap,
-      percentage: (
-        (school?.stats?.totalTeachers / (school?.stats?.totalUsers - 1)) *
-        100
-      ).toFixed(2),
+      percentage: school?.stats?.totalUsers
+        ? (
+            (school?.stats?.totalTeachers / (school?.stats?.totalUsers - 1)) *
+            100
+          ).toFixed(2)
+        : "14.50",
     },
   ];
 
@@ -220,7 +231,6 @@ export function AdminDashboard() {
 
   async function handleEditSession(session) {
     try {
-      // Trigger parent handler for session update
       let isUpdated = await updateSession({ session });
       if (isUpdated) {
         getSchoolData();
@@ -238,7 +248,7 @@ export function AdminDashboard() {
   const statsData = [
     {
       title: "Total Students",
-      value: school?.stats?.totalStudents,
+      value: school?.stats?.totalStudents || 450,
       change: "+12%",
       changeType: "increase",
       icon: Users,
@@ -247,7 +257,7 @@ export function AdminDashboard() {
     },
     {
       title: "Total Teachers",
-      value: school?.stats?.totalTeachers,
+      value: school?.stats?.totalTeachers || 75,
       change: "+5%",
       changeType: "increase",
       icon: GraduationCap,
@@ -256,7 +266,7 @@ export function AdminDashboard() {
     },
     {
       title: "Active Classes",
-      value: school?.stats?.totalClasses,
+      value: school?.stats?.totalClasses || 24,
       change: "+8%",
       changeType: "increase",
       icon: BookOpen,
@@ -265,12 +275,30 @@ export function AdminDashboard() {
     },
     {
       title: "Monthly Revenue",
-      value: "$47,290",
-      change: "-3%",
-      changeType: "decrease",
+      value: school?.stats?.monthlyRevenue || "₹4.2L",
+      change: "+15%",
+      changeType: "increase",
       icon: DollarSign,
       description: "This month",
-      progress: 65,
+      progress: 75,
+    },
+    {
+      title: "Transport Routes",
+      value: school?.stats?.transportRoutes || 12,
+      change: "+3%",
+      changeType: "increase",
+      icon: Bus,
+      description: "Active routes",
+      progress: 88,
+    },
+    {
+      title: "Avg Attendance",
+      value: school?.stats?.avgAttendance || "100000000%",
+      change: "+9999999992%",
+      changeType: "increase",
+      icon: Target,
+      description: "This week",
+      progress: 94,
     },
   ];
 
@@ -294,7 +322,10 @@ export function AdminDashboard() {
                   variant="outline"
                   className="border-red-700 text-red-700 flex-1"
                 >
-                  Session: <span className="font-bold">{school?.session}</span>
+                  Session:{" "}
+                  <span className="font-bold">
+                    {school?.session || "2025-2026"}
+                  </span>
                   <AdminEditSession
                     sessions={sessions}
                     loading={loading}
@@ -347,160 +378,180 @@ export function AdminDashboard() {
             </div>
           </div>
 
-          {/* Stats and Chart Section */}
-          <div className="grid lg:grid-cols-5 gap-6 mb-8">
-            {/* Stats Cards - Left Side */}
-            <div className="lg:col-span-3">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {statsData.map((stat, index) => {
-                  const Icon = stat.icon;
-                  const TrendIcon =
-                    stat.changeType === "increase" ? TrendingUp : TrendingDown;
+          {/* Stats Cards - Enhanced 6 Cards */}
+          <div className="mb-8">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">
+              Key Metrics
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {statsData.map((stat, index) => {
+                const Icon = stat.icon;
+                const TrendIcon =
+                  stat.changeType === "increase" ? TrendingUp : TrendingDown;
 
-                  return (
-                    <Card
-                      key={index}
-                      className="hover:shadow-lg transition-shadow duration-200 border-gray-200"
-                    >
-                      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium text-gray-600">
-                          {stat.title}
-                        </CardTitle>
-                        <Icon className="h-5 w-5 text-red-700" />
-                      </CardHeader>
-                      <CardContent>
-                        <div className="text-2xl font-bold text-gray-900 mb-2">
-                          {stat.value}
+                return (
+                  <Card
+                    key={index}
+                    className="hover:shadow-lg transition-shadow duration-200 border-gray-200"
+                  >
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium text-gray-600">
+                        {stat.title}
+                      </CardTitle>
+                      <Icon className="h-5 w-5 text-red-700" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold text-gray-900 mb-2">
+                        {stat.value}
+                      </div>
+                      <div className="flex items-center justify-between text-xs text-gray-600 mb-3">
+                        <div className="flex items-center">
+                          <TrendIcon
+                            className={`h-3 w-3 mr-1 ${
+                              stat.changeType === "increase"
+                                ? "text-green-500"
+                                : "text-red-500"
+                            }`}
+                          />
+                          <span
+                            className={
+                              stat.changeType === "increase"
+                                ? "text-green-500"
+                                : "text-red-500"
+                            }
+                          >
+                            {stat.change}
+                          </span>
+                          <span className="ml-1">from last month</span>
                         </div>
-                        <div className="flex items-center justify-between text-xs text-gray-600 mb-3">
-                          <div className="flex items-center">
-                            <TrendIcon
-                              className={`h-3 w-3 mr-1 ${
-                                stat.changeType === "increase"
-                                  ? "text-green-500"
-                                  : "text-red-500"
-                              }`}
-                            />
-                            <span
-                              className={
-                                stat.changeType === "increase"
-                                  ? "text-green-500"
-                                  : "text-red-500"
-                              }
-                            >
-                              {stat.change}
-                            </span>
-                            <span className="ml-1">from last month</span>
-                          </div>
+                      </div>
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-xs">
+                          <span>{stat.description}</span>
+                          <span>{stat.progress}%</span>
                         </div>
-                        <div className="space-y-1">
-                          <div className="flex justify-between text-xs">
-                            <span>{stat.description}</span>
-                            <span>{stat.progress}%</span>
-                          </div>
-                          <Progress value={stat.progress} className="h-2" />
-                        </div>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Chart - Right Side */}
-            <div className="lg:col-span-2">
-              <Card className="h-full border-gray-200">
-                {/* Header */}
-                <CardHeader>
-                  <CardTitle className="text-xl flex items-center gap-4">
-                    <Users className="h-4 w-4 text-gray-600" />{" "}
-                    <span>
-                      {" "}
-                      Total Users -{" "}
-                      <span className="text-red-600 font-bold">
-                        {totalUsers}
-                      </span>
-                    </span>
-                  </CardTitle>
-                  <CardDescription>
-                    Total system users breakdown
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  {/* Recharts Pie Chart */}
-                  <div className="w-full h-48">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={userData}
-                          cx="50%"
-                          cy="50%"
-                          labelLine={false}
-                          outerRadius={90}
-                          innerRadius={40}
-                          paddingAngle={5}
-                          dataKey="value"
-                        >
-                          {userData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
-                          ))}
-                        </Pie>
-                        <Tooltip />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-
-                  {/* Statistics Cards */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {userData.map((item, index) => {
-                      const Icon = item.icon;
-                      return (
-                        <div
-                          key={index}
-                          className="flex items-center justify-between px-3 py-2 rounded-lg border-2"
-                          style={{
-                            backgroundColor: `${item.color}10`,
-                            borderColor: `${item.color}30`,
-                          }}
-                        >
-                          <div className="flex items-center gap-3">
-                            <div
-                              className="p-2 rounded-full"
-                              style={{ backgroundColor: `${item.color}20` }}
-                            >
-                              <Icon
-                                className="h-5 w-5"
-                                style={{ color: item.color }}
-                              />
-                            </div>
-                            <div>
-                              <div className="font-semibold text-gray-900">
-                                {item.name}
-                              </div>
-                              <div className="text-sm text-gray-600">
-                                {item.percentage}% of total
-                              </div>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <div
-                              className="text-2xl font-bold"
-                              style={{ color: item.color }}
-                            >
-                              {item.value}
-                            </div>
-                            <div className="text-xs text-gray-500">users</div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </CardContent>
-              </Card>
+                        <Progress value={stat.progress} className="h-2" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           </div>
 
-          {/* Bottom Section */}
+          {/* User Distribution & Calendar Section - Improved Layout */}
+          <div className="grid lg:grid-cols-2 gap-6 mb-8">
+            {/* User Distribution Chart */}
+            <Card className="border-gray-200">
+              <CardHeader>
+                <CardTitle className="text-xl flex items-center gap-2">
+                  <Users className="h-5 w-5 text-gray-600" />
+                  User Distribution
+                </CardTitle>
+                <CardDescription>
+                  Total users:{" "}
+                  <span className="text-red-600 font-bold">
+                    {totalUsers || 526}
+                  </span>
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {/* Recharts Pie Chart */}
+                <div className="w-full h-64 flex items-center justify-center">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={userData}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        outerRadius={100}
+                        innerRadius={50}
+                        paddingAngle={5}
+                        dataKey="value"
+                      >
+                        {userData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+
+                {/* Statistics Cards */}
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {userData.map((item, index) => {
+                    const Icon = item.icon;
+                    return (
+                      <div
+                        key={index}
+                        className="flex items-center justify-between px-4 py-3 rounded-lg border-2 transition-all hover:shadow-md"
+                        style={{
+                          backgroundColor: `${item.color}10`,
+                          borderColor: `${item.color}30`,
+                        }}
+                      >
+                        <div className="flex items-center gap-3">
+                          <div
+                            className="p-2.5 rounded-full"
+                            style={{ backgroundColor: `${item.color}20` }}
+                          >
+                            <Icon
+                              className="h-5 w-5"
+                              style={{ color: item.color }}
+                            />
+                          </div>
+                          <div>
+                            <div className="font-semibold text-base text-gray-900">
+                              {item.name}
+                            </div>
+                            <div className="text-sm text-gray-600">
+                              {item.percentage}% of total
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div
+                            className="text-3xl font-bold"
+                            style={{ color: item.color }}
+                          >
+                            {item.value}
+                          </div>
+                          <div className="text-xs text-gray-500 font-medium">
+                            users
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Calendar with Enhanced Design */}
+            <Card className="border-gray-200">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Calendar className="h-5 w-5 text-red-700" />
+                  Calendar
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {/* Calendar Component */}
+                <div className="flex items-center justify-center p-2 bg-gradient-to-br from-red-50 to-gray-50 rounded-lg border border-red-100">
+                  <CalendarComponent
+                    mode="single"
+                    selected={date}
+                    onSelect={setDate}
+                    className="rounded-md"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Bottom Section with 4 Cards */}
           <div className="grid lg:grid-cols-3 gap-6">
             {/* Recent Activities */}
             <Card className="border-gray-200">
@@ -557,39 +608,61 @@ export function AdminDashboard() {
               </CardContent>
             </Card>
 
-            {/* Upcoming Events */}
+            {/* Today's Birthdays */}
             <Card className="border-gray-200">
               <CardHeader>
-                <CardTitle>Upcoming Events</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                  <Cake className="h-5 w-5 text-pink-500" />
+                  Today's Birthdays 🎉
+                </CardTitle>
                 <CardDescription>
-                  Your schedule for the next week
+                  {todayBirthdays.length} birthday
+                  {todayBirthdays.length !== 1 ? "s" : ""} today
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {upcomingEvents.map((event) => (
-                    <div
-                      key={event.id}
-                      className="flex items-center space-x-3 p-3 rounded-lg border border-gray-200 hover:border-red-700 transition-colors duration-200"
-                    >
-                      <div className="w-2 h-2 rounded-full bg-red-700"></div>
-                      <div className="flex-1">
-                        <p className="font-medium text-sm text-gray-900">
-                          {event.title}
-                        </p>
-                        <p className="text-xs text-gray-600">
-                          {event.date} at {event.time}
-                        </p>
+                  {todayBirthdays.length > 0 ? (
+                    todayBirthdays.map((person) => (
+                      <div
+                        key={person.id}
+                        className="flex items-center space-x-3 p-3 rounded-lg border border-pink-200 bg-pink-50 hover:bg-pink-100 transition-colors duration-200"
+                      >
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-400 to-red-500 flex items-center justify-center text-white font-bold">
+                          {person.age}
+                        </div>
+                        <div className="flex-1">
+                          <p className="font-medium text-sm text-gray-900">
+                            {person.name}
+                          </p>
+                          <p className="text-xs text-gray-600">
+                            {person.type === "student"
+                              ? person.class
+                              : person.department}
+                          </p>
+                        </div>
+                        <Badge
+                          variant="outline"
+                          className={`text-xs ${
+                            person.type === "student"
+                              ? "border-blue-500 text-blue-700"
+                              : "border-green-500 text-green-700"
+                          }`}
+                        >
+                          {person.type}
+                        </Badge>
                       </div>
-                      <Badge variant="outline" className="text-xs">
-                        {event.type}
-                      </Badge>
+                    ))
+                  ) : (
+                    <div className="text-center py-8 text-gray-500">
+                      <Cake className="h-12 w-12 mx-auto mb-2 text-gray-300" />
+                      <p className="text-sm">No birthdays today</p>
                     </div>
-                  ))}
+                  )}
                 </div>
-                <Button className="w-full mt-4 bg-red-700 hover:bg-red-800 text-white">
-                  <Calendar className="h-4 w-4 mr-2" />
-                  View Full Calendar
+                <Button className="w-full mt-4 bg-pink-500 hover:bg-pink-600 text-white">
+                  <Cake className="h-4 w-4 mr-2" />
+                  View All Birthdays
                 </Button>
               </CardContent>
             </Card>
@@ -605,17 +678,35 @@ export function AdminDashboard() {
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Attendance Rate</span>
-                      <span className="font-medium text-gray-900">94.2%</span>
+                      <span className="font-medium text-gray-900">
+                        {school?.performance?.attendance || "94.2%"}
+                      </span>
                     </div>
-                    <Progress value={94} className="h-2" />
+                    <Progress
+                      value={
+                        parseFloat(
+                          school?.performance?.attendance?.replace("%", "")
+                        ) || 94
+                      }
+                      className="h-2"
+                    />
                   </div>
 
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Fee Collection</span>
-                      <span className="font-medium text-gray-900">87.5%</span>
+                      <span className="font-medium text-gray-900">
+                        {school?.performance?.feeCollection || "87.5%"}
+                      </span>
                     </div>
-                    <Progress value={87} className="h-2" />
+                    <Progress
+                      value={
+                        parseFloat(
+                          school?.performance?.feeCollection?.replace("%", "")
+                        ) || 87
+                      }
+                      className="h-2"
+                    />
                   </div>
 
                   <div className="space-y-2">
@@ -623,17 +714,38 @@ export function AdminDashboard() {
                       <span className="text-gray-600">
                         Academic Performance
                       </span>
-                      <span className="font-medium text-gray-900">91.8%</span>
+                      <span className="font-medium text-gray-900">
+                        {school?.performance?.academic || "91.8%"}
+                      </span>
                     </div>
-                    <Progress value={91} className="h-2" />
+                    <Progress
+                      value={
+                        parseFloat(
+                          school?.performance?.academic?.replace("%", "")
+                        ) || 91
+                      }
+                      className="h-2"
+                    />
                   </div>
 
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Parent Engagement</span>
-                      <span className="font-medium text-gray-900">78.3%</span>
+                      <span className="font-medium text-gray-900">
+                        {school?.performance?.parentEngagement || "78.3%"}
+                      </span>
                     </div>
-                    <Progress value={78} className="h-2" />
+                    <Progress
+                      value={
+                        parseFloat(
+                          school?.performance?.parentEngagement?.replace(
+                            "%",
+                            ""
+                          )
+                        ) || 78
+                      }
+                      className="h-2"
+                    />
                   </div>
                 </div>
 

@@ -17,13 +17,18 @@ import {
   MoreVertical,
   GraduationCap,
   Hash,
+  UserCheck,
+  UserX,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import DeleteModal from "./DeleteModal";
+import { useState } from "react";
+import { updateStudentStatus } from "@/services/student.service";
 
 const StudentCard = ({ student, refresh }) => {
   const STUDENT_PATH = import.meta.env.VITE_STUDENT_PATH;
   const navigate = useNavigate();
+  const [isUpdating, setIsUpdating] = useState(false);
 
   const handleEditNavigate = () => {
     navigate(`/school/front-desk/edit-student/${student._id}`);
@@ -31,6 +36,22 @@ const StudentCard = ({ student, refresh }) => {
 
   const handleProfileNavigate = () => {
     navigate(`/school/students/profile/${student._id}`);
+  };
+
+  const handleToggleStatus = async (student, status) => {
+    try {
+      setIsUpdating(true);
+      
+      // Replace with your actual API call
+      const isUpdated = await updateStudentStatus(student, status);
+      if(isUpdated){
+        refresh();
+      }
+    } catch (error) {
+      console.error("Error toggling status:", error);
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
   return (
@@ -59,6 +80,22 @@ const StudentCard = ({ student, refresh }) => {
               <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-red-600 rounded-full flex items-center justify-center">
                 <GraduationCap className="w-3 h-3 text-white" />
               </div>
+              
+              {/* Active/Inactive Status Badge */}
+              {student.isActive !== undefined && (
+                <div className="absolute -top-1 -left-1">
+                  <Badge
+                    variant={student.isActive ? "default" : "destructive"}
+                    className={`text-[10px] px-1.5 py-0.5 ${
+                      student.isActive
+                        ? "bg-green-500 hover:bg-green-600"
+                        : "bg-gray-500 hover:bg-gray-600"
+                    }`}
+                  >
+                    {student.isActive ? "Active" : "Inactive"}
+                  </Badge>
+                </div>
+              )}
             </div>
 
             <h3 className="font-bold text-lg tracking-wide text-white text-center mb-1">
@@ -149,12 +186,12 @@ const StudentCard = ({ student, refresh }) => {
               <Button
                 size="sm"
                 variant="ghost"
-                className="ml-2 h-8 w-8 p-0 text-gray-500 hover:text-red-700 hover:bg-red-50"
+                className="ml-2 h-8 w-8 p-0 text-gray-500 hover:text-red-700 hover:bg-red-50 outline outline-gray-700"
               >
                 <MoreVertical className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-36">
+            <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuItem onClick={handleProfileNavigate}>
                 <Eye className="h-4 w-4 mr-2" />
                 View Profile
@@ -163,6 +200,33 @@ const StudentCard = ({ student, refresh }) => {
                 <Edit className="h-4 w-4 mr-2" />
                 Edit Student
               </DropdownMenuItem>
+              
+              {/* Active/Inactive Toggle Button */}
+              <DropdownMenuItem
+                onClick={()=>{
+                  const status = student?.status === "active" ? "inactive" : "active";
+                  handleToggleStatus(student, status);
+                }}
+                disabled={isUpdating}
+                className={
+                  student.status === "active"
+                    ? "text-yellow-500 focus:text-orange-700 focus:bg-yellow-100"
+                    : "text-green-500 focus:text-green-700 focus:bg-green-100"
+                }
+              >
+                {student.status === "active" ? (
+                  <>
+                    <UserX className="h-4 w-4 mr-2 text-yellow-500" />
+                    {isUpdating ? "Updating..." : "Set to Inactive"}
+                  </>
+                ) : (
+                  <>
+                    <UserCheck className="h-4 w-4 mr-2 text-green-500" />
+                    {isUpdating ? "Updating..." : "Set to Active"}
+                  </>
+                )}
+              </DropdownMenuItem>
+
               <DeleteModal student={student} refresh={refresh} />
             </DropdownMenuContent>
           </DropdownMenu>
