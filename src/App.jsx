@@ -83,8 +83,15 @@ import AdminPayrollsReport from "./components/admin/reports/AdminPayrollsReport"
 import AdminAttendancesReport from "./components/admin/reports/AdminAttendancesReport";
 import AdminResultsReport from "./components/admin/reports/AdminResultsReport";
 import AdminTransportsReport from "./components/admin/reports/AdminTransportsReport";
+import AdminIdCards from "./pages/admin/AdminIdCards";
 import { HomePage } from "./pages/public/HomePage";
 import { ContactPage } from "./pages/public/ContactPage";
+import { AboutPage } from "./pages/public/AboutPage";
+import { FeaturesPage } from "./pages/public/FeaturesPage";
+import { FeatureDetailPage } from "./pages/public/FeatureDetailPage";
+import { DemoPage } from "./pages/public/DemoPage";
+import { AdminTeacherIds } from "./components/admin/ids/AdminTeacherIds";
+import { AdminStudentIds } from "./components/admin/ids/AdminStudentIds";
 
 const App = () => (
   <>
@@ -93,6 +100,12 @@ const App = () => (
       <Route path="/" element={<PublicLayout />}>
         <Route index element={<HomePage />} />
         <Route path="contact" element={<ContactPage />} />
+        <Route path="about" element={<AboutPage />} />
+        <Route path="features">
+          <Route index element={<FeaturesPage />} />
+          <Route path=":slug" element={<FeatureDetailPage />} />
+        </Route>
+        <Route path="demo" element={<DemoPage />} />
       </Route>
 
       {/* Admin Routes */}
@@ -111,6 +124,7 @@ const App = () => (
           <Route path=":type/details/:id" element={<AttendanceDetails />} />
         </Route>
         <Route path="classes" element={<AdminClasses />} />
+        <Route path="id-cards" element={<AdminIdCards />} />
         <Route path="notices" element={<AdminNotices />} />
         <Route path="timetable" element={<AdminTimeTable />}>
           <Route path="schedules" element={<AdminSchedules />} />
@@ -174,6 +188,10 @@ const App = () => (
           <Route index element={<AdminResults />} />
           <Route path="create-result" element={<AdminCreateResult />} />
           <Route path="view-result" element={<AdminViewResult />} />
+        </Route>
+        <Route path="id-cards">
+          <Route path="students" element={<AdminStudentIds />} />
+          <Route path="teachers" element={<AdminTeacherIds />} />
         </Route>
         <Route path="certificates">
           <Route index element={<AdminCertificates />} />

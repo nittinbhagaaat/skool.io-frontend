@@ -130,6 +130,21 @@ export const schoolMenuItems = [
       },
     ],
   },
+  // ID CARDS
+  {
+    title: "Id Cards",
+    icon: IdCardLanyardIcon,
+    subItems: [
+      {
+        title: "Generate Student Ids",
+        url: "/school/id-cards/students",
+      },
+      {
+        title: "Generate Teacher Ids",
+        url: "/school/id-cards/teachers",
+      },
+    ],
+  },
   // REPORTS
   {
     title: "Reports",

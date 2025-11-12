@@ -113,21 +113,24 @@ export function HomePage() {
     {
       name: "Dr. Priya Sharma",
       role: "Principal, Delhi Public School",
-      image: "https://ui-avatars.com/api/?name=Priya+Sharma&background=ef4444&color=fff",
+      image:
+        "https://ui-avatars.com/api/?name=Priya+Sharma&background=ef4444&color=fff",
       rating: 5,
       text: "SchoolERP has transformed how we manage our institution. The automation saves us countless hours every week!",
     },
     {
       name: "Rajesh Kumar",
       role: "Administrator, Cambridge School",
-      image: "https://ui-avatars.com/api/?name=Rajesh+Kumar&background=ef4444&color=fff",
+      image:
+        "https://ui-avatars.com/api/?name=Rajesh+Kumar&background=ef4444&color=fff",
       rating: 5,
       text: "Outstanding platform with excellent support. Parent engagement has improved dramatically since implementation.",
     },
     {
       name: "Anjali Patel",
       role: "IT Head, Modern High School",
-      image: "https://ui-avatars.com/api/?name=Anjali+Patel&background=ef4444&color=fff",
+      image:
+        "https://ui-avatars.com/api/?name=Anjali+Patel&background=ef4444&color=fff",
       rating: 5,
       text: "The most comprehensive school management system we've used. Highly recommended for any educational institution!",
     },
@@ -421,7 +424,9 @@ export function HomePage() {
                 </Badge>
                 <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
                   Built For Modern
-                  <span className="block text-red-700">Educational Excellence</span>
+                  <span className="block text-red-700">
+                    Educational Excellence
+                  </span>
                 </h2>
                 <p className="text-xl text-gray-600 leading-relaxed">
                   Save time, enhance communication, and focus on what truly
@@ -438,9 +443,7 @@ export function HomePage() {
                     <div
                       className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${benefit.color} bg-opacity-10 group-hover:scale-110 transition-transform`}
                     >
-                      <benefit.icon
-                        className={`h-6 w-6 ${benefit.color}`}
-                      />
+                      <benefit.icon className={`h-6 w-6 ${benefit.color}`} />
                     </div>
                     <div>
                       <span className="text-lg font-semibold text-gray-900 group-hover:text-red-700 transition-colors">
@@ -470,9 +473,7 @@ export function HomePage() {
                         <h3 className="text-2xl font-bold">
                           Enterprise Security
                         </h3>
-                        <p className="text-white/80">
-                          Bank-level protection
-                        </p>
+                        <p className="text-white/80">Bank-level protection</p>
                       </div>
                     </div>
 
@@ -508,10 +509,10 @@ export function HomePage() {
                         { icon: Lock, label: "SSL Secure" },
                       ].map((item, i) => (
                         <div key={i} className="space-y-2">
-                          {/* <div className="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center mx-auto">
+                          <div className="text-xs font-semibold text-gray-700">
+                            {/* <div className="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center mx-auto">
                             <item.icon className="h-6 w-6 text-red-700" />
                           </div> */}
-                          <div className="text-xs font-semibold text-gray-700">
                             {item.label}
                           </div>
                         </div>

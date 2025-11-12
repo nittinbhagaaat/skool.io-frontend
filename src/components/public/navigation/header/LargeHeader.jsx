@@ -30,17 +30,17 @@ const LargeHeader = () => {
     const scrollTop = window.scrollY;
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
     const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-    
+
     setScrolled(scrollTop > 50);
     setScrollProgress(Math.min(Math.max(progress, 0), 100));
   }, []);
 
   useEffect(() => {
     const throttledScroll = throttle(calculateScrollProgress, 50);
-    
+
     window.addEventListener("scroll", throttledScroll, { passive: true });
     calculateScrollProgress(); // Initial calculation
-    
+
     return () => window.removeEventListener("scroll", throttledScroll);
   }, [calculateScrollProgress]);
 
@@ -81,14 +81,16 @@ const LargeHeader = () => {
                   className={`
                     px-4 py-2 rounded-lg text-sm font-medium 
                     transition-all duration-200
-                    ${
-                      isActive(item.path)
-                        ? "bg-red-700 text-white shadow-md"
-                        : "text-gray-700 hover:text-red-700 hover:bg-red-50"
+                    ${isActive(item.path)
+                      ? "bg-red-700 text-white shadow-md"
+                      : "text-gray-700 hover:text-red-700 hover:bg-red-50"
                     }
                   `}
                 >
-                  {item.title}
+                  <span className="flex gap-1 items-center">
+                    <item.icon className={`${isActive(item.path) ? "text-white" : "text-gray-600"}`}/>
+                    {item.title}
+                  </span>
                 </Link>
               </NavigationMenuLink>
             ))}
@@ -115,7 +117,7 @@ const LargeHeader = () => {
       <div className="absolute bottom-0 left-0 right-0 h-1 bg-gray-200 overflow-hidden">
         <div
           className="h-full bg-gradient-to-r from-red-700 via-red-600 to-red-900 transform origin-left transition-transform duration-100"
-          style={{ 
+          style={{
             transform: `scaleX(${scrollProgress / 100})`,
             transformOrigin: 'left'
           }}

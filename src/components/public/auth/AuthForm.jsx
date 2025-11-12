@@ -114,7 +114,7 @@ export function AuthForm() {
     <>
       <Sheet className="" open={open} onOpenChange={setOpen}>
         <Button
-          className={"flex items-center space-x bg-black hover:bg-gray-900"}
+          className={"flex items-center space-x bg-red-700 hover:bg-red-800"}
           onClick={handleOpen}
         >
           <span className=" md:text-sm text-xs">Login</span>
