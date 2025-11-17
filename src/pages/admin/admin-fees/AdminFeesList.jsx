@@ -26,7 +26,6 @@ import {
 import { toast } from "sonner";
 import { getAllClasses } from "@/services/class.service";
 import { getFeesByClass } from "../../../services/fees.service";
-import { AdminFeesUpdate } from "./AdminFeesUpdate";
 import {
   Table,
   TableBody,

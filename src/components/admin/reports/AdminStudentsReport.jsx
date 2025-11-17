@@ -152,7 +152,7 @@ export default function AdminStudentsReport() {
                               {cls.className}
                             </span>
                             <span className="text-xs text-gray-500">
-                              ({cls.students?.length || 0} students)
+                              ({cls.studentsCount || 0} students)
                             </span>
                           </div>
                         </SelectItem>

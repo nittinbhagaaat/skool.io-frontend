@@ -20,13 +20,14 @@ import {
   IndianRupee,
   UserPlus,
   Plus,
-  Calendar,
   AlarmSmoke,
   PhoneIncoming,
+  PersonStandingIcon,
 } from "lucide-react";
 import { getDashboardData } from "@/services/frontdesk.service";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import { useNavigate } from "react-router-dom";
 
 const STATUS_COLORS = ["#fbbf24", "#3b82f6", "#34d399", "#ef4444"];
 
@@ -37,34 +38,35 @@ const quickActions = [
     description: "Register new student",
     icon: UserPlus,
     color: "bg-red-700 hover:bg-red-800",
-    action: "add-student",
+    action: "/school/front-desk/admission",
   },
   {
     title: "Visitor",
     description: "New visitor",
     icon: Plus,
     color: "bg-gray-700 hover:bg-gray-800",
-    action: "create-class",
+    action: "/school/front-desk/visitors",
   },
   {
     title: "Enquiry",
     description: "New enquiry",
     icon: AlarmSmoke,
     color: "bg-red-700 hover:bg-red-800",
-    action: "schedule-event",
+    action: "/school/front-desk/enquiry",
   },
   {
-    title: "Calls",
+    title: "Students",
     description: "New call",
-    icon: PhoneIncoming,
+    icon: PersonStandingIcon,
     color: "bg-gray-700 hover:bg-gray-800",
-    action: "schedule-event",
+    action: "/school/students",
   },
 ];
 
 export default function AdminFrontDeskDashboard() {
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     let isMounted = true;
@@ -80,7 +82,9 @@ export default function AdminFrontDeskDashboard() {
     };
   }, []);
 
-  const handleQuickAction = () => {};
+  const handleQuickAction = (action) => {
+    navigate(action);
+  };
 
   if (loading) {
     return (
@@ -175,7 +179,7 @@ export default function AdminFrontDeskDashboard() {
               >
                 <CardContent className="p-4 text-center">
                   <div
-                    className={`inline-flex p-3 rounded-lg text-white mb-3 ${action.color} group-hover:scale-110 transition-transform duration-200`}
+                    className={`inline-flex p-3 rounded-lg text-white mb-3 ${action.color} group-hover:scale-105 group-hover:rotate-25 transition-transform duration-200`}
                   >
                     <Icon className="h-6 w-6" />
                   </div>

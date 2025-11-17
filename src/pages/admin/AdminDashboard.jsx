@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import {
   Card,
   CardContent,
@@ -5,7 +6,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
@@ -17,7 +17,6 @@ import {
   TrendingUp,
   TrendingDown,
   Plus,
-  Eye,
   FileText,
   Settings,
   Calendar,
@@ -30,7 +29,6 @@ import {
   IndianRupee,
   Cake,
   Bus,
-  Award,
   Target,
 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
@@ -40,12 +38,14 @@ import AdminEditSession from "@/components/admin/dashboard/AdminEditSession";
 import AdminCreateSession from "@/components/admin/dashboard/AdminCreateSession";
 import AdminViewSession from "@/components/admin/dashboard/AdminViewSession";
 import { getAllSessions, updateSession } from "@/services/session.service";
+import { useNavigate } from "react-router-dom";
 
 export function AdminDashboard() {
   const [school, setSchool] = useState(null);
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [date, setDate] = useState(new Date());
+  const navigate = useNavigate();
 
   // Dummy data for birthdays (use backend data if available)
   const todayBirthdays = school?.birthdays || [
@@ -89,42 +89,42 @@ export function AdminDashboard() {
       description: "Register new student",
       icon: UserPlus,
       color: "bg-red-700 hover:bg-red-800",
-      action: "add-student",
+      action: "/school/front-desk/admission",
     },
     {
       title: "Create Class",
       description: "Setup new class",
       icon: Plus,
       color: "bg-gray-700 hover:bg-gray-800",
-      action: "create-class",
+      action: "/school/classes",
     },
     {
       title: "Schedule Event",
       description: "Add to calendar",
       icon: Calendar,
-      color: "bg-red-600 hover:bg-red-700",
-      action: "schedule-event",
+      color: "bg-red-700 hover:bg-red-800",
+      action: "/school/timetable/schedules",
     },
     {
-      title: "Generate Report",
-      description: "Create reports",
+      title: "Generate IDs",
+      description: "Create Student ID Cards",
       icon: FileText,
       color: "bg-gray-600 hover:bg-gray-700",
-      action: "generate-report",
+      action: "/school/id-cards/students",
     },
     {
       title: "Manage Fees",
-      description: "Payment handling",
+      description: "Fees handling",
       icon: IndianRupee,
       color: "bg-red-700 hover:bg-red-800",
-      action: "manage-fees",
+      action: "/school/accounts/fees",
     },
     {
-      title: "Session",
-      description: "Create/Update session",
+      title: "Manage Payrolls",
+      description: "Payroll handling",
       icon: SearchSlashIcon,
       color: "bg-gray-700 hover:bg-gray-800",
-      action: "view-analytics",
+      action: "/school/accounts/payroll",
     },
   ];
 
@@ -165,8 +165,7 @@ export function AdminDashboard() {
   ];
 
   const handleQuickAction = (action) => {
-    console.log(`Executing action: ${action}`);
-    // Implement your action handlers here
+    navigate(action);
   };
 
   const getActivityIcon = (type) => {
@@ -356,12 +355,12 @@ export function AdminDashboard() {
                 return (
                   <Card
                     key={index}
-                    className="cursor-pointer hover:shadow-lg transition-all duration-200 border-gray-200 hover:border-red-700 group"
+                    className="cursor-pointer hover:shadow-xl transition-all duration-200 border-gray-200 hover:border-red-700 group"
                     onClick={() => handleQuickAction(action.action)}
                   >
                     <CardContent className="p-4 text-center">
                       <div
-                        className={`inline-flex p-3 rounded-lg text-white mb-3 ${action.color} group-hover:scale-110 transition-transform duration-200`}
+                        className={`inline-flex p-3 rounded-lg text-white mb-3 ${action.color} group-hover:scale-105 group-hover:rotate-25 transition-transform duration-200`}
                       >
                         <Icon className="h-6 w-6" />
                       </div>
@@ -392,7 +391,7 @@ export function AdminDashboard() {
                 return (
                   <Card
                     key={index}
-                    className="hover:shadow-lg transition-shadow duration-200 border-gray-200"
+                    className="hover:shadow-xl transition-shadow duration-200 border-gray-200"
                   >
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                       <CardTitle className="text-sm font-medium text-gray-600">
@@ -403,34 +402,6 @@ export function AdminDashboard() {
                     <CardContent>
                       <div className="text-2xl font-bold text-gray-900 mb-2">
                         {stat.value}
-                      </div>
-                      <div className="flex items-center justify-between text-xs text-gray-600 mb-3">
-                        <div className="flex items-center">
-                          <TrendIcon
-                            className={`h-3 w-3 mr-1 ${
-                              stat.changeType === "increase"
-                                ? "text-green-500"
-                                : "text-red-500"
-                            }`}
-                          />
-                          <span
-                            className={
-                              stat.changeType === "increase"
-                                ? "text-green-500"
-                                : "text-red-500"
-                            }
-                          >
-                            {stat.change}
-                          </span>
-                          <span className="ml-1">from last month</span>
-                        </div>
-                      </div>
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-xs">
-                          <span>{stat.description}</span>
-                          <span>{stat.progress}%</span>
-                        </div>
-                        <Progress value={stat.progress} className="h-2" />
                       </div>
                     </CardContent>
                   </Card>
@@ -554,7 +525,7 @@ export function AdminDashboard() {
           {/* Bottom Section with 4 Cards */}
           <div className="grid lg:grid-cols-3 gap-6">
             {/* Recent Activities */}
-            <Card className="border-gray-200">
+            {/* <Card className="border-gray-200">
               <CardHeader>
                 <CardTitle className="flex items-center justify-between">
                   <span>Recent Activities</span>
@@ -606,7 +577,7 @@ export function AdminDashboard() {
                   })}
                 </div>
               </CardContent>
-            </Card>
+            </Card> */}
 
             {/* Today's Birthdays */}
             <Card className="border-gray-200">
@@ -629,16 +600,14 @@ export function AdminDashboard() {
                         className="flex items-center space-x-3 p-3 rounded-lg border border-pink-200 bg-pink-50 hover:bg-pink-100 transition-colors duration-200"
                       >
                         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-400 to-red-500 flex items-center justify-center text-white font-bold">
-                          {person.age}
+                          {person.age || 40}
                         </div>
                         <div className="flex-1">
                           <p className="font-medium text-sm text-gray-900">
                             {person.name}
                           </p>
                           <p className="text-xs text-gray-600">
-                            {person.type === "student"
-                              ? person.class
-                              : person.department}
+                            {person.info}
                           </p>
                         </div>
                         <Badge
@@ -660,15 +629,15 @@ export function AdminDashboard() {
                     </div>
                   )}
                 </div>
-                <Button className="w-full mt-4 bg-pink-500 hover:bg-pink-600 text-white">
+                {/* <Button className="w-full mt-4 bg-pink-500 hover:bg-pink-600 text-white">
                   <Cake className="h-4 w-4 mr-2" />
                   View All Birthdays
-                </Button>
+                </Button> */}
               </CardContent>
             </Card>
 
             {/* Performance Overview */}
-            <Card className="border-gray-200">
+            {/* <Card className="border-gray-200">
               <CardHeader>
                 <CardTitle>Performance Overview</CardTitle>
                 <CardDescription>Key metrics this month</CardDescription>
@@ -758,7 +727,7 @@ export function AdminDashboard() {
                   </div>
                 </div>
               </CardContent>
-            </Card>
+            </Card> */}
           </div>
         </div>
       </div>
