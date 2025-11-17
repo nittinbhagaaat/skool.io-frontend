@@ -154,7 +154,7 @@ export function AdminTeacherIds() {
                 {generatedIds.map((idCard, index) => (
                   <Card
                     key={index}
-                    className="border-2 p-0 border-gray-200 hover:border-purple-300 hover:shadow-xl transition-all overflow-hidden"
+                    className="border-2 p-0 border-gray-200 rounded-none hover:border-purple-300 hover:shadow-xl transition-all overflow-hidden"
                   >
                     <CardContent className="p-0 overflow-hidden">
                       <div
