@@ -20,9 +20,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import DeleteModal from "./DeleteModal";
+import { TEACHER_PATH } from "@/utils/constants";
 
 const TeacherCard = ({ teacher, refresh }) => {
-  const TEACHER_PATH = import.meta.env.VITE_TEACHER_PATH;
   const navigate = useNavigate();
 
   const handleEditNavigate = () => {

@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import { STUDENT_PATH } from "@/utils/constants";
 import {
   AtSign,
   Badge,
@@ -16,7 +17,6 @@ import {
 import React from "react";
 
 const BasicInfo = ({ student }) => {
-  const STUDENT_PATH = import.meta.env.VITE_STUDENT_PATH;
   return (
     <Card className="mb-8 shadow-lg border-0 bg-gradient-to-r from-red-600 to-red-700 overflow-hidden">
       <div className="px-8 py-6">

@@ -24,9 +24,9 @@ import { Button } from "@/components/ui/button";
 import DeleteModal from "./DeleteModal";
 import { useState } from "react";
 import { updateStudentStatus } from "@/services/student.service";
+import { STUDENT_PATH } from "@/utils/constants";
 
 const StudentCard = ({ student, refresh }) => {
-  const STUDENT_PATH = import.meta.env.VITE_STUDENT_PATH;
   const navigate = useNavigate();
   const [isUpdating, setIsUpdating] = useState(false);
 
