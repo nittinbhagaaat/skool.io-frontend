@@ -36,10 +36,14 @@ export function AdminStudentIds() {
       });
 
       setGeneratedIds(response.data.idCards);
-      toast.success(`Generated ${response.data.idCards.length} ID cards successfully!`);
+      toast.success(
+        `Generated ${response.data.idCards.length} ID cards successfully!`
+      );
     } catch (error) {
       console.error("Error generating ID cards:", error);
-      toast.error(error.response?.data?.message || "Failed to generate ID cards");
+      toast.error(
+        error.response?.data?.message || "Failed to generate ID cards"
+      );
     } finally {
       setIsGenerating(false);
     }
@@ -77,16 +81,16 @@ export function AdminStudentIds() {
     }
   };
 
-  const fetchClasses = async ()=>{
+  const fetchClasses = async () => {
     const classes = await getAllClasses();
-    if(classes && classes.length>0){
-        setClasses(classes || [])
+    if (classes && classes.length > 0) {
+      setClasses(classes || []);
     }
-  }
+  };
 
-  useEffect(()=>{
+  useEffect(() => {
     fetchClasses();
-  }, [])
+  }, []);
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -132,14 +136,19 @@ export function AdminStudentIds() {
                   className="w-full h-12 px-4 rounded-lg border-2 border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
                 >
                   <option value="">Select a class</option>
-                  {classes.map((cls) => (
-                    <option key={cls._id} value={cls._id}>
-                      {cls.className}
-                    </option>
-                  ))}
+                  {classes.length > 0 ? (
+                    classes.map((cls) => (
+                      <option key={cls._id} value={cls._id}>
+                        {cls.className}
+                      </option>
+                    ))
+                  ) : (
+                    <div className="px-3 py-2 text-sm text-muted-foreground">
+                      No classes available
+                    </div>
+                  )}
                 </select>
               </div>
-
               <div className="flex items-end">
                 <Button
                   onClick={handleGenerateIds}
@@ -166,7 +175,8 @@ export function AdminStudentIds() {
                 <div className="flex items-center gap-2 text-blue-700">
                   <AlertCircle className="h-5 w-5" />
                   <span className="font-semibold">
-                    Selected: {classes.find((c) => c._id === selectedClass)?.className}
+                    Selected:{" "}
+                    {classes.find((c) => c._id === selectedClass)?.className}
                   </span>
                 </div>
               </div>
@@ -210,22 +220,22 @@ export function AdminStudentIds() {
                   className="border-2 p-0 border-gray-200 rounded-none hover:border-blue-300 hover:shadow-xl transition-all overflow-hidden"
                 >
                   <CardContent className="p-0 overflow-hidden">
-                      <div
-                        className="relative w-full"
-                        style={{ paddingBottom: "63%" }}
-                      >
-                        <iframe
-                          srcDoc={idCard.html}
-                          className="absolute inset-0 w-full h-full border-0"
-                          style={{
-                            transform: "scale(1)",
-                            transformOrigin: "top left",
-                          }}
-                          sandbox="allow-same-origin"
-                          title={`ID Card ${index + 1}`}
-                        />
-                      </div>
-                    </CardContent>
+                    <div
+                      className="relative w-full"
+                      style={{ paddingBottom: "63%" }}
+                    >
+                      <iframe
+                        srcDoc={idCard.html}
+                        className="absolute inset-0 w-full h-full border-0"
+                        style={{
+                          transform: "scale(1)",
+                          transformOrigin: "top left",
+                        }}
+                        sandbox="allow-same-origin"
+                        title={`ID Card ${index + 1}`}
+                      />
+                    </div>
+                  </CardContent>
                 </Card>
               ))}
             </div>

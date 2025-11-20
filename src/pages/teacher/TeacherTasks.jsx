@@ -104,7 +104,6 @@ export default function TeacherTasks() {
     } catch (error) {
       console.error("Error fetching initial data:", error);
       setError("Failed to load data. Please try again.");
-      toast.error("Failed to load data");
     } finally {
       setLoading(false);
     }

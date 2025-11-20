@@ -53,8 +53,6 @@ export default function AdminViewResult() {
         ]);
         setClasses(cls || []);
         setExams(exs || []);
-      } catch {
-        toast.error("Load error");
       } finally {
         setLoading(false);
       }
@@ -149,9 +147,7 @@ export default function AdminViewResult() {
   };
 
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
   return (
@@ -194,11 +190,17 @@ export default function AdminViewResult() {
                     <SelectValue placeholder="Select class" />
                   </SelectTrigger>
                   <SelectContent>
-                    {classes.map((cls) => (
-                      <SelectItem key={cls._id} value={cls._id}>
-                        {cls.className}
-                      </SelectItem>
-                    ))}
+                    {classes.length > 0 ? (
+                      classes.map((cls) => (
+                        <SelectItem key={cls._id} value={cls._id}>
+                          {cls.className}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <div className="px-3 py-2 text-sm text-muted-foreground">
+                        No classes available
+                      </div>
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -217,11 +219,17 @@ export default function AdminViewResult() {
                     />
                   </SelectTrigger>
                   <SelectContent>
-                    {exams.map((exam) => (
-                      <SelectItem key={exam._id} value={exam._id}>
-                        {exam.name}
-                      </SelectItem>
-                    ))}
+                    {exams.length > 0 ? (
+                      exams.map((exam) => (
+                        <SelectItem key={exam._id} value={exam._id}>
+                          {exam.name}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <div className="px-3 py-2 text-sm text-muted-foreground">
+                        No exams available
+                      </div>
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -244,11 +252,17 @@ export default function AdminViewResult() {
                     />
                   </SelectTrigger>
                   <SelectContent>
-                    {students.map((stu) => (
-                      <SelectItem key={stu._id} value={stu._id}>
-                        {stu.name}
-                      </SelectItem>
-                    ))}
+                    {students.length > 0 ? (
+                      students.map((stu) => (
+                        <SelectItem key={stu._id} value={stu._id}>
+                          {stu.name}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <div className="px-3 py-2 text-sm text-muted-foreground">
+                        No students available
+                      </div>
+                    )}
                   </SelectContent>
                 </Select>
               </div>

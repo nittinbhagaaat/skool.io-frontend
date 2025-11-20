@@ -86,12 +86,10 @@ export const getClass = async (id) => {
       console.log(response.data.data);
       return response.data.data;
     } else {
-      toast.error("Failed to fetch class.", {
-        description:
-          response.data.message || "An error occurred while fetching class.",
-      });
+      toast.error(response.data.message || "Failed to fetch class.");
     }
   } catch (error) {
+    toast.error(error.response.data.message || "Failed to fetch class.");
     console.error("Error fetching class:", error);
     throw error;
   }
@@ -106,10 +104,7 @@ export const getAllClasses = async () => {
       console.log(response.data.data);
       return response.data.data;
     } else {
-      toast.error("Failed to fetch classes.", {
-        description:
-          response.data.message || "An error occurred while fetching classes.",
-      });
+      toast.error(response.data.message);
     }
   } catch (error) {
     console.error("Error fetching all classes:", error);

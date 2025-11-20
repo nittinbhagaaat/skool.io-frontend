@@ -77,7 +77,6 @@ export default function TeacherExaminationDetails() {
       setClasses(classesData || []);
     } catch (error) {
       console.error("Error fetching data:", error);
-      toast.error("Failed to load data");
     } finally {
       setLoading(false);
     }

@@ -39,7 +39,6 @@ const initialFormState = {
   amount: "",
   paymentMode: "",
   remark: "",
-  session: "",
 };
 
 export default function AdminIncome() {
@@ -62,7 +61,9 @@ export default function AdminIncome() {
     if (sessionFilter === "ALL") {
       setFilteredIncomes(incomes);
     } else {
-      setFilteredIncomes(incomes.filter((inc) => inc.session === sessionFilter));
+      setFilteredIncomes(
+        incomes.filter((inc) => inc.session === sessionFilter)
+      );
     }
   }, [sessionFilter, incomes]);
 
@@ -98,23 +99,15 @@ export default function AdminIncome() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (
-      !form.date ||
-      !form.incomeName ||
-      !form.amount ||
-      !form.paymentMode ||
-      !form.session
-    ) {
+    if (!form.date || !form.incomeName || !form.amount || !form.paymentMode) {
       toast.error("Please fill all required fields");
       return;
     }
     try {
       if (isEditing) {
         await updateIncomeById(editingId, form);
-        toast.success("Income updated!");
       } else {
         await createIncome(form);
-        toast.success("Income added!");
       }
       fetchIncomes();
       setForm(initialFormState);
@@ -132,7 +125,6 @@ export default function AdminIncome() {
       amount: inc.amount,
       paymentMode: inc.paymentMode,
       remark: inc.remark,
-      session: inc.session,
     });
     setIsEditing(true);
     setEditingId(inc._id);
@@ -216,14 +208,18 @@ export default function AdminIncome() {
                     <Input
                       type="number"
                       value={form.amount}
-                      onChange={(e) => handleFormChange("amount", e.target.value)}
+                      onChange={(e) =>
+                        handleFormChange("amount", e.target.value)
+                      }
                     />
                   </div>
                   <div className="space-y-2">
                     <Label>Payment Mode *</Label>
                     <Select
                       value={form.paymentMode}
-                      onValueChange={(value) => handleFormChange("paymentMode", value)}
+                      onValueChange={(value) =>
+                        handleFormChange("paymentMode", value)
+                      }
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select payment mode" />
@@ -242,29 +238,16 @@ export default function AdminIncome() {
                     <Input
                       type="text"
                       value={form.remark}
-                      onChange={(e) => handleFormChange("remark", e.target.value)}
+                      onChange={(e) =>
+                        handleFormChange("remark", e.target.value)
+                      }
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label>Session *</Label>
-                    <Select
-                      value={form.session}
-                      onValueChange={(value) => handleFormChange("session", value)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select session" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {sessions.map((sessionObj) => (
-                          <SelectItem key={sessionObj.session} value={sessionObj.session}>
-                            {sessionObj.session}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
                   <div className="flex gap-3 pt-3">
-                    <Button type="submit" className="bg-red-700 hover:bg-red-800 w-full">
+                    <Button
+                      type="submit"
+                      className="bg-red-700 hover:bg-red-800 w-full"
+                    >
                       {isEditing ? "Update Income" : "Add Income"}
                     </Button>
                     {isEditing && (
@@ -291,17 +274,29 @@ export default function AdminIncome() {
                   <h2 className="text-lg font-semibold text-gray-900">
                     Income Records
                   </h2>
-                  <Select value={sessionFilter} onValueChange={setSessionFilter}>
+                  <Select
+                    value={sessionFilter}
+                    onValueChange={setSessionFilter}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder="Filter by session" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="ALL">All Sessions</SelectItem>
-                      {sessions.map((sessionObj) => (
-                        <SelectItem key={sessionObj.session} value={sessionObj.session}>
-                          {sessionObj.session}
-                        </SelectItem>
-                      ))}
+                      {sessions.length > 0 ? (
+                        sessions.map((sessionObj) => (
+                          <SelectItem
+                            key={sessionObj.session}
+                            value={sessionObj.session}
+                          >
+                            {sessionObj.session}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <div className="px-3 py-2 text-sm text-muted-foreground">
+                          No sessions available
+                        </div>
+                      )}
                     </SelectContent>
                   </Select>
                 </div>
@@ -325,7 +320,10 @@ export default function AdminIncome() {
                       <TableBody>
                         {filteredIncomes.length === 0 ? (
                           <TableRow>
-                            <TableCell colSpan={8} className="text-center text-gray-400">
+                            <TableCell
+                              colSpan={8}
+                              className="text-center text-gray-400"
+                            >
                               No income records found.
                             </TableCell>
                           </TableRow>
@@ -333,11 +331,17 @@ export default function AdminIncome() {
                           filteredIncomes.map((inc, idx) => (
                             <TableRow key={inc._id}>
                               <TableCell>{idx + 1}</TableCell>
-                              <TableCell>{inc.date ? inc.date.slice(0, 10) : ""}</TableCell>
+                              <TableCell>
+                                {inc.date ? inc.date.slice(0, 10) : ""}
+                              </TableCell>
                               <TableCell>{inc.incomeName}</TableCell>
                               <TableCell>{inc.amount}</TableCell>
                               <TableCell>{inc.paymentMode}</TableCell>
-                              <TableCell className={inc.remark ? "text-black" : "text-red-700"}>
+                              <TableCell
+                                className={
+                                  inc.remark ? "text-black" : "text-red-700"
+                                }
+                              >
                                 {inc.remark || "NIL"}
                               </TableCell>
                               <TableCell>{inc.session}</TableCell>

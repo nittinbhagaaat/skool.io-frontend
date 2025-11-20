@@ -40,9 +40,7 @@ export default function AdminSubjects() {
   }, []);
 
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
   return (

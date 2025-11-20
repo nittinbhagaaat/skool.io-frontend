@@ -51,7 +51,6 @@ export default function AdminCalendar() {
       setClasses(classesData || []);
     } catch (error) {
       console.error("Error fetching classes:", error);
-      toast.error("Failed to load classes");
     } finally {
       setLoading(false);
     }
@@ -109,9 +108,7 @@ export default function AdminCalendar() {
   const navigate = useNavigate();
 
   if (loading && events.length === 0) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
   return (
@@ -153,11 +150,17 @@ export default function AdminCalendar() {
                     <SelectValue placeholder="All schedules (no class filter)" />
                   </SelectTrigger>
                   <SelectContent>
-                    {classes.map((cls) => (
-                      <SelectItem key={cls._id} value={cls._id}>
-                        {cls.className}
-                      </SelectItem>
-                    ))}
+                    {classes.length > 0 ? (
+                      classes.map((cls) => (
+                        <SelectItem key={cls._id} value={cls._id}>
+                          {cls.className}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <div className="px-3 py-2 text-sm text-muted-foreground">
+                        No classes available
+                      </div>
+                    )}
                   </SelectContent>
                 </Select>
               </div>

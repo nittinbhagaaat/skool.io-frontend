@@ -27,7 +27,7 @@ import {
   updateTeacherTaskById,
   deleteTeacherTaskById,
 } from "@/services/teacherTask.service";
-import { getAllTeachers } from "@/services/teacher.service"; // Update the path to your actual teacher fetching service
+import { getAllTeachers } from "@/services/teacher.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 
 const initialFormState = {
@@ -124,8 +124,8 @@ export default function AdminTeacherTasks() {
         setIsEditing(false);
         setEditingId(null);
       }
-    } catch {
-      // handled in service
+    } catch (error) {
+      console.log(error);
     }
   };
 
@@ -160,7 +160,7 @@ export default function AdminTeacherTasks() {
                 <h1 className="text-2xl font-bold text-gray-900">
                   Teacher Tasks
                 </h1>
-                <p className="text-sm text-gray-600 mt-1">
+                <p className="text-sm text-gray-600">
                   Assign tasks to teachers
                 </p>
               </div>
@@ -189,11 +189,17 @@ export default function AdminTeacherTasks() {
                         <SelectValue placeholder="Select a teacher" />
                       </SelectTrigger>
                       <SelectContent>
-                        {teachers.map((t) => (
-                          <SelectItem key={t._id} value={t._id}>
-                            {t.name}
-                          </SelectItem>
-                        ))}
+                        {teachers.length > 0 ? (
+                          teachers.map((t) => (
+                            <SelectItem key={t._id} value={t._id}>
+                              {t.name}
+                            </SelectItem>
+                          ))
+                        ) : (
+                          <div className="px-3 py-2 text-sm text-muted-foreground">
+                            No teachers available
+                          </div>
+                        )}
                       </SelectContent>
                     </Select>
                   </div>

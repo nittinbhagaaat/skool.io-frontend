@@ -80,7 +80,6 @@ export function SubjectForm({
       setClasses(classesData || []);
     } catch (error) {
       console.error("Error fetching data:", error);
-      toast.error("Failed to load teachers and classes");
     } finally {
       setLoadingData(false);
     }

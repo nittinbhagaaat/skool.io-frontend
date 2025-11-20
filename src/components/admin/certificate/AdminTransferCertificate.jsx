@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -130,8 +129,6 @@ export default function AdminTransferCertificate() {
       setSessions(sessData || []);
       setCertificates(certData || []);
       setFilteredCertificates(certData || []);
-    } catch (error) {
-      toast.error("Failed to load data");
     } finally {
       setLoading(false);
     }
@@ -251,9 +248,7 @@ export default function AdminTransferCertificate() {
   };
 
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
   return (
@@ -279,13 +274,6 @@ export default function AdminTransferCertificate() {
                 </p>
               </div>
             </div>
-            <Button
-              className="bg-red-700 hover:bg-red-800 text-white max-sm:flex-1"
-              onClick={() => navigate("/school/transfer-certificates/view")}
-            >
-              <Eye className="w-4 h-4" />
-              View Certificates
-            </Button>
           </CardContent>
         </Card>
 
@@ -315,14 +303,20 @@ export default function AdminTransferCertificate() {
                       <SelectValue placeholder="Select class" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value={isEditing ? "Lalalaa" : "ALL"}>
+                      <SelectItem value={isEditing ? form.classId : "ALL"}>
                         Select class
                       </SelectItem>
-                      {classes.map((cls) => (
-                        <SelectItem key={cls._id} value={cls._id}>
-                          {cls.className}
-                        </SelectItem>
-                      ))}
+                      {classes.length > 0 ? (
+                        classes.map((cls) => (
+                          <SelectItem key={cls._id} value={cls._id}>
+                            {cls.className}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <div className="px-3 py-2 text-sm text-muted-foreground">
+                          No classes available
+                        </div>
+                      )}
                     </SelectContent>
                   </Select>
                 </div>
@@ -348,11 +342,17 @@ export default function AdminTransferCertificate() {
                       />
                     </SelectTrigger>
                     <SelectContent>
-                      {students.map((s) => (
-                        <SelectItem key={s._id} value={s._id}>
-                          {s.name}
-                        </SelectItem>
-                      ))}
+                      {students.length > 0 ? (
+                        students.map((s) => (
+                          <SelectItem key={s._id} value={s._id}>
+                            {s.name}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <div className="px-3 py-2 text-sm text-muted-foreground">
+                          No students available
+                        </div>
+                      )}
                     </SelectContent>
                   </Select>
                 </div>
@@ -419,7 +419,7 @@ export default function AdminTransferCertificate() {
                     </>
                   ) : (
                     <>
-                      <Plus className="h-4 w-4 mr-2" />
+                      <Plus className="h-4 w-4" />
                       {isEditing ? "Update Entry" : "Add Entry"}
                     </>
                   )}

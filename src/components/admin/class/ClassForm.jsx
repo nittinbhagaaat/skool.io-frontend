@@ -172,13 +172,13 @@ export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
           <Button
             size="sm"
             variant="outline"
-            className="border-gray-300 text-gray-700 hover:border-green-700 hover:text-green-700"
+            className="border-gray-300 text-gray-700 hover:border-green-700 hover:text-green-700 max-sm:flex-1"
           >
             <Edit className="h-4 w-4" />
           </Button>
         ) : (
-          <Button className="bg-red-700 hover:bg-red-800 text-white shadow">
-            <Plus className="h-4 w-4 mr-2" />
+          <Button className="bg-red-700 hover:bg-red-800 text-white shadow max-sm:flex-1">
+            <Plus className="h-4 w-4" />
             Add New Class
           </Button>
         )}

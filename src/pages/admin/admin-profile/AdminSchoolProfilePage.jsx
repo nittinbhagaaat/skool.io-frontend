@@ -21,7 +21,6 @@ import {
   Shield,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
 import { getSchool } from "@/services/school.service";
 import { SCHOOL_PATH } from "@/utils/constants";
 import LoadingComponent from "@/components/common/LoadingComponent";
@@ -44,7 +43,6 @@ export default function AdminSchoolProfilePage() {
       }
     } catch (error) {
       console.error("Error fetching school profile:", error);
-      toast.error("Failed to load school profile");
     } finally {
       setLoading(false);
     }
@@ -81,6 +79,7 @@ export default function AdminSchoolProfilePage() {
       </div>
     );
   }
+  console.log(`${SCHOOL_PATH}/${schoolData.logo}`)
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">

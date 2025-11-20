@@ -79,7 +79,6 @@ export default function AdminPeriods() {
       setTeachers(teachersData || []);
     } catch (error) {
       console.error("Error fetching data:", error);
-      toast.error("Failed to load data");
     } finally {
       setLoading(false);
     }
@@ -186,9 +185,7 @@ export default function AdminPeriods() {
   };
 
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
   return (
@@ -261,11 +258,17 @@ export default function AdminPeriods() {
                         <SelectValue placeholder="Select class" />
                       </SelectTrigger>
                       <SelectContent>
-                        {classes.map((cls) => (
-                          <SelectItem key={cls._id} value={cls._id}>
-                            {cls.className}
-                          </SelectItem>
-                        ))}
+                        {classes.length > 0 ? (
+                          classes.map((cls) => (
+                            <SelectItem key={cls._id} value={cls._id}>
+                              {cls.className}
+                            </SelectItem>
+                          ))
+                        ) : (
+                          <div className="px-3 py-2 text-sm text-muted-foreground">
+                            No classes available
+                          </div>
+                        )}
                       </SelectContent>
                     </Select>
                   </div>

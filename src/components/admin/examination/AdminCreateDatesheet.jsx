@@ -103,7 +103,6 @@ export default function AdminCreateDatesheet() {
       setDatesheets(datesheetsData || []);
     } catch (error) {
       console.error("Error fetching data:", error);
-      toast.error("Failed to load data");
     } finally {
       setLoading(false);
     }
@@ -234,9 +233,7 @@ export default function AdminCreateDatesheet() {
   const navigate = useNavigate();
 
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
   return (
@@ -301,11 +298,17 @@ export default function AdminCreateDatesheet() {
                       <SelectValue placeholder="Select examination" />
                     </SelectTrigger>
                     <SelectContent>
-                      {examinations.map((exam) => (
-                        <SelectItem key={exam._id} value={exam._id}>
-                          {exam.name}
-                        </SelectItem>
-                      ))}
+                      {examinations.length > 0 ? (
+                        examinations.map((exam) => (
+                          <SelectItem key={exam._id} value={exam._id}>
+                            {exam.name}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <div className="px-3 py-2 text-sm text-muted-foreground">
+                          No examinations available
+                        </div>
+                      )}
                     </SelectContent>
                   </Select>
                 </div>
@@ -325,11 +328,15 @@ export default function AdminCreateDatesheet() {
                       <SelectValue placeholder="Select class" />
                     </SelectTrigger>
                     <SelectContent>
-                      {classes.map((cls) => (
+                      {classes.length > 0 ?classes.map((cls) => (
                         <SelectItem key={cls._id} value={cls._id}>
                           {cls.className}
                         </SelectItem>
-                      ))}
+                      )) : (
+                        <div className="px-3 py-2 text-sm text-muted-foreground">
+                          No classes available
+                        </div>
+                      )}
                     </SelectContent>
                   </Select>
                 </div>
@@ -351,11 +358,15 @@ export default function AdminCreateDatesheet() {
                       <SelectValue placeholder="Select subject" />
                     </SelectTrigger>
                     <SelectContent>
-                      {subjects.map((subject) => (
+                      {subjects.length > 0 ?subjects.map((subject) => (
                         <SelectItem key={subject._id} value={subject._id}>
                           {subject.subjectName}
                         </SelectItem>
-                      ))}
+                      )) : (
+                        <div className="px-3 py-2 text-sm text-muted-foreground">
+                          No subjects available
+                        </div>
+                      )}
                     </SelectContent>
                   </Select>
                 </div>

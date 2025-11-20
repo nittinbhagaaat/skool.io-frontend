@@ -48,7 +48,6 @@ export default function AdminAttendancesReport() {
       setClasses(response || []);
     } catch (error) {
       console.error("Error fetching classes:", error);
-      toast.error("Failed to load classes");
     } finally {
       setLoadingClasses(false);
     }

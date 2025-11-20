@@ -64,12 +64,10 @@ export const getAllTeachers = async () => {
     if (response.data.success) {
       return response.data.data;
     } else {
-      return toast.error("Failed to fetch teachers.", {
-        description:
-          response.data.message || "An error occurred while fetching teachers.",
-      });
+      return toast.error(response.data.message || "Failed to fetch teachers.");
     }
   } catch (error) {
+    toast.error(error.response.data.message || "Failed to fetch teachers.");
     console.error("Error fetching all teachers:", error);
     throw error;
   }

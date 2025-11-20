@@ -66,12 +66,10 @@ export const getAllStudents = async () => {
     if (response.data.success) {
       return response.data.data;
     } else {
-      toast.error("Failed to fetch students.", {
-        description:
-          response.data.message || "An error occurred while fetching students.",
-      });
+      toast.error(response.data.message || "Failed to fetch students.");
     }
   } catch (error) {
+    toast.error(error.response.data.message || "Failed to fetch students.");
     console.error("Error fetching all students:", error);
     throw error;
   }

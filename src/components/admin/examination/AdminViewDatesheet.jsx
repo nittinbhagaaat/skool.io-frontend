@@ -77,7 +77,6 @@ export default function AdminViewDatesheet() {
       setClasses(classesData || []);
     } catch (error) {
       console.error("Error fetching data:", error);
-      toast.error("Failed to load data");
     } finally {
       setLoading(false);
     }
@@ -145,9 +144,7 @@ export default function AdminViewDatesheet() {
   const navigate = useNavigate();
 
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
   return (
@@ -195,11 +192,17 @@ export default function AdminViewDatesheet() {
                     <SelectValue placeholder="Choose an examination" />
                   </SelectTrigger>
                   <SelectContent>
-                    {examinations.map((exam) => (
-                      <SelectItem key={exam._id} value={exam._id}>
-                        {exam.name}
-                      </SelectItem>
-                    ))}
+                    {examinations.length > 0 ? (
+                      examinations.map((exam) => (
+                        <SelectItem key={exam._id} value={exam._id}>
+                          {exam.name}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <div className="px-3 py-2 text-sm text-muted-foreground">
+                        No examinations available
+                      </div>
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -219,11 +222,17 @@ export default function AdminViewDatesheet() {
                     <SelectValue placeholder="Choose a class" />
                   </SelectTrigger>
                   <SelectContent>
-                    {classes.map((cls) => (
-                      <SelectItem key={cls._id} value={cls._id}>
-                        {cls.className}
-                      </SelectItem>
-                    ))}
+                    {classes.length > 0 ? (
+                      classes.map((cls) => (
+                        <SelectItem key={cls._id} value={cls._id}>
+                          {cls.className}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <div className="px-3 py-2 text-sm text-muted-foreground">
+                        No classes available
+                      </div>
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -302,7 +311,7 @@ export default function AdminViewDatesheet() {
                         </p>
                       </div>
                     </div>
-                    <Separator className={"mt-4"}/>
+                    <Separator className={"mt-4"} />
                     <div className="flex items-center justify-between mt-2">
                       <h1 className="text-xl font-bold text-white mb-2">
                         Examination Datesheet

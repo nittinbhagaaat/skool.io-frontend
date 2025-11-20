@@ -83,7 +83,6 @@ export default function AdminPromotions() {
       setClasses(classesData);
     } catch (error) {
       console.error("Error fetching classes:", error);
-      toast.error("Failed to load classes");
     }
   };
 
@@ -103,8 +102,6 @@ export default function AdminPromotions() {
       }
     } catch (error) {
       console.error("Error fetching students:", error);
-      setError("Failed to load students");
-      toast.error("Failed to load students");
     } finally {
       setLoading(false);
     }
@@ -187,9 +184,6 @@ export default function AdminPromotions() {
       );
       await Promise.all(promotionPromises);
 
-      // Mock success for now
-      await new Promise((resolve) => setTimeout(resolve, 500));
-
       toast.success(
         `Successfully promoted ${selectedStudents.length} student(s)`
       );
@@ -200,7 +194,6 @@ export default function AdminPromotions() {
       setFromClass("");
     } catch (error) {
       console.error("Error promoting students:", error);
-      toast.error("Failed to promote students");
     } finally {
       setPromoting(false);
     }
@@ -253,11 +246,29 @@ export default function AdminPromotions() {
                     <SelectValue placeholder="Select current class" />
                   </SelectTrigger>
                   <SelectContent>
-                    {classes.map((cls) => (
-                      <SelectItem key={cls._id} value={cls._id}>
-                        {cls.className}
-                      </SelectItem>
-                    ))}
+                    {classes.length > 0 ? (
+                      classes.map((cls) => (
+                        <SelectItem key={cls._id} value={cls._id}>
+                          {cls.className}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <div className="px-3 py-2 text-sm text-muted-foreground">
+                        No classes available
+                      </div>
+                    )}
+                    <SelectItem value="passout">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="h-4 w-4 text-green-600" />
+                        Passed out
+                      </div>
+                    </SelectItem>
+                    <SelectItem value="transferred">
+                      <div className="flex items-center gap-2">
+                        <AlertCircle className="h-4 w-4 text-orange-600" />
+                        Transferred
+                      </div>
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>

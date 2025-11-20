@@ -23,7 +23,6 @@ import { useNavigate } from "react-router-dom";
 import StudentCard from "@/components/admin/students/StudentCard";
 import { getAllStudents } from "@/services/student.service";
 import { getAllClasses } from "@/services/class.service";
-import { toast } from "sonner";
 import LoadingComponent from "@/components/common/LoadingComponent";
 
 const sortOptions = [
@@ -57,7 +56,6 @@ export default function AdminStudents() {
       setClassList(classes || []);
     } catch (error) {
       console.error("Error fetching data:", error);
-      toast.error("Failed to load data");
     } finally {
       setLoading(false);
     }

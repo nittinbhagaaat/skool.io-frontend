@@ -186,7 +186,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
   const updateAdditionalFee = (index, field, value) => {
     setFormData((prev) => ({
       ...prev,
-      additionalFees: prev.additionalFees.map((fee, i) =>
+      additionalFees: prev.additionalFees?.map((fee, i) =>
         i === index ? { ...fee, [field]: value } : fee
       ),
     }));
@@ -206,7 +206,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
   const updateDocument = (index, key, value) => {
     setFormData((prev) => ({
       ...prev,
-      documents: prev.documents.map((doc, i) =>
+      documents: prev.documents?.map((doc, i) =>
         i === index ? { ...doc, [key]: value } : doc
       ),
     }));
@@ -215,7 +215,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
   const removeDocument = (index) => {
     setFormData((prev) => ({
       ...prev,
-      documents: prev.documents.filter((_, i) => i !== index),
+      documents: prev.documents?.filter((_, i) => i !== index),
     }));
   };
 
@@ -313,6 +313,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
                 <Label htmlFor="class">
                   Class <span className="text-red-700">*</span>
                 </Label>
+
                 <Select
                   value={formData.studentClass?._id || formData.studentClass}
                   onValueChange={(value) =>
@@ -322,12 +323,19 @@ export function StudentAdmissionForm({ edit, studentId }) {
                   <SelectTrigger>
                     <SelectValue placeholder="Select Class" />
                   </SelectTrigger>
+
                   <SelectContent>
-                    {classList.map((cls) => (
-                      <SelectItem key={cls._id} value={cls._id}>
-                        {cls.className}
-                      </SelectItem>
-                    ))}
+                    {classList?.length > 0 ? (
+                      classList.map((cls) => (
+                        <SelectItem key={cls._id} value={cls._id}>
+                          {cls.className}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <div className="px-3 py-2 text-sm text-muted-foreground">
+                        No classes available
+                      </div>
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -368,6 +376,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
                 Personal Information
               </h2>
             </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               <div className="space-y-2 sm:col-span-2 lg:col-span-1">
                 <Label htmlFor="name">
@@ -393,7 +402,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
                     <SelectValue placeholder="Select Gender" />
                   </SelectTrigger>
                   <SelectContent>
-                    {GENDERS.map((gender) => (
+                    {GENDERS?.map((gender) => (
                       <SelectItem key={gender} value={gender}>
                         {gender}
                       </SelectItem>
@@ -430,7 +439,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
                     <SelectValue placeholder="Select Blood Group" />
                   </SelectTrigger>
                   <SelectContent>
-                    {bloodGroups.map((bg) => (
+                    {bloodGroups?.map((bg) => (
                       <SelectItem key={bg} value={bg}>
                         {bg}
                       </SelectItem>
@@ -463,7 +472,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
                     <SelectValue placeholder="Select Category" />
                   </SelectTrigger>
                   <SelectContent>
-                    {CATEGORIES.map((category) => (
+                    {CATEGORIES?.map((category) => (
                       <SelectItem key={category} value={category}>
                         {category}
                       </SelectItem>
@@ -709,7 +718,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
                       <SelectValue placeholder="Select Relation" />
                     </SelectTrigger>
                     <SelectContent>
-                      {RELATIONS.map((relation) => (
+                      {RELATIONS?.map((relation) => (
                         <SelectItem key={relation} value={relation}>
                           {relation}
                         </SelectItem>
@@ -914,7 +923,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="NO_TRANSPORT">No Transport</SelectItem>
-                      {transportList.map((transport) => (
+                      {transportList?.map((transport) => (
                         <SelectItem key={transport?._id} value={transport?._id}>
                           {transport?.route}
                         </SelectItem>
@@ -930,7 +939,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
               <h3 className="text-lg font-semibold mb-6 text-blue-900 flex items-center gap-2">
                 <FileText className="h-5 w-5" />
                 Fee Structure for{" "}
-                {selectedClassData?.className || "Selected Class"}
+                {selectedClassData?.className || "(No Class Selected)"}
               </h3>
 
               <div className="space-y-4">
@@ -1322,7 +1331,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
 
                 {/* Documents List */}
                 <div className="grid gap-4">
-                  {formData.documents.map((doc, index) => (
+                  {formData.documents?.map((doc, index) => (
                     <div
                       key={index}
                       className="border-2 border-gray-200 rounded-lg p-4 bg-gray-50 hover:border-red-300 transition-colors"

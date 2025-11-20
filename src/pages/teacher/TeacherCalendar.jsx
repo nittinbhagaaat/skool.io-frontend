@@ -51,7 +51,6 @@ export default function TeacherCalendar() {
       setClasses(classesData || []);
     } catch (error) {
       console.error("Error fetching classes:", error);
-      toast.error("Failed to load classes");
     } finally {
       setLoading(false);
     }

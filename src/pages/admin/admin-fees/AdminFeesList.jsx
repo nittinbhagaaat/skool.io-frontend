@@ -23,7 +23,6 @@ import {
   GraduationCap,
   AlertCircle,
 } from "lucide-react";
-import { toast } from "sonner";
 import { getAllClasses } from "@/services/class.service";
 import { getFeesByClass } from "../../../services/fees.service";
 import {
@@ -52,7 +51,6 @@ export default function AdminFeesList() {
       setClasses(classesData || []);
     } catch (error) {
       console.error("Error fetching classes:", error);
-      toast.error("Failed to fetch classes");
     } finally {
       setLoading(false);
     }
@@ -66,12 +64,9 @@ export default function AdminFeesList() {
         setFees(feesData || []);
       } catch (error) {
         console.error("Error fetching data:", error);
-        toast.error("Failed to fetch fees");
       } finally {
         setLoading(false);
       }
-    } else {
-      toast.error("Please select a class first");
     }
   };
 
@@ -85,7 +80,6 @@ export default function AdminFeesList() {
   // Filter students
   const filteredFees = useMemo(() => {
     let filtered = fees;
-    console.log(filtered);
 
     // ✅ Only show fees if a class is selected
     if (!classFilter) {
@@ -169,21 +163,27 @@ export default function AdminFeesList() {
               <SelectTrigger
                 className={`w-full md:w-64 ${
                   !classFilter
-                    ? "border-red-400 focus:border-red-500"
+                    ? ""
                     : "focus:border-red-400"
                 }`}
               >
                 <SelectValue placeholder="Select a class (Required)" />
               </SelectTrigger>
               <SelectContent>
-                {classes.map((cls) => (
-                  <SelectItem key={cls._id} value={cls._id}>
-                    <div className="flex items-center gap-2">
-                      <GraduationCap className="h-4 w-4" />
-                      {cls?.className}
-                    </div>
-                  </SelectItem>
-                ))}
+                {classes.length > 0 ? (
+                  classes.map((cls) => (
+                    <SelectItem key={cls._id} value={cls._id}>
+                      <div className="flex items-center gap-2">
+                        <GraduationCap className="h-4 w-4" />
+                        {cls?.className}
+                      </div>
+                    </SelectItem>
+                  ))
+                ) : (
+                  <div className="px-3 py-2 text-sm text-muted-foreground">
+                    No classes available
+                  </div>
+                )}
               </SelectContent>
             </Select>
 

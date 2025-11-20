@@ -53,7 +53,6 @@ export default function TeacherMarkAttendance() {
       setClasses(data || []);
     } catch (error) {
       console.error("Error fetching classes:", error);
-      toast.error("Failed to fetch classes");
     } finally {
       setLoading(false);
     }

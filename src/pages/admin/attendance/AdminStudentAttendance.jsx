@@ -31,7 +31,6 @@ import { API_URL } from "@/utils/constants";
 import axios from "axios";
 import { getAllClasses } from "@/services/class.service";
 import { getAllStudents } from "@/services/student.service";
-import AttendanceError from "@/components/admin/attendance/AttendanceError";
 import AttendanceStudentsCard from "@/components/admin/attendance/AttendanceStudentsCard";
 import LoadingComponent from "@/components/common/LoadingComponent";
 
@@ -39,7 +38,6 @@ export default function AdminStudentAttendance() {
   const navigate = useNavigate();
   const [classes, setClasses] = useState([]);
   const [students, setStudents] = useState([]);
-  const [error, setError] = useState(null);
 
   // State management
   const [state, setState] = useState({
@@ -64,8 +62,6 @@ export default function AdminStudentAttendance() {
         if (students) {
           setStudents(students);
         }
-      } catch (error) {
-        setError(error.message || "Something went wrong. Please try again.");
       } finally {
         setState((prev) => ({ ...prev, isLoading: false }));
       }
@@ -345,13 +341,42 @@ export default function AdminStudentAttendance() {
     [CLASSES_LIST]
   );
 
-  if (state.isLoading) {
-    return (
-      <LoadingComponent />
-    );
-  }
+  const stats = [
+    {
+      title: "Total Students",
+      value: statistics.totalStudents,
+      icon: Users,
+      gradient: "from-red-700 to-red-800",
+    },
+    {
+      title: "Excellent (≥90%)",
+      value: statistics.excellentAttendance,
+      icon: TrendingUp,
+      gradient: "from-red-700 to-red-800",
+    },
+    {
+      title: "Good (80-89%)",
+      value: statistics.goodAttendance,
+      icon: UserCheck,
+      gradient: "from-red-700 to-red-800",
+    },
+    {
+      title: "Poor (<75%)",
+      value: statistics.poorAttendance,
+      icon: UserX,
+      gradient: "from-red-700 to-red-800",
+    },
+    {
+      title: "Average",
+      value: `${statistics.averageAttendance}%`,
+      icon: CalendarDays,
+      gradient: "from-red-700 to-red-800",
+    },
+  ];
 
-  if (error) return <AttendanceError error={error} />;
+  if (state.isLoading) {
+    return <LoadingComponent />;
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -543,38 +568,7 @@ export default function AdminStudentAttendance() {
 
         {/* Statistics Cards */}
         <div className="flex flex-col sm:flex-row gap-4 flex-wrap">
-          {[
-            {
-              title: "Total Students",
-              value: statistics.totalStudents,
-              icon: Users,
-              gradient: "from-red-700 to-red-800",
-            },
-            {
-              title: "Excellent (≥90%)",
-              value: statistics.excellentAttendance,
-              icon: TrendingUp,
-              gradient: "from-red-700 to-red-800",
-            },
-            {
-              title: "Good (80-89%)",
-              value: statistics.goodAttendance,
-              icon: UserCheck,
-              gradient: "from-red-700 to-red-800",
-            },
-            {
-              title: "Poor (<75%)",
-              value: statistics.poorAttendance,
-              icon: UserX,
-              gradient: "from-red-700 to-red-800",
-            },
-            {
-              title: "Average",
-              value: `${statistics.averageAttendance}%`,
-              icon: CalendarDays,
-              gradient: "from-red-700 to-red-800",
-            },
-          ].map((stat) => (
+          {stats?.map((stat) => (
             <Card
               key={stat.title}
               className="flex-1 shadow-md hover:shadow-lg transition-all duration-200 hover:-translate-y-1"

@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import {
   Card,
   CardContent,
@@ -7,24 +6,15 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import {
   Users,
   UserPlus,
   GraduationCap,
   BookOpen,
-  TrendingUp,
-  TrendingDown,
   Plus,
   FileText,
-  Settings,
   Calendar,
-  DollarSign,
-  Activity,
-  Clock,
-  AlertCircle,
-  CheckCircle,
   SearchSlashIcon,
   IndianRupee,
   Cake,
@@ -47,30 +37,7 @@ export function AdminDashboard() {
   const [date, setDate] = useState(new Date());
   const navigate = useNavigate();
 
-  // Dummy data for birthdays (use backend data if available)
-  const todayBirthdays = school?.birthdays || [
-    {
-      id: 1,
-      name: "Rahul Sharma",
-      class: "Class 10-A",
-      type: "student",
-      age: 16,
-    },
-    {
-      id: 2,
-      name: "Priya Singh",
-      class: "Class 8-B",
-      type: "student",
-      age: 14,
-    },
-    {
-      id: 3,
-      name: "Dr. Amit Kumar",
-      department: "Mathematics",
-      type: "teacher",
-      age: 35,
-    },
-  ];
+  const todayBirthdays = school?.birthdays || [];
 
   async function fetchSessions() {
     setLoading(true);
@@ -128,97 +95,35 @@ export function AdminDashboard() {
     },
   ];
 
-  // Recent Activities
-  const recentActivities = school?.recentActivities || [
-    {
-      id: 1,
-      title: "New student registration",
-      description: "John Doe registered for Grade 10",
-      time: "2 hours ago",
-      icon: UserPlus,
-      type: "success",
-    },
-    {
-      id: 2,
-      title: "Fee payment received",
-      description: "Payment of ₹5000 from Alice Smith",
-      time: "4 hours ago",
-      icon: DollarSign,
-      type: "success",
-    },
-    {
-      id: 3,
-      title: "Teacher leave request",
-      description: "Ms. Johnson requested leave",
-      time: "6 hours ago",
-      icon: Clock,
-      type: "warning",
-    },
-    {
-      id: 4,
-      title: "System maintenance",
-      description: "Scheduled maintenance completed",
-      time: "1 day ago",
-      icon: Settings,
-      type: "info",
-    },
-  ];
-
   const handleQuickAction = (action) => {
     navigate(action);
-  };
-
-  const getActivityIcon = (type) => {
-    switch (type) {
-      case "success":
-        return CheckCircle;
-      case "warning":
-        return AlertCircle;
-      case "info":
-        return Activity;
-      default:
-        return Activity;
-    }
-  };
-
-  const getActivityColor = (type) => {
-    switch (type) {
-      case "success":
-        return "text-green-600";
-      case "warning":
-        return "text-yellow-600";
-      case "info":
-        return "text-blue-600";
-      default:
-        return "text-gray-600";
-    }
   };
 
   const totalUsers = school?.stats?.totalUsers || 0;
   const userData = [
     {
       name: "Students",
-      value: school?.stats?.totalStudents || 450,
+      value: school?.stats?.totalStudents || 0,
       color: "#2563eb",
       icon: BookOpen,
       percentage: school?.stats?.totalUsers
-        ? (
-            (school?.stats?.totalStudents / (school?.stats?.totalUsers - 1)) *
+        ? String((
+            (school?.stats?.totalStudents / (school?.stats?.totalUsers)) *
             100
-          ).toFixed(2)
-        : "85.50",
+          ).toFixed(2))
+        : 0,
     },
     {
       name: "Teachers",
-      value: school?.stats?.totalTeachers || 75,
+      value: school?.stats?.totalTeachers || 0,
       color: "#dc2626",
       icon: GraduationCap,
       percentage: school?.stats?.totalUsers
-        ? (
-            (school?.stats?.totalTeachers / (school?.stats?.totalUsers - 1)) *
+        ? String((
+            (school?.stats?.totalTeachers / (school?.stats?.totalUsers)) *
             100
-          ).toFixed(2)
-        : "14.50",
+          ).toFixed(2))
+        : 0,
     },
   ];
 
@@ -247,57 +152,33 @@ export function AdminDashboard() {
   const statsData = [
     {
       title: "Total Students",
-      value: school?.stats?.totalStudents || 450,
-      change: "+12%",
-      changeType: "increase",
+      value: school?.stats?.totalStudents || 0,
       icon: Users,
-      description: "Active students",
-      progress: 85,
     },
     {
       title: "Total Teachers",
-      value: school?.stats?.totalTeachers || 75,
-      change: "+5%",
-      changeType: "increase",
+      value: school?.stats?.totalTeachers || 0,
       icon: GraduationCap,
-      description: "Faculty members",
-      progress: 92,
     },
     {
       title: "Active Classes",
-      value: school?.stats?.totalClasses || 24,
-      change: "+8%",
-      changeType: "increase",
+      value: school?.stats?.totalClasses || 0,
       icon: BookOpen,
-      description: "Running classes",
-      progress: 78,
     },
     {
       title: "Monthly Revenue",
-      value: school?.stats?.monthlyRevenue || "₹4.2L",
-      change: "+15%",
-      changeType: "increase",
-      icon: DollarSign,
-      description: "This month",
-      progress: 75,
+      value: school?.stats?.monthlyRevenue || 0,
+      icon: IndianRupee,
     },
     {
       title: "Transport Routes",
-      value: school?.stats?.transportRoutes || 12,
-      change: "+3%",
-      changeType: "increase",
+      value: school?.stats?.transportRoutes || 0,
       icon: Bus,
-      description: "Active routes",
-      progress: 88,
     },
     {
       title: "Avg Attendance",
-      value: school?.stats?.avgAttendance || "100000000%",
-      change: "+9999999992%",
-      changeType: "increase",
+      value: school?.stats?.avgAttendance || 0,
       icon: Target,
-      description: "This week",
-      progress: 94,
     },
   ];
 
@@ -322,8 +203,8 @@ export function AdminDashboard() {
                   className="border-red-700 text-red-700 flex-1"
                 >
                   Session:{" "}
-                  <span className="font-bold">
-                    {school?.session || "2025-2026"}
+                  <span className={`font-bold ${school?.session ? "text-green-600" : "text-blue-600"}`}>
+                    {school?.session || "Create session"}
                   </span>
                   <AdminEditSession
                     sessions={sessions}
@@ -385,8 +266,6 @@ export function AdminDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {statsData.map((stat, index) => {
                 const Icon = stat.icon;
-                const TrendIcon =
-                  stat.changeType === "increase" ? TrendingUp : TrendingDown;
 
                 return (
                   <Card
@@ -478,7 +357,7 @@ export function AdminDashboard() {
                               {item.name}
                             </div>
                             <div className="text-sm text-gray-600">
-                              {item.percentage}% of total
+                              {item.percentage || 0}% of total
                             </div>
                           </div>
                         </div>
@@ -524,60 +403,6 @@ export function AdminDashboard() {
 
           {/* Bottom Section with 4 Cards */}
           <div className="grid lg:grid-cols-3 gap-6">
-            {/* Recent Activities */}
-            {/* <Card className="border-gray-200">
-              <CardHeader>
-                <CardTitle className="flex items-center justify-between">
-                  <span>Recent Activities</span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-red-700 hover:text-red-800"
-                  >
-                    <Eye className="h-4 w-4 mr-2" />
-                    View All
-                  </Button>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {recentActivities.map((activity) => {
-                    const Icon = activity.icon;
-                    const ActivityIcon = getActivityIcon(activity.type);
-                    return (
-                      <div
-                        key={activity.id}
-                        className="flex items-start space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors duration-200"
-                      >
-                        <div
-                          className={`p-2 rounded-full bg-gray-100 ${getActivityColor(
-                            activity.type
-                          )}`}
-                        >
-                          <Icon className="h-4 w-4" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm text-gray-900">
-                            {activity.title}
-                          </p>
-                          <p className="text-xs text-gray-600 mt-1">
-                            {activity.description}
-                          </p>
-                          <p className="text-xs text-gray-500 mt-1">
-                            {activity.time}
-                          </p>
-                        </div>
-                        <ActivityIcon
-                          className={`h-4 w-4 ${getActivityColor(
-                            activity.type
-                          )}`}
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              </CardContent>
-            </Card> */}
 
             {/* Today's Birthdays */}
             <Card className="border-gray-200">
@@ -635,99 +460,6 @@ export function AdminDashboard() {
                 </Button> */}
               </CardContent>
             </Card>
-
-            {/* Performance Overview */}
-            {/* <Card className="border-gray-200">
-              <CardHeader>
-                <CardTitle>Performance Overview</CardTitle>
-                <CardDescription>Key metrics this month</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">Attendance Rate</span>
-                      <span className="font-medium text-gray-900">
-                        {school?.performance?.attendance || "94.2%"}
-                      </span>
-                    </div>
-                    <Progress
-                      value={
-                        parseFloat(
-                          school?.performance?.attendance?.replace("%", "")
-                        ) || 94
-                      }
-                      className="h-2"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">Fee Collection</span>
-                      <span className="font-medium text-gray-900">
-                        {school?.performance?.feeCollection || "87.5%"}
-                      </span>
-                    </div>
-                    <Progress
-                      value={
-                        parseFloat(
-                          school?.performance?.feeCollection?.replace("%", "")
-                        ) || 87
-                      }
-                      className="h-2"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">
-                        Academic Performance
-                      </span>
-                      <span className="font-medium text-gray-900">
-                        {school?.performance?.academic || "91.8%"}
-                      </span>
-                    </div>
-                    <Progress
-                      value={
-                        parseFloat(
-                          school?.performance?.academic?.replace("%", "")
-                        ) || 91
-                      }
-                      className="h-2"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">Parent Engagement</span>
-                      <span className="font-medium text-gray-900">
-                        {school?.performance?.parentEngagement || "78.3%"}
-                      </span>
-                    </div>
-                    <Progress
-                      value={
-                        parseFloat(
-                          school?.performance?.parentEngagement?.replace(
-                            "%",
-                            ""
-                          )
-                        ) || 78
-                      }
-                      className="h-2"
-                    />
-                  </div>
-                </div>
-
-                <div className="mt-4 p-3 bg-red-50 rounded-lg border border-red-200">
-                  <div className="flex items-center">
-                    <TrendingUp className="h-4 w-4 text-red-700 mr-2" />
-                    <span className="text-sm font-medium text-red-700">
-                      Overall improvement of 12% this quarter
-                    </span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card> */}
           </div>
         </div>
       </div>

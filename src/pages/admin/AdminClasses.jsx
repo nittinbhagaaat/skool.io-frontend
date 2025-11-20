@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Users, ArrowLeft, GraduationCap } from "lucide-react";
+import { Users, ArrowLeft, GraduationCap, Plus, BookOpen, } from "lucide-react";
 import { ClassForm } from "@/components/admin/class/ClassForm";
 import { formatDate } from "@/utils/formatDate";
 import DeleteModal from "@/components/admin/class/DeleteModal";
@@ -34,10 +34,13 @@ export default function AdminClasses() {
   // API CALL
   async function fetchClasses() {
     setLoading(true);
-    let classesData = await getAllClasses();
-    console.log(classesData);
-    setClasses(classesData || []);
-    setLoading(false);
+    try {
+      let classesData = await getAllClasses();
+      console.log(classesData);
+      setClasses(classesData || []);
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -45,9 +48,7 @@ export default function AdminClasses() {
   }, []);
 
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
   // Data for the chart: [{name: "Class 1", students: 31}, ...]
@@ -55,6 +56,106 @@ export default function AdminClasses() {
     name: cls.className,
     students: cls.studentsCount || 0,
   }));
+
+  // Empty State Component
+  if (!classes || classes.length === 0) {
+    return (
+      <div className="min-h-screen bg-gray-50 p-6">
+        <div className="max-w-7xl mx-auto space-y-6">
+          {/* Header */}
+          <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
+            <div className="px-4 sm:px-6 lg:px-8">
+              <div className="flex justify-between py-8 flex-col sm:flex-row gap-4">
+                <div className="flex items-center gap-3">
+                  <Button
+                    variant="ghost"
+                    onClick={() => navigate(-1)}
+                    className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                  </Button>
+                  <div>
+                    <h1 className="text-2xl font-bold text-gray-900">
+                      All Classes
+                    </h1>
+                    <p className="text-xs text-gray-500">
+                      Manage and view all classes
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <ClassForm
+                    edit={false}
+                    id={null}
+                    fetchClasses={fetchClasses}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Empty State */}
+          <div className="flex items-center justify-center min-h-[500px]">
+            <Card className="max-w-2xl w-full shadow-lg border-0">
+              <CardContent className="p-12 text-center">
+                {/* Icon */}
+                <div className="w-24 h-24 bg-gradient-to-br from-red-100 to-red-200 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <GraduationCap className="h-12 w-12 text-red-700" />
+                </div>
+
+                {/* Title */}
+                <h2 className="text-2xl font-bold text-gray-900 mb-3">
+                  No Classes Found
+                </h2>
+
+                {/* Description */}
+                <p className="text-gray-600 mb-8 max-w-md mx-auto">
+                  You haven't created any classes yet. Start by adding your
+                  first class to organize students and manage your school
+                  structure.
+                </p>
+
+                {/* Action Button */}
+                <ClassForm edit={false} id={null} fetchClasses={fetchClasses}>
+                  <Button
+                    size="lg"
+                    className="bg-red-700 hover:bg-red-800 text-white px-8 py-6 text-base"
+                  >
+                    <Plus className="h-5 w-5 mr-2" />
+                    Create Your First Class
+                  </Button>
+                </ClassForm>
+
+                {/* Additional Info */}
+                <div className="mt-8 pt-8 border-t border-gray-200">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm text-gray-600">
+                    <div className="flex flex-col items-center gap-2">
+                      <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <BookOpen className="h-6 w-6 text-blue-700" />
+                      </div>
+                      <span className="font-medium">Organize Students</span>
+                    </div>
+                    <div className="flex flex-col items-center gap-2">
+                      <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                        <Users className="h-6 w-6 text-green-700" />
+                      </div>
+                      <span className="font-medium">Assign Teachers</span>
+                    </div>
+                    <div className="flex flex-col items-center gap-2">
+                      <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                        <GraduationCap className="h-6 w-6 text-purple-700" />
+                      </div>
+                      <span className="font-medium">Track Progress</span>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">

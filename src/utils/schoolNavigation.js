@@ -1,6 +1,7 @@
 import {
   Car,
   CheckCheck,
+  CreditCard,
   Dock,
   HandCoins,
   Home,
@@ -30,8 +31,6 @@ export const schoolMenuItems = [
       { title: "Admission", url: "/school/front-desk/admission" },
       { title: "Visitors", url: "/school/front-desk/visitors" },
       { title: "Enquiry", url: "/school/front-desk/enquiry" },
-      // { title: "Calls", url: "/school/front-desk/calls" },
-      // { title: "Feedback", url: "/school/front-desk/feedback" },
     ],
   },
   // HUMAN RESOURCE 
@@ -39,7 +38,6 @@ export const schoolMenuItems = [
     title: "Human Resource",
     icon: PersonStanding,
     subItems: [
-      // { title: "Dashboard", url: "/school/hr" },
       { title: "Recruit Teacher", url: "/school/hr/recruit" },
       { title: "Assign Task", url: "/school/hr/tasks" },
     ],
@@ -114,7 +112,7 @@ export const schoolMenuItems = [
   // CERTIFICATES
   {
     title: "Certificates",
-    icon: IdCardLanyardIcon,
+    icon: CreditCard,
     subItems: [
       {
         title: "Transfer Certificate",
