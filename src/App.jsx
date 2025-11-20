@@ -10,16 +10,14 @@ import AdminStudents from "./pages/admin/AdminStudents";
 import AdminSubjects from "./pages/admin/AdminSubjects";
 import AdminTeachers from "./pages/admin/AdminTeachers";
 import TeacherLayout from "./layouts/teacher/TeacherLayout";
-import TeacherDashboard from "./pages/teacher/TeacherDashboard";
+// import TeacherDashboard from "./pages/teacher/TeacherDashboard";
 import TeacherAttendance from "./pages/teacher/TeacherAttendance";
 import TeacherExaminations from "./pages/teacher/TeacherExaminations";
-import TeacherSchedule from "./pages/teacher/TeacherSchedule";
 import TeacherNotices from "./pages/teacher/TeacherNotices";
 import StudentLayout from "./layouts/student/StudentLayout";
-import StudentDashboard from "./pages/student/StudentDashboard";
+// import StudentDashboard from "./pages/student/StudentDashboard";
 import StudentAttendance from "./pages/student/StudentAttendance";
 import StudentExaminations from "./pages/student/StudentExaminations";
-import StudentSchedule from "./pages/student/StudentSchedule";
 import StudentNotices from "./pages/student/StudentNotices";
 import { AddSchool } from "./pages/super_admin/AddSchool";
 import SuperAdminDashboard from "./pages/super_admin/SuperAdminDashboard";
@@ -92,6 +90,13 @@ import { FeatureDetailPage } from "./pages/public/FeatureDetailPage";
 import { DemoPage } from "./pages/public/DemoPage";
 import { AdminTeacherIds } from "./components/admin/ids/AdminTeacherIds";
 import { AdminStudentIds } from "./components/admin/ids/AdminStudentIds";
+import TeacherMyTasks from "./pages/teacher/TeacherMyTasks";
+import TeacherPayroll from "./pages/teacher/TeacherPayroll";
+import TeacherCalendar from "./pages/teacher/TeacherCalendar";
+import StudentCalendar from "./pages/student/StudentCalendar";
+import StudentExaminationDetails from "./components/student/examination/StudentExaminationDetails";
+import StudentFees from "./pages/student/StudentFees";
+import StudentResult from "./pages/student/StudentResult";
 
 const App = () => (
   <>
@@ -231,11 +236,12 @@ const App = () => (
           </ProtectedRoute>
         }
       >
-        <Route index element={<TeacherDashboard />} />
+        <Route index element={<TeacherProfile />} />
         <Route path="attendance" element={<TeacherAttendance />}>
           <Route path="self-attendance" element={<TeacherSelfAttendance />} />
           <Route path="mark-attendance" element={<TeacherMarkAttendance />} />
         </Route>
+        <Route path="my-tasks" element={<TeacherMyTasks />} />
         <Route path="tasks/:type">
           <Route index element={<TeacherTasks />} />
         </Route>
@@ -243,9 +249,10 @@ const App = () => (
           <Route index element={<TeacherExaminations />} />
           <Route path=":examId" element={<TeacherExaminationDetails />} />
         </Route>
-        <Route path="schedule" element={<TeacherSchedule />} />
+        <Route path="calendar" element={<TeacherCalendar />} />
+        <Route path="payroll" element={<TeacherPayroll />} />
         <Route path="notices" element={<TeacherNotices />} />
-        <Route path="profile" element={<TeacherProfile />} />
+        {/* <Route path="profile" element={<TeacherProfile />} /> */}
       </Route>
 
       {/* Student Routes */}
@@ -257,15 +264,20 @@ const App = () => (
           </ProtectedRoute>
         }
       >
-        <Route index element={<StudentDashboard />} />
+        {/* <Route index element={<StudentDashboard />} /> */}
+        <Route index element={<StudentProfile />} />
         <Route path="attendance" element={<StudentAttendance />} />
         <Route path="tasks">
           <Route index element={<StudentTasks />} />
         </Route>
-        <Route path="examinations" element={<StudentExaminations />} />
-        <Route path="schedule" element={<StudentSchedule />} />
+        <Route path="examinations">
+          <Route index element={<StudentExaminations />} />
+          <Route path=":examId" element={<StudentExaminationDetails />} />
+        </Route>
+        <Route path="results" element={<StudentResult />} />
+        <Route path="fees" element={<StudentFees />} />
+        <Route path="calendar" element={<StudentCalendar />} />
         <Route path="notices" element={<StudentNotices />} />
-        <Route path="profile" element={<StudentProfile />} />
       </Route>
 
       {/* Super Admin Routes */}

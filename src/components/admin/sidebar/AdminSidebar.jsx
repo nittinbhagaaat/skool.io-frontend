@@ -12,6 +12,7 @@ import {
   SidebarMenuButton,
   SidebarHeader,
   SidebarFooter,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
 import {
@@ -27,6 +28,11 @@ export function AdminSidebar() {
   const [openItem, setOpenItem] = useState(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const { isMobile, setOpenMobile } = useSidebar();
+  const handleMenuClick = (url) => {
+    navigate(url);
+    if (isMobile) setOpenMobile(false);
+  };
 
   const toggleItem = (index) => {
     setOpenItem((prev) => (prev === index ? null : index));
@@ -80,7 +86,10 @@ export function AdminSidebar() {
                   <SidebarMenuItem>
                     {/* If item has no sub-items (Dashboard), wrap in Link */}
                     {!hasSubItems ? (
-                      <Link to="/school" className="block">
+                      <div
+                        onClick={() => handleMenuClick("/school")}
+                        className="block cursor-pointer"
+                      >
                         <SidebarMenuButton
                           className={`cursor-pointer group flex items-center justify-between w-full px-4 py-3 text-gray-700 rounded-lg border-l-4 transition-all duration-200 ease-in-out hover:bg-gray-50 hover:border-gray-500 hover:text-gray-900 focus-visible:bg-gray-50 focus-visible:border-red-700 focus-visible:text-gray-900
                             ${
@@ -103,7 +112,7 @@ export function AdminSidebar() {
                             </span>
                           </div>
                         </SidebarMenuButton>
-                      </Link>
+                      </div>
                     ) : (
                       <SidebarMenuButton
                         className={`cursor-pointer group flex items-center justify-between w-full px-4 py-3 text-gray-700 rounded-lg border-l-4 transition-all duration-200 ease-in-out hover:bg-gray-50 hover:border-gray-500 hover:text-gray-900 focus-visible:bg-gray-50 focus-visible:border-red-700 focus-visible:text-gray-900
@@ -146,7 +155,10 @@ export function AdminSidebar() {
 
                         return (
                           <SidebarMenuSubItem key={subIndex}>
-                            <Link to={subItem.url} className="block">
+                            <div
+                              onClick={() => handleMenuClick(subItem.url)}
+                              className="block cursor-pointer"
+                            >
                               <div
                                 className={`px-4 py-2.5  text-xs rounded-md transition-all duration-200 ease-in-out hover:bg-gray-100 hover:text-gray-900 hover:translate-x-1
                                   ${
@@ -165,7 +177,7 @@ export function AdminSidebar() {
                                   {subItem.title}
                                 </div>
                               </div>
-                            </Link>
+                            </div>
                           </SidebarMenuSubItem>
                         );
                       })}

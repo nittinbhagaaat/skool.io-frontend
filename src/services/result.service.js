@@ -3,7 +3,6 @@ import { API_URL } from "@/utils/constants";
 import axios from "axios";
 import { toast } from "sonner";
 
-
 export const createOrUpdateResult = async ({ classId, examId, marks }) => {
   // marks: [{subjectId, minMarks, maxMarks, obtainedMarks, grade}]
   return (
@@ -48,7 +47,7 @@ export const createResult = async (resultData) => {
 };
 
 export const updateResult = async (resultId, data) => {
-    // Simulate API call
+  // Simulate API call
   try {
     console.log(API_URL);
     const response = await axios.patch(
@@ -86,5 +85,16 @@ export const getStudentResult = async ({ classId, examId, studentId }) => {
     return response.data?.data || [];
   } catch (error) {
     console.log(error);
+  }
+};
+
+export const getMyResult = async ({ examId, session }) => {
+  try {
+    console.log(examId, session)
+    const response = await axios.get(`${API_URL}/result/my-result?examId=${examId}&session=${session}`);
+    return response.data.data || response.data;
+  } catch (error) {
+    console.error("Error fetching student results:", error);
+    throw error;
   }
 };

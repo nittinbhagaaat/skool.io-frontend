@@ -79,3 +79,21 @@ export const getFeesByStudentId = async (studentId) => {
     throw error;
   }
 };
+
+export const getMyFees = async () => {
+  // Simulate API call
+  try {
+    const response = await axios.get(`${API_URL}/fees/my-fees`);
+    if (response.data.success) {
+      return response.data.data;
+    } else {
+      toast.error("Failed to fetch fees data.", {
+        description:
+          response.data.message || "An error occurred while fetching fees.",
+      });
+    }
+  } catch (error) {
+    console.error("Error fetching fees: ", error);
+    throw error;
+  }
+};

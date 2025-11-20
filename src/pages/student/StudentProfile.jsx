@@ -16,8 +16,11 @@ import {
   Download,
   ArrowLeft,
   RefreshCcw,
-  Loader2,
   AlertCircle,
+  GraduationCap,
+  Home,
+  Briefcase,
+  Contact,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getStudentProfile } from "../../services/student.service";
@@ -85,16 +88,14 @@ export default function StudentProfile() {
 
   // Loading State
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
   // Error State
   if (error || !student) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <Card className="max-w-md w-full">
+        <Card className="max-w-md w-full p-0">
           <CardContent className="p-6 text-center">
             <AlertCircle className="h-12 w-12 text-red-700 mx-auto mb-4" />
             <h2 className="text-xl font-semibold text-gray-900 mb-2">
@@ -123,86 +124,127 @@ export default function StudentProfile() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-6">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <Card className="shadow-sm">
-          <CardContent className="">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => navigate(-1)}
-                  className="bg-red-700 hover:bg-red-800 text-white rounded-lg h-10 w-10 flex items-center justify-center cursor-pointer"
-                >
-                  <ArrowLeft className="h-5 w-5" />
-                </button>
-                <div>
-                  <h1 className="text-xl font-bold text-gray-900">
-                    Student Profile
-                  </h1>
-                  <p className="text-sm text-gray-600">View own profile</p>
-                </div>
-              </div>
+        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
+          <div className="px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
               <div className="flex items-center gap-3">
                 <Button
-                  variant="outline"
-                  size="sm"
-                  className="border-gray-300"
-                  onClick={fetchStudent}
+                  variant="ghost"
+                  onClick={() => navigate(-1)}
+                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
                 >
-                  <RefreshCcw className="h-4 w-4" />
-                  Refresh
+                  <ArrowLeft className="h-4 w-4" />
                 </Button>
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-900">My Profile</h1>
+                  <p className="text-xs text-gray-500">
+                    View and manage your profile information
+                  </p>
+                </div>
               </div>
+              <Button
+                variant="outline"
+                onClick={fetchStudent}
+                className="hover:bg-gray-50"
+              >
+                <RefreshCcw className="h-4 w-4" />
+                Refresh
+              </Button>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column - Profile Card */}
           <div className="lg:col-span-1">
-            <Card className="shadow-sm">
-              <CardContent className="pt-6">
+            {/* Profile Image Card */}
+            <Card className="shadow-md border-0 p-0 bg-gradient-to-br from-red-600 to-red-800 text-white overflow-hidden">
+              <CardContent className="pt-8 pb-6">
                 <div className="flex flex-col items-center text-center">
-                  <div className="w-32 h-32 rounded-full bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center text-white text-4xl font-bold mb-4">
-                    {student?.studentImage ? (
-                      <img
-                        src={`${STUDENT_PATH}/${student?.studentImage}`}
-                        alt={student.name}
-                        className="w-full h-full rounded-full object-cover"
-                      />
-                    ) : (
-                      getInitials(student.name)
-                    )}
+                  {/* Profile Image */}
+                  <div className="relative mb-4">
+                    <div className="w-32 h-32 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-5xl font-bold border-4 border-white/30 shadow-xl">
+                      {student?.studentImage ? (
+                        <img
+                          src={`${STUDENT_PATH}/${student?.studentImage}`}
+                          alt={student.name}
+                          className="w-full h-full rounded-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-white">{getInitials(student.name)}</span>
+                      )}
+                    </div>
+                    <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2">
+                      <Badge className="bg-white text-red-700 font-semibold px-3 py-1 shadow-lg">
+                        Student
+                      </Badge>
+                    </div>
                   </div>
-                  <h2 className="text-2xl font-bold text-gray-900 mb-1">
-                    {student.name}
-                  </h2>
-                  <p className="text-sm text-gray-600 mb-1">
+
+                  {/* Name and Class */}
+                  <h2 className="text-2xl font-bold mb-1 mt-4">{student.name}</h2>
+                  <p className="text-white/90 font-medium mb-2">
                     {student.studentClass?.className}
                   </p>
-                  <Badge className="bg-red-100 text-red-800 mb-4">
+                  <Badge className="bg-white/20 text-white border-white/30 mb-4">
                     {student.admissionNumber}
                   </Badge>
+                </div>
+              </CardContent>
+            </Card>
 
-                  <Separator className="my-4" />
-
-                  <div className="w-full space-y-3 text-left">
-                    <div className="flex items-center gap-3 text-sm">
-                      <Mail className="h-4 w-4 text-gray-400" />
-                      <span className="text-gray-700 break-all">
+            {/* Contact Info Card */}
+            <Card className="shadow-md border-0 p-0 overflow-hidden mt-6">
+              <CardHeader className="border-b bg-gray-50 pt-6">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Contact className="h-5 w-5 text-red-700" />
+                  Contact Information
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pb-6">
+                <div className="space-y-4">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
+                      <Mail className="h-5 w-5 text-red-700" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">
+                        Email
+                      </p>
+                      <p className="text-sm text-gray-900 break-all">
                         {student.email}
-                      </span>
+                      </p>
                     </div>
-                    <div className="flex items-center gap-3 text-sm">
-                      <Phone className="h-4 w-4 text-gray-400" />
-                      <span className="text-gray-700">{student.phone}</span>
+                  </div>
+
+                  <Separator />
+
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
+                      <Phone className="h-5 w-5 text-red-700" />
                     </div>
-                    <div className="flex items-center gap-3 text-sm">
-                      <User className="h-4 w-4 text-gray-400" />
-                      <span className="text-gray-700">
-                        Username: {student.username}
-                      </span>
+                    <div className="flex-1">
+                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">
+                        Phone
+                      </p>
+                      <p className="text-sm text-gray-900">{student.phone}</p>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
+                      <User className="h-5 w-5 text-red-700" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-xs font-medium text-gray-500 uppercase mb-1">
+                        Username
+                      </p>
+                      <p className="text-sm text-gray-900">{student.username}</p>
                     </div>
                   </div>
                 </div>
@@ -211,22 +253,24 @@ export default function StudentProfile() {
 
             {/* Documents Card */}
             {student.documents && student.documents.length > 0 && (
-              <Card className="shadow-sm mt-6 p-0 overflow-hidden pb-6">
-                <CardHeader className="border-b border-gray-200 bg-gray-50 pt-6">
+              <Card className="shadow-md border-0 mt-6 p-0 overflow-hidden">
+                <CardHeader className="border-b bg-gray-50 pt-6">
                   <CardTitle className="text-lg flex items-center gap-2">
                     <FileText className="h-5 w-5 text-red-700" />
-                    Documents
+                    Documents ({student.documents.length})
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-2">
+                <CardContent className="pb-6">
+                  <div className="space-y-3">
                     {student.documents.map((doc, index) => (
                       <div
                         key={index}
-                        className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:border-red-200 transition-colors"
+                        className="flex items-center justify-between p-4 border-2 border-gray-100 rounded-lg hover:border-red-200 hover:bg-red-50/50 transition-all group"
                       >
                         <div className="flex items-center gap-3">
-                          <FileText className="h-5 w-5 text-red-700" />
+                          <div className="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center group-hover:bg-red-200 transition-colors">
+                            <FileText className="h-5 w-5 text-red-700" />
+                          </div>
                           <span className="text-sm font-medium text-gray-900">
                             {doc.name}
                           </span>
@@ -235,6 +279,7 @@ export default function StudentProfile() {
                           variant="ghost"
                           size="sm"
                           onClick={() => window.open(doc.path, "_blank")}
+                          className="hover:bg-red-100 hover:text-red-700"
                         >
                           <Download className="h-4 w-4" />
                         </Button>
@@ -249,219 +294,215 @@ export default function StudentProfile() {
           {/* Right Column - Details */}
           <div className="lg:col-span-2 space-y-6">
             {/* Personal Information */}
-            <Card className="shadow-sm p-0 overflow-hidden pb-6">
-              <CardHeader className="border-b border-gray-200 bg-gray-50 pt-6">
+            <Card className="shadow-md border-0 p-0 overflow-hidden">
+              <CardHeader className="border-b bg-gradient-to-r from-red-50 to-orange-50 pt-6">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <User className="h-5 w-5 text-red-700" />
                   Personal Information
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pb-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Full Name
-                    </label>
-                    <p className="text-sm text-gray-900">{student.name}</p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Gender
-                    </label>
-                    <p className="text-sm text-gray-900 capitalize">
-                      {student.gender}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Date of Birth
-                    </label>
-                    <p className="text-sm text-gray-900">
-                      {formatDate(student.dob)} ({calculateAge(student.dob)}{" "}
-                      years)
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Blood Group
-                    </label>
-                    <Badge variant="outline" className="bg-red-50 text-red-700">
-                      <Heart className="h-3 w-3 mr-1" />
-                      {student.bloodGroup}
-                    </Badge>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Nationality
-                    </label>
-                    <p className="text-sm text-gray-900">
-                      {student.nationality}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Religion
-                    </label>
-                    <p className="text-sm text-gray-900">{student.religion}</p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Caste
-                    </label>
-                    <p className="text-sm text-gray-900">{student.caste}</p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Category
-                    </label>
-                    <p className="text-sm text-gray-900">{student.category}</p>
-                  </div>
+                  {[
+                    { label: "Full Name", value: student.name, icon: User },
+                    {
+                      label: "Gender",
+                      value: student.gender,
+                      icon: User,
+                      capitalize: true,
+                    },
+                    {
+                      label: "Date of Birth",
+                      value: `${formatDate(student.dob)} (${calculateAge(
+                        student.dob
+                      )} years)`,
+                      icon: Calendar,
+                    },
+                    {
+                      label: "Blood Group",
+                      value: student.bloodGroup,
+                      icon: Heart,
+                      badge: true,
+                    },
+                    {
+                      label: "Nationality",
+                      value: student.nationality,
+                      icon: MapPin,
+                    },
+                    { label: "Religion", value: student.religion, icon: BookOpen },
+                    { label: "Caste", value: student.caste, icon: Users },
+                    { label: "Category", value: student.category, icon: FileText },
+                  ].map((item, idx) => (
+                    <div key={idx} className="space-y-2">
+                      <label className="text-xs font-semibold text-gray-500 uppercase flex items-center gap-2">
+                        <item.icon className="h-3 w-3" />
+                        {item.label}
+                      </label>
+                      {item.badge ? (
+                        <Badge
+                          variant="outline"
+                          className="bg-red-50 text-red-700 border-red-200"
+                        >
+                          <Heart className="h-3 w-3 mr-1" />
+                          {item.value}
+                        </Badge>
+                      ) : (
+                        <p
+                          className={`text-sm text-gray-900 font-medium ${
+                            item.capitalize ? "capitalize" : ""
+                          }`}
+                        >
+                          {item.value || "-"}
+                        </p>
+                      )}
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
 
             {/* Academic Information */}
-            <Card className="shadow-sm p-0 overflow-hidden pb-6">
-              <CardHeader className="border-b border-gray-200 bg-gray-50 pt-6">
+            <Card className="shadow-md border-0 p-0 overflow-hidden">
+              <CardHeader className="border-b bg-gradient-to-r from-blue-50 to-indigo-50 pt-6">
                 <CardTitle className="text-lg flex items-center gap-2">
-                  <BookOpen className="h-5 w-5 text-red-700" />
+                  <GraduationCap className="h-5 w-5 text-blue-700" />
                   Academic Information
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Class
-                    </label>
-                    <p className="text-sm text-gray-900">
-                      {student.studentClass?.className}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Admission Number
-                    </label>
-                    <p className="text-sm text-gray-900">
-                      {student.admissionNumber}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Admission Date
-                    </label>
-                    <p className="text-sm text-gray-900">
-                      {formatDate(student.admissionDate)}
-                    </p>
-                  </div>
+              <CardContent className="pb-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {[
+                    {
+                      label: "Class",
+                      value: student.studentClass?.className,
+                      icon: BookOpen,
+                    },
+                    {
+                      label: "Admission Number",
+                      value: student.admissionNumber,
+                      icon: FileText,
+                    },
+                    {
+                      label: "Admission Date",
+                      value: formatDate(student.admissionDate),
+                      icon: Calendar,
+                    },
+                  ].map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="p-4 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg border border-gray-200"
+                    >
+                      <div className="flex items-center gap-2 mb-2">
+                        <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
+                          <item.icon className="h-4 w-4 text-blue-700" />
+                        </div>
+                        <label className="text-xs font-semibold text-gray-500 uppercase">
+                          {item.label}
+                        </label>
+                      </div>
+                      <p className="text-sm text-gray-900 font-semibold">
+                        {item.value || "-"}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
 
             {/* Address */}
-            <Card className="shadow-sm p-0 overflow-hidden pb-6">
-              <CardHeader className="border-b border-gray-200 bg-gray-50 pt-6">
+            <Card className="shadow-md border-0 p-0 overflow-hidden">
+              <CardHeader className="border-b bg-gradient-to-r from-green-50 to-emerald-50 pt-6">
                 <CardTitle className="text-lg flex items-center gap-2">
-                  <MapPin className="h-5 w-5 text-red-700" />
-                  Address
+                  <Home className="h-5 w-5 text-green-700" />
+                  Residential Address
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pb-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Street
-                    </label>
-                    <p className="text-sm text-gray-900">
-                      {student.address?.street || "-"}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      City
-                    </label>
-                    <p className="text-sm text-gray-900">
-                      {student.address?.city || "-"}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      State
-                    </label>
-                    <p className="text-sm text-gray-900">
-                      {student.address?.state || "-"}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Pincode
-                    </label>
-                    <p className="text-sm text-gray-900">
-                      {student.address?.pincode || "-"}
-                    </p>
-                  </div>
+                  {[
+                    {
+                      label: "Street",
+                      value: student.address?.street,
+                      icon: MapPin,
+                    },
+                    { label: "City", value: student.address?.city, icon: Home },
+                    {
+                      label: "State",
+                      value: student.address?.state,
+                      icon: MapPin,
+                    },
+                    {
+                      label: "Pincode",
+                      value: student.address?.pincode,
+                      icon: FileText,
+                    },
+                  ].map((item, idx) => (
+                    <div key={idx} className="space-y-2">
+                      <label className="text-xs font-semibold text-gray-500 uppercase flex items-center gap-2">
+                        <item.icon className="h-3 w-3" />
+                        {item.label}
+                      </label>
+                      <p className="text-sm text-gray-900 font-medium">
+                        {item.value || "-"}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
 
             {/* Guardian Information */}
-            <Card className="shadow-sm p-0 overflow-hidden pb-6">
-              <CardHeader className="border-b border-gray-200 bg-gray-50 pt-6">
+            <Card className="shadow-md border-0 p-0 overflow-hidden">
+              <CardHeader className="border-b bg-gradient-to-r from-purple-50 to-pink-50 pt-6">
                 <CardTitle className="text-lg flex items-center gap-2">
-                  <Users className="h-5 w-5 text-red-700" />
+                  <Users className="h-5 w-5 text-purple-700" />
                   Guardian Information
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pb-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Name
-                    </label>
-                    <p className="text-sm text-gray-900">
-                      {student.guardian?.name || "-"}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Relation
-                    </label>
-                    <p className="text-sm text-gray-900">
-                      {student.guardian?.relation || "-"}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Phone
-                    </label>
-                    <p className="text-sm text-gray-900">
-                      {student.guardian?.phone || "-"}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Email
-                    </label>
-                    <p className="text-sm text-gray-900 break-all">
-                      {student.guardian?.email || "-"}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Occupation
-                    </label>
-                    <p className="text-sm text-gray-900">
-                      {student.guardian?.occupation || "-"}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                      Address
-                    </label>
-                    <p className="text-sm text-gray-900">
-                      {student.guardian?.address || "-"}
-                    </p>
-                  </div>
+                  {[
+                    {
+                      label: "Name",
+                      value: student.guardian?.name,
+                      icon: User,
+                    },
+                    {
+                      label: "Relation",
+                      value: student.guardian?.relation,
+                      icon: Users,
+                    },
+                    {
+                      label: "Phone",
+                      value: student.guardian?.phone,
+                      icon: Phone,
+                    },
+                    {
+                      label: "Email",
+                      value: student.guardian?.email,
+                      icon: Mail,
+                    },
+                    {
+                      label: "Occupation",
+                      value: student.guardian?.occupation,
+                      icon: Briefcase,
+                    },
+                    {
+                      label: "Address",
+                      value: student.guardian?.address,
+                      icon: MapPin,
+                    },
+                  ].map((item, idx) => (
+                    <div key={idx} className="space-y-2">
+                      <label className="text-xs font-semibold text-gray-500 uppercase flex items-center gap-2">
+                        <item.icon className="h-3 w-3" />
+                        {item.label}
+                      </label>
+                      <p className="text-sm text-gray-900 font-medium break-all">
+                        {item.value || "-"}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
@@ -469,77 +510,83 @@ export default function StudentProfile() {
             {/* Parents Information */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Father Information */}
-              <Card className="shadow-sm p-0 overflow-hidden pb-6">
-                <CardHeader className="border-b border-gray-200 bg-gray-50 pt-6">
+              <Card className="shadow-md border-0 p-0 overflow-hidden">
+                <CardHeader className="border-b bg-gradient-to-r from-cyan-50 to-blue-50 pt-6">
                   <CardTitle className="text-lg flex items-center gap-2">
-                    <User className="h-5 w-5 text-red-700" />
-                    Father Information
+                    <User className="h-5 w-5 text-cyan-700" />
+                    Father's Details
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="pb-6">
                   <div className="space-y-4">
-                    <div>
-                      <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                        Name
-                      </label>
-                      <p className="text-sm text-gray-900">
-                        {student.father?.name || "-"}
-                      </p>
-                    </div>
-                    <div>
-                      <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                        Phone
-                      </label>
-                      <p className="text-sm text-gray-900">
-                        {student.father?.phone || "-"}
-                      </p>
-                    </div>
-                    <div>
-                      <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                        Occupation
-                      </label>
-                      <p className="text-sm text-gray-900">
-                        {student.father?.occupation || "-"}
-                      </p>
-                    </div>
+                    {[
+                      {
+                        label: "Name",
+                        value: student.father?.name,
+                        icon: User,
+                      },
+                      {
+                        label: "Phone",
+                        value: student.father?.phone,
+                        icon: Phone,
+                      },
+                      {
+                        label: "Occupation",
+                        value: student.father?.occupation,
+                        icon: Briefcase,
+                      },
+                    ].map((item, idx) => (
+                      <div key={idx} className="space-y-2">
+                        <label className="text-xs font-semibold text-gray-500 uppercase flex items-center gap-2">
+                          <item.icon className="h-3 w-3" />
+                          {item.label}
+                        </label>
+                        <p className="text-sm text-gray-900 font-medium">
+                          {item.value || "-"}
+                        </p>
+                      </div>
+                    ))}
                   </div>
                 </CardContent>
               </Card>
 
               {/* Mother Information */}
-              <Card className="shadow-sm p-0 overflow-hidden pb-6">
-                <CardHeader className="border-b border-gray-200 bg-gray-50 pt-6">
+              <Card className="shadow-md border-0 p-0 overflow-hidden">
+                <CardHeader className="border-b bg-gradient-to-r from-pink-50 to-rose-50 pt-6">
                   <CardTitle className="text-lg flex items-center gap-2">
-                    <User className="h-5 w-5 text-red-700" />
-                    Mother Information
+                    <User className="h-5 w-5 text-pink-700" />
+                    Mother's Details
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="pb-6">
                   <div className="space-y-4">
-                    <div>
-                      <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                        Name
-                      </label>
-                      <p className="text-sm text-gray-900">
-                        {student.mother?.name || "-"}
-                      </p>
-                    </div>
-                    <div>
-                      <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                        Phone
-                      </label>
-                      <p className="text-sm text-gray-900">
-                        {student.mother?.phone || "-"}
-                      </p>
-                    </div>
-                    <div>
-                      <label className="text-xs font-medium text-gray-500 uppercase mb-1 block">
-                        Occupation
-                      </label>
-                      <p className="text-sm text-gray-900">
-                        {student.mother?.occupation || "-"}
-                      </p>
-                    </div>
+                    {[
+                      {
+                        label: "Name",
+                        value: student.mother?.name,
+                        icon: User,
+                      },
+                      {
+                        label: "Phone",
+                        value: student.mother?.phone,
+                        icon: Phone,
+                      },
+                      {
+                        label: "Occupation",
+                        value: student.mother?.occupation,
+                        icon: Briefcase,
+                      },
+                    ].map((item, idx) => (
+                      <div key={idx} className="space-y-2">
+                        <label className="text-xs font-semibold text-gray-500 uppercase flex items-center gap-2">
+                          <item.icon className="h-3 w-3" />
+                          {item.label}
+                        </label>
+                        <p className="text-sm text-gray-900 font-medium">
+                          {item.value || "-"}
+                        </p>
+                      </div>
+                    ))}
                   </div>
                 </CardContent>
               </Card>

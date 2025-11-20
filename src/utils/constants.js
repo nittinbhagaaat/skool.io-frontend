@@ -8,5 +8,3 @@ export const STUDENT_PATH =
   import.meta.env.VITE_STUDENT_PATH || "/uploads/students";
 export const TEACHER_PATH =
   import.meta.env.VITE_TEACHER_PATH || "/uploads/teachers";
-export const DATESHEET_PATH =
-  import.meta.env.VITE_DATESHEET_PATH || "/uploads/examinations";

@@ -86,8 +86,8 @@ export default function StudentNoticeDetailsModal({ notice }) {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
               {/* Main Notice Content - Left Side */}
               <div className="lg:col-span-2">
-                <Card className="shadow-sm">
-                  <CardHeader className="border-b border-gray-200 bg-gray-50">
+                <Card className="shadow-sm p-0 overflow-hidden">
+                  <CardHeader className="border-b pt-6 border-gray-200 bg-gray-50">
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-4">
                         <CardTitle className="text-xl sm:text-2xl font-bold text-gray-900">
@@ -99,7 +99,7 @@ export default function StudentNoticeDetailsModal({ notice }) {
                       </div>
                     </div>
                   </CardHeader>
-                  <CardContent className="pt-6">
+                  <CardContent className="pb-6">
                     <div className="space-y-6">
                       {/* Message/Description */}
                       <div>
@@ -121,13 +121,13 @@ export default function StudentNoticeDetailsModal({ notice }) {
 
               {/* Notice Information - Right Side */}
               <div className="lg:col-span-1">
-                <Card className="shadow-sm">
-                  <CardHeader className="border-b border-gray-200 bg-gray-50">
+                <Card className="shadow-sm p-0 overflow-hidden">
+                  <CardHeader className="border-b pt-6 border-gray-200 bg-gray-50">
                     <CardTitle className="text-lg">
                       Notice Information
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="pt-6">
+                  <CardContent className="pb-6">
                     <div className="space-y-4">
                       {/* Notice Date */}
                       {notice.date && (

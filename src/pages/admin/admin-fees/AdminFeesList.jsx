@@ -42,7 +42,7 @@ export default function AdminFeesList() {
   const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [classFilter, setClassFilter] = useState(""); // ✅ Changed from "all" to ""
+  const [classFilter, setClassFilter] = useState("");
 
   // Fetch data
   const fetchClassesData = async () => {
@@ -59,21 +59,20 @@ export default function AdminFeesList() {
   };
 
   const fetchFeesData = async () => {
-    if(classFilter){
-    try {
-      setLoading(true);
-      const feesData = await getFeesByClass(classFilter);
-      setFees(feesData || []);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      toast.error("Failed to fetch fees");
-    } finally {
-      setLoading(false);
+    if (classFilter) {
+      try {
+        setLoading(true);
+        const feesData = await getFeesByClass(classFilter);
+        setFees(feesData || []);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+        toast.error("Failed to fetch fees");
+      } finally {
+        setLoading(false);
+      }
+    } else {
+      toast.error("Please select a class first");
     }
-    }else{
-      toast.error("Please select a class first")
-    }
-    
   };
 
   useEffect(() => {
@@ -86,7 +85,7 @@ export default function AdminFeesList() {
   // Filter students
   const filteredFees = useMemo(() => {
     let filtered = fees;
-    console.log(filtered)
+    console.log(filtered);
 
     // ✅ Only show fees if a class is selected
     if (!classFilter) {
@@ -150,14 +149,14 @@ export default function AdminFeesList() {
                   </p>
                 </div>
               </div>
-                <Button
-                  variant="outline"
-                  onClick={fetchClassesData}
-                  className="hover:bg-gray-50"
-                >
-                  <RefreshCw className="h-4 w-4" />
-                  Refresh
-                </Button>
+              <Button
+                variant="outline"
+                onClick={fetchClassesData}
+                className="hover:bg-gray-50"
+              >
+                <RefreshCw className="h-4 w-4" />
+                Refresh
+              </Button>
             </div>
           </div>
         </div>
@@ -305,7 +304,12 @@ export default function AdminFeesList() {
                         <div className="space-y-1">
                           <div className="font-semibold text-gray-900">
                             {formatCurrency(fees?.amount)}
-                            <p className="text-xs text-yellow-600 font-light">{fees?.status !== "paid" && `Pending ${formatCurrency(fees?.dueAmount || 0)}`}</p>
+                            <p className="text-xs text-yellow-600 font-light">
+                              {fees?.status !== "paid" &&
+                                `Pending ${formatCurrency(
+                                  fees?.dueAmount || 0
+                                )}`}
+                            </p>
                           </div>
                           <Badge
                             variant="secondary"

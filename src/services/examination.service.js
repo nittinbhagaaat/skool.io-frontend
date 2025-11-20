@@ -172,6 +172,7 @@ export const getStudentExaminations = async () => {
   // Simulate API call
   try {
     const response = await axios.get(`${API_URL}/examination/student`);
+    console.log(response);
     return response.data.data;
   } catch (error) {
     console.error("Error fetching examinations:", error);

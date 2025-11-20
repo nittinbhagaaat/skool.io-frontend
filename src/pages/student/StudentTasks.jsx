@@ -23,17 +23,20 @@ import {
   Loader2,
   AlertCircle,
   RefreshCw,
+  ArrowLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 import StudentTaskInfoModal from "../../components/student/task/StudentTaskInfoModal";
 import { getStudentTasks } from "../../services/task.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import { useNavigate } from "react-router-dom";
 
 export default function StudentTasks() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [tasks, setTasks] = useState([]);
   const [typeFilter, setTypeFilter] = useState("all");
+  const navigate = useNavigate();
 
   const fetchTasks = async () => {
     setLoading(true);
@@ -79,6 +82,10 @@ export default function StudentTasks() {
     }
   };
 
+  const handleBack = ()=>{
+    navigate(-1);
+  }
+
   // Loading State
   if (loading) {
     return (
@@ -113,32 +120,37 @@ export default function StudentTasks() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <Card className="shadow-sm p-0 overflow-hidden">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
+        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
+          <div className="px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
               <div className="flex items-center gap-3">
-                <div className="bg-red-700 rounded-lg h-10 w-10 flex items-center justify-center">
-                  <BookOpen className="h-5 w-5 text-white" />
-                </div>
+                <Button
+                  variant="ghost"
+                  onClick={handleBack}
+                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </Button>
                 <div>
-                  <h1 className="text-xl font-bold text-gray-900">My Tasks</h1>
-                  <p className="text-sm text-gray-600">
-                    View your tasks
+                  <h1 className="text-2xl font-bold text-gray-900">
+                    View Tasks
+                  </h1>
+                  <p className="text-xs text-gray-500">
+                    View your assignments and homeworks
                   </p>
                 </div>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={fetchTasks}
-                className="border-gray-300"
-              >
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Refresh
-              </Button>
+              <div className="flex items-center gap-3">
+                <Button
+                  variant={"outline"}
+                  onClick={fetchTasks}
+                >
+                  <RefreshCw className="h-4 w-4" /> Refresh
+                </Button>
+              </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Tasks Table */}
         <Card className="shadow-sm p-0 overflow-hidden pb-6">

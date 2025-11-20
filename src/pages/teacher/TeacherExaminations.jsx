@@ -207,8 +207,8 @@ export default function TeacherExaminations() {
                           }
                           className="text-red-700 hover:text-red-800 hover:bg-red-50"
                         >
-                          <Eye className="h-4 w-4 mr-2" />
-                          View Details
+                          <Eye className="h-4 w-4" />
+                          View Datesheets
                         </Button>
                       </TableCell>
                     </TableRow>

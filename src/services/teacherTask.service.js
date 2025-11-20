@@ -92,3 +92,13 @@ export const getAllTeacherTasks = async () => {
     throw error;
   }
 };
+
+export const getMyTasks = async () => {
+  try {
+    const response = await axios.get(`${API_URL}/teacher-task/my-tasks`);
+    return response.data.data || response.data;
+  } catch (error) {
+    console.error("Error fetching my tasks:", error);
+    throw error;
+  }
+};

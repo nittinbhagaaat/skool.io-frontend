@@ -129,7 +129,7 @@ export default function StudentDashboard() {
     <div className="min-h-screen bg-gray-50 p-4 md:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Welcome Card */}
-        <Card className="bg-gradient-to-r from-red-700 to-red-800 text-white overflow-hidden">
+        <Card className="bg-gradient-to-r p-0 from-red-700 to-red-800 text-white overflow-hidden">
           <CardContent className="p-6">
             <div className="flex gap-4 items-center justify-between">
               <div>
@@ -161,7 +161,7 @@ export default function StudentDashboard() {
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Attendance Card */}
-          <Card className="shadow-sm hover:shadow-md transition-shadow">
+          <Card className="shadow-sm p-0 hover:shadow-md transition-shadow">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
@@ -182,7 +182,7 @@ export default function StudentDashboard() {
           </Card>
 
           {/* Fees Card */}
-          <Card className="shadow-sm hover:shadow-md transition-shadow">
+          <Card className="shadow-sm p-0 hover:shadow-md transition-shadow">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
@@ -211,7 +211,7 @@ export default function StudentDashboard() {
           </Card>
 
           {/* Assignments Card */}
-          <Card className="shadow-sm hover:shadow-md transition-shadow">
+          <Card className="shadow-sm p-0 hover:shadow-md transition-shadow">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center">
@@ -238,7 +238,7 @@ export default function StudentDashboard() {
           </Card>
 
           {/* Performance Card */}
-          <Card className="shadow-sm hover:shadow-md transition-shadow">
+          <Card className="shadow-sm p-0 hover:shadow-md transition-shadow">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center">
@@ -259,14 +259,14 @@ export default function StudentDashboard() {
           {/* Left Column */}
           <div className="lg:col-span-2 space-y-6">
             {/* Upcoming Exams */}
-            <Card className="shadow-sm">
-              <CardHeader className="border-b border-gray-200 bg-gray-50">
+            <Card className="shadow-sm p-0 overflow-hidden">
+              <CardHeader className="border-b pt-6 border-gray-200 bg-gray-50">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <Calendar className="h-5 w-5 text-red-700" />
                   Upcoming Exams
                 </CardTitle>
               </CardHeader>
-              <CardContent className="pt-6">
+              <CardContent className="pb-6">
                 <div className="space-y-3">
                   {exams.map((exam, index) => (
                     <div
@@ -313,14 +313,14 @@ export default function StudentDashboard() {
             </Card>
 
             {/* Recent Notices */}
-            <Card className="shadow-sm">
-              <CardHeader className="border-b border-gray-200 bg-gray-50">
+            <Card className="shadow-sm p-0 overflow-hidden">
+              <CardHeader className="border-b pt-6 border-gray-200 bg-gray-50">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <Bell className="h-5 w-5 text-red-700" />
                   Recent Notices
                 </CardTitle>
               </CardHeader>
-              <CardContent className="pt-6">
+              <CardContent className="pb-6">
                 <div className="space-y-3">
                   {notices.map((notice) => (
                     <div
@@ -367,14 +367,14 @@ export default function StudentDashboard() {
           {/* Right Column - Student Info */}
           <div className="space-y-6">
             {/* Personal Information */}
-            <Card className="shadow-sm">
-              <CardHeader className="border-b border-gray-200 bg-gray-50">
+            <Card className="shadow-sm p-0 overflow-hidden">
+              <CardHeader className="border-b pt-6 border-gray-200 bg-gray-50">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <User className="h-5 w-5 text-red-700" />
                   Personal Info
                 </CardTitle>
               </CardHeader>
-              <CardContent className="pt-6">
+              <CardContent className="pb-6">
                 <div className="space-y-4">
                   <div className="flex items-center gap-3 text-sm">
                     <Mail className="h-4 w-4 text-gray-400" />
@@ -401,14 +401,14 @@ export default function StudentDashboard() {
             </Card>
 
             {/* Guardian Information */}
-            <Card className="shadow-sm">
-              <CardHeader className="border-b border-gray-200 bg-gray-50">
+            <Card className="shadow-s p-0 overflow-hidden">
+              <CardHeader className="border-b pt-6 border-gray-200 bg-gray-50">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <User className="h-5 w-5 text-red-700" />
                   Guardian Info
                 </CardTitle>
               </CardHeader>
-              <CardContent className="pt-6">
+              <CardContent className="pb-6">
                 <div className="space-y-4">
                   <div>
                     <p className="text-sm text-gray-500">Name</p>
@@ -433,11 +433,11 @@ export default function StudentDashboard() {
             </Card>
 
             {/* Quick Actions */}
-            <Card className="shadow-sm">
-              <CardHeader className="border-b border-gray-200 bg-gray-50">
+            <Card className="shadow-sm p-0 overflow-hidden">
+              <CardHeader className="border-b pt-6 border-gray-200 bg-gray-50">
                 <CardTitle className="text-lg">Quick Actions</CardTitle>
               </CardHeader>
-              <CardContent className="pt-6">
+              <CardContent className="pb-6">
                 <div className="space-y-2">
                   <Button variant="outline" className="w-full justify-start">
                     <Download className="h-4 w-4 mr-2" />

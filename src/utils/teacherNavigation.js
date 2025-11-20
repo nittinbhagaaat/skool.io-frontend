@@ -1,18 +1,17 @@
 import {
+  BadgeSwissFranc,
   Bell,
   Book,
   CheckCheck,
-  Group,
+  Coins,
   Home,
   List,
   Pen,
-  Settings,
-  User,
 } from "lucide-react";
 
 export const teacherMenuItems = [
   {
-    title: "Dashboard",
+    title: "Profile",
     icon: Home,
     subItems: [],
   },
@@ -20,7 +19,7 @@ export const teacherMenuItems = [
     title: "Attendance",
     icon: CheckCheck,
     subItems: [
-      { title: "Self Attendance", url: "/teacher/attendance/self-attendance" },
+      // { title: "Self Attendance", url: "/teacher/attendance/self-attendance" },
       { title: "Mark Attendance", url: "/teacher/attendance/mark-attendance" },
     ],
   },
@@ -33,6 +32,13 @@ export const teacherMenuItems = [
     ],
   },
   {
+    title: "My tasks",
+    icon: BadgeSwissFranc,
+    subItems: [
+      { title: "List Tasks", url: "/teacher/my-tasks" },
+    ],
+  },
+  {
     title: "Examination",
     icon: Pen,
     subItems: [
@@ -40,21 +46,27 @@ export const teacherMenuItems = [
     ],
   },
   {
-    title: "Schedule",
+    title: "Payroll",
+    icon: Coins,
+    subItems: [
+      { title: "View Payroll", url: "/teacher/payroll" },
+    ],
+  },
+  {
+    title: "Calendar",
     icon: List,
-    subItems: [{ title: "View Schedule", url: "/teacher/schedule" }],
+    subItems: [{ title: "View Calendar", url: "/teacher/calendar" }],
   },
   {
     title: "Notices",
     icon: Bell,
     subItems: [{ title: "View Notices", url: "/teacher/notices" }],
   },
-  {
-    title: "Settings",
-    icon: Settings,
-    subItems: [
-      { title: "Profile", url: "/teacher/profile" },
-      // { title: "Account", url: "/teacher/settings/account" },
-    ],
-  },
+  // {
+  //   title: "Settings",
+  //   icon: Settings,
+  //   subItems: [
+  //     { title: "Profile", url: "/teacher/profile" },
+  //   ],
+  // },
 ];

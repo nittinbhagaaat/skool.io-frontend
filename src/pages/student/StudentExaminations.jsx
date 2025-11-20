@@ -1,8 +1,5 @@
-/* eslint-disable no-unused-vars */
-import React, { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Table,
   TableBody,
@@ -11,353 +8,237 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
   Calendar,
-  FileText,
-  Eye,
-  Download,
-  BookOpen,
   Clock,
-  CheckCircle,
-  AlertCircle,
-  Loader2,
+  Eye,
+  Search,
   RefreshCw,
+  FileText,
+  BookOpen,
+  ArrowLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 import { getStudentExaminations } from "../../services/examination.service";
-import { DATESHEET_PATH } from "../../utils/constants";
 import LoadingComponent from "@/components/common/LoadingComponent";
 
+const fetchAllExaminations = async () => {
+  try {
+    const examinations = await getStudentExaminations();
+    return examinations || [];
+  } catch (error) {
+    console.error("Error fetching examinations", error);
+    return [];
+  }
+};
+
+const formatDate = (dateString) => {
+  if (!dateString) return "-";
+  return new Date(dateString).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+};
+
 export default function StudentExaminations() {
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [examinations, setExaminations] = useState([]);
-  const [selectedDatesheet, setSelectedDatesheet] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const fetchExaminations = async () => {
+  const fetchData = async () => {
     setLoading(true);
-    setError(null);
     try {
-      const response = await getStudentExaminations();
-      console.log("Examinations Response:", response);
-
-      // Handle different response structures
-      const exams = Array.isArray(response)
-        ? response
-        : response?.data || response?.examinations || [];
-
-      setExaminations(exams);
-    } catch (error) {
-      console.error("Error fetching examinations:", error);
-      setError("Failed to load examinations");
-      toast.error("Failed to load examinations");
+      const res = await fetchAllExaminations();
+      console.log(res);
+      setExaminations(res);
+    } catch {
+      toast.error("Failed to fetch examinations.");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchExaminations();
+    fetchData();
   }, []);
 
-  const formatDate = (dateString) => {
-    if (!dateString) return "-";
-    return new Date(dateString).toLocaleDateString("en-IN", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
+  // Filter examinations based on search query
+  const filteredExaminations = examinations.filter((exam) => {
+    const query = searchQuery.toLowerCase();
+    const examName = exam.name ? exam.name.toLowerCase() : "";
+    const subject = exam.subject?.name ? exam.subject.name.toLowerCase() : "";
+    const className = exam.class?.className
+      ? exam.class.className.toLowerCase()
+      : "";
+    const date = exam.date ? formatDate(exam.date).toLowerCase() : "";
+
+    return (
+      examName.includes(query) ||
+      subject.includes(query) ||
+      className.includes(query) ||
+      date.includes(query)
+    );
+  });
+
+  const handleBack = () => {
+    navigate(-1);
   };
 
-  const getExamStatus = (startDate, endDate) => {
-    const now = new Date();
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-
-    if (now < start) {
-      return {
-        status: "upcoming",
-        text: "Upcoming",
-        color: "bg-blue-100 text-blue-800",
-      };
-    } else if (now >= start && now <= end) {
-      return {
-        status: "ongoing",
-        text: "Ongoing",
-        color: "bg-yellow-100 text-yellow-800",
-      };
-    } else {
-      return {
-        status: "completed",
-        text: "Completed",
-        color: "bg-green-100 text-green-800",
-      };
-    }
-  };
-
-  const handleViewDatesheet = (datesheetUrl) => {
-    if (!datesheetUrl) {
-      toast.error("Datesheet not available");
-      return;
-    }
-    setSelectedDatesheet(datesheetUrl);
-    setIsModalOpen(true);
-  };
-
-  const handleDownloadDatesheet = (datesheetUrl, examName) => {
-    if (!datesheetUrl) {
-      toast.error("Datesheet not available");
-      return;
-    }
-    // Open in new tab for download
-    const fullUrl = `${DATESHEET_PATH}/${datesheetUrl}`;
-    window.open(fullUrl, "_blank");
-    toast.success("Opening datesheet...");
-  };
-
-  // Loading State
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
-  }
-
-  // Error State
-  if (error) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <Card className="max-w-md w-full">
-          <CardContent className="p-6 text-center">
-            <AlertCircle className="h-12 w-12 text-red-700 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">
-              Unable to Load Examinations
-            </h2>
-            <p className="text-sm text-gray-600 mb-4">{error}</p>
-            <Button
-              onClick={fetchExaminations}
-              className="bg-red-700 hover:bg-red-800"
-            >
-              Retry
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
+    return <LoadingComponent />;
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-7xl mx-auto px-6 py-6">
         {/* Header */}
-        <Card className="shadow-sm p-0">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
+        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
+          <div className="px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
               <div className="flex items-center gap-3">
-                <div className="bg-red-700 rounded-lg h-10 w-10 flex items-center justify-center">
-                  <BookOpen className="h-5 w-5 text-white" />
-                </div>
+                <Button
+                  variant="ghost"
+                  onClick={handleBack}
+                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </Button>
                 <div>
-                  <h1 className="text-xl font-bold text-gray-900">
-                    Examinations
+                  <h1 className="text-2xl font-bold text-gray-900">
+                    View Tasks
                   </h1>
-                  <p className="text-sm text-gray-600">
-                    View your examinations
+                  <p className="text-xs text-gray-500">
+                    View your assignments and homeworks
                   </p>
                 </div>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={fetchExaminations}
-                className="border-gray-300"
-              >
-                <RefreshCw className="h-4 w-4" />
-                Refresh
-              </Button>
+              <div className="flex items-center gap-3">
+                <Button variant={"outline"} onClick={fetchData}>
+                  <RefreshCw className="h-4 w-4" /> Refresh
+                </Button>
+              </div>
             </div>
-          </CardContent>
-        </Card>
-
-        {/* Examinations Table */}
-        <Card className="shadow-sm p-0 pb-6 overflow-hidden">
-          <CardHeader className="border-b border-gray-200 bg-gray-50 pt-6">
-            <CardTitle className="text-lg flex items-center justify-between">
-              <span>All Examinations</span>
-              <Badge variant="secondary">{examinations.length} exams</Badge>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {examinations.length === 0 ? (
-              <div className="p-12 text-center">
-                <BookOpen className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  No Examinations Found
-                </h3>
-                <p className="text-gray-600">
-                  There are no examinations scheduled at the moment
-                </p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="bg-gray-50">
-                      <TableHead className="font-semibold">Exam Name</TableHead>
-                      <TableHead className="font-semibold">
-                        Start Date
-                      </TableHead>
-                      <TableHead className="font-semibold">End Date</TableHead>
-                      <TableHead className="font-semibold text-center">
-                        Status
-                      </TableHead>
-                      <TableHead className="font-semibold text-center">
-                        Active
-                      </TableHead>
-                      <TableHead className="font-semibold text-center">
-                        Actions
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {examinations.map((exam) => {
-                      const examStatus = getExamStatus(
-                        exam.startDate,
-                        exam.endDate
-                      );
-
-                      return (
-                        <TableRow
-                          key={exam._id}
-                          className="hover:bg-gray-50 transition-colors"
-                        >
-                          {/* Exam Name */}
-                          <TableCell className="font-medium">
-                            {exam.name}
-                          </TableCell>
-
-                          {/* Start Date */}
-                          <TableCell>
-                            <div className="flex items-center gap-2 text-sm">
-                              <Calendar className="h-4 w-4 text-gray-400" />
-                              {formatDate(exam.startDate)}
-                            </div>
-                          </TableCell>
-
-                          {/* End Date */}
-                          <TableCell>
-                            <div className="flex items-center gap-2 text-sm">
-                              <Clock className="h-4 w-4 text-gray-400" />
-                              {formatDate(exam.endDate)}
-                            </div>
-                          </TableCell>
-
-                          {/* Status Badge */}
-                          <TableCell className="text-center">
-                            <Badge className={examStatus.color}>
-                              {examStatus.text}
-                            </Badge>
-                          </TableCell>
-
-                          {/* Active Status */}
-                          <TableCell className="text-center">
-                            {exam.status ? (
-                              <div className="flex items-center justify-center gap-1">
-                                <CheckCircle className="h-4 w-4 text-green-600" />
-                                <span className="text-green-600 text-sm font-medium">
-                                  Active
-                                </span>
-                              </div>
-                            ) : (
-                              <div className="flex items-center justify-center gap-1">
-                                <AlertCircle className="h-4 w-4 text-gray-400" />
-                                <span className="text-gray-600 text-sm">
-                                  Inactive
-                                </span>
-                              </div>
-                            )}
-                          </TableCell>
-
-                          {/* Actions */}
-                          <TableCell className="text-center">
-                            <div className="flex items-center justify-center gap-2">
-                              <Button
-                                onClick={() =>
-                                  handleViewDatesheet(exam.datesheetUrl)
-                                }
-                                className="bg-red-700 hover:bg-red-800"
-                                size="sm"
-                                disabled={!exam.datesheetUrl}
-                              >
-                                <Eye className="h-4 w-4 mr-1" />
-                                View
-                              </Button>
-                              <Button
-                                onClick={() =>
-                                  handleDownloadDatesheet(
-                                    exam?.datesheetUrl,
-                                    exam?.name
-                                  )
-                                }
-                                variant="outline"
-                                size="sm"
-                                disabled={!exam.datesheetUrl}
-                                className="border-gray-300"
-                              >
-                                <Download className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
 
-      {/* Datesheet Viewer Modal */}
-      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-6xl max-h-[90vh] p-0">
-          <DialogHeader className="px-6 py-4 border-b border-gray-200">
-            <DialogTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5 text-red-700" />
-              Examination Datesheet
-            </DialogTitle>
-          </DialogHeader>
-          <div className="p-6 overflow-auto max-h-[calc(90vh-80px)]">
-            {selectedDatesheet ? (
-              selectedDatesheet.endsWith(".pdf") ? (
-                <iframe
-                  src={`${DATESHEET_PATH}/${selectedDatesheet}`}
-                  className="w-full h-[600px] border border-gray-200 rounded-lg"
-                  title="Datesheet PDF"
-                />
-              ) : (
-                <img
-                  src={`${DATESHEET_PATH}/${selectedDatesheet}`}
-                  alt="Datesheet"
-                  className="w-full h-auto rounded-lg border border-gray-200"
-                />
-              )
-            ) : (
-              <div className="text-center py-12">
-                <FileText className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-                <p className="text-gray-600">No datesheet available</p>
-              </div>
-            )}
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-6 pb-6">
+        {/* Search and Stats Card */}
+        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-lg font-semibold text-gray-900">
+                Active Examinations
+              </h2>
+              <p className="text-sm text-gray-600 mt-1">
+                {filteredExaminations.length} of {examinations.length}{" "}
+                examination(s)
+              </p>
+            </div>
           </div>
-        </DialogContent>
-      </Dialog>
+
+          {/* Search Bar */}
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <Input
+              type="text"
+              placeholder="Search by exam name, subject, class, or date..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+        </div>
+
+        {/* Examinations Table */}
+        <div className="bg-white rounded-lg overflow-hidden shadow-sm">
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className={"bg-red-100 hover:bg-red-100"}>
+                  <TableHead className={"p-4"}>Exam Name</TableHead>
+                  <TableHead className={"p-4"}>From</TableHead>
+                  <TableHead className={"p-4"}>To</TableHead>
+                  <TableHead className={"p-4"}>Status</TableHead>
+                  <TableHead className={"p-4"}>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredExaminations.length > 0 ? (
+                  filteredExaminations.map((exam) => (
+                    <TableRow key={exam._id}>
+                      <TableCell>
+                        <div className="flex items-center gap-2 p-4">
+                          <FileText className="h-4 w-4 text-gray-400" />
+                          <span className="font-medium text-gray-900">
+                            {exam.name || "N/A"}
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2 text-sm">
+                          <Calendar className="h-4 w-4 text-gray-400" />
+                          {formatDate(exam.startDate)}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2 text-sm">
+                          <Clock className="h-4 w-4 text-gray-400" />
+                          {formatDate(exam.endDate)}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant="secondary"
+                          className="bg-green-100 text-green-800"
+                        >
+                          Active
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            navigate(`/student/examinations/${exam._id}`)
+                          }
+                          className="text-red-700 hover:text-red-800 hover:bg-red-50"
+                        >
+                          <Eye className="h-4 w-4" />
+                          View Datesheets
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={9} className="text-center py-8">
+                      {searchQuery ? (
+                        <p className="text-gray-500">
+                          No examinations found matching "{searchQuery}"
+                        </p>
+                      ) : (
+                        <div className="flex flex-col items-center gap-2">
+                          <FileText className="h-12 w-12 text-gray-300" />
+                          <p className="text-gray-500">
+                            No active examinations available
+                          </p>
+                        </div>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

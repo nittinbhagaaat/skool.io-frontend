@@ -60,3 +60,15 @@ export const getPayrollByTeacherId = async (teacherId) => {
     throw error;
   }
 };
+
+// Get payrolls for current teacher
+export const getMyPayrolls = async () => {
+  try {
+    const response = await axios.get(`${API_URL}/payroll/my-payrolls`);
+    return response.data.data || response.data;
+  } catch (error) {
+    console.error("Error fetching my payrolls:", error);
+    toast.error("Failed to fetch payroll data.");
+    throw error;
+  }
+};
