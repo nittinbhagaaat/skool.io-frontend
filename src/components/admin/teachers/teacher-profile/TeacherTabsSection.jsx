@@ -38,28 +38,28 @@ const TeacherTabsSection = ({
               className="data-[state=active]:border-b-2 data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
             >
               <User className="h-4 w-4 mr-2" />
-              Personal Info
+              <span className="hidden sm:inline">Personal Info</span>
             </TabsTrigger>
             <TabsTrigger
               value="professional"
               className="data-[state=active]:border-b-2 data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
             >
               <GraduationCap className="h-4 w-4 mr-2" />
-              Professional
+              <span className="hidden sm:inline">Professional</span>
             </TabsTrigger>
             <TabsTrigger
               value="address"
               className="data-[state=active]:border-b-2 data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
             >
               <MapPin className="h-4 w-4 mr-2" />
-              Address
+              <span className="hidden sm:inline">Address</span>
             </TabsTrigger>
             <TabsTrigger
               value="documents"
               className="data-[state=active]:border-b-2 data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
             >
               <FileText className="h-4 w-4 mr-2" />
-              Documents
+              <span className="hidden sm:inline">Documents</span>
             </TabsTrigger>
           </TabsList>
         </div>

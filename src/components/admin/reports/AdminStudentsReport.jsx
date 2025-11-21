@@ -58,11 +58,6 @@ export default function AdminStudentsReport() {
       await downloadStudentReport(selectedClass);
       
       toast.success("Report downloaded successfully!");
-    } catch (error) {
-      console.error("Error downloading report:", error);
-      toast.error(
-        error.response?.data?.message || "Failed to download report"
-      );
     } finally {
       setDownloading(false);
     }

@@ -45,9 +45,7 @@ export const loginTeacher = async (teacherData) => {
       return response.data;
     }
   } catch (error) {
-    toast.error("Error while logging in", {
-      description: error.response?.data?.message || error.message,
-    });
+    toast.error(error.response?.data?.message || "Error while logging in");
     console.error(
       "Error logging in teacher:",
       error.response?.data || error.message
@@ -151,5 +149,28 @@ export const getTeacherProfile = async () => {
     return toast.error(
       error.response?.data?.message || "Failed to fetch teacher profile."
     );
+  }
+};
+
+export const getTeachersByStatus = async (status) => {
+  try {
+    const response = await axios.get(`${API_URL}/teacher/status/${status}`);
+    return response.data.data || response.data;
+  } catch (error) {
+    console.error("Error fetching teachers by status:", error);
+    throw error;
+  }
+};
+
+export const updateTeacherStatus = async (teacherId, data) => {
+  try {
+    const response = await axios.patch(
+      `${API_URL}/teacher/${teacherId}/status`,
+      data,
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error updating teacher status:", error);
+    throw error;
   }
 };

@@ -1,5 +1,11 @@
 import { API_URL } from "@/utils/constants";
 import axios from "axios";
+import { toast } from "sonner";
+
+async function blobToObject(blob) {
+  const text = await blob.text();
+  return JSON.parse(text);
+}
 
 // Download student report by class
 export const downloadStudentReport = async (classId) => {
@@ -12,18 +18,18 @@ export const downloadStudentReport = async (classId) => {
     const url = window.URL.createObjectURL(new Blob([response.data]));
     const link = document.createElement("a");
     link.href = url;
-    
+
     // Get filename from response headers or use default
     const contentDisposition = response.headers["content-disposition"];
     let filename = "student_report.xlsx";
-    
+
     if (contentDisposition) {
       const filenameMatch = contentDisposition.match(/filename="?(.+)"?/);
       if (filenameMatch && filenameMatch[1]) {
         filename = filenameMatch[1];
       }
     }
-    
+
     link.setAttribute("download", filename);
     document.body.appendChild(link);
     link.click();
@@ -33,6 +39,8 @@ export const downloadStudentReport = async (classId) => {
     return { success: true };
   } catch (error) {
     console.error("Error downloading student report:", error);
+    const obj = await blobToObject(error.response.data);
+    toast.error(obj.message);
     throw error;
   }
 };
@@ -48,18 +56,18 @@ export const downloadTeacherReport = async () => {
     const url = window.URL.createObjectURL(new Blob([response.data]));
     const link = document.createElement("a");
     link.href = url;
-    
+
     // Get filename from response headers or use default
     const contentDisposition = response.headers["content-disposition"];
     let filename = "teacher_report.xlsx";
-    
+
     if (contentDisposition) {
       const filenameMatch = contentDisposition.match(/filename="?(.+)"?/);
       if (filenameMatch && filenameMatch[1]) {
         filename = filenameMatch[1];
       }
     }
-    
+
     link.setAttribute("download", filename);
     document.body.appendChild(link);
     link.click();
@@ -69,6 +77,8 @@ export const downloadTeacherReport = async () => {
     return { success: true };
   } catch (error) {
     console.error("Error downloading teacher report:", error);
+    const obj = await blobToObject(error.response.data);
+    toast.error(obj.message);
     throw error;
   }
 };
@@ -84,18 +94,18 @@ export const downloadAccountsReport = async () => {
     const url = window.URL.createObjectURL(new Blob([response.data]));
     const link = document.createElement("a");
     link.href = url;
-    
+
     // Get filename from response headers or use default
     const contentDisposition = response.headers["content-disposition"];
     let filename = "accounts_report.xlsx";
-    
+
     if (contentDisposition) {
       const filenameMatch = contentDisposition.match(/filename="?(.+)"?/);
       if (filenameMatch && filenameMatch[1]) {
         filename = filenameMatch[1];
       }
     }
-    
+
     link.setAttribute("download", filename);
     document.body.appendChild(link);
     link.click();
@@ -105,6 +115,8 @@ export const downloadAccountsReport = async () => {
     return { success: true };
   } catch (error) {
     console.error("Error downloading accounts report:", error);
+    const obj = await blobToObject(error.response.data);
+    toast.error(obj.message);
     throw error;
   }
 };
@@ -120,18 +132,18 @@ export const downloadFeesReport = async () => {
     const url = window.URL.createObjectURL(new Blob([response.data]));
     const link = document.createElement("a");
     link.href = url;
-    
+
     // Get filename from response headers or use default
     const contentDisposition = response.headers["content-disposition"];
     let filename = "fees_report.xlsx";
-    
+
     if (contentDisposition) {
       const filenameMatch = contentDisposition.match(/filename="?(.+)"?/);
       if (filenameMatch && filenameMatch[1]) {
         filename = filenameMatch[1];
       }
     }
-    
+
     link.setAttribute("download", filename);
     document.body.appendChild(link);
     link.click();
@@ -141,6 +153,8 @@ export const downloadFeesReport = async () => {
     return { success: true };
   } catch (error) {
     console.error("Error downloading fees report:", error);
+    const obj = await blobToObject(error.response.data);
+    toast.error(obj.message);
     throw error;
   }
 };
@@ -156,18 +170,18 @@ export const downloadPayrollsReport = async () => {
     const url = window.URL.createObjectURL(new Blob([response.data]));
     const link = document.createElement("a");
     link.href = url;
-    
+
     // Get filename from response headers or use default
     const contentDisposition = response.headers["content-disposition"];
     let filename = "payroll_report.xlsx";
-    
+
     if (contentDisposition) {
       const filenameMatch = contentDisposition.match(/filename="?(.+)"?/);
       if (filenameMatch && filenameMatch[1]) {
         filename = filenameMatch[1];
       }
     }
-    
+
     link.setAttribute("download", filename);
     document.body.appendChild(link);
     link.click();
@@ -177,42 +191,8 @@ export const downloadPayrollsReport = async () => {
     return { success: true };
   } catch (error) {
     console.error("Error downloading payroll report:", error);
-    throw error;
-  }
-};
-
-// Download attendance report
-export const downloadAttendancesReport = async () => {
-  try {
-    const response = await axios.get(`${API_URL}/report/attendances`, {
-      responseType: "blob", // Important for file download
-    });
-
-    // Create blob link to download
-    const url = window.URL.createObjectURL(new Blob([response.data]));
-    const link = document.createElement("a");
-    link.href = url;
-    
-    // Get filename from response headers or use default
-    const contentDisposition = response.headers["content-disposition"];
-    let filename = `attendance_report_${Date.now()}.xlsx`;
-    
-    if (contentDisposition) {
-      const filenameMatch = contentDisposition.match(/filename="?(.+)"?/);
-      if (filenameMatch && filenameMatch[1]) {
-        filename = filenameMatch[1];
-      }
-    }
-    
-    link.setAttribute("download", filename);
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.URL.revokeObjectURL(url);
-
-    return { success: true };
-  } catch (error) {
-    console.error("Error downloading attendance report:", error);
+    const obj = await blobToObject(error.response.data);
+    toast.error(obj.message);
     throw error;
   }
 };
@@ -228,18 +208,18 @@ export const downloadTransportsReport = async () => {
     const url = window.URL.createObjectURL(new Blob([response.data]));
     const link = document.createElement("a");
     link.href = url;
-    
+
     // Get filename from response headers or use default
     const contentDisposition = response.headers["content-disposition"];
     let filename = "transport_report.xlsx";
-    
+
     if (contentDisposition) {
       const filenameMatch = contentDisposition.match(/filename="?(.+)"?/);
       if (filenameMatch && filenameMatch[1]) {
         filename = filenameMatch[1];
       }
     }
-    
+
     link.setAttribute("download", filename);
     document.body.appendChild(link);
     link.click();
@@ -249,13 +229,18 @@ export const downloadTransportsReport = async () => {
     return { success: true };
   } catch (error) {
     console.error("Error downloading transport report:", error);
+    const obj = await blobToObject(error.response.data);
+    toast.error(obj.message);
     throw error;
   }
 };
 
-
 // Download Class Attendance Report
-export const downloadClassAttendanceReport = async (classId, startDate, endDate) => {
+export const downloadClassAttendanceReport = async (
+  classId,
+  startDate,
+  endDate
+) => {
   try {
     const response = await axios.get(
       `${API_URL}/report/attendance/class/${classId}`,
@@ -277,12 +262,18 @@ export const downloadClassAttendanceReport = async (classId, startDate, endDate)
     return { success: true };
   } catch (error) {
     console.error("Error downloading class attendance:", error);
+    const obj = await blobToObject(error.response.data);
+    toast.error(obj.message);
     throw error;
   }
 };
 
 // Download Student Attendance Report
-export const downloadStudentAttendanceReport = async (studentId, startDate, endDate) => {
+export const downloadStudentAttendanceReport = async (
+  studentId,
+  startDate,
+  endDate
+) => {
   try {
     const response = await axios.get(
       `${API_URL}/report/attendance/student/${studentId}`,
@@ -303,6 +294,8 @@ export const downloadStudentAttendanceReport = async (studentId, startDate, endD
     return { success: true };
   } catch (error) {
     console.error("Error downloading student attendance:", error);
+    const obj = await blobToObject(error.response.data);
+    toast.error(obj.message);
     throw error;
   }
 };

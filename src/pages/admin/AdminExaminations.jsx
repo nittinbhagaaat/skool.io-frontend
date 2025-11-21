@@ -172,7 +172,6 @@ export default function AdminExaminations() {
       }
     } catch (error) {
       console.error("Error deleting examination:", error);
-      toast.error(error.message || "Failed to delete examination");
       setIsDeleteOpen(false);
     }
   };

@@ -15,17 +15,6 @@ import {
   UserX,
   AlertCircle,
 } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import BasicInfo from "@/components/admin/students/student-profile/BasicInfo";
 import PersonalInfo from "@/components/admin/students/student-profile/PersonalInfo";
@@ -33,14 +22,13 @@ import FamilyInfo from "@/components/admin/students/student-profile/FamilyInfo";
 import AddressInfo from "@/components/admin/students/student-profile/AddressInfo";
 import DocumentsInfo from "@/components/admin/students/student-profile/DocumentsInfo";
 import AdditionalInfo from "../../components/admin/students/student-profile/AdditionalInfo";
-import { getStudent, updateStudentStatus } from "@/services/student.service";
+import { getStudent } from "@/services/student.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 
 export function AdminStudentProfile() {
   const { studentId } = useParams();
   const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [isWithdrawing, setIsWithdrawing] = useState(false);
   const [activeTab, setActiveTab] = useState("personal");
   const navigate = useNavigate();
 
@@ -70,25 +58,6 @@ export function AdminStudentProfile() {
 
   const goBack = () => {
     navigate(-1);
-  };
-
-  const handleWithdrawStudent = async (student, status) => {
-    try {
-      setIsWithdrawing(true);
-
-      const isUpdated = await updateStudentStatus(student, status);
-      if (isUpdated) {
-        fetchStudentData();
-      }
-
-      // Refresh student data
-      const updatedStudent = await getStudent(studentId);
-      setStudent(updatedStudent);
-    } catch (error) {
-      console.error("Error withdrawing student:", error);
-    } finally {
-      setIsWithdrawing(false);
-    }
   };
 
   if (loading) {
@@ -159,94 +128,6 @@ export function AdminStudentProfile() {
                   <Edit className="h-4 w-4" />
                   Edit Profile
                 </Button>
-
-                {/* Withdraw Button with Confirmation Dialog */}
-                {!isWithdrawn && (
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="border-red-700 text-red-700 hover:bg-red-50 hover:text-red-800"
-                      >
-                        <UserX className="h-4 w-4" />
-                        Mark as Withdrawn
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle className="flex items-center gap-2">
-                          <AlertCircle className="h-5 w-5 text-red-700" />
-                          Withdraw Student
-                        </AlertDialogTitle>
-                        <AlertDialogDescription>
-                          Are you sure you want to mark{" "}
-                          <span className="font-semibold text-gray-900">
-                            {student.name}
-                          </span>{" "}
-                          as withdrawn? This action will:
-                          <ul className="mt-3 space-y-2 text-sm">
-                            <li className="flex items-start gap-2">
-                              <span className="text-red-700 mt-0.5">•</span>
-                              <span>Mark the student as inactive</span>
-                            </li>
-                            <li className="flex items-start gap-2">
-                              <span className="text-red-700 mt-0.5">•</span>
-                              <span>
-                                Record the withdrawal date in the system
-                              </span>
-                            </li>
-                            <li className="flex items-start gap-2">
-                              <span className="text-red-700 mt-0.5">•</span>
-                              <span>Prevent further enrollment activities</span>
-                            </li>
-                          </ul>
-                          <p className="mt-3 text-red-700 font-medium">
-                            This action can be reversed by an administrator if
-                            needed.
-                          </p>
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction
-                          onClick={() => {
-                            const status = "withdrawn";
-                            handleWithdrawStudent(student, status);
-                          }}
-                          disabled={isWithdrawing}
-                          className="bg-red-700 hover:bg-red-800"
-                        >
-                          {isWithdrawing ? (
-                            <>
-                              <span className="animate-spin">⏳</span>
-                              Withdrawing...
-                            </>
-                          ) : (
-                            <>
-                              <UserX className="h-4 w-4" />
-                              Confirm Withdrawal
-                            </>
-                          )}
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                )}
-
-                {/* Reactivate Button for Withdrawn Students */}
-                {isWithdrawn && (
-                  <Button
-                    variant="outline"
-                    className="border-green-500 text-green-600 hover:bg-green-50 hover:text-green-700"
-                    onClick={() => {
-                      const status = "active";
-                      handleWithdrawStudent(student, status);
-                    }}
-                  >
-                    <User className="h-4 w-4" />
-                    Reactivate Student
-                  </Button>
-                )}
               </div>
             </div>
           </div>
@@ -262,7 +143,8 @@ export function AdminStudentProfile() {
                   Student Withdrawn
                 </h3>
                 <p className="text-sm text-orange-700 mt-1">
-                  This student has been marked as withdrawn. Student can not access to their account.
+                  This student has been marked as withdrawn. Student can not
+                  access to their account.
                 </p>
               </div>
             </div>

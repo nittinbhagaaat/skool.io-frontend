@@ -24,11 +24,6 @@ export default function AdminPayrollsReport() {
       await downloadPayrollsReport();
       
       toast.success("Payroll report downloaded successfully!");
-    } catch (error) {
-      console.error("Error downloading report:", error);
-      toast.error(
-        error.response?.data?.message || "Failed to download report"
-      );
     } finally {
       setDownloading(false);
     }

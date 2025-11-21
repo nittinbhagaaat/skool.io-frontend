@@ -32,6 +32,7 @@ const TeacherCard = ({ teacher, refresh }) => {
   const handleProfileNavigate = () => {
     navigate(`/school/teachers/profile/${teacher._id}`);
   };
+    console.log(TEACHER_PATH)
 
   return (
     <div>

@@ -24,11 +24,6 @@ export default function AdminFeesReport() {
       await downloadFeesReport();
       
       toast.success("Fees report downloaded successfully!");
-    } catch (error) {
-      console.error("Error downloading report:", error);
-      toast.error(
-        error.response?.data?.message || "Failed to download report"
-      );
     } finally {
       setDownloading(false);
     }

@@ -22,13 +22,10 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import DeleteModal from "./DeleteModal";
-import { useState } from "react";
-import { updateStudentStatus } from "@/services/student.service";
 import { STUDENT_PATH } from "@/utils/constants";
 
 const StudentCard = ({ student, refresh }) => {
   const navigate = useNavigate();
-  const [isUpdating, setIsUpdating] = useState(false);
 
   const handleEditNavigate = () => {
     navigate(`/school/front-desk/edit-student/${student._id}`);
@@ -37,23 +34,6 @@ const StudentCard = ({ student, refresh }) => {
   const handleProfileNavigate = () => {
     navigate(`/school/students/profile/${student._id}`);
   };
-
-  const handleToggleStatus = async (student, status) => {
-    try {
-      setIsUpdating(true);
-      
-      // Replace with your actual API call
-      const isUpdated = await updateStudentStatus(student, status);
-      if(isUpdated){
-        refresh();
-      }
-    } catch (error) {
-      console.error("Error toggling status:", error);
-    } finally {
-      setIsUpdating(false);
-    }
-  };
-  console.log(`${STUDENT_PATH}/${student.studentImage}`);
 
   return (
     <div>
@@ -200,32 +180,6 @@ const StudentCard = ({ student, refresh }) => {
               <DropdownMenuItem onClick={handleEditNavigate}>
                 <Edit className="h-4 w-4 mr-2" />
                 Edit Student
-              </DropdownMenuItem>
-              
-              {/* Active/Inactive Toggle Button */}
-              <DropdownMenuItem
-                onClick={()=>{
-                  const status = student?.status === "active" ? "inactive" : "active";
-                  handleToggleStatus(student, status);
-                }}
-                disabled={isUpdating}
-                className={
-                  student.status === "active"
-                    ? "text-yellow-500 focus:text-orange-700 focus:bg-yellow-100"
-                    : "text-green-500 focus:text-green-700 focus:bg-green-100"
-                }
-              >
-                {student.status === "active" ? (
-                  <>
-                    <UserX className="h-4 w-4 mr-2 text-yellow-500" />
-                    {isUpdating ? "Updating..." : "Set to Inactive"}
-                  </>
-                ) : (
-                  <>
-                    <UserCheck className="h-4 w-4 mr-2 text-green-500" />
-                    {isUpdating ? "Updating..." : "Set to Active"}
-                  </>
-                )}
               </DropdownMenuItem>
 
               <DeleteModal student={student} refresh={refresh} />

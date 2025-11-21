@@ -46,8 +46,6 @@ export default function AdminAttendancesReport() {
       setLoadingClasses(true);
       const response = await getAllClasses();
       setClasses(response || []);
-    } catch (error) {
-      console.error("Error fetching classes:", error);
     } finally {
       setLoadingClasses(false);
     }

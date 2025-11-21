@@ -13,6 +13,8 @@ import {
   Settings,
   TicketPercentIcon,
   User,
+  User2Icon,
+  UsersRound,
 } from "lucide-react";
 
 export const schoolMenuItems = [
@@ -33,7 +35,7 @@ export const schoolMenuItems = [
       { title: "Enquiry", url: "/school/front-desk/enquiry" },
     ],
   },
-  // HUMAN RESOURCE 
+  // HUMAN RESOURCE
   {
     title: "Human Resource",
     icon: PersonStanding,
@@ -75,6 +77,25 @@ export const schoolMenuItems = [
       { title: "Notices", url: "/school/notices" },
     ],
   },
+  {
+    title: "Students",
+    icon: UsersRound,
+    subItems: [
+      { title: "Active Students", url: "/school/students/active" },
+      { title: "Inactive Students", url: "/school/students/inactive" },
+      { title: "Withdrawn Students", url: "/school/students/withdrawn" },
+      { title: "Passout Students", url: "/school/students/passout" },
+      { title: "Transferred Students", url: "/school/students/transferred" },
+    ],
+  },
+  {
+    title: "Teachers",
+    icon: UsersRound,
+    subItems: [
+      { title: "Active Teachers", url: "/school/teachers/active" },
+      { title: "Inactive Teachers", url: "/school/teachers/inactive" },
+    ],
+  },
   // ATTENDANCE
   {
     title: "Attendance",
@@ -94,7 +115,7 @@ export const schoolMenuItems = [
       { title: "Calendar", url: "/school/timetable/calendar" },
     ],
   },
-  // RESULTS 
+  // RESULTS
   {
     title: "Results",
     icon: TicketPercentIcon,

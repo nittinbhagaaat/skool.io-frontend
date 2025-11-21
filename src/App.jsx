@@ -97,6 +97,8 @@ import StudentCalendar from "./pages/student/StudentCalendar";
 import StudentExaminationDetails from "./components/student/examination/StudentExaminationDetails";
 import StudentFees from "./pages/student/StudentFees";
 import StudentResult from "./pages/student/StudentResult";
+import AdminStudentsWithStatus from "./pages/admin/AdminStudentsWithStatus";
+import AdminTeachersWithStatus from "./pages/admin/AdminTeachersWithStatus";
 
 const App = () => (
   <>
@@ -142,11 +144,13 @@ const App = () => (
         <Route path="promotions" element={<AdminPromotions />} />
         <Route path="students">
           <Route index element={<AdminStudents />} />
+          <Route path=":status" element={<AdminStudentsWithStatus />} />
           <Route path="profile/:studentId" element={<AdminStudentProfile />} />
         </Route>
         <Route path="subjects" element={<AdminSubjects />} />
         <Route path="teachers">
           <Route index element={<AdminTeachers />} />
+          <Route path=":status" element={<AdminTeachersWithStatus />} />
           <Route path="profile/:teacherId" element={<AdminTeacherProfile />} />
         </Route>
         <Route path="operators" element={<AdminOperators />} />

@@ -1,13 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import {
-  ArrowLeft,
-  Download,
-  FileText,
-  Bus,
-  Loader2,
-} from "lucide-react";
+import { ArrowLeft, Download, FileText, Bus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { downloadTransportsReport } from "@/services/report.service";
 
@@ -19,16 +13,11 @@ export default function AdminTransportsReport() {
   const handleDownloadReport = async () => {
     try {
       setDownloading(true);
-      
+
       // Call the download service
       await downloadTransportsReport();
-      
+
       toast.success("Transport report downloaded successfully!");
-    } catch (error) {
-      console.error("Error downloading report:", error);
-      toast.error(
-        error.response?.data?.message || "Failed to download report"
-      );
     } finally {
       setDownloading(false);
     }
@@ -54,7 +43,8 @@ export default function AdminTransportsReport() {
                     Transport Reports
                   </h1>
                   <p className="text-xs text-gray-500">
-                    Download comprehensive transport and route management reports
+                    Download comprehensive transport and route management
+                    reports
                   </p>
                 </div>
               </div>
@@ -73,8 +63,8 @@ export default function AdminTransportsReport() {
               </h3>
               <p className="text-sm text-blue-700">
                 Generate detailed Excel reports containing complete transport
-                information including routes, vehicle details, student allocations,
-                driver information, and fee structures.
+                information including routes, vehicle details, student
+                allocations, driver information, and fee structures.
               </p>
             </div>
           </div>

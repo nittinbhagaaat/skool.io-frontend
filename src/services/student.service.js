@@ -208,25 +208,54 @@ export const promoteStudent = async (data) => {
   }
 };
 
-export const updateStudentStatus = async (student, status) => {
-  // Simulate API call
+// Get students by status
+export const getStudentsByStatus = async (status) => {
+  try {
+    const response = await axios.get(`${API_URL}/student/status/${status}`, {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+    });
+    return response.data.data || response.data;
+  } catch (error) {
+    console.error("Error fetching students by status:", error);
+    throw error;
+  }
+};
+// export const updateStudentStatus = async (student, status) => {
+//   // Simulate API call
+//   try {
+//     const response = await axios.patch(
+//       `${API_URL}/student/update-status/${student?._id}`,
+//       { status }
+//     );
+//     console.log(response);
+//     if (response.data.success) {
+//       toast.success(response.data.message);
+//       return true;
+//     } else {
+//       toast.error(response.data.message || "Failed to toggle student status.");
+//     }
+//   } catch (error) {
+//     console.error("Error toggling student status: ", error);
+//     toast.error(
+//       error.response.data.message || "Failed to toggle student status."
+//     );
+//     throw error;
+//   }
+// };
+
+// Update student status
+
+export const updateStudentStatus = async (studentId, data) => {
   try {
     const response = await axios.patch(
-      `${API_URL}/student/update-status/${student?._id}`,
-      { status }
+      `${API_URL}/student/${studentId}/status`,
+      data
     );
-    console.log(response);
-    if (response.data.success) {
-      toast.success(response.data.message);
-      return true;
-    } else {
-      toast.error(response.data.message || "Failed to toggle student status.");
-    }
+    return response.data;
   } catch (error) {
-    console.error("Error toggling student status: ", error);
-    toast.error(
-      error.response.data.message || "Failed to toggle student status."
-    );
+    console.error("Error updating student status:", error);
     throw error;
   }
 };
