@@ -53,6 +53,7 @@ const StudentCard = ({ student, refresh }) => {
       setIsUpdating(false);
     }
   };
+  console.log(`${STUDENT_PATH}/${student.studentImage}`);
 
   return (
     <div>
