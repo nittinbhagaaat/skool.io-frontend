@@ -19,6 +19,7 @@ import {
   Mail,
   Users,
   Briefcase,
+  UserPlus,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -96,14 +97,23 @@ export default function AdminPayrollList() {
                   </p>
                 </div>
               </div>
-              <Button
-                variant="outline"
-                onClick={fetchTeachersData}
-                className="hover:bg-gray-50"
-              >
-                <RefreshCw className="h-4 w-4" />
-                Refresh
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  onClick={fetchTeachersData}
+                  className="hover:bg-gray-50 flex-1"
+                >
+                  <RefreshCw className="h-4 w-4" />
+                  Refresh
+                </Button>
+                <Button
+                  className="bg-red-700 hover:bg-red-800 text-white flex-1"
+                  onClick={() => navigate("/school/accounts/salaries")}
+                >
+                  <UserPlus className="w-4 h-4 mr-2" />
+                  Add Salaries
+                </Button>
+              </div>
             </div>
           </div>
         </div>
