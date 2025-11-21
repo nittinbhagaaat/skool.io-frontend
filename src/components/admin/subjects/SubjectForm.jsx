@@ -187,13 +187,13 @@ export function SubjectForm({
         let updatedSubject = await updateSubjectById(subject._id, payload);
         if (updatedSubject) {
           toast.success("Subject updated successfully!");
-          fetchSubjects && fetchSubjects();
+          fetchSubjects();
         }
       } else {
         let createdSubject = await createSubject(payload);
         if (createdSubject) {
           toast.success("Subject created successfully!");
-          fetchSubjects && fetchSubjects();
+          fetchSubjects();
         }
       }
       setIsOpen(false);

@@ -375,7 +375,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
             <div className="mt-6 pt-6 border-t border-gray-200">
               <Label className="text-base font-semibold flex items-center gap-2 mb-4">
                 <Camera className="h-5 w-5 text-red-700" />
-                Teacher Photo <span className="text-red-700">*</span>
+                Teacher Photo
               </Label>
               <div className="flex items-start gap-4">
                 <Input
@@ -571,7 +571,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
 
               <div className="space-y-2">
                 <Label htmlFor="salary">
-                  Salary Grade <span className="text-red-700">*</span>
+                  Salary Grade
                 </Label>
                 <div className="relative">
                   <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500 z-10 pointer-events-none" />
