@@ -37,6 +37,7 @@ import createFormDataTeacherEdit from "./fns/createFormDataTeacherEdit";
 import { getAllSalaries } from "@/services/salary.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import { toast } from "sonner";
+import { TEACHER_PATH } from "@/utils/constants";
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
 const CATEGORIES = ["General", "OBC", "SC", "ST", "Other"];
@@ -77,7 +78,6 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
   const [salaries, setSalaries] = useState([]);
   const [loadingSalaries, setLoadingSalaries] = useState(false);
   const navigate = useNavigate();
-  const TEACHER_PATH = import.meta.env.VITE_TEACHER_PATH;
 
   const fetchSalaries = async () => {
     setLoadingSalaries(true);

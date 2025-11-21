@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -40,6 +41,7 @@ import { getAllClasses } from "@/services/class.service";
 import { getAllTransports } from "@/services/transport.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import { toast } from "sonner";
+import { STUDENT_PATH } from "@/utils/constants";
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
 const CATEGORIES = ["General", "OBC", "SC", "ST", "Other"];
@@ -115,41 +117,41 @@ export function StudentAdmissionForm({ edit, studentId }) {
   const [classList, setClassList] = useState([]);
   const [transportList, setTransportList] = useState([]);
   const navigate = useNavigate();
-  const STUDENT_PATH = import.meta.env.VITE_STUDENT_PATH;
 
   const fetchStudentData = async () => {
     try {
       const studentData = await getStudent(studentId);
-
+      
       // Filter out base tuition fee
-      const additionalFeesFromDB =
-        studentData.fees?.filter(
-          (f) => f.type !== "Basic Tution Fee" && f.type !== "Basic Tuition Fee"
-        ) || [];
-
-      console.log("📚 Additional fees from DB:", additionalFeesFromDB);
-
-      // Create exactly 3 slots, filling with existing fees first
-      const paddedAdditionalFees = [];
-
-      for (let i = 0; i < 3; i++) {
-        if (additionalFeesFromDB[i]) {
-          paddedAdditionalFees.push({
-            type: additionalFeesFromDB[i].type,
-            amount: additionalFeesFromDB[i].amount,
-          });
-        } else {
-          paddedAdditionalFees.push({ type: "", amount: "" });
-        }
+    const additionalFeesFromDB = studentData.fees?.filter(
+      (f) => 
+        f.type !== "Basic Tution Fee" && 
+        f.type !== "Basic Tuition Fee"
+    ) || [];
+    
+    console.log("📚 Additional fees from DB:", additionalFeesFromDB);
+    
+    // Create exactly 3 slots, filling with existing fees first
+    const paddedAdditionalFees = [];
+    
+    for (let i = 0; i < 3; i++) {
+      if (additionalFeesFromDB[i]) {
+        paddedAdditionalFees.push({
+          type: additionalFeesFromDB[i].type,
+          amount: additionalFeesFromDB[i].amount,
+        });
+      } else {
+        paddedAdditionalFees.push({ type: "", amount: "" });
       }
-
-      console.log("📝 Padded additional fees for form:", paddedAdditionalFees);
-      setFormData({
-        ...studentData,
-        studentClass: studentData.studentClass?._id,
-        transport: studentData?.transport?._id,
-        additionalFees: paddedAdditionalFees,
-      });
+    }
+    
+    console.log("📝 Padded additional fees for form:", paddedAdditionalFees);
+    setFormData({
+      ...studentData,
+      studentClass: studentData.studentClass?._id,
+      transport: studentData?.transport?._id,
+      additionalFees: paddedAdditionalFees,
+    });
     } catch (error) {
       console.error("Error fetching student data:", error);
     }
@@ -186,17 +188,13 @@ export function StudentAdmissionForm({ edit, studentId }) {
   const updateAdditionalFee = (index, field, value) => {
     setFormData((prev) => ({
       ...prev,
-      additionalFees: prev.additionalFees?.map((fee, i) =>
+      additionalFees: prev.additionalFees.map((fee, i) =>
         i === index ? { ...fee, [field]: value } : fee
       ),
     }));
   };
 
   const addDocument = () => {
-    if (formData.documents.length >= 2) {
-      toast.error("Maximum 2 documents allowed");
-      return;
-    }
     setFormData((prev) => ({
       ...prev,
       documents: [...prev.documents, { name: "", file: null }],
@@ -206,7 +204,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
   const updateDocument = (index, key, value) => {
     setFormData((prev) => ({
       ...prev,
-      documents: prev.documents?.map((doc, i) =>
+      documents: prev.documents.map((doc, i) =>
         i === index ? { ...doc, [key]: value } : doc
       ),
     }));
@@ -215,7 +213,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
   const removeDocument = (index) => {
     setFormData((prev) => ({
       ...prev,
-      documents: prev.documents?.filter((_, i) => i !== index),
+      documents: prev.documents.filter((_, i) => i !== index),
     }));
   };
 
@@ -269,6 +267,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
     ) || 0;
 
   const totalFees = Number(baseTuitionFee) + Number(additionalFeesTotal);
+  console.log(`${STUDENT_PATH}/${formData.studentImage}`)
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -313,7 +312,6 @@ export function StudentAdmissionForm({ edit, studentId }) {
                 <Label htmlFor="class">
                   Class <span className="text-red-700">*</span>
                 </Label>
-
                 <Select
                   value={formData.studentClass?._id || formData.studentClass}
                   onValueChange={(value) =>
@@ -323,19 +321,12 @@ export function StudentAdmissionForm({ edit, studentId }) {
                   <SelectTrigger>
                     <SelectValue placeholder="Select Class" />
                   </SelectTrigger>
-
                   <SelectContent>
-                    {classList?.length > 0 ? (
-                      classList.map((cls) => (
-                        <SelectItem key={cls._id} value={cls._id}>
-                          {cls.className}
-                        </SelectItem>
-                      ))
-                    ) : (
-                      <div className="px-3 py-2 text-sm text-muted-foreground">
-                        No classes available
-                      </div>
-                    )}
+                    {classList.map((cls) => (
+                      <SelectItem key={cls._id} value={cls._id}>
+                        {cls.className}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -376,7 +367,6 @@ export function StudentAdmissionForm({ edit, studentId }) {
                 Personal Information
               </h2>
             </div>
-
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               <div className="space-y-2 sm:col-span-2 lg:col-span-1">
                 <Label htmlFor="name">
@@ -402,7 +392,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
                     <SelectValue placeholder="Select Gender" />
                   </SelectTrigger>
                   <SelectContent>
-                    {GENDERS?.map((gender) => (
+                    {GENDERS.map((gender) => (
                       <SelectItem key={gender} value={gender}>
                         {gender}
                       </SelectItem>
@@ -439,7 +429,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
                     <SelectValue placeholder="Select Blood Group" />
                   </SelectTrigger>
                   <SelectContent>
-                    {bloodGroups?.map((bg) => (
+                    {bloodGroups.map((bg) => (
                       <SelectItem key={bg} value={bg}>
                         {bg}
                       </SelectItem>
@@ -472,7 +462,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
                     <SelectValue placeholder="Select Category" />
                   </SelectTrigger>
                   <SelectContent>
-                    {CATEGORIES?.map((category) => (
+                    {CATEGORIES.map((category) => (
                       <SelectItem key={category} value={category}>
                         {category}
                       </SelectItem>
@@ -718,7 +708,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
                       <SelectValue placeholder="Select Relation" />
                     </SelectTrigger>
                     <SelectContent>
-                      {RELATIONS?.map((relation) => (
+                      {RELATIONS.map((relation) => (
                         <SelectItem key={relation} value={relation}>
                           {relation}
                         </SelectItem>
@@ -938,8 +928,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
             <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 rounded-lg border-2 border-blue-200">
               <h3 className="text-lg font-semibold mb-6 text-blue-900 flex items-center gap-2">
                 <FileText className="h-5 w-5" />
-                Fee Structure for{" "}
-                {selectedClassData?.className || "(No Class Selected)"}
+                Fee Structure for {selectedClassData?.className || "Selected Class"}
               </h3>
 
               <div className="space-y-4">
@@ -958,7 +947,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-xs text-gray-500">Monthly Fee</p>
+                      <p className="text-xs text-gray-500">Annual Fee</p>
                       <p className="text-2xl font-bold text-blue-700">
                         ₹{baseTuitionFee.toLocaleString("en-IN")}
                       </p>
@@ -1113,7 +1102,9 @@ export function StudentAdmissionForm({ edit, studentId }) {
                 <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-5 rounded-lg border-2 border-green-400 shadow-md">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-gray-600 mb-1">Total Fee</p>
+                      <p className="text-sm text-gray-600 mb-1">
+                        Total Fee
+                      </p>
                       <div className="flex items-center gap-3">
                         <span className="text-xs text-gray-500">
                           Base: ₹{baseTuitionFee.toLocaleString("en-IN")}
@@ -1129,9 +1120,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
                       <span className="text-3xl font-bold text-green-900">
                         ₹{totalFees.toLocaleString("en-IN")}
                       </span>
-                      <p className="text-xs text-gray-500">
-                        + transport (if applicable)
-                      </p>
+                      <p className="text-xs text-gray-500">+ transport (if applicable)</p>
                     </div>
                   </div>
                 </div>
@@ -1267,36 +1256,24 @@ export function StudentAdmissionForm({ edit, studentId }) {
             <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200">
               <div className="flex items-center gap-2">
                 <FileText className="h-6 w-6 text-red-700" />
-                <div>
-                  <h2 className="text-xl font-bold text-gray-900">
-                    Required Documents
-                  </h2>
-                  <p className="text-xs text-gray-500 mt-1">
-                    Upload minimum 1 document (maximum 2)
-                  </p>
-                </div>
+                <h2 className="text-xl font-bold text-gray-900">
+                  Required Documents
+                </h2>
               </div>
-              {formData.documents.length < 2 && (
-                <Button
-                  type="button"
-                  onClick={addDocument}
-                  className="bg-red-700 hover:bg-red-800"
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Document
-                </Button>
-              )}
+              <Button
+                type="button"
+                onClick={addDocument}
+                className="bg-red-700 hover:bg-red-800"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Add Document
+              </Button>
             </div>
 
             {formData.documents.length === 0 ? (
-              <div className="text-center py-12 border-2 border-dashed border-red-200 rounded-lg bg-red-50">
-                <FileText className="mx-auto h-12 w-12 text-red-400 mb-4" />
-                <p className="text-gray-700 font-semibold mb-2">
-                  At least 1 document required
-                </p>
-                <p className="text-gray-500 mb-4 text-sm">
-                  Upload minimum 1 document (up to 2 documents allowed)
-                </p>
+              <div className="text-center py-12 border-2 border-dashed rounded-lg">
+                <FileText className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                <p className="text-gray-500 mb-4">No documents uploaded yet</p>
                 <Button
                   type="button"
                   onClick={addDocument}
@@ -1307,151 +1284,77 @@ export function StudentAdmissionForm({ edit, studentId }) {
                 </Button>
               </div>
             ) : (
-              <div className="space-y-4">
-                {/* Document Count Badge */}
-                <div className="flex items-center justify-between p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                  <div className="flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-blue-700" />
-                    <span className="text-sm font-medium text-blue-900">
-                      {formData.documents.length} of 2 documents uploaded
-                    </span>
-                  </div>
-                  {formData.documents.length < 2 && (
-                    <Button
-                      type="button"
-                      onClick={addDocument}
-                      size="sm"
-                      className="bg-blue-700 hover:bg-blue-800 h-8"
-                    >
-                      <Plus className="h-3 w-3 mr-1" />
-                      Add
-                    </Button>
-                  )}
-                </div>
-
-                {/* Documents List */}
-                <div className="grid gap-4">
-                  {formData.documents?.map((doc, index) => (
-                    <div
-                      key={index}
-                      className="border-2 border-gray-200 rounded-lg p-4 bg-gray-50 hover:border-red-300 transition-colors"
-                    >
-                      <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 bg-red-700 text-white rounded-full flex items-center justify-center text-sm font-bold">
-                            {index + 1}
-                          </div>
-                          <span className="text-sm font-semibold text-gray-900">
-                            Document {index + 1}
-                            {index === 0 && (
-                              <span className="ml-2 text-xs text-red-700 font-normal">
-                                (Required)
-                              </span>
-                            )}
-                          </span>
-                        </div>
-                        <Button
-                          type="button"
-                          onClick={() => removeDocument(index)}
-                          variant="outline"
-                          size="sm"
-                          className="text-red-700 hover:bg-red-50 border-red-300"
-                          disabled={formData.documents.length === 1}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+              <div className="grid gap-4">
+                {formData.documents.map((doc, index) => (
+                  <div key={index} className="border rounded-lg p-4 bg-gray-50">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>
+                          Document Name <span className="text-red-700">*</span>
+                        </Label>
+                        <Input
+                          value={doc.name}
+                          onChange={(e) =>
+                            updateDocument(index, "name", e.target.value)
+                          }
+                          placeholder="e.g., Birth Certificate"
+                        />
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        {/* Document Name */}
-                        <div className="space-y-2">
-                          <Label className="text-sm font-medium">
-                            Document Name{" "}
-                            <span className="text-red-700">*</span>
-                          </Label>
+                      <div className="space-y-2">
+                        <Label>
+                          Upload File <span className="text-red-700">*</span>
+                        </Label>
+                        <div className="flex gap-2">
                           <Input
-                            value={doc.name}
+                            id={`docFile-${index}`}
+                            type="file"
+                            accept=".pdf,.jpg,.jpeg,.png"
                             onChange={(e) =>
-                              updateDocument(index, "name", e.target.value)
+                              updateDocument(index, "file", e.target.files?.[0])
                             }
-                            placeholder="e.g., Birth Certificate, Aadhar Card"
-                            className="text-sm"
+                            className="hidden"
                           />
-                        </div>
-
-                        {/* File Upload */}
-                        <div className="space-y-2">
-                          <Label className="text-sm font-medium">
-                            Upload File <span className="text-red-700">*</span>
-                          </Label>
-                          <div className="flex gap-2">
-                            <Input
-                              id={`docFile-${index}`}
-                              type="file"
-                              accept=".pdf,.jpg,.jpeg,.png"
-                              onChange={(e) =>
-                                updateDocument(
-                                  index,
-                                  "file",
-                                  e.target.files?.[0]
-                                )
-                              }
-                              className="hidden"
-                            />
-                            {!doc.file ? (
+                          {!doc.file && (
+                            <Label
+                              htmlFor={`docFile-${index}`}
+                              className="inline-flex items-center px-4 py-2 bg-red-700 text-white rounded-md hover:bg-red-800 cursor-pointer"
+                            >
+                              <Camera className="h-4 w-4 mr-2" />
+                              Choose
+                            </Label>
+                          )}
+                          {doc.file && (
+                            <div className="flex items-center gap-2 flex-1">
+                              <div className="bg-red-100 p-2 rounded border border-red-700 flex-1 overflow-hidden">
+                                <span className="text-xs flex items-center gap-2">
+                                  <File className="h-4 w-4" />
+                                  {doc.file.name?.slice(0, 20) ||
+                                    "File selected"}
+                                </span>
+                              </div>
                               <Label
                                 htmlFor={`docFile-${index}`}
-                                className="inline-flex items-center px-4 py-2 bg-red-700 text-white rounded-md hover:bg-red-800 cursor-pointer text-sm"
+                                className="inline-flex items-center px-4 py-2 bg-red-700 text-white rounded-md hover:bg-red-800 cursor-pointer"
                               >
-                                <Camera className="h-4 w-4 mr-2" />
-                                Choose File
+                                <Repeat2 className="h-4 w-4" />
                               </Label>
-                            ) : (
-                              <div className="flex items-center gap-2 flex-1">
-                                <div className="bg-green-100 p-2 rounded border border-green-700 flex-1 overflow-hidden">
-                                  <span className="text-xs flex items-center gap-2 text-green-900">
-                                    <File className="h-4 w-4" />
-                                    {doc.file.name?.slice(0, 25) ||
-                                      "File selected"}
-                                    {doc.file.name?.length > 25 && "..."}
-                                  </span>
-                                </div>
-                                <Label
-                                  htmlFor={`docFile-${index}`}
-                                  className="inline-flex items-center px-3 py-2 bg-red-700 text-white rounded-md hover:bg-red-800 cursor-pointer"
-                                >
-                                  <Repeat2 className="h-4 w-4" />
-                                </Label>
-                              </div>
-                            )}
-                          </div>
-                          <p className="text-xs text-gray-500">
-                            PDF, JPG, JPEG, PNG (Max 5MB)
-                          </p>
+                            </div>
+                          )}
+                          <Button
+                            type="button"
+                            onClick={() => removeDocument(index)}
+                            variant="outline"
+                            size="icon"
+                            className="text-red-700 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
                         </div>
                       </div>
                     </div>
-                  ))}
-                </div>
-
-                {/* Info Message */}
-                {formData.documents.length === 2 ? (
-                  <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
-                    <p className="text-sm text-green-900 flex items-center gap-2">
-                      <FileText className="h-4 w-4" />
-                      Maximum documents limit reached (2/2)
-                    </p>
                   </div>
-                ) : (
-                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                    <p className="text-sm text-amber-900 flex items-center gap-2">
-                      <FileText className="h-4 w-4" />
-                      You can upload {2 - formData.documents.length} more
-                      document
-                      {2 - formData.documents.length > 1 ? "s" : ""}
-                    </p>
-                  </div>
-                )}
+                ))}
               </div>
             )}
           </div>
