@@ -79,7 +79,6 @@ import AdminAccountsReport from "./components/admin/reports/AdminAccountsReport"
 import AdminFeesReport from "./components/admin/reports/AdminFeesReport";
 import AdminPayrollsReport from "./components/admin/reports/AdminPayrollsReport";
 import AdminAttendancesReport from "./components/admin/reports/AdminAttendancesReport";
-import AdminResultsReport from "./components/admin/reports/AdminResultsReport";
 import AdminTransportsReport from "./components/admin/reports/AdminTransportsReport";
 import AdminIdCards from "./pages/admin/AdminIdCards";
 import { HomePage } from "./pages/public/HomePage";
@@ -222,7 +221,6 @@ const App = () => (
           <Route path="fees" element={<AdminFeesReport />} />
           <Route path="payroll" element={<AdminPayrollsReport />} />
           <Route path="attendance" element={<AdminAttendancesReport />} />
-          <Route path="results" element={<AdminResultsReport />} />
           <Route path="transport" element={<AdminTransportsReport />} />
         </Route>
         <Route path="profile" element={<AdminSchoolProfile />}>
