@@ -89,7 +89,7 @@ export default function AdminOperator() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-purple-50 p-6">
+    <div className="min-h-screen bg-linear-to-br from-gray-50 via-blue-50 to-purple-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <Card className="shadow-md border-0 bg-white/80 backdrop-blur">
@@ -108,7 +108,7 @@ export default function AdminOperator() {
                     <h1 className="text-2xl font-bold text-gray-900">
                       Operators Management
                     </h1>
-                    <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0 animate-pulse">
+                    <Badge className="bg-linear-to-r from-purple-500 to-pink-500 text-white border-0 animate-pulse">
                       <Sparkles className="w-3 h-3 mr-1" />
                       Coming Soon
                     </Badge>
@@ -123,7 +123,7 @@ export default function AdminOperator() {
         </Card>
 
         {/* Coming Soon Banner */}
-        <Card className="shadow-lg border-0 bg-gradient-to-r from-red-700 via-red-600 to-red-700 overflow-hidden relative">
+        <Card className="shadow-lg border-0 bg-linear-to-r from-red-700 via-red-600 to-red-700 overflow-hidden relative">
           <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1vcGFjaXR5PSIwLjA1IiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=')] opacity-30"></div>
           <CardContent className="p-12 relative z-10">
             <div className="text-center space-y-4">
@@ -165,8 +165,8 @@ export default function AdminOperator() {
                 key={index}
                 className="group hover:shadow-xl transition-all duration-300 border-0 bg-white/80 backdrop-blur hover:scale-105 cursor-pointer overflow-hidden relative"
               >
-                {/* Gradient overlay on hover */}
-                <div className="absolute inset-0 bg-gradient-to-br from-red-700/0 to-purple-600/0 group-hover:from-red-700/5 group-hover:to-purple-600/5 transition-all duration-300"></div>
+                {/* linear overlay on hover */}
+                <div className="absolute inset-0 bg-linear-to-br from-red-700/0 to-purple-600/0 group-hover:from-red-700/5 group-hover:to-purple-600/5 transition-all duration-300"></div>
 
                 <CardContent className="p-6 relative z-10">
                   <div className="space-y-3">
@@ -272,7 +272,7 @@ export default function AdminOperator() {
         </Card>
 
         {/* CTA Section */}
-        <Card className="shadow-lg border-0 bg-gradient-to-r from-gray-900 to-gray-800 text-white">
+        <Card className="shadow-lg border-0 bg-linear-to-r from-gray-900 to-gray-800 text-white">
           <CardContent className="p-8 text-center">
             <h3 className="text-2xl font-bold mb-3">
               Stay Updated on Progress!

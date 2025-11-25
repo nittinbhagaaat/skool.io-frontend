@@ -21,6 +21,7 @@ import {
   Sparkles,
   BarChart,
   Globe,
+  Lock,
 } from "lucide-react";
 
 export function HomePage() {
@@ -30,42 +31,42 @@ export function HomePage() {
       title: "Student Management",
       description:
         "Comprehensive student profiles with academic, behavioral, and personal data tracking.",
-      gradient: "from-blue-500 to-blue-700",
+      linear: "from-blue-500 to-blue-700",
     },
     {
       icon: BookOpen,
       title: "Academic Management",
       description:
         "Streamline courses, grading, timetables, and examination processes efficiently.",
-      gradient: "from-purple-500 to-purple-700",
+      linear: "from-purple-500 to-purple-700",
     },
     {
       icon: DollarSign,
       title: "Fee Management",
       description:
         "Automated fee collection, payment tracking, and online payment integration.",
-      gradient: "from-green-500 to-green-700",
+      linear: "from-green-500 to-green-700",
     },
     {
       icon: Calendar,
       title: "Attendance Tracking",
       description:
         "Real-time attendance management with automated alerts for parents and staff.",
-      gradient: "from-orange-500 to-orange-700",
+      linear: "from-orange-500 to-orange-700",
     },
     {
       icon: Bus,
       title: "Transport Management",
       description:
         "Track routes, vehicles, drivers, and student transport allocation seamlessly.",
-      gradient: "from-cyan-500 to-cyan-700",
+      linear: "from-cyan-500 to-cyan-700",
     },
     {
       icon: FileText,
       title: "Report Generation",
       description:
         "Generate comprehensive reports, certificates, and documents automatically.",
-      gradient: "from-pink-500 to-pink-700",
+      linear: "from-pink-500 to-pink-700",
     },
   ];
 
@@ -147,8 +148,8 @@ export function HomePage() {
 
       {/* Hero Section */}
       <section className="relative">
-        {/* Gradient Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-red-700 via-red-800 to-red-900">
+        {/* linear Background */}
+        <div className="absolute inset-0 bg-linear-to-br from-red-700 via-red-800 to-red-900">
           <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
         </div>
 
@@ -166,7 +167,7 @@ export function HomePage() {
               {/* Heading */}
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight text-white">
                 Transform Your
-                <span className="block bg-gradient-to-r from-yellow-200 to-pink-200 bg-clip-text text-transparent">
+                <span className="block bg-linear-to-r from-yellow-200 to-pink-200 bg-clip-text text-transparent">
                   School Management
                 </span>
               </h1>
@@ -279,7 +280,7 @@ export function HomePage() {
 
                 {/* Main Dashboard Mockup */}
                 <div className="relative bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/20 shadow-2xl">
-                  <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl flex items-center justify-center">
+                  <div className="aspect-video bg-linear-to-br from-gray-100 to-gray-200 rounded-xl flex items-center justify-center">
                     <div className="text-center">
                       <div className="w-20 h-20 bg-red-700 rounded-2xl mx-auto mb-4 flex items-center justify-center">
                         <BarChart className="h-10 w-10 text-white" />
@@ -317,14 +318,14 @@ export function HomePage() {
             {stats.map((stat, index) => (
               <div
                 key={index}
-                className="group relative bg-gradient-to-br from-gray-50 to-white rounded-2xl p-6 hover:shadow-2xl transition-all duration-300 border border-gray-100 hover:border-red-200 hover:-translate-y-2"
+                className="group relative bg-linear-to-br from-gray-50 to-white rounded-2xl p-6 hover:shadow-2xl transition-all duration-300 border border-gray-100 hover:border-red-200 hover:-translate-y-2"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-red-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl"></div>
+                <div className="absolute inset-0 bg-linear-to-br from-red-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl"></div>
                 <div className="relative">
                   <div className="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                     <stat.icon className="h-6 w-6 text-red-700" />
                   </div>
-                  <div className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-red-700 to-red-900 bg-clip-text text-transparent mb-2">
+                  <div className="text-4xl md:text-5xl font-bold bg-linear-to-r from-red-700 to-red-900 bg-clip-text text-transparent mb-2">
                     {stat.number}
                   </div>
                   <div className="text-gray-600 font-semibold">
@@ -338,7 +339,7 @@ export function HomePage() {
       </section>
 
       {/* Features Section with Enhanced Design */}
-      <section className="py-24 bg-gradient-to-b from-white to-gray-50 relative">
+      <section className="py-24 bg-linear-to-b from-white to-gray-50 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
           <div className="text-center mb-20 animate-fade-in-up">
@@ -363,15 +364,15 @@ export function HomePage() {
                 className="group relative bg-white rounded-3xl p-8 hover:shadow-2xl transition-all duration-500 border border-gray-100 hover:border-transparent hover:-translate-y-2"
                 style={{ animationDelay: `${index * 100}ms` }}
               >
-                {/* Gradient Overlay */}
+                {/* linear Overlay */}
                 <div
-                  className={`absolute inset-0 bg-gradient-to-br ${feature.gradient} opacity-0 group-hover:opacity-5 transition-opacity rounded-3xl`}
+                  className={`absolute inset-0 bg-linear-to-br ${feature.linear} opacity-0 group-hover:opacity-5 transition-opacity rounded-3xl`}
                 ></div>
 
                 <div className="relative">
                   {/* Icon */}
                   <div
-                    className={`w-16 h-16 bg-gradient-to-br ${feature.gradient} rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg`}
+                    className={`w-16 h-16 bg-linear-to-br ${feature.linear} rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg`}
                   >
                     <feature.icon className="h-8 w-8 text-white" />
                   </div>
@@ -441,7 +442,7 @@ export function HomePage() {
                     className="group flex items-start gap-4 p-4 rounded-2xl hover:bg-gray-50 transition-all duration-300"
                   >
                     <div
-                      className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${benefit.color} bg-opacity-10 group-hover:scale-110 transition-transform`}
+                      className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${benefit.color} bg-opacity-10 group-hover:scale-110 transition-transform`}
                     >
                       <benefit.icon className={`h-6 w-6 ${benefit.color}`} />
                     </div>
@@ -458,13 +459,13 @@ export function HomePage() {
             {/* Right Visual Card */}
             <div className="relative">
               {/* Background Decoration */}
-              <div className="absolute -inset-4 bg-gradient-to-br from-red-100 to-pink-100 rounded-3xl transform rotate-3 opacity-50"></div>
+              <div className="absolute -inset-4 bg-linear-to-br from-red-100 to-pink-100 rounded-3xl transform rotate-3 opacity-50"></div>
 
               {/* Main Card */}
               <Card className="relative p-0 bg-white border-2 border-red-100 shadow-2xl rounded-3xl overflow-hidden">
                 <CardContent className="p-0">
                   {/* Header */}
-                  <div className="bg-gradient-to-br from-red-700 to-red-900 p-8 text-white">
+                  <div className="bg-linear-to-br from-red-700 to-red-900 p-8 text-white">
                     <div className="flex items-center gap-4 mb-6">
                       <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
                         <Shield className="h-8 w-8 text-white" />
@@ -501,7 +502,7 @@ export function HomePage() {
                   </div>
 
                   {/* Bottom Section */}
-                  <div className="p-8 bg-gradient-to-br from-gray-50 to-white">
+                  <div className="p-8 bg-linear-to-br from-gray-50 to-white">
                     <div className="grid grid-cols-3 gap-4 text-center">
                       {[
                         { icon: Award, label: "ISO Certified" },
@@ -527,7 +528,7 @@ export function HomePage() {
       </section>
 
       {/* Testimonials Section */}
-      <section className="py-24 bg-gradient-to-br from-gray-50 to-gray-100">
+      <section className="py-24 bg-linear-to-br from-gray-50 to-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <Badge className="bg-red-100 text-red-700 px-4 py-2 mb-6">
@@ -589,7 +590,7 @@ export function HomePage() {
       {/* CTA Section with Enhanced Design */}
       <section className="relative py-24 overflow-hidden">
         {/* Animated Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-red-700 via-red-800 to-red-900">
+        <div className="absolute inset-0 bg-linear-to-br from-red-700 via-red-800 to-red-900">
           <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
         </div>
 

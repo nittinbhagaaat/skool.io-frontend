@@ -41,7 +41,7 @@ const TableRow = ({
       {/* Student Info */}
       <td className="py-4 px-6">
         <div className="flex items-center space-x-4">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-semibold">
+          <div className="w-10 h-10 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-semibold">
             {student.name?.charAt(0)?.toUpperCase() || "?"}
           </div>
           <div>
@@ -170,7 +170,7 @@ const StudentCard = ({
       {/* Student Header */}
       <div className="flex items-start justify-between">
         <div className="flex items-start space-x-3">
-          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-semibold text-lg">
+          <div className="w-12 h-12 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-semibold text-lg">
             {student.name?.charAt(0)?.toUpperCase() || "?"}
           </div>
           <div>
@@ -367,7 +367,7 @@ const AttendanceStudentsCard = ({
             <div className="hidden lg:block">
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-gradient-to-r from-gray-50 to-gray-100 border-b-2 border-gray-200">
+                  <thead className="bg-linear-to-r from-gray-50 to-gray-100 border-b-2 border-gray-200">
                     <tr>
                       <th className="text-left py-4 px-6 font-semibold text-gray-700 text-sm uppercase tracking-wide">
                         Student Information
