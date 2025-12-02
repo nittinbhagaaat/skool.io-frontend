@@ -239,7 +239,7 @@ export default function StudentFees() {
         {/* Student Info Card */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-bold text-lg">
+            <div className="w-12 h-12 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-bold text-lg">
               {studentData?.name?.charAt(0)?.toUpperCase() || "S"}
             </div>
             <div>

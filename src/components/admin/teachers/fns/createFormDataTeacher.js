@@ -23,18 +23,13 @@ const createFormDataTeacher = (formData) => {
   // Append JSON-stringified address object
   formDataObj.append("address", JSON.stringify(formData.address));
 
-  // Document names
-  const documentNames =
-    formData.documents && formData.documents.map((doc) => doc.name || "");
-  formDataObj.append("documentNames", JSON.stringify(documentNames));
-
-  // Document files (append one by one under the same field name "documents")
-  formData.documents &&
-    formData.documents.forEach((doc) => {
-      if (doc.file) {
-        formDataObj.append("documents", doc.file);
-      }
-    });
+  // ✅ Single Document
+  if (formData.document) {
+    formDataObj.append("documentName", formData.document.name || "Document");
+    if (formData.document.file) {
+      formDataObj.append("document", formData.document.file);
+    }
+  }
 
   return formDataObj;
 };

@@ -59,15 +59,15 @@ const LargeHeader = () => {
         <Link to="/" className="flex items-center gap-3 group">
           <div className="relative">
             <div className="absolute inset-0 bg-red-700 rounded-xl blur-lg opacity-50 group-hover:opacity-75 transition-opacity"></div>
-            <div className="relative w-12 h-12 bg-gradient-to-br from-red-700 to-red-900 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg">
+            <div className="relative w-12 h-12 bg-linear-to-br from-red-700 to-red-900 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg">
               <GraduationCap className="h-6 w-6 text-white" />
             </div>
           </div>
           <div>
             <h1 className="font-bold text-xl text-gray-900 group-hover:text-red-700 transition-colors">
-              School<span className="text-red-700">ERP</span>
+              Kar<span className="text-red-700">Vidya</span>
             </h1>
-            <p className="text-xs text-gray-500">Management System</p>
+            <p className="text-xs text-gray-500">School Management System</p>
           </div>
         </Link>
 
@@ -116,7 +116,7 @@ const LargeHeader = () => {
       {/* Progress Bar */}
       <div className="absolute bottom-0 left-0 right-0 h-1 bg-gray-200 overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-red-700 via-red-600 to-red-900 transform origin-left transition-transform duration-100"
+          className="h-full bg-linear-to-r from-red-700 via-red-600 to-red-900 transform origin-left transition-transform duration-100"
           style={{
             transform: `scaleX(${scrollProgress / 100})`,
             transformOrigin: 'left'

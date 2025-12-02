@@ -121,9 +121,9 @@ export default function TeacherProfile() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-      {/* Header */}
+    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100">
       <div className="bg-white border-b border-gray-200 shadow-sm">
+      {/* Header */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
             <div className="flex items-center gap-3">
@@ -161,7 +161,7 @@ export default function TeacherProfile() {
           {/* LEFT: Profile Card */}
           <div className="lg:col-span-1">
             {/* Profile Image Card */}
-            <Card className="shadow-md border-0 bg-gradient-to-br from-red-600 to-red-800 text-white p-0 overflow-hidden">
+            <Card className="shadow-md border-0 bg-linear-to-br from-red-600 to-red-800 text-white p-0 overflow-hidden">
               <CardContent className="pt-8 pb-6">
                 <div className="flex flex-col items-center text-center">
                   {/* Profile Image */}
@@ -215,7 +215,7 @@ export default function TeacherProfile() {
               <CardContent className="pb-6">
                 <div className="space-y-4">
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center shrink-0">
                       <Mail className="h-5 w-5 text-red-700" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -231,7 +231,7 @@ export default function TeacherProfile() {
                   <Separator />
 
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center shrink-0">
                       <Phone className="h-5 w-5 text-red-700" />
                     </div>
                     <div className="flex-1">
@@ -247,7 +247,7 @@ export default function TeacherProfile() {
                   <Separator />
 
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center shrink-0">
                       <User className="h-5 w-5 text-red-700" />
                     </div>
                     <div className="flex-1">
@@ -273,7 +273,7 @@ export default function TeacherProfile() {
               </CardHeader>
               <CardContent className="pb-6">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center shrink-0">
                     <MapPin className="h-5 w-5 text-red-700" />
                   </div>
                   <div className="text-sm text-gray-700 space-y-1">
@@ -295,7 +295,7 @@ export default function TeacherProfile() {
           <div className="lg:col-span-2 space-y-6">
             {/* Professional Information */}
             <Card className="shadow-md border-0 p-0 overflow-hidden">
-              <CardHeader className="border-b bg-gradient-to-r from-blue-50 to-indigo-50 pt-6">
+              <CardHeader className="border-b bg-linear-to-r from-blue-50 to-indigo-50 pt-6">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <Briefcase className="h-5 w-5 text-blue-700" />
                   Professional Information
@@ -337,7 +337,7 @@ export default function TeacherProfile() {
                   ].map((item, idx) => (
                     <div
                       key={idx}
-                      className="p-4 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg border border-gray-200"
+                      className="p-4 bg-linear-to-br from-gray-50 to-gray-100 rounded-lg border border-gray-200"
                     >
                       <div className="flex items-center gap-2 mb-2">
                         <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
@@ -354,7 +354,7 @@ export default function TeacherProfile() {
                   ))}
 
                   {/* Salary - Full Width */}
-                  <div className="md:col-span-2 p-4 bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg border-2 border-green-200">
+                  <div className="md:col-span-2 p-4 bg-linear-to-br from-green-50 to-emerald-50 rounded-lg border-2 border-green-200">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
@@ -380,7 +380,7 @@ export default function TeacherProfile() {
 
             {/* Personal Information */}
             <Card className="shadow-md border-0 p-0 overflow-hidden">
-              <CardHeader className="border-b bg-gradient-to-r from-purple-50 to-pink-50 pt-6">
+              <CardHeader className="border-b bg-linear-to-r from-purple-50 to-pink-50 pt-6">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <User className="h-5 w-5 text-purple-700" />
                   Personal Information
@@ -445,7 +445,7 @@ export default function TeacherProfile() {
             {/* Documents */}
             {teacher?.documents && teacher.documents.length > 0 && (
               <Card className="shadow-md border-0 p-0 overflow-hidden">
-                <CardHeader className="border-b bg-gradient-to-r from-orange-50 to-amber-50 pt-6">
+                <CardHeader className="border-b bg-linear-to-r from-orange-50 to-amber-50 pt-6">
                   <CardTitle className="text-lg flex items-center gap-2">
                     <FileText className="h-5 w-5 text-orange-700" />
                     Documents ({teacher.documents.length})

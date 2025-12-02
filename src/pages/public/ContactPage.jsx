@@ -1,5 +1,5 @@
 // pages/public/ContactPage.jsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -108,10 +108,14 @@ export function ContactPage() {
     "General inquiries",
   ];
 
+    useEffect(() => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }, []);
+
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-red-700 via-red-800 to-red-900 text-white overflow-hidden">
+      <section className="relative bg-linear-to-br from-red-700 via-red-800 to-red-900 text-white overflow-hidden">
         <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
           <div className="text-center">
@@ -120,7 +124,7 @@ export function ContactPage() {
             </Badge>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
               We'd Love to
-              <span className="block bg-gradient-to-r from-yellow-200 to-pink-200 bg-clip-text text-transparent">
+              <span className="block bg-linear-to-r from-yellow-200 to-pink-200 bg-clip-text text-transparent">
                 Hear From You
               </span>
             </h1>
@@ -155,7 +159,7 @@ export function ContactPage() {
               >
                 <CardContent className="p-6">
                   <div
-                    className={`w-14 h-14 bg-gradient-to-br ${info.color} rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-lg`}
+                    className={`w-14 h-14 bg-linear-to-br ${info.color} rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-lg`}
                   >
                     <info.icon className="h-7 w-7 text-white" />
                   </div>
@@ -175,7 +179,7 @@ export function ContactPage() {
       </section>
 
       {/* Main Contact Section */}
-      <section className="py-24 bg-gradient-to-b from-white to-gray-50">
+      <section className="py-24 bg-linear-to-b from-white to-gray-50">
         <div className="max-w-7xl mx-auto px-4 space-y-10 sm:px-6 lg:px-8">
           <div className="gap-12">
             {/* Contact Form */}
@@ -309,7 +313,7 @@ export function ContactPage() {
                 <Card className="border-2 border-gray-100 shadow-xl">
                   <CardContent className="p-8">
                     <div className="flex items-center gap-3 mb-6">
-                      <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-red-700 rounded-xl flex items-center justify-center">
+                      <div className="w-12 h-12 bg-linear-to-br from-red-500 to-red-700 rounded-xl flex items-center justify-center">
                         <MessageSquare className="h-6 w-6 text-white" />
                       </div>
                       <h3 className="text-2xl font-bold text-gray-900">
@@ -320,7 +324,7 @@ export function ContactPage() {
                     <div className="space-y-3">
                       {reasons.map((reason, index) => (
                         <div key={index} className="flex items-center gap-3">
-                          <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0" />
+                          <CheckCircle className="h-5 w-5 text-green-600 shrink-0" />
                           <span className="text-gray-700">{reason}</span>
                         </div>
                       ))}
@@ -335,7 +339,7 @@ export function ContactPage() {
           <Card className="border-2 border-gray-100 shadow-xl">
             <CardContent className="p-8">
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl flex items-center justify-center">
+                <div className="w-12 h-12 bg-linear-to-br from-blue-500 to-blue-700 rounded-xl flex items-center justify-center">
                   <HeadphonesIcon className="h-6 w-6 text-white" />
                 </div>
                 <h3 className="text-2xl font-bold text-gray-900">
@@ -360,7 +364,7 @@ export function ContactPage() {
           </Card>
 
           {/* Support Banner */}
-          <Card className="border-2 border-red-200 bg-gradient-to-br from-red-50 to-pink-50 shadow-xl">
+          <Card className="border-2 border-red-200 bg-linear-to-br from-red-50 to-pink-50 shadow-xl">
             <CardContent className="p-8 text-center">
               <Sparkles className="h-12 w-12 text-red-700 mx-auto mb-4" />
               <h3 className="text-xl font-bold text-gray-900 mb-2">
@@ -383,7 +387,7 @@ export function ContactPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Card className="border-2 border-gray-100 shadow-xl overflow-hidden">
             <CardContent className="p-0">
-              <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+              <div className="aspect-video bg-linear-to-br from-gray-100 to-gray-200 flex items-center justify-center">
                 <div className="text-center">
                   <MapPin className="h-16 w-16 text-red-700 mx-auto mb-4" />
                   <h3 className="text-2xl font-bold text-gray-900 mb-2">
@@ -408,7 +412,7 @@ export function ContactPage() {
 
       {/* CTA Section */}
       <section className="relative py-24 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-red-700 via-red-800 to-red-900">
+        <div className="absolute inset-0 bg-linear-to-br from-red-700 via-red-800 to-red-900">
           <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
         </div>
 

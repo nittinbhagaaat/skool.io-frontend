@@ -9,10 +9,12 @@ import {
   Loader2,
   GraduationCap,
   CheckCircle,
+  ArrowLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 import axios from "axios";
 import { API_URL } from "@/utils/constants";
+import { useNavigate } from "react-router-dom";
 
 export function AdminTeacherIds() {
   const [isGenerating, setIsGenerating] = useState(false);
@@ -69,26 +71,42 @@ export function AdminTeacherIds() {
       setIsDownloading(false);
     }
   };
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Teacher ID Cards
-          </h1>
-          <p className="text-gray-600">
-            Generate and download ID cards for all teachers
-          </p>
+        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
+          <div className="px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
+              <div className="flex items-center gap-3">
+                <Button
+                  variant="ghost"
+                  onClick={() => navigate(-1)}
+                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </Button>
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-900">
+                    Teacher ID Cards
+                  </h1>
+                  <p className="text-xs text-gray-500">
+                    Generate and download teacher ids
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Generate Button Card */}
-        <Card className="mb-8 border-2 border-gray-200 shadow-lg">
-          <CardContent className="p-8">
+        <Card className="my-8 border-2 border-gray-200 shadow-lg p-0">
+          <CardContent className="p-8 flex md:flex-row flex-col items-center justify-between">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
-                <GraduationCap className="h-6 w-6 text-purple-700" />
+              <div className="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center">
+                <GraduationCap className="h-6 w-6 text-red-700" />
               </div>
               <div>
                 <h2 className="text-xl font-bold text-gray-900">
@@ -103,7 +121,7 @@ export function AdminTeacherIds() {
             <Button
               onClick={handleGenerateIds}
               disabled={isGenerating}
-              className="w-full md:w-auto h-12 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all px-8"
+              className="w-full md:w-auto h-12 bg-red-700 hover:bg-red-800 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all px-8"
             >
               {isGenerating ? (
                 <>
@@ -134,7 +152,7 @@ export function AdminTeacherIds() {
                 <Button
                   onClick={handleDownloadZip}
                   disabled={isDownloading}
-                  className="bg-green-600 hover:bg-green-700 text-white font-semibold shadow-md hover:shadow-lg transition-all"
+                  className="bg-red-700 hover:bg-red-800 text-white font-semibold shadow-md hover:shadow-lg transition-all"
                 >
                   {isDownloading ? (
                     <>

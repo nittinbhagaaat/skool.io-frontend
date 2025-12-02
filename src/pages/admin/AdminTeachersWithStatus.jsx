@@ -218,7 +218,7 @@ export default function AdminTeachersWithStatus() {
                       </DialogHeader>
 
                       <div className="py-6">
-                        <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
+                        <div className="p-4 bg-linear-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
                           <div className="flex items-center justify-between mb-3">
                             <div className="flex items-center gap-2">
                               <div

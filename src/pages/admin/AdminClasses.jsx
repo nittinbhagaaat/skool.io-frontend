@@ -99,7 +99,7 @@ export default function AdminClasses() {
             <Card className="max-w-2xl w-full shadow-lg border-0">
               <CardContent className="p-12 text-center">
                 {/* Icon */}
-                <div className="w-24 h-24 bg-gradient-to-br from-red-100 to-red-200 rounded-full flex items-center justify-center mx-auto mb-6">
+                <div className="w-24 h-24 bg-linear-to-br from-red-100 to-red-200 rounded-full flex items-center justify-center mx-auto mb-6">
                   <GraduationCap className="h-12 w-12 text-red-700" />
                 </div>
 
@@ -249,7 +249,7 @@ export default function AdminClasses() {
                   Students Count By Class
                 </CardTitle>
               </CardHeader>
-              <CardContent className="flex-1 flex items-center justify-center w-full min-h-[220px] sm:min-h-[320px]">
+              <CardContent className="flex-1 flex items-center justify-center w-full min-h-[220px] sm:min-h-80">
                 {chartData.length === 0 ? (
                   <span className="text-gray-500">No data to show</span>
                 ) : (

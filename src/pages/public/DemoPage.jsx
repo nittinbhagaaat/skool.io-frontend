@@ -1,5 +1,5 @@
 // pages/public/DemoPage.jsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -86,10 +86,14 @@ export function DemoPage() {
     "04:00 PM",
   ];
 
+    useEffect(() => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }, []);
+
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-red-700 via-red-800 to-red-900 text-white overflow-hidden">
+      <section className="relative bg-linear-to-br from-red-700 via-red-800 to-red-900 text-white overflow-hidden">
         <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
           <div className="text-center">
@@ -98,7 +102,7 @@ export function DemoPage() {
             </Badge>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
               See SchoolERP
-              <span className="block bg-gradient-to-r from-yellow-200 to-pink-200 bg-clip-text text-transparent">
+              <span className="block bg-linear-to-r from-yellow-200 to-pink-200 bg-clip-text text-transparent">
                 In Action
               </span>
             </h1>
@@ -129,7 +133,7 @@ export function DemoPage() {
             {demoStats.map((stat, index) => (
               <div
                 key={index}
-                className="text-center p-6 rounded-2xl bg-gradient-to-br from-gray-50 to-white border border-gray-100 hover:border-red-200 hover:shadow-xl transition-all duration-300"
+                className="text-center p-6 rounded-2xl bg-linear-to-br from-gray-50 to-white border border-gray-100 hover:border-red-200 hover:shadow-xl transition-all duration-300"
               >
                 <div className="w-14 h-14 bg-red-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
                   <stat.icon className="h-7 w-7 text-red-700" />
@@ -147,7 +151,7 @@ export function DemoPage() {
       </section>
 
       {/* Video Demo Section */}
-      <section className="py-24 bg-gradient-to-b from-white to-gray-50">
+      <section className="py-24 bg-linear-to-b from-white to-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
@@ -160,7 +164,7 @@ export function DemoPage() {
 
           <Card className="border-2 p-0 border-gray-100 shadow-2xl overflow-hidden max-w-5xl mx-auto">
             <CardContent className="p-0">
-              <div className="relative aspect-video bg-gradient-to-br from-gray-900 to-gray-800">
+              <div className="relative aspect-video bg-linear-to-br from-gray-900 to-gray-800">
                 {!isPlaying ? (
                   <div className="absolute inset-0 flex items-center justify-center">
                     <button
@@ -197,7 +201,7 @@ export function DemoPage() {
                 key={index}
                 className="flex items-center gap-3 p-4 bg-white rounded-lg border border-gray-200"
               >
-                <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0" />
+                <CheckCircle className="h-5 w-5 text-green-600 shrink-0" />
                 <span className="text-gray-700 font-medium">{feature}</span>
               </div>
             ))}
@@ -383,7 +387,7 @@ export function DemoPage() {
                   <Card className="border-2 p-0 border-gray-100 shadow-xl">
                     <CardContent className="p-8">
                       <div className="flex items-center gap-3 mb-6">
-                        <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-red-700 rounded-xl flex items-center justify-center">
+                        <div className="w-12 h-12 bg-linear-to-br from-red-500 to-red-700 rounded-xl flex items-center justify-center">
                           <Sparkles className="h-6 w-6 text-white" />
                         </div>
                         <h3 className="text-2xl font-bold text-gray-900">
@@ -394,7 +398,7 @@ export function DemoPage() {
                       <div className="space-y-3">
                         {demoFeatures.map((feature, index) => (
                           <div key={index} className="flex items-center gap-3">
-                            <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0" />
+                            <CheckCircle className="h-5 w-5 text-green-600 shrink-0" />
                             <span className="text-gray-700">{feature}</span>
                           </div>
                         ))}
@@ -403,7 +407,7 @@ export function DemoPage() {
                   </Card>
 
                   {/* Contact Info */}
-                  <Card className="border-2 p-0 border-red-200 bg-gradient-to-br from-red-50 to-pink-50 shadow-xl">
+                  <Card className="border-2 p-0 border-red-200 bg-linear-to-br from-red-50 to-pink-50 shadow-xl">
                     <CardContent className="p-8 text-center">
                       <h3 className="text-xl font-bold text-gray-900 mb-4">
                         Need Immediate Help?
@@ -434,7 +438,7 @@ export function DemoPage() {
 
       {/* CTA Section */}
       <section className="relative py-24 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-red-700 via-red-800 to-red-900">
+        <div className="absolute inset-0 bg-linear-to-br from-red-700 via-red-800 to-red-900">
           <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
         </div>
 

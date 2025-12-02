@@ -1,12 +1,9 @@
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import React from "react";
 import {
-  BookOpen,
-  Download,
   ExternalLink,
-  Eye,
   FileText,
   Globe,
   GraduationCap,
@@ -14,10 +11,10 @@ import {
   Phone,
   PhoneCall,
   Send,
-  Star,
   User,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import TeacherDocumentsInfo from "./TeacherDocumentsInfo";
 
 const TeacherTabsSection = ({
   teacher,
@@ -25,8 +22,6 @@ const TeacherTabsSection = ({
   setActiveTab,
   handleCall,
   handleEmail,
-  handleViewDocument,
-  handleDownloadDocument,
 }) => {
   return (
     <Card className="shadow-lg border bg-red-50 border-red-200 p-0 overflow-hidden">
@@ -191,7 +186,7 @@ const TeacherTabsSection = ({
                     <span className="text-gray-600">Status:</span>
                     <Badge
                       className={
-                        teacher.status === "Active"
+                        teacher.status === "active"
                           ? "bg-green-100 text-green-800"
                           : "bg-red-100 text-red-800"
                       }
@@ -242,7 +237,7 @@ const TeacherTabsSection = ({
             {/* Full Address Display */}
             <div className="mt-6 p-4 bg-white rounded-lg border border-gray-600">
               <div className="flex items-start gap-3">
-                <MapPin className="h-5 w-5 text-red-700 mt-0.5 flex-shrink-0" />
+                <MapPin className="h-5 w-5 text-red-700 mt-0.5 shrink-0" />
                 <div>
                   <h4 className="font-medium text-gray-900 mb-1">
                     Complete Address
@@ -274,76 +269,7 @@ const TeacherTabsSection = ({
         </TabsContent>
 
         {/* Documents Tab */}
-        <TabsContent value="documents" className="p-6">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <FileText className="h-5 w-5 text-red-700" />
-                Teacher Documents ({teacher.documents.length})
-              </h3>
-            </div>
-
-            {teacher.documents.length === 0 ? (
-              <div className="text-center py-12 bg-gray-50 rounded-lg">
-                <FileText className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">
-                  No documents uploaded
-                </h3>
-                <p className="text-gray-500">
-                  No documents have been uploaded for this teacher yet.
-                </p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {teacher.documents.map((document, index) => (
-                  <Card
-                    key={index}
-                    className="hover:shadow-md transition-shadow bg-red-100 border-red-500"
-                  >
-                    <CardContent className="p-4">
-                      <div className="flex items-start gap-3">
-                        <div className="flex-shrink-0">
-                          <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                            <FileText className="h-5 w-5 text-red-700" />
-                          </div>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-medium text-gray-900 truncate">
-                            {document.name}
-                          </h4>
-                          <p className="text-sm text-gray-500 mt-1">
-                            Uploaded:{" "}
-                            {new Date(document.uploadDate).toLocaleDateString()}
-                          </p>
-                          <div className="flex gap-2 mt-3">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleViewDocument(document)}
-                              className="flex-1 border-blue-500 text-blue-600 hover:bg-blue-50"
-                            >
-                              <Eye className="h-3 w-3 mr-1" />
-                              View
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleDownloadDocument(document)}
-                              className="flex-1 border-green-500 text-green-600 hover:bg-green-50"
-                            >
-                              <Download className="h-3 w-3 mr-1" />
-                              Download
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </div>
-        </TabsContent>
+        <TeacherDocumentsInfo teacher={teacher} />
       </Tabs>
     </Card>
   );

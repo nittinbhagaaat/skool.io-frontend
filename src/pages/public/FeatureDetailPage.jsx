@@ -1,21 +1,20 @@
 // pages/public/FeatureDetailPage.jsx
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  CheckCircle,
-  ArrowLeft,
-  Star,
-  Sparkles,
-  Video,
-  Download,
-} from "lucide-react";
+import { CheckCircle, ArrowLeft, Star, Sparkles, Video } from "lucide-react";
 import { getFeatureBySlug } from "./featuresData";
+import { useEffect } from "react";
 
 export function FeatureDetailPage() {
   const { slug } = useParams();
   const feature = getFeatureBySlug(slug);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
   // Fallback if no feature is found
   if (!feature) {
@@ -43,22 +42,21 @@ export function FeatureDetailPage() {
 
   return (
     <div className="min-h-screen bg-white">
+      
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-red-700 via-red-800 to-red-900 text-white overflow-hidden">
+      <section className="relative bg-linear-to-br from-red-700 via-red-800 to-red-900 text-white overflow-hidden">
         <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
+
           {/* Back Button */}
-          <div className="mb-8">
-            <Link to="/features">
-              <Button
-                variant="ghost"
-                className="text-white hover:bg-white/10 backdrop-blur-sm"
-              >
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Back to Features
-              </Button>
-            </Link>
-          </div>
+          <Button
+            variant="ghost"
+            className="text-white bg-white/20 backdrop-blur-sm rounded mb-8"
+            onClick={() => navigate(-1)}
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Features
+          </Button>
 
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             {/* Left Content */}
@@ -87,14 +85,6 @@ export function FeatureDetailPage() {
                     Watch Demo
                   </Button>
                 </Link>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="border-2 border-white text-white hover:bg-white/10 backdrop-blur-sm"
-                >
-                  <Download className="h-5 w-5 mr-2" />
-                  Download Brochure
-                </Button>
               </div>
             </div>
 
@@ -102,9 +92,7 @@ export function FeatureDetailPage() {
             <div className="hidden lg:block">
               <div className="relative">
                 <div className="absolute inset-0 bg-white/10 rounded-3xl transform rotate-6"></div>
-                <div
-                  className={`relative bg-gradient-to-br ${feature.gradient} rounded-3xl p-16 shadow-2xl`}
-                >
+                <div className={`relative *:rounded-3xl p-16 shadow-2xl`}>
                   <IconComponent className="h-48 w-48 text-white mx-auto" />
                 </div>
               </div>
@@ -142,12 +130,12 @@ export function FeatureDetailPage() {
               {feature.benefits.map((benefit, index) => (
                 <Card
                   key={index}
-                  className="border-2 border-gray-100 hover:border-red-200 hover:shadow-xl transition-all duration-300"
+                  className="border-2 p-0 border-gray-100 hover:border-red-200 hover:shadow-xl transition-all duration-300"
                 >
                   <CardContent className="p-8">
                     <div className="flex items-start gap-4">
                       <div
-                        className={`w-12 h-12 bg-gradient-to-br ${feature.gradient} rounded-xl flex items-center justify-center flex-shrink-0`}
+                        className={`w-12 h-12 bg-linear-to-br ${feature.linear} rounded-xl flex items-center justify-center shrink-0`}
                       >
                         <CheckCircle className="h-6 w-6 text-white" />
                       </div>
@@ -170,7 +158,7 @@ export function FeatureDetailPage() {
 
       {/* Key Features List */}
       {feature.keyFeatures && feature.keyFeatures.length > 0 && (
-        <section className="py-24 bg-gradient-to-b from-gray-50 to-white">
+        <section className="py-24 bg-linear-to-b from-gray-50 to-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-16">
               <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
@@ -187,7 +175,7 @@ export function FeatureDetailPage() {
                   key={index}
                   className="flex items-center gap-3 p-4 bg-white rounded-lg border border-gray-200 hover:border-red-200 hover:shadow-md transition-all duration-200"
                 >
-                  <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0" />
+                  <CheckCircle className="h-5 w-5 text-green-600 shrink-0" />
                   <span className="text-gray-700 font-medium">{item}</span>
                 </div>
               ))}
@@ -213,7 +201,7 @@ export function FeatureDetailPage() {
               {feature.useCases.map((useCase, index) => (
                 <Card
                   key={index}
-                  className="border-2 border-gray-100 hover:border-red-200 hover:shadow-xl transition-all duration-300"
+                  className="border-2 p-0 border-gray-100 hover:border-red-200 hover:shadow-xl transition-all duration-300"
                 >
                   <CardContent className="p-6">
                     <div className="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center mb-4">
@@ -237,10 +225,11 @@ export function FeatureDetailPage() {
 
       {/* Testimonial */}
       {feature.testimonial && (
-        <section className="py-24 bg-gradient-to-b from-gray-50 to-white">
+        <section className="py-24 bg-linear-to-b from-gray-50 to-white">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Card className="border-2 border-gray-100 shadow-2xl">
-              <CardContent className="p-12">
+            <Card className="border-2 border-gray-100 shadow-2xl p-5">
+              {/* <CardHeader className={"text-4xl text-center font-semibold text-shadow-2xs text-shadow-red-600 mb-0"}>Quote of the day</CardHeader> */}
+              <CardContent className="p-0">
                 <div className="flex justify-center mb-6">
                   {[...Array(feature.testimonial.rating || 5)].map((_, i) => (
                     <Star
@@ -252,14 +241,6 @@ export function FeatureDetailPage() {
                 <blockquote className="text-2xl text-gray-700 text-center mb-8 italic">
                   "{feature.testimonial.text}"
                 </blockquote>
-                <div className="text-center">
-                  <div className="font-bold text-xl text-gray-900">
-                    {feature.testimonial.author}
-                  </div>
-                  <div className="text-red-700 font-semibold">
-                    {feature.testimonial.role}
-                  </div>
-                </div>
               </CardContent>
             </Card>
           </div>
@@ -268,7 +249,7 @@ export function FeatureDetailPage() {
 
       {/* CTA Section */}
       <section className="relative py-24 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-red-700 via-red-800 to-red-900">
+        <div className="absolute inset-0 bg-linear-to-br from-red-700 via-red-800 to-red-900">
           <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
         </div>
 
@@ -293,7 +274,7 @@ export function FeatureDetailPage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="border-3 border-white text-white hover:bg-white/10 backdrop-blur-sm font-bold text-lg px-12 py-7 rounded-2xl"
+                className="border-3 border-white text-white bg-white/10 backdrop-blur-sm font-bold text-lg px-12 py-7 rounded-2xl"
               >
                 Contact Sales
               </Button>

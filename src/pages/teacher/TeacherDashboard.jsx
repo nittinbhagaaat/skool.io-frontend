@@ -111,7 +111,7 @@ export default function TeacherDashboard() {
         <div className="bg-white rounded-lg shadow-sm p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-semibold">
+              <div className="w-10 h-10 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-semibold">
                 {teacher.name?.charAt(0)?.toUpperCase()}
               </div>
               <div>
@@ -147,7 +147,7 @@ export default function TeacherDashboard() {
 
       <div className="max-w-7xl mx-auto p-6 space-y-6">
         {/* Welcome Banner */}
-        <Card className="bg-gradient-to-r from-red-700 to-red-800 text-white overflow-hidden">
+        <Card className="bg-linear-to-r from-red-700 to-red-800 text-white overflow-hidden">
           <CardContent className="p-6">
             <div className="flex gap-4 items-center justify-between">
               <div>

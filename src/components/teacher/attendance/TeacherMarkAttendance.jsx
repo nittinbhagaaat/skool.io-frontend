@@ -58,44 +58,6 @@ export default function TeacherMarkAttendance() {
     }
   };
 
-  // const checkAttendanceData = async (classId) => {
-  //   try {
-  //     setLoading(true);
-  //     const isAttendanceTaken = await checkAttendance(classId);
-  //     setAttendanceTaken(isAttendanceTaken);
-  //     console.log(attendanceTaken);
-  //   } catch (error) {
-  //     console.error("Error Checking attendance:", error);
-  //     toast.error("Failed to check attendance");
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-  // const fetchStudents = async () => {
-  //   try {
-  //     setLoading(true);
-  //     const data = await getStudentsByClass(selectedClass);
-  //     setStudents(data || []);
-
-  //     // Initialize attendance data with "present" as default
-  //     const initialAttendance = (data || []).map((student) => ({
-  //       student: student._id,
-  //       status: "present",
-  //       date: new Date().toISOString(),
-  //       class: selectedClass,
-  //     }));
-  //     setAttendanceData(initialAttendance);
-  //   } catch (error) {
-  //     console.error("Error fetching students:", error);
-  //     toast.error("Failed to fetch students");
-  //     setStudents([]);
-  //     setAttendanceData([]);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
   const checkAttendanceAndFetchStudents = async (classId) => {
     setLoading(true);
     try {

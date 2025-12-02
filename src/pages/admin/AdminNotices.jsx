@@ -229,7 +229,7 @@ export default function AdminNotices() {
                     </Badge>
                   </div>
                   <p className="text-sm hidden sm:block text-gray-600 mt-1">
-                    Manage and broadcast notices to teachers and students
+                    Manage and broadcast notices
                   </p>
                 </div>
               </div>
@@ -278,7 +278,7 @@ export default function AdminNotices() {
                   </SheetTrigger>
                   <SheetContent
                     side="right"
-                    className="!w-full md:!w-[500px] !max-w-none p-0 border-gray-200 [&>button.absolute]:hidden"
+                    className="w-full! md:w-[500px]! max-w-none! p-0 border-gray-200 [&>button.absolute]:hidden"
                   >
                     <NoticeForm
                       notice={editingNotice}

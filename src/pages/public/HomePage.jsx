@@ -22,53 +22,13 @@ import {
   BarChart,
   Globe,
   Lock,
+  IndianRupee,
 } from "lucide-react";
+import { useEffect } from "react";
+import { getFewFeatures } from "./featuresData";
 
 export function HomePage() {
-  const features = [
-    {
-      icon: Users,
-      title: "Student Management",
-      description:
-        "Comprehensive student profiles with academic, behavioral, and personal data tracking.",
-      linear: "from-blue-500 to-blue-700",
-    },
-    {
-      icon: BookOpen,
-      title: "Academic Management",
-      description:
-        "Streamline courses, grading, timetables, and examination processes efficiently.",
-      linear: "from-purple-500 to-purple-700",
-    },
-    {
-      icon: DollarSign,
-      title: "Fee Management",
-      description:
-        "Automated fee collection, payment tracking, and online payment integration.",
-      linear: "from-green-500 to-green-700",
-    },
-    {
-      icon: Calendar,
-      title: "Attendance Tracking",
-      description:
-        "Real-time attendance management with automated alerts for parents and staff.",
-      linear: "from-orange-500 to-orange-700",
-    },
-    {
-      icon: Bus,
-      title: "Transport Management",
-      description:
-        "Track routes, vehicles, drivers, and student transport allocation seamlessly.",
-      linear: "from-cyan-500 to-cyan-700",
-    },
-    {
-      icon: FileText,
-      title: "Report Generation",
-      description:
-        "Generate comprehensive reports, certificates, and documents automatically.",
-      linear: "from-pink-500 to-pink-700",
-    },
-  ];
+  const features = getFewFeatures();
 
   const benefits = [
     {
@@ -104,9 +64,9 @@ export function HomePage() {
   ];
 
   const stats = [
-    { number: "500+", label: "Schools Trust Us", icon: Award },
-    { number: "50K+", label: "Active Students", icon: Users },
-    { number: "5K+", label: "Teachers", icon: BookOpen },
+    { number: "50+", label: "Schools Trust Us", icon: Award },
+    { number: "10K+", label: "Active Students", icon: Users },
+    { number: "1K+", label: "Teachers", icon: BookOpen },
     { number: "99.9%", label: "Uptime", icon: TrendingUp },
   ];
 
@@ -136,6 +96,10 @@ export function HomePage() {
       text: "The most comprehensive school management system we've used. Highly recommended for any educational institution!",
     },
   ];
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
   return (
     <div className="min-h-screen bg-white overflow-hidden">
@@ -180,17 +144,20 @@ export function HomePage() {
 
               {/* Feature Pills */}
               <div className="flex flex-wrap gap-3">
-                {["Cloud-Based", "AI-Powered", "Secure", "24/7 Support"].map(
-                  (tag) => (
-                    <Badge
-                      key={tag}
-                      variant="secondary"
-                      className="bg-white/20 text-white border-white/30 backdrop-blur-sm px-4 py-2 text-sm font-medium"
-                    >
-                      {tag}
-                    </Badge>
-                  )
-                )}
+                {[
+                  "Cloud-Based",
+                  "Fully Automatic",
+                  "Secure+",
+                  "24/7 Support",
+                ].map((tag) => (
+                  <Badge
+                    key={tag}
+                    variant="secondary"
+                    className="bg-white/20 text-white border-white/30 backdrop-blur-sm px-4 py-2 text-sm font-medium"
+                  >
+                    {tag}
+                  </Badge>
+                ))}
               </div>
 
               {/* CTA Buttons */}
@@ -198,7 +165,7 @@ export function HomePage() {
                 <Link to="/demo" className="w-full sm:w-auto">
                   <Button
                     size="lg"
-                    className="w-full sm:w-auto bg-white text-red-700 hover:bg-gray-100 hover:scale-105 transform transition-all duration-200 font-bold text-lg shadow-2xl group"
+                    className="w-full sm:w-auto bg-white text-red-700 hover:bg-gray-100 transform transition-all duration-200 font-bold text-lg shadow-2xl group"
                   >
                     Get Free Demo
                     <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
@@ -208,7 +175,7 @@ export function HomePage() {
                   <Button
                     size="lg"
                     variant="outline"
-                    className="w-full sm:w-auto border-2 border-white text-white hover:bg-white/10 backdrop-blur-sm font-semibold text-lg"
+                    className="w-full sm:w-auto border-2 border-white text-white bg-white/10 backdrop-blur-sm font-semibold text-lg"
                   >
                     Explore Features
                   </Button>
@@ -221,8 +188,14 @@ export function HomePage() {
                   {[1, 2, 3, 4].map((i) => (
                     <div
                       key={i}
-                      className="w-10 h-10 rounded-full border-2 border-white bg-gray-300"
-                    ></div>
+                      className="w-10 h-10 rounded-full border-2 border-white bg-red-300 overflow-hidden"
+                    >
+                      <img
+                        src="https://www.quantumshift.in/_next/image?url=%2Fquantumshift_logo.webp&w=96&q=75"
+                        alt="Img"
+                        className="rounded-full object-cover object-center"
+                      />
+                    </div>
                   ))}
                 </div>
                 <div className="text-white">
@@ -245,7 +218,7 @@ export function HomePage() {
             <div className="hidden md:block relative animate-fade-in-right">
               <div className="relative">
                 {/* Floating Card 1 */}
-                <div className="absolute -top-10 -left-10 bg-white rounded-2xl shadow-2xl p-4 animate-float">
+                <div className="absolute -top-15 -left-10 bg-white rounded-2xl shadow-2xl p-4 animate-float">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
                       <CheckCircle className="h-6 w-6 text-green-600" />
@@ -262,7 +235,7 @@ export function HomePage() {
                 </div>
 
                 {/* Floating Card 2 */}
-                <div className="absolute -bottom-10 -right-10 bg-white rounded-2xl shadow-2xl p-4 animate-float animation-delay-2000">
+                <div className="absolute -bottom-20 -right-10 bg-white rounded-2xl shadow-2xl p-4 animate-float animation-delay-2000">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
                       <Users className="h-6 w-6 text-blue-600" />
@@ -280,14 +253,13 @@ export function HomePage() {
 
                 {/* Main Dashboard Mockup */}
                 <div className="relative bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/20 shadow-2xl">
-                  <div className="aspect-video bg-linear-to-br from-gray-100 to-gray-200 rounded-xl flex items-center justify-center">
-                    <div className="text-center">
-                      <div className="w-20 h-20 bg-red-700 rounded-2xl mx-auto mb-4 flex items-center justify-center">
-                        <BarChart className="h-10 w-10 text-white" />
-                      </div>
-                      <div className="text-gray-600 font-semibold">
-                        Dashboard Preview
-                      </div>
+                  <div className="aspect-video bg-linear-to-br overflow-hidden from-gray-100 to-gray-200 rounded-xl flex items-center justify-center">
+                    <div className="text-gray-600 font-semibold">
+                      <img
+                        src="https://imgs.search.brave.com/gmK8rVS8zBZB0F71dFMrrQDSYmCggeuk0bSA0XInwzo/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90aGVt/ZXNlbGVjdGlvbi5j/b20vd3AtY29udGVu/dC91cGxvYWRzLzIw/MjIvMTEvU21hcnQt/SHItd2ViLWFwcC1k/YXNoYm9hcmQucG5n"
+                        alt="Dashboard"
+                        className="rounded"
+                      />
                     </div>
                   </div>
                 </div>
@@ -351,7 +323,7 @@ export function HomePage() {
               <span className="block text-red-700">In One Platform</span>
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-              Comprehensive tools designed to streamline operations and enhance
+              Comprehensive modules designed to streamline operations and enhance
               educational excellence
             </p>
           </div>
@@ -366,13 +338,13 @@ export function HomePage() {
               >
                 {/* linear Overlay */}
                 <div
-                  className={`absolute inset-0 bg-linear-to-br ${feature.linear} opacity-0 group-hover:opacity-5 transition-opacity rounded-3xl`}
+                  className={`absolute inset-0 bg-linear-to-br ${feature.gradient} opacity-0 group-hover:opacity-5 transition-opacity rounded-3xl`}
                 ></div>
 
                 <div className="relative">
                   {/* Icon */}
                   <div
-                    className={`w-16 h-16 bg-linear-to-br ${feature.linear} rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg`}
+                    className={`w-16 h-16 bg-linear-to-br ${feature.gradient} rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg`}
                   >
                     <feature.icon className="h-8 w-8 text-white" />
                   </div>
@@ -623,7 +595,7 @@ export function HomePage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="border-3 border-white text-white hover:bg-white/10 backdrop-blur-sm font-bold text-lg px-12 py-7 rounded-2xl"
+                className="border-3 border-white text-white bg-white/10 backdrop-blur-sm font-bold text-lg px-12 py-7 rounded-2xl"
               >
                 Contact Sales
               </Button>

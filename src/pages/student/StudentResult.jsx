@@ -139,7 +139,7 @@ export default function StudentResult() {
 
   return (
     <div className="min-h-screen p-6 bg-gray-50">
-      <div className="max-w-6xl mx-auto space-y-6">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
           <div className="px-4 sm:px-6 lg:px-8">

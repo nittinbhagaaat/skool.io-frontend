@@ -1,5 +1,5 @@
 import { Outlet } from "react-router-dom";
-// import Footer from "@/components/public/Footer";
+import Footer from "@/components/public/navigation/footer/Footer";
 import Header from "@/components/public/navigation/header/Header";
 
 const PublicLayout = () => {
@@ -9,7 +9,7 @@ const PublicLayout = () => {
       <main className="flex-1">
         <Outlet />
       </main>
-      {/* <Footer /> */}
+      <Footer />
     </div>
   );
 };

@@ -372,7 +372,7 @@ export default function AdminViewSchedules() {
         {/* Edit Sheet */}
         <Sheet open={isEditOpen} onOpenChange={setIsEditOpen}>
           <SheetContent className="w-full sm:max-w-xl overflow-y-auto p-0">
-            <div className="bg-gradient-to-r from-purple-50 to-indigo-50 border-b border-gray-200 px-6 py-5">
+            <div className="bg-linear-to-r from-purple-50 to-indigo-50 border-b border-gray-200 px-6 py-5">
               <SheetHeader>
                 <SheetTitle className="text-2xl font-bold text-gray-900">
                   Edit Schedule
@@ -447,7 +447,7 @@ export default function AdminViewSchedules() {
                     handleEditChange("description", e.target.value)
                   }
                   disabled={submitting}
-                  className="min-h-[80px]"
+                  className="min-h-20"
                 />
               </div>
 

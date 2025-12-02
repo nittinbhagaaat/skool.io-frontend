@@ -61,11 +61,6 @@ const TeacherMyTasks = () => {
   const filteredTasks = useMemo(() => {
     let filtered = tasks;
 
-    // Filter by status
-    // if (statusFilter !== "all") {
-    //   filtered = filtered.filter((task) => task.status === statusFilter);
-    // }
-
     // Filter by search query
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase().trim();
@@ -89,47 +84,6 @@ const TeacherMyTasks = () => {
       year: "numeric",
     });
   };
-
-  // Get status badge
-  //   const getStatusBadge = (status) => {
-  //     const statusConfig = {
-  //       pending: { color: "bg-yellow-100 text-yellow-800", icon: Clock },
-  //       "in-progress": {
-  //         color: "bg-blue-100 text-blue-800",
-  //         icon: AlertCircle,
-  //       },
-  //       completed: { color: "bg-green-100 text-green-800", icon: CheckCircle },
-  //       overdue: { color: "bg-red-100 text-red-800", icon: AlertCircle },
-  //     };
-
-  //     const config = statusConfig[status] || statusConfig.pending;
-  //     const Icon = config.icon;
-
-  //     return (
-  //       <Badge variant="secondary" className={config.color}>
-  //         <Icon className="h-3 w-3 mr-1" />
-  //         {status?.charAt(0).toUpperCase() + status?.slice(1).replace("-", " ")}
-  //       </Badge>
-  //     );
-  //   };
-
-  // Get priority badge
-  //   const getPriorityBadge = (priority) => {
-  //     const priorityConfig = {
-  //       low: "bg-gray-100 text-gray-800",
-  //       medium: "bg-orange-100 text-orange-800",
-  //       high: "bg-red-100 text-red-800",
-  //     };
-
-  //     return (
-  //       <Badge
-  //         variant="secondary"
-  //         className={priorityConfig[priority] || priorityConfig.low}
-  //       >
-  //         {priority?.charAt(0).toUpperCase() + priority?.slice(1) || "Low"}
-  //       </Badge>
-  //     );
-  //   };
 
   if (loading) {
     return <LoadingComponent />;

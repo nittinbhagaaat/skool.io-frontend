@@ -88,26 +88,26 @@ const TeacherCard = ({ teacher, refresh }) => {
 
           <div className="space-y-2 text-xs">
             <div className="flex items-center gap-2">
-              <Mail className="h-3 w-3 text-gray-400 flex-shrink-0" />
+              <Mail className="h-3 w-3 text-gray-400 shrink-0" />
               <span className="text-gray-900 truncate font-medium">
                 {teacher.email || "N/A"}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <Phone className="h-3 w-3 text-gray-400 flex-shrink-0" />
+              <Phone className="h-3 w-3 text-gray-400 shrink-0" />
               <span className="text-gray-900 font-medium">
                 {teacher.phone || "N/A"}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <MapPin className="h-3 w-3 text-gray-400 flex-shrink-0" />
+              <MapPin className="h-3 w-3 text-gray-400 shrink-0" />
               <span className="text-gray-600 truncate">
                 {teacher.address.city || "N/A"},{" "}
                 {teacher.address.state || "N/A"}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <Calendar className="h-3 w-3 text-gray-400 flex-shrink-0" />
+              <Calendar className="h-3 w-3 text-gray-400 shrink-0" />
               <span className="text-gray-600">
                 DOB: {new Date(teacher.dob || "N/A").toLocaleDateString()}
               </span>
@@ -171,13 +171,6 @@ const TeacherCard = ({ teacher, refresh }) => {
                 <Edit className="h-4 w-4 mr-2" />
                 Edit Teacher
               </DropdownMenuItem>
-              {/* <DropdownMenuItem
-                onClick={() => handleDeleteStudent(student._id)}
-                className="text-red-600 focus:text-red-600"
-              >
-                <Trash2 className="h-4 w-4 mr-2" />
-                Delete
-              </DropdownMenuItem> */}
               <DeleteModal teacher={teacher} refresh={refresh} />
             </DropdownMenuContent>
           </DropdownMenu>

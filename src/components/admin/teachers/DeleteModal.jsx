@@ -26,7 +26,7 @@ const DeleteModal = ({ teacher, refresh }) => {
       <AlertDialogTrigger asChild>
         <div className="text-red-600 focus:text-red-600 px-2 rounded hover:bg-red-50 hover:text-red-700 outline-none p-1">
           <span className="flex items-center gap-2">
-            <Trash2 className="h-4 w-4" />
+            <Trash2 className="h-4 w-4 mr-2" />
             Delete
           </span>
         </div>

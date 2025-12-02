@@ -168,7 +168,7 @@ export default function AdminSubjectResults() {
 
   return (
     <div className="min-h-screen p-6 bg-gray-50">
-      <div className="max-w-6xl mx-auto space-y-6">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <Card className="shadow-sm p-0">
           <CardContent className="p-6">

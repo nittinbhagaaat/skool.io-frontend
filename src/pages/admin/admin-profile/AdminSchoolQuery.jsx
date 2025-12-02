@@ -165,7 +165,7 @@ export default function AdminSchoolQuery() {
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
           <div className="px-4 sm:px-6 lg:px-8">
@@ -192,10 +192,10 @@ export default function AdminSchoolQuery() {
         </div>
 
         {/* Info Card */}
-        <Card className="bg-gradient-to-r from-red-50 to-orange-50 border-red-200 p-0">
+        <Card className="bg-linear-to-r from-red-50 to-orange-50 border-red-200 p-0">
           <CardContent className="p-6">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0">
+              <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center shrink-0">
                 <MessageCircle className="h-6 w-6 text-red-700" />
               </div>
               <div>

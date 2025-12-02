@@ -124,7 +124,7 @@ export default function StudentProfile() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-6">
+    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 p-4 md:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
@@ -161,7 +161,7 @@ export default function StudentProfile() {
           {/* Left Column - Profile Card */}
           <div className="lg:col-span-1">
             {/* Profile Image Card */}
-            <Card className="shadow-md border-0 p-0 bg-gradient-to-br from-red-600 to-red-800 text-white overflow-hidden">
+            <Card className="shadow-md border-0 p-0 bg-linear-to-br from-red-600 to-red-800 text-white overflow-hidden">
               <CardContent className="pt-8 pb-6">
                 <div className="flex flex-col items-center text-center">
                   {/* Profile Image */}
@@ -207,7 +207,7 @@ export default function StudentProfile() {
               <CardContent className="pb-6">
                 <div className="space-y-4">
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center shrink-0">
                       <Mail className="h-5 w-5 text-red-700" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -223,7 +223,7 @@ export default function StudentProfile() {
                   <Separator />
 
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center shrink-0">
                       <Phone className="h-5 w-5 text-red-700" />
                     </div>
                     <div className="flex-1">
@@ -237,7 +237,7 @@ export default function StudentProfile() {
                   <Separator />
 
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center shrink-0">
                       <User className="h-5 w-5 text-red-700" />
                     </div>
                     <div className="flex-1">
@@ -295,7 +295,7 @@ export default function StudentProfile() {
           <div className="lg:col-span-2 space-y-6">
             {/* Personal Information */}
             <Card className="shadow-md border-0 p-0 overflow-hidden">
-              <CardHeader className="border-b bg-gradient-to-r from-red-50 to-orange-50 pt-6">
+              <CardHeader className="border-b bg-linear-to-r from-red-50 to-orange-50 pt-6">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <User className="h-5 w-5 text-red-700" />
                   Personal Information
@@ -363,7 +363,7 @@ export default function StudentProfile() {
 
             {/* Academic Information */}
             <Card className="shadow-md border-0 p-0 overflow-hidden">
-              <CardHeader className="border-b bg-gradient-to-r from-blue-50 to-indigo-50 pt-6">
+              <CardHeader className="border-b bg-linear-to-r from-blue-50 to-indigo-50 pt-6">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <GraduationCap className="h-5 w-5 text-blue-700" />
                   Academic Information
@@ -390,7 +390,7 @@ export default function StudentProfile() {
                   ].map((item, idx) => (
                     <div
                       key={idx}
-                      className="p-4 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg border border-gray-200"
+                      className="p-4 bg-linear-to-br from-gray-50 to-gray-100 rounded-lg border border-gray-200"
                     >
                       <div className="flex items-center gap-2 mb-2">
                         <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
@@ -411,7 +411,7 @@ export default function StudentProfile() {
 
             {/* Address */}
             <Card className="shadow-md border-0 p-0 overflow-hidden">
-              <CardHeader className="border-b bg-gradient-to-r from-green-50 to-emerald-50 pt-6">
+              <CardHeader className="border-b bg-linear-to-r from-green-50 to-emerald-50 pt-6">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <Home className="h-5 w-5 text-green-700" />
                   Residential Address
@@ -453,7 +453,7 @@ export default function StudentProfile() {
 
             {/* Guardian Information */}
             <Card className="shadow-md border-0 p-0 overflow-hidden">
-              <CardHeader className="border-b bg-gradient-to-r from-purple-50 to-pink-50 pt-6">
+              <CardHeader className="border-b bg-linear-to-r from-purple-50 to-pink-50 pt-6">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <Users className="h-5 w-5 text-purple-700" />
                   Guardian Information
@@ -511,7 +511,7 @@ export default function StudentProfile() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Father Information */}
               <Card className="shadow-md border-0 p-0 overflow-hidden">
-                <CardHeader className="border-b bg-gradient-to-r from-cyan-50 to-blue-50 pt-6">
+                <CardHeader className="border-b bg-linear-to-r from-cyan-50 to-blue-50 pt-6">
                   <CardTitle className="text-lg flex items-center gap-2">
                     <User className="h-5 w-5 text-cyan-700" />
                     Father's Details
@@ -552,7 +552,7 @@ export default function StudentProfile() {
 
               {/* Mother Information */}
               <Card className="shadow-md border-0 p-0 overflow-hidden">
-                <CardHeader className="border-b bg-gradient-to-r from-pink-50 to-rose-50 pt-6">
+                <CardHeader className="border-b bg-linear-to-r from-pink-50 to-rose-50 pt-6">
                   <CardTitle className="text-lg flex items-center gap-2">
                     <User className="h-5 w-5 text-pink-700" />
                     Mother's Details

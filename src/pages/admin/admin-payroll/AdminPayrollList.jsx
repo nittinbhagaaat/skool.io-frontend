@@ -170,7 +170,7 @@ export default function AdminPayrollList() {
                       {/* Teacher Info */}
                       <TableCell className="py-4 px-6">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-semibold">
+                          <div className="w-10 h-10 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-semibold">
                             {teacher?.profileImage ? (
                               <img
                                 src={teacher.profileImage}

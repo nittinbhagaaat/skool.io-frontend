@@ -17,7 +17,7 @@ import React from "react";
 
 const TeacherInfoCard = ({ teacher }) => {
   return (
-    <Card className="mb-8 shadow-lg border-0 bg-gradient-to-r from-red-600 to-red-700 overflow-hidden">
+    <Card className="mb-8 shadow-lg border-0 bg-linear-to-r from-red-600 to-red-700 overflow-hidden">
       <div className="px-8 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-center">
           {/* Teacher Image */}
@@ -100,13 +100,7 @@ const TeacherInfoCard = ({ teacher }) => {
                 <div className="flex items-center gap-2">
                   <Users className="h-4 w-4" />
                   <span className="text-sm">
-                    {teacher.performanceMetrics?.studentsCount || 0} students
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Star className="h-4 w-4" />
-                  <span className="text-sm">
-                    {teacher.performanceMetrics?.subjectsTeaching || 0} subjects
+                    {teacher.totalSubjects || 0} subject(s)
                   </span>
                 </div>
               </div>

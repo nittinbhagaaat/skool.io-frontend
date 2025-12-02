@@ -10,12 +10,10 @@ import AdminStudents from "./pages/admin/AdminStudents";
 import AdminSubjects from "./pages/admin/AdminSubjects";
 import AdminTeachers from "./pages/admin/AdminTeachers";
 import TeacherLayout from "./layouts/teacher/TeacherLayout";
-// import TeacherDashboard from "./pages/teacher/TeacherDashboard";
 import TeacherAttendance from "./pages/teacher/TeacherAttendance";
 import TeacherExaminations from "./pages/teacher/TeacherExaminations";
 import TeacherNotices from "./pages/teacher/TeacherNotices";
 import StudentLayout from "./layouts/student/StudentLayout";
-// import StudentDashboard from "./pages/student/StudentDashboard";
 import StudentAttendance from "./pages/student/StudentAttendance";
 import StudentExaminations from "./pages/student/StudentExaminations";
 import StudentNotices from "./pages/student/StudentNotices";
@@ -98,6 +96,7 @@ import StudentFees from "./pages/student/StudentFees";
 import StudentResult from "./pages/student/StudentResult";
 import AdminStudentsWithStatus from "./pages/admin/AdminStudentsWithStatus";
 import AdminTeachersWithStatus from "./pages/admin/AdminTeachersWithStatus";
+import AdminSections from "./pages/admin/AdminSections";
 
 const App = () => (
   <>
@@ -130,6 +129,7 @@ const App = () => (
           <Route path=":type/details/:id" element={<AttendanceDetails />} />
         </Route>
         <Route path="classes" element={<AdminClasses />} />
+        <Route path="sections" element={<AdminSections />} />
         <Route path="id-cards" element={<AdminIdCards />} />
         <Route path="notices" element={<AdminNotices />} />
         <Route path="timetable" element={<AdminTimeTable />}>

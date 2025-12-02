@@ -2,12 +2,11 @@ import { Card } from "@/components/ui/card";
 import { STUDENT_PATH } from "@/utils/constants";
 import {
   AtSign,
-  Badge,
   Bookmark,
   Calendar,
+  DivideCircle,
   Globe,
   GraduationCap,
-  Hash,
   Heart,
   Mail,
   MapPin,
@@ -18,7 +17,7 @@ import React from "react";
 
 const BasicInfo = ({ student }) => {
   return (
-    <Card className="mb-8 shadow-lg border-0 bg-gradient-to-r from-red-600 to-red-700 overflow-hidden">
+    <Card className="mb-8 shadow-lg border-0 bg-linear-to-r from-red-600 to-red-700 overflow-hidden">
       <div className="px-8 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-center">
           {/* Student Image */}
@@ -53,15 +52,19 @@ const BasicInfo = ({ student }) => {
                 <div className="space-y-2 bg-red-50 border border-black w-fit px-5 py-2 rounded-lg text-red-700">
                   <div className="flex items-center gap-2">
                     <GraduationCap className="h-4 w-4" />
-                    <span className="text-xs">{student.studentClass.className}</span>
+                    <span className="text-xs">{student?.studentClass?.className}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <DivideCircle className="h-4 w-4" />
+                    <span className="text-xs">Section {student?.section?.name}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <AtSign className="h-4 w-4" />
-                    <span className="text-xs">{student.username}</span>
+                    <span className="text-xs">{student?.username}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Bookmark className="h-4 w-4" />
-                    <span className="text-xs">{student.admissionNumber}</span>
+                    <span className="text-xs">{student?.admissionNumber}</span>
                   </div>
                 </div>
               </div>

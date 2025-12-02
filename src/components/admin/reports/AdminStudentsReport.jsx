@@ -65,7 +65,7 @@ export default function AdminStudentsReport() {
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-5xl mx-auto space-y-6">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
           <div className="px-4 sm:px-6 lg:px-8">
@@ -83,7 +83,7 @@ export default function AdminStudentsReport() {
                     Student Reports
                   </h1>
                   <p className="text-xs text-gray-500">
-                    Download comprehensive student reports by class
+                    Download student reports
                   </p>
                 </div>
               </div>
@@ -95,15 +95,14 @@ export default function AdminStudentsReport() {
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
           {/* Info Banner */}
           <div className="mb-8 flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <FileText className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+            <FileText className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
             <div>
               <h3 className="font-semibold text-blue-900 mb-1">
                 About Student Reports
               </h3>
               <p className="text-sm text-blue-700">
                 Generate detailed Excel reports containing student information,
-                attendance records, fee details, and academic performance for
-                the selected class.
+                status and academic information for the selected class.
               </p>
             </div>
           </div>
@@ -164,7 +163,7 @@ export default function AdminStudentsReport() {
             {/* Warning if no class selected */}
             {!selectedClass && (
               <div className="flex items-center gap-2 p-4 bg-amber-50 border border-amber-200 rounded-lg">
-                <AlertCircle className="h-5 w-5 text-amber-600 flex-shrink-0" />
+                <AlertCircle className="h-5 w-5 text-amber-600 shrink-0" />
                 <p className="text-sm text-amber-800">
                   <strong>Please select a class</strong> to enable the download
                   button
@@ -181,12 +180,12 @@ export default function AdminStudentsReport() {
               >
                 {downloading ? (
                   <>
-                    <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+                    <Loader2 className="h-5 w-5 animate-spin" />
                     Generating Report...
                   </>
                 ) : (
                   <>
-                    <Download className="h-5 w-5 mr-2" />
+                    <Download className="h-5 w-5" />
                     Download Student Report
                   </>
                 )}

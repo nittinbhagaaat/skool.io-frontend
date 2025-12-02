@@ -112,7 +112,7 @@ export function AdminTeacherProfile() {
               <div className="flex items-center gap-3">
                 <Button
                   onClick={handleEditTeacher}
-                  className="bg-red-700 hover:bg-red-700 text-white"
+                  className="bg-red-700 flex-1 hover:bg-red-700 text-white"
                 >
                   <Edit className="h-4 w-4 mr-2" />
                   Edit Profile

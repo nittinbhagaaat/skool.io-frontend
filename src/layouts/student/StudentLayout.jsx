@@ -3,6 +3,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Outlet } from "react-router-dom";
 
 export default function StudentLayout() {
+  document.title = "Student | Karvidya"
   return (
     <SidebarProvider>
       <StudentSidebar />

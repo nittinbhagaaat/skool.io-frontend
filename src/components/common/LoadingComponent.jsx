@@ -29,16 +29,16 @@ export default function LoadingComponent() {
   }, []);
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-b from-sky-100 to-sky-50 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-linear-to-b from-sky-100 to-sky-50 flex items-center justify-center z-50">
       <div className="relative w-full max-w-2xl px-8">
         {/* School Building */}
-        <div className="absolute right-8 top-8 transform translate-y-[-20px]">
+        <div className="absolute right-8 top-8 transform -translate-y-5">
           <div className="relative">
             {/* School Building Structure */}
             <div className="bg-red-800 rounded-2xl w-28 h-32 rounded-t-lg relative shadow-lg">
               {/* Roof */}
               <div className="absolute -top-8 left-1/2 transform -translate-x-1/2">
-                <div className="w-0 h-0 border-l-[70px] border-r-[70px] border-b-[40px] rounded-2xl border-l-transparent border-r-transparent border-b-red-900"></div>
+                <div className="w-0 h-0 border-l-70 border-r-70 border-b-40 rounded-2xl border-l-transparent border-r-transparent border-b-red-900"></div>
               </div>
 
               {/* Flag */}
@@ -77,7 +77,7 @@ export default function LoadingComponent() {
             {[...Array(20)].map((_, i) => (
               <div
                 key={i}
-                className="w-12 h-1 bg-yellow-300 flex-shrink-0"
+                className="w-12 h-1 bg-yellow-300 shrink-0"
               ></div>
             ))}
           </div>

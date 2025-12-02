@@ -42,7 +42,7 @@ const AdminCreateSession = ({ fetchSessions }) => {
       {/* Sheet Content */}
       <SheetContent
         side="right"
-        className="w-full max-w-md !p-0 overflow-y-auto [&>button]:hidden"
+        className="w-full max-w-md p-0! overflow-y-auto [&>button]:hidden"
         style={{ border: "none" }}
       >
         {/* Header */}

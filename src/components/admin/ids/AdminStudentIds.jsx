@@ -10,11 +10,13 @@ import {
   Users,
   CheckCircle,
   AlertCircle,
+  ArrowLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 import axios from "axios";
 import { getAllClasses } from "@/services/class.service";
 import { API_URL } from "@/utils/constants";
+import { useNavigate } from "react-router-dom";
 
 export function AdminStudentIds() {
   const [selectedClass, setSelectedClass] = useState("");
@@ -91,26 +93,42 @@ export function AdminStudentIds() {
   useEffect(() => {
     fetchClasses();
   }, []);
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Student ID Cards
-          </h1>
-          <p className="text-gray-600">
-            Generate and download ID cards for students by class
-          </p>
+        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
+          <div className="px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
+              <div className="flex items-center gap-3">
+                <Button
+                  variant="ghost"
+                  onClick={() => navigate(-1)}
+                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </Button>
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-900">
+                    Student ID Cards
+                  </h1>
+                  <p className="text-xs text-gray-500">
+                    Generate and download student ids
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Class Selection Card */}
-        <Card className="mb-8 border-2 border-gray-200 shadow-lg">
+        <Card className="my-8 border-2 border-gray-200 shadow-lg p-0">
           <CardContent className="p-8">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                <Users className="h-6 w-6 text-blue-700" />
+              <div className="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center">
+                <Users className="h-6 w-6 text-red-700" />
               </div>
               <div>
                 <h2 className="text-xl font-bold text-gray-900">
@@ -125,7 +143,7 @@ export function AdminStudentIds() {
             <div className="grid md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-3">
-                  Class *
+                  Class <span className="text-red-700">*</span>
                 </label>
                 <select
                   value={selectedClass}
@@ -133,7 +151,7 @@ export function AdminStudentIds() {
                     setSelectedClass(e.target.value);
                     setGeneratedIds([]);
                   }}
-                  className="w-full h-12 px-4 rounded-lg border-2 border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
+                  className="w-full h-12 px-4 rounded-lg border-2 border-gray-300 focus:border-red-500 focus:ring-2 focus:ring-blue-200 transition-all"
                 >
                   <option value="">Select a class</option>
                   {classes.length > 0 ? (
@@ -153,7 +171,7 @@ export function AdminStudentIds() {
                 <Button
                   onClick={handleGenerateIds}
                   disabled={!selectedClass || isGenerating}
-                  className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all"
+                  className="w-full h-12 bg-red-700 hover:bg-red-800 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all"
                 >
                   {isGenerating ? (
                     <>
@@ -171,8 +189,8 @@ export function AdminStudentIds() {
             </div>
 
             {selectedClass && (
-              <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <div className="flex items-center gap-2 text-blue-700">
+              <div className="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                <div className="flex items-center gap-2 text-red-700">
                   <AlertCircle className="h-5 w-5" />
                   <span className="font-semibold">
                     Selected:{" "}
@@ -197,7 +215,7 @@ export function AdminStudentIds() {
               <Button
                 onClick={handleDownloadZip}
                 disabled={isDownloading}
-                className="bg-green-600 hover:bg-green-700 text-white font-semibold shadow-md hover:shadow-lg transition-all"
+                className="bg-red-700 hover:bg-red-800 text-white font-semibold shadow-md hover:shadow-lg transition-all"
               >
                 {isDownloading ? (
                   <>

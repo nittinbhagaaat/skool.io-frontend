@@ -122,7 +122,7 @@ export function AdminStudentProfile() {
               <div className="flex items-center gap-3">
                 <Button
                   onClick={handleEditStudent}
-                  className="bg-red-700 hover:bg-red-800 text-white"
+                  className="bg-red-700 hover:bg-red-800 text-white flex-1"
                   disabled={isWithdrawn}
                 >
                   <Edit className="h-4 w-4" />

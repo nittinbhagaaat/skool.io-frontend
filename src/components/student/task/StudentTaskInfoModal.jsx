@@ -51,7 +51,7 @@ export default function StudentTaskInfoModal({ task }) {
 
       <DialogContent className="max-w-3xl w-[95vw] sm:w-full max-h-[95vh] p-0 gap-0 overflow-hidden [&>button]:absolute [&>button]:top-8">
         {/* Header */}
-        <DialogHeader className="bg-gradient-to-r from-red-50 to-orange-50 border-b border-gray-200 pb-4 px-6 pt-6">
+        <DialogHeader className="bg-linear-to-r from-red-50 to-orange-50 border-b border-gray-200 pb-4 px-6 pt-6">
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1">
               <DialogTitle className="text-2xl font-bold text-gray-900 mb-3 leading-tight">
@@ -92,8 +92,8 @@ export default function StudentTaskInfoModal({ task }) {
                 </div>
                 Title
               </div>
-              <div className="bg-gradient-to-br from-gray-50 to-gray-100 p-5 rounded-xl border border-gray-200 shadow-sm">
-                <p className="text-gray-800 leading-relaxed whitespace-pre-wrap font-semibold break-words text-xs sm:text-sm">
+              <div className="bg-linear-to-br from-gray-50 to-gray-100 p-5 rounded-xl border border-gray-200 shadow-sm">
+                <p className="text-gray-800 leading-relaxed whitespace-pre-wrap font-semibold wrap-break-words text-xs sm:text-sm">
                   {task.title || "No title provided"}
                 </p>
               </div>
@@ -107,8 +107,8 @@ export default function StudentTaskInfoModal({ task }) {
                 </div>
                 Description
               </div>
-              <div className="bg-gradient-to-br from-gray-50 to-gray-100 p-5 rounded-xl border border-gray-200 shadow-sm">
-                <p className="text-gray-800 leading-relaxed whitespace-pre-wrap break-words text-xs sm:text-sm">
+              <div className="bg-linear-to-br from-gray-50 to-gray-100 p-5 rounded-xl border border-gray-200 shadow-sm">
+                <p className="text-gray-800 leading-relaxed whitespace-pre-wrap wrap-break-words text-xs sm:text-sm">
                   {task.description || "No description provided"}
                 </p>
               </div>

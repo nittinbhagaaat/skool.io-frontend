@@ -31,7 +31,7 @@ export default function TeacherSelfAttendance() {
       <div className="max-w-4xl w-full space-y-6">
         {/* Main Card */}
         <Card className="shadow-lg border-2 border-gray-100 overflow-hidden p-0">
-          <div className="bg-gradient-to-br from-red-600 to-red-800 p-8 text-white text-center relative overflow-hidden">
+          <div className="bg-linear-to-br from-red-600 to-red-800 p-8 text-white text-center relative overflow-hidden">
             {/* Decorative Elements */}
             <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32" />
             <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full -ml-24 -mb-24" />
@@ -72,7 +72,7 @@ export default function TeacherSelfAttendance() {
                   key={index}
                   className="flex items-start gap-4 p-4 rounded-lg border border-gray-200 bg-gray-50 hover:bg-white hover:border-red-200 transition-all"
                 >
-                  <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center">
+                  <div className="shrink-0 w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center">
                     {feature.icon}
                   </div>
                   <div>
@@ -89,7 +89,7 @@ export default function TeacherSelfAttendance() {
 
             {/* Info Box */}
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start gap-3">
-              <CheckCircle2 className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <CheckCircle2 className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
               <div>
                 <p className="text-sm text-blue-900 font-medium mb-1">
                   Stay Tuned!

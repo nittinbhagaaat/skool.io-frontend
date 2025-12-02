@@ -30,40 +30,22 @@ const createFormDataTeacherEdit = (teacherData) => {
     formData.append("address", JSON.stringify(teacherData.address));
   }
 
-  // ✅ Handle Documents
-  const newDocuments = [];
-  const existingDocuments = [];
-  const documentNames = [];
-
-  if (teacherData.documents && teacherData.documents.length > 0) {
-    teacherData.documents.forEach((doc) => {
-      if (doc.file instanceof File) {
-        // New document file
-        newDocuments.push(doc.file);
-        documentNames.push(doc.name || doc.file.name);
-      } else if (typeof doc.file === "string") {
-        // Existing document (file path/name)
-        existingDocuments.push({
-          name: doc.name,
-          file: doc.file,
-        });
-      }
-    });
+  // ✅ Handle Single Document
+  if (teacherData.document) {
+    if (teacherData.document.file instanceof File) {
+      // New document file uploaded
+      formData.append("documentName", teacherData.document.name || "Document");
+      formData.append("document", teacherData.document.file);
+    } else if (typeof teacherData.document.file === "string") {
+      // Existing document (keep it)
+      formData.append("existingDocument", JSON.stringify(teacherData.document));
+    }
   }
-
-  // Append document-related data
-  formData.append("documentNames", JSON.stringify(documentNames));
-  formData.append("existingDocuments", JSON.stringify(existingDocuments));
 
   // ✅ Add teacher image (if updated and is a File object)
   if (teacherData.teacherImage && teacherData.teacherImage instanceof File) {
     formData.append("teacherImage", teacherData.teacherImage);
   }
-
-  // ✅ Add new document files
-  newDocuments.forEach((docFile) => {
-    formData.append("documents", docFile);
-  });
 
   // Debug: Log FormData contents
   console.log("FormData contents:");

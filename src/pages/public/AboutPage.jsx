@@ -19,6 +19,7 @@ import {
   Rocket,
   HeartHandshake,
 } from "lucide-react";
+import { useEffect } from "react";
 
 export function AboutPage() {
   const values = [
@@ -73,7 +74,8 @@ export function AboutPage() {
     {
       year: "2020",
       title: "Cloud Migration",
-      description: "Fully migrated to cloud infrastructure for better scalability",
+      description:
+        "Fully migrated to cloud infrastructure for better scalability",
     },
     {
       year: "2023",
@@ -91,33 +93,41 @@ export function AboutPage() {
     {
       name: "Dr. Rajesh Kumar",
       role: "Founder & CEO",
-      image: "https://ui-avatars.com/api/?name=Rajesh+Kumar&background=ef4444&color=fff&size=200",
+      image:
+        "https://ui-avatars.com/api/?name=Rajesh+Kumar&background=ef4444&color=fff&size=200",
       bio: "15+ years in EdTech",
     },
     {
       name: "Priya Sharma",
       role: "Chief Technology Officer",
-      image: "https://ui-avatars.com/api/?name=Priya+Sharma&background=ef4444&color=fff&size=200",
+      image:
+        "https://ui-avatars.com/api/?name=Priya+Sharma&background=ef4444&color=fff&size=200",
       bio: "Expert in Cloud Architecture",
     },
     {
       name: "Amit Patel",
       role: "Head of Product",
-      image: "https://ui-avatars.com/api/?name=Amit+Patel&background=ef4444&color=fff&size=200",
+      image:
+        "https://ui-avatars.com/api/?name=Amit+Patel&background=ef4444&color=fff&size=200",
       bio: "Product Innovation Leader",
     },
     {
       name: "Sneha Reddy",
       role: "Customer Success Lead",
-      image: "https://ui-avatars.com/api/?name=Sneha+Reddy&background=ef4444&color=fff&size=200",
+      image:
+        "https://ui-avatars.com/api/?name=Sneha+Reddy&background=ef4444&color=fff&size=200",
       bio: "Customer-First Approach",
     },
   ];
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-red-700 via-red-800 to-red-900 text-white overflow-hidden">
+      <section className="relative bg-linear-to-br from-red-700 via-red-800 to-red-900 text-white overflow-hidden">
         <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
           <div className="text-center">
@@ -126,19 +136,23 @@ export function AboutPage() {
             </Badge>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
               Empowering Schools Through
-              <span className="block bg-gradient-to-r from-yellow-200 to-pink-200 bg-clip-text text-transparent">
+              <span className="block bg-linear-to-r from-yellow-200 to-pink-200 bg-clip-text text-transparent">
                 Digital Innovation
               </span>
             </h1>
             <p className="text-xl md:text-2xl text-gray-100 max-w-3xl mx-auto leading-relaxed">
               We're on a mission to transform education management with
-              cutting-edge technology that makes schools more efficient,
-              parents more informed, and students more successful.
+              cutting-edge technology that makes schools more efficient, parents
+              more informed, and students more successful.
             </p>
           </div>
         </div>
         <div className="absolute bottom-0 left-0 right-0">
-          <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg
+            viewBox="0 0 1440 120"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
             <path
               d="M0 120L60 105C120 90 240 60 360 45C480 30 600 30 720 37.5C840 45 960 60 1080 67.5C1200 75 1320 75 1380 75L1440 75V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z"
               fill="white"
@@ -154,12 +168,12 @@ export function AboutPage() {
             {stats.map((stat, index) => (
               <div
                 key={index}
-                className="group text-center p-6 rounded-2xl bg-gradient-to-br from-gray-50 to-white border border-gray-100 hover:border-red-200 hover:shadow-xl transition-all duration-300"
+                className="group text-center p-6 rounded-2xl bg-linear-to-br from-gray-50 to-white border border-gray-100 hover:border-red-200 hover:shadow-xl transition-all duration-300"
               >
                 <div className="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
                   <stat.icon className="h-8 w-8 text-red-700" />
                 </div>
-                <div className="text-4xl font-bold bg-gradient-to-r from-red-700 to-red-900 bg-clip-text text-transparent mb-2">
+                <div className="text-4xl font-bold bg-linear-to-r from-red-700 to-red-900 bg-clip-text text-transparent mb-2">
                   {stat.number}
                 </div>
                 <div className="text-gray-600 font-semibold">{stat.label}</div>
@@ -170,13 +184,13 @@ export function AboutPage() {
       </section>
 
       {/* Mission & Vision */}
-      <section className="py-24 bg-gradient-to-b from-white to-gray-50">
+      <section className="py-24 bg-linear-to-b from-white to-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12">
             {/* Mission */}
             <Card className="group border-2 border-gray-100 hover:border-red-200 hover:shadow-2xl transition-all duration-300">
               <CardContent className="p-8">
-                <div className="w-16 h-16 bg-gradient-to-br from-red-500 to-red-700 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <div className="w-16 h-16 bg-linear-to-br from-red-500 to-red-700 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                   <Target className="h-8 w-8 text-white" />
                 </div>
                 <h2 className="text-3xl font-bold text-gray-900 mb-4">
@@ -196,7 +210,7 @@ export function AboutPage() {
                     "Foster digital transformation",
                   ].map((item, index) => (
                     <li key={index} className="flex items-center gap-3">
-                      <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0" />
+                      <CheckCircle className="h-5 w-5 text-green-600 shrink-0" />
                       <span className="text-gray-700">{item}</span>
                     </li>
                   ))}
@@ -207,7 +221,7 @@ export function AboutPage() {
             {/* Vision */}
             <Card className="group border-2 border-gray-100 hover:border-red-200 hover:shadow-2xl transition-all duration-300">
               <CardContent className="p-8">
-                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-700 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <div className="w-16 h-16 bg-linear-to-br from-blue-500 to-blue-700 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                   <Eye className="h-8 w-8 text-white" />
                 </div>
                 <h2 className="text-3xl font-bold text-gray-900 mb-4">
@@ -226,7 +240,7 @@ export function AboutPage() {
                     "Continuous innovation",
                   ].map((item, index) => (
                     <li key={index} className="flex items-center gap-3">
-                      <Star className="h-5 w-5 text-yellow-500 flex-shrink-0" />
+                      <Star className="h-5 w-5 text-yellow-500 shrink-0" />
                       <span className="text-gray-700">{item}</span>
                     </li>
                   ))}
@@ -261,11 +275,11 @@ export function AboutPage() {
               >
                 <CardContent className="p-6 relative">
                   <div
-                    className={`absolute inset-0 bg-gradient-to-br ${value.color} opacity-0 group-hover:opacity-5 transition-opacity`}
+                    className={`absolute inset-0 bg-linear-to-br ${value.color} opacity-0 group-hover:opacity-5 transition-opacity`}
                   ></div>
                   <div className="relative">
                     <div
-                      className={`w-14 h-14 bg-gradient-to-br ${value.color} rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-lg`}
+                      className={`w-14 h-14 bg-linear-to-br ${value.color} rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-lg`}
                     >
                       <value.icon className="h-7 w-7 text-white" />
                     </div>
@@ -284,7 +298,7 @@ export function AboutPage() {
       </section>
 
       {/* Timeline */}
-      <section className="py-24 bg-gradient-to-b from-gray-50 to-white">
+      <section className="py-24 bg-linear-to-b from-gray-50 to-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <Badge className="bg-red-100 text-red-700 px-4 py-2 mb-6">
@@ -300,7 +314,7 @@ export function AboutPage() {
 
           <div className="relative">
             {/* Timeline Line */}
-            <div className="absolute left-1/2 transform -translate-x-1/2 w-1 h-full bg-gradient-to-b from-red-200 via-red-400 to-red-700 hidden md:block"></div>
+            <div className="absolute left-1/2 transform -translate-x-1/2 w-1 h-full bg-linear-to-b from-red-200 via-red-400 to-red-700 hidden md:block"></div>
 
             {/* Timeline Items */}
             <div className="space-y-12">
@@ -326,7 +340,7 @@ export function AboutPage() {
                   </div>
 
                   {/* Center Dot */}
-                  <div className="hidden md:flex w-8 h-8 bg-red-700 rounded-full border-4 border-white shadow-lg z-10 flex-shrink-0"></div>
+                  <div className="hidden md:flex w-8 h-8 bg-red-700 rounded-full border-4 border-white shadow-lg z-10 shrink-0"></div>
 
                   <div className="flex-1 md:pl-8"></div>
                 </div>
@@ -364,7 +378,7 @@ export function AboutPage() {
                       alt={member.name}
                       className="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                    <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent"></div>
                   </div>
                   <div className="p-6">
                     <h3 className="text-xl font-bold text-gray-900 mb-1">
@@ -384,7 +398,7 @@ export function AboutPage() {
 
       {/* CTA Section */}
       <section className="relative py-24 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-red-700 via-red-800 to-red-900">
+        <div className="absolute inset-0 bg-linear-to-br from-red-700 via-red-800 to-red-900">
           <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
         </div>
 
@@ -394,7 +408,8 @@ export function AboutPage() {
             Ready to Transform Your School?
           </h2>
           <p className="text-xl text-white/90 mb-12 max-w-2xl mx-auto">
-            Join hundreds of schools that trust SchoolERP for their management needs
+            Join hundreds of schools that trust SchoolERP for their management
+            needs
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/demo">

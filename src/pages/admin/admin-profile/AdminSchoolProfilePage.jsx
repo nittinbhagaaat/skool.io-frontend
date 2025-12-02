@@ -9,21 +9,29 @@ import {
   Phone,
   Mail,
   Globe,
-  Users,
   Calendar,
   Award,
   BookOpen,
-  GraduationCap,
   MessageCircle,
   Image as ImageIcon,
   FileText,
   Languages,
   Shield,
+  Eye,
+  Download,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getSchool } from "@/services/school.service";
 import { SCHOOL_PATH } from "@/utils/constants";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import {
+  viewDocument,
+  downloadDocument,
+  getFileExtension,
+  isPDF,
+  isImage,
+} from "@/utils/documentUtils";
+import { toast } from "sonner";
 
 export default function AdminSchoolProfilePage() {
   const navigate = useNavigate();
@@ -53,9 +61,7 @@ export default function AdminSchoolProfilePage() {
   };
 
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
   if (!schoolData) {
@@ -79,7 +85,7 @@ export default function AdminSchoolProfilePage() {
       </div>
     );
   }
-  console.log(`${SCHOOL_PATH}/${schoolData.logo}`)
+  console.log(`${SCHOOL_PATH}/${schoolData.logo}`);
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -135,7 +141,7 @@ export default function AdminSchoolProfilePage() {
                       />
                     </div>
                   ) : (
-                    <div className="w-32 h-32 mx-auto mb-4 rounded-full bg-gradient-to-br from-red-700 to-red-800 flex items-center justify-center">
+                    <div className="w-32 h-32 mx-auto mb-4 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center">
                       <Building2 className="h-16 w-16 text-white" />
                     </div>
                   )}
@@ -236,13 +242,13 @@ export default function AdminSchoolProfilePage() {
             {/* Banner Card */}
             {schoolData.banner && (
               <Card className="shadow-sm overflow-hidden p-0">
-                <div className="relative h-48 bg-gradient-to-r from-red-700 to-red-800">
+                <div className="relative h-48 bg-linear-to-r from-red-700 to-red-800">
                   <img
                     src={`${SCHOOL_PATH}/${schoolData.banner}`}
                     alt="School Banner"
                     className="w-full h-full object-cover opacity-90"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                  <div className="absolute inset-0 bg-linear-to-t from-black/50 to-transparent"></div>
                   <div className="absolute bottom-4 left-6">
                     <h3 className="text-white text-2xl font-bold">
                       {schoolData.name}
@@ -339,39 +345,82 @@ export default function AdminSchoolProfilePage() {
 
             {/* Documents Card */}
             {schoolData.documents && schoolData.documents.length > 0 && (
-              <Card className="shadow-sm p-0">
+              <Card className="shadow-sm p-0 border-2 border-gray-200">
                 <CardContent className="p-6">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                     <FileText className="h-5 w-5 text-red-700" />
-                    Documents
+                    School Documents ({schoolData.documents.length})
                   </h3>
+
                   <div className="space-y-3">
                     {schoolData.documents.map((doc, index) => (
                       <div
-                        key={index}
-                        className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                        key={doc._id || index}
+                        className="flex items-center justify-between p-4 bg-linear-to-r from-red-50 to-pink-50 rounded-lg border-2 border-red-200 hover:shadow-md transition-all"
                       >
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded bg-red-100 flex items-center justify-center">
-                            <FileText className="h-5 w-5 text-red-700" />
+                        <div className="flex items-center gap-3 flex-1 min-w-0">
+                          <div className="w-12 h-12 rounded-lg bg-red-600 flex items-center justify-center shadow-sm shrink-0">
+                            <FileText className="h-6 w-6 text-white" />
                           </div>
-                          <div>
-                            <p className="font-medium text-gray-900">
-                              {doc.name}
+                          <div className="flex-1 min-w-0">
+                            <p className="font-semibold text-gray-900 truncate">
+                              {doc.name || "Untitled Document"}
                             </p>
-                            <p className="text-xs text-gray-500">
-                              PDF Document
-                            </p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-700">
+                                {getFileExtension(doc.file).toUpperCase()}
+                              </span>
+                              {isPDF(doc.file) && (
+                                <span className="text-xs text-gray-500 flex items-center gap-1">
+                                  <FileText className="h-4 w-4" /> PDF
+                                </span>
+                              )}
+                              {isImage(doc.file) && (
+                                <span className="text-xs text-gray-500 flex items-center gap-1">
+                                  <ImageIcon className="h-4 w-4" /> Image
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </div>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => window.open(doc.file, "_blank")}
-                          className="border-red-200 hover:bg-red-50"
-                        >
-                          View
-                        </Button>
+
+                        <div className="flex gap-2 shrink-0 ml-3">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              const success = viewDocument(
+                                "school",
+                                doc.file,
+                                doc.name
+                              );
+                              if (success) toast.success("Opening document...");
+                            }}
+                            className="border-blue-500 text-blue-600 hover:bg-blue-50"
+                          >
+                            <Eye className="h-4 w-4 mr-1" />
+                            View
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={async () => {
+                              toast.loading("Preparing download...");
+                              const success = await downloadDocument(
+                                "school",
+                                doc.file,
+                                doc.name
+                              );
+                              toast.dismiss();
+                              if (success)
+                                toast.success("Downloaded successfully!");
+                            }}
+                            className="border-green-500 text-green-600 hover:bg-green-50"
+                          >
+                            <Download className="h-4 w-4 mr-1" />
+                            Download
+                          </Button>
+                        </div>
                       </div>
                     ))}
                   </div>

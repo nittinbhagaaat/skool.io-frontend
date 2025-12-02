@@ -439,7 +439,7 @@ export default function AdminStudentAttendance() {
           <CardContent className="p-4">
             <div className="flex flex-col xl:flex-row xl:items-center gap-4">
               <div className="flex items-center gap-2 min-w-0">
-                <Filter className="h-5 w-5 text-red-700 flex-shrink-0" />
+                <Filter className="h-5 w-5 text-red-700 shrink-0" />
                 <Label className="font-semibold text-gray-700 whitespace-nowrap">
                   Filters:
                 </Label>
@@ -524,11 +524,11 @@ export default function AdminStudentAttendance() {
 
         {/* Class Info Card */}
         {state.selectedClass !== "all" && (
-          <Card className="shadow-sm border-l-4 border-l-red-700 bg-gradient-to-r from-transparent to-red-50">
+          <Card className="shadow-sm border-l-4 border-l-red-700 bg-linear-to-r from-transparent to-red-50">
             <CardContent className="p-4">
               <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-red-700 to-red-800 flex items-center justify-center text-white">
+                  <div className="w-12 h-12 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center text-white">
                     <BookOpen className="h-6 w-6" />
                   </div>
                   <div>
@@ -576,7 +576,7 @@ export default function AdminStudentAttendance() {
               <CardContent className="p-4 lg:p-6 h-full">
                 <div className="flex items-center gap-3 h-full">
                   <div
-                    className={`w-10 h-10 lg:w-12 lg:h-12 bg-gradient-to-r ${stat.gradient} rounded-lg flex items-center justify-center flex-shrink-0`}
+                    className={`w-10 h-10 lg:w-12 lg:h-12 bg-linear-to-r ${stat.gradient} rounded-lg flex items-center justify-center shrink-0`}
                   >
                     <stat.icon className="h-5 w-5 lg:h-6 lg:w-6 text-white" />
                   </div>

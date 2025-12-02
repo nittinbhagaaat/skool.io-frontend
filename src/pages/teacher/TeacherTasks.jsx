@@ -251,9 +251,7 @@ export default function TeacherTasks() {
 
   // Loading State
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
   // Error State
@@ -281,6 +279,7 @@ export default function TeacherTasks() {
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
+      {/* Header */}
       <div className="max-w-7xl mx-auto space-y-6">
         <Card className="shadow-sm p-0 overflow-hidden">
           <CardHeader className="border-b border-gray-200 bg-gray-50 pt-6">

@@ -183,8 +183,8 @@ export function AdminDashboard() {
   ];
 
   return (
-    <div className="flex-1 min-h-screen bg-gray-50 overflow-x-hidden">
-      <div className="w-full h-full">
+    <div className="min-h-screen bg-gray-50 overflow-x-hidden">
+      <div className="max-w-7xl mx-auto space-y-6">
         <div className="px-6 py-4 md:py-6 lg:py-8">
           {/* Header */}
           <div className="mb-8">
@@ -389,7 +389,7 @@ export function AdminDashboard() {
               </CardHeader>
               <CardContent className="space-y-4">
                 {/* Calendar Component */}
-                <div className="flex items-center justify-center p-2 bg-gradient-to-br from-red-50 to-gray-50 rounded-lg border border-red-100">
+                <div className="flex items-center justify-center p-2 bg-linear-to-br from-red-50 to-gray-50 rounded-lg border border-red-100">
                   <CalendarComponent
                     mode="single"
                     selected={date}
@@ -402,7 +402,7 @@ export function AdminDashboard() {
           </div>
 
           {/* Bottom Section with 4 Cards */}
-          <div className="grid lg:grid-cols-3 gap-6">
+          <div className="grid gap-6">
 
             {/* Today's Birthdays */}
             <Card className="border-gray-200">
@@ -424,7 +424,7 @@ export function AdminDashboard() {
                         key={person.id}
                         className="flex items-center space-x-3 p-3 rounded-lg border border-pink-200 bg-pink-50 hover:bg-pink-100 transition-colors duration-200"
                       >
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-400 to-red-500 flex items-center justify-center text-white font-bold">
+                        <div className="w-10 h-10 rounded-full bg-linear-to-br from-pink-400 to-red-500 flex items-center justify-center text-white font-bold">
                           {person.age || 40}
                         </div>
                         <div className="flex-1">

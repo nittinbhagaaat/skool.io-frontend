@@ -92,8 +92,8 @@ export default function TeacherExaminations() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
       <div className="max-w-7xl mx-auto px-6 py-6">
+      {/* Header */}
         <div className="bg-white rounded-lg shadow-sm p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">

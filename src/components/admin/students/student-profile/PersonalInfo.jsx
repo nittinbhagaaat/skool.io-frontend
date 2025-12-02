@@ -7,7 +7,7 @@ const PersonalInfo = ({ student }) => {
   return (
     <TabsContent value="personal" className="p-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div className="space-y-4 bg-red-100 p-6 rounded-lg border border-red-500">
+        <div className="space-y-4 bg-red-100 p-6 rounded-lg border-2 border-red-500">
           <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
             <User className="h-5 w-5 text-red-700" />
             Basic Information
@@ -38,7 +38,7 @@ const PersonalInfo = ({ student }) => {
           </div>
         </div>
 
-        <div className="space-y-4 bg-red-100 p-6 rounded-lg border border-red-500">
+        <div className="space-y-4 bg-blue-100 p-6 rounded-lg border-2 border-blue-500">
           <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
             <Globe className="h-5 w-5 text-red-700" />
             Identity Information
@@ -65,7 +65,7 @@ const PersonalInfo = ({ student }) => {
           </div>
         </div>
 
-        <div className="space-y-4 bg-red-100 p-6 rounded-lg border border-red-500">
+        <div className="space-y-4 bg-green-100 p-6 rounded-lg border-2 border-green-500">
           <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
             <School className="h-5 w-5 text-red-700" />
             Academic Information
@@ -102,7 +102,7 @@ const PersonalInfo = ({ student }) => {
               <School className="h-5 w-5 text-red-700" />
               Previous School Information
             </h3>
-            <div className="bg-gradient-to-r from-red-600 to-red-700 rounded-lg p-6 text-white">
+            <div className="bg-linear-to-r from-red-600 to-red-700 rounded-lg p-6 text-white">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div className="space-y-3">
                   <div className="flex justify-between">

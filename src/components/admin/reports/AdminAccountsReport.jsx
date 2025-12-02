@@ -5,8 +5,8 @@ import {
   ArrowLeft,
   Download,
   FileText,
-  DollarSign,
   Loader2,
+  IndianRupee,
 } from "lucide-react";
 import { toast } from "sonner";
 import { downloadAccountsReport } from "@/services/report.service";
@@ -31,7 +31,7 @@ export default function AdminAccountsReport() {
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-5xl mx-auto space-y-6">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
           <div className="px-4 sm:px-6 lg:px-8">
@@ -46,10 +46,10 @@ export default function AdminAccountsReport() {
                 </Button>
                 <div>
                   <h1 className="text-2xl font-bold text-gray-900">
-                    Accounts & Fees Reports
+                    Accounts Reports
                   </h1>
                   <p className="text-xs text-gray-500">
-                    Download comprehensive fee collection and payment reports
+                    Download accounts report
                   </p>
                 </div>
               </div>
@@ -61,13 +61,13 @@ export default function AdminAccountsReport() {
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
           {/* Info Banner */}
           <div className="mb-8 flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <FileText className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+            <FileText className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
             <div>
               <h3 className="font-semibold text-blue-900 mb-1">
                 About Accounts Reports
               </h3>
               <p className="text-sm text-blue-700">
-                Generate detailed Excel reports containing all fee-related information,
+                Generate detailed Excel reports containing all accounts-related information,
                 including payment status, due amounts, payment history, and
                 outstanding balances for all students.
               </p>
@@ -82,7 +82,7 @@ export default function AdminAccountsReport() {
               </h3>
               <p className="text-sm text-gray-600 mb-6">
                 Click the button below to generate and download a comprehensive
-                financial report of all fee collections and payments.
+                financial report of all accounts information.
               </p>
 
               {/* Download Button */}
@@ -93,12 +93,12 @@ export default function AdminAccountsReport() {
               >
                 {downloading ? (
                   <>
-                    <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+                    <Loader2 className="h-5 w-5 animate-spin" />
                     Generating Report...
                   </>
                 ) : (
                   <>
-                    <Download className="h-5 w-5 mr-2" />
+                    <Download className="h-5 w-5" />
                     Download Accounts Report
                   </>
                 )}
@@ -119,23 +119,23 @@ export default function AdminAccountsReport() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Student name & admission number
+                Enhanced Charts and Analytics
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Class information
+                Income Details
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Fee month & session
+                Expense Details
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Total amount & paid amount
+                Fees Details
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Due amount & payment status
+                Payroll Details
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <div className="w-2 h-2 bg-red-700 rounded-full" />
@@ -143,25 +143,25 @@ export default function AdminAccountsReport() {
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Due date information
+                Payment transaction details
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Payment transaction details
+                New Balance: Profit/Loss
               </div>
             </div>
           </div>
 
           {/* Financial Summary Card */}
-          <div className="mt-6 p-4 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg border border-green-200">
+          <div className="mt-6 p-4 bg-linear-to-r from-green-50 to-blue-50 rounded-lg border border-green-200">
             <div className="flex items-start gap-3">
-              <DollarSign className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+              <IndianRupee className="h-5 w-5 text-green-600 shrink-0 mt-0.5" />
               <div>
                 <h4 className="font-semibold text-green-900 mb-1">
                   Complete Financial Overview
                 </h4>
                 <p className="text-sm text-green-800">
-                  This report provides a complete overview of all fee transactions,
+                  This report provides a complete overview of all accounts transactions,
                   helping you track payments, identify pending dues, and maintain
                   accurate financial records. Perfect for auditing and reconciliation.
                 </p>

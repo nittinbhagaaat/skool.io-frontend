@@ -351,7 +351,7 @@ export default function StudentAttendance() {
               <Card className="shadow-lg border-0">
                 <CardHeader className="pb-4">
                   <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-red-700 to-red-800 flex items-center justify-center text-white text-2xl font-bold">
+                    <div className="w-16 h-16 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center text-white text-2xl font-bold">
                       {student?.name?.charAt(0)}
                     </div>
                     <div>

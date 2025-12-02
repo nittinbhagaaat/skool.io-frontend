@@ -3,6 +3,7 @@ import {
   CheckCheck,
   CreditCard,
   Dock,
+  GraduationCap,
   HandCoins,
   Home,
   IdCardLanyardIcon,
@@ -13,7 +14,6 @@ import {
   Settings,
   TicketPercentIcon,
   User,
-  User2Icon,
   UsersRound,
 } from "lucide-react";
 
@@ -71,15 +71,17 @@ export const schoolMenuItems = [
     icon: School2,
     subItems: [
       { title: "Manage Classes", url: "/school/classes" },
+      { title: "Manage Sections", url: "/school/sections" },
       { title: "Manage Subjects", url: "/school/subjects" },
       { title: "Manage Examinations", url: "/school/examinations" },
       { title: "Promotions", url: "/school/promotions" },
       { title: "Notices", url: "/school/notices" },
     ],
   },
+  // STUDENTS
   {
     title: "Students",
-    icon: UsersRound,
+    icon: GraduationCap,
     subItems: [
       { title: "Active Students", url: "/school/students/active" },
       { title: "Inactive Students", url: "/school/students/inactive" },
@@ -88,6 +90,7 @@ export const schoolMenuItems = [
       { title: "Transferred Students", url: "/school/students/transferred" },
     ],
   },
+  // TEACHERS
   {
     title: "Teachers",
     icon: UsersRound,
@@ -170,14 +173,13 @@ export const schoolMenuItems = [
     icon: Dock,
     subItems: [
       // { title: "Coming soon", url: "/school/reports" },
-      { title: "Students", url: "/school/reports/students" },
-      { title: "Teachers", url: "/school/reports/teachers" },
-      { title: "Accounts", url: "/school/reports/accounts" },
-      { title: "Fees", url: "/school/reports/fees" },
-      { title: "Payroll", url: "/school/reports/payroll" },
-      { title: "Attendance", url: "/school/reports/attendance" },
-      // { title: "Result Progress", url: "/school/reports/results" },
-      { title: "Transport", url: "/school/reports/transport" },
+      { title: "Students Report", url: "/school/reports/students" },
+      { title: "Teachers Report", url: "/school/reports/teachers" },
+      { title: "Accounts Report", url: "/school/reports/accounts" },
+      { title: "Fees Report", url: "/school/reports/fees" },
+      { title: "Payroll Report", url: "/school/reports/payroll" },
+      { title: "Attendance Report", url: "/school/reports/attendance" },
+      { title: "Transport Report", url: "/school/reports/transport" },
     ],
   },
   // SETTINGS

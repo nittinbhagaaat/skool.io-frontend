@@ -40,7 +40,7 @@ const MobileMenu = () => {
         >
           {/* Animated Header */}
           <div className="relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-red-700 via-red-800 to-red-900">
+            <div className="absolute inset-0 bg-linear-to-br from-red-700 via-red-800 to-red-900">
               <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
             </div>
             

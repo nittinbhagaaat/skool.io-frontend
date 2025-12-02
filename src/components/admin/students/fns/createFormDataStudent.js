@@ -15,6 +15,7 @@ const createFormDataStudent = (formData) => {
   formDataObj.append("phone", formData.phone || "");
   formDataObj.append("password", formData.password || "");
   formDataObj.append("studentClass", formData.studentClass || "");
+  formDataObj.append("section", formData.section || "");
   formDataObj.append("admissionNumber", formData.admissionNumber || "");
   formDataObj.append("admissionDate", formData.admissionDate || "");
   formDataObj.append("hasPreviousSchool", formData.hasPreviousSchool || false);
@@ -42,18 +43,13 @@ const createFormDataStudent = (formData) => {
     formDataObj.append("additionalFees", JSON.stringify(validAdditionalFees));
   }
 
-  // Document names
-  const documentNames =
-    formData.documents && formData.documents.map((doc) => doc.name || "");
-  formDataObj.append("documentNames", JSON.stringify(documentNames));
-
-  // Document files (append one by one under the same field name "documents")
-  formData.documents &&
-    formData.documents.forEach((doc) => {
-      if (doc.file) {
-        formDataObj.append("documents", doc.file);
-      }
-    });
+  // ✅ Single Document
+  if (formData.document) {
+    formDataObj.append("documentName", formData.document.name || "Document");
+    if (formData.document.file) {
+      formDataObj.append("document", formData.document.file);
+    }
+  }
 
   return formDataObj;
 };

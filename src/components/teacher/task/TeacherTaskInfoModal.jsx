@@ -57,7 +57,7 @@ export default function TeacherTaskInfoModal({
 
       <DialogContent className="max-w-3xl w-[95vw] sm:w-full max-h-[95vh] p-0 gap-0 overflow-hidden [&>button]:absolute [&>button]:top-8">
         {/* Header with gradient */}
-        <DialogHeader className="bg-gradient-to-r from-red-50 to-orange-50 border-b border-gray-200 pb-4 px-6 pt-6">
+        <DialogHeader className="bg-linear-to-r from-red-50 to-orange-50 border-b border-gray-200 pb-4 px-6 pt-6">
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1">
               <DialogTitle className="text-xl text-start font-bold text-gray-900 mb-3 leading-tight">
@@ -97,8 +97,8 @@ export default function TeacherTaskInfoModal({
               </div>
               Title
             </div>
-            <div className="bg-gradient-to-br from-red-50 to-red-100 p-5 rounded-xl border border-red-300 shadow-sm">
-              <p className="text-gray-800 leading-relaxed whitespace-pre-wrap break-words text-xs font-semibold sm:text-sm">
+            <div className="bg-linear-to-br from-red-50 to-red-100 p-5 rounded-xl border border-red-300 shadow-sm">
+              <p className="text-gray-800 leading-relaxed whitespace-pre-wrap wrap-break-words text-xs font-semibold sm:text-sm">
                 {task.title || "No title provided"}
               </p>
             </div>
@@ -112,8 +112,8 @@ export default function TeacherTaskInfoModal({
               </div>
               Description
             </div>
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-5 rounded-xl border border-blue-300 shadow-sm">
-              <p className="text-gray-800 leading-relaxed whitespace-pre-wrap break-words text-xs sm:text-sm">
+            <div className="bg-linear-to-br from-blue-50 to-blue-100 p-5 rounded-xl border border-blue-300 shadow-sm">
+              <p className="text-gray-800 leading-relaxed whitespace-pre-wrap wrap-break-words text-xs sm:text-sm">
                 {task.description || "No description provided"}
               </p>
             </div>

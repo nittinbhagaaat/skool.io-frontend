@@ -124,7 +124,7 @@ export default function AdminStudents() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 sm:p-6">
+    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 p-4 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-4">
         {/* Header - Reduced padding */}
         <div className="bg-white border border-gray-200 shadow-sm rounded-lg overflow-hidden">
@@ -186,7 +186,7 @@ export default function AdminStudents() {
             <div className="flex flex-wrap gap-2 w-full lg:w-auto">
               {/* Class Filter */}
               <Select value={selectedClass} onValueChange={setSelectedClass}>
-                <SelectTrigger className="w-full sm:w-[160px] h-9 border-gray-300 text-sm">
+                <SelectTrigger className="w-full sm:w-40 h-9 border-gray-300 text-sm">
                   <Filter className="h-3.5 w-3.5 mr-1.5" />
                   <SelectValue placeholder="Class" />
                 </SelectTrigger>
@@ -202,7 +202,7 @@ export default function AdminStudents() {
 
               {/* Sort */}
               <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-full sm:w-[160px] h-9 border-gray-300 text-sm">
+                <SelectTrigger className="w-full sm:w-40 h-9 border-gray-300 text-sm">
                   <SortAsc className="h-3.5 w-3.5 mr-1.5" />
                   <SelectValue placeholder="Sort" />
                 </SelectTrigger>
