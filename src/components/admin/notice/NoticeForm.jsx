@@ -67,17 +67,14 @@ const NoticeForm = ({
     try {
       if (isEditing) {
         await updateNotice(notice._id, formData);
-        toast.success("Notice updated successfully!");
       } else {
         await createNotice(formData);
-        toast.success("Notice created successfully!");
       }
 
       onSuccess();
       onClose();
     } catch (error) {
       console.error("Error saving notice:", error);
-      toast.error("Failed to save notice. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -236,7 +233,7 @@ const NoticeForm = ({
             {/* Form Guidelines */}
             <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
               <div className="flex items-start gap-2">
-                <AlertCircle className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                <AlertCircle className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" />
                 <div className="text-sm text-blue-800">
                   <p className="font-medium mb-1">Required Information:</p>
                   <ul className="text-xs space-y-1 list-disc list-inside">
@@ -252,7 +249,7 @@ const NoticeForm = ({
             {formData.audience && (
               <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
                 <div className="flex items-start gap-2">
-                  <User className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+                  <User className="h-4 w-4 text-green-600 mt-0.5 shrink-0" />
                   <div className="text-sm text-green-800">
                     <p className="font-medium mb-1">
                       This notice will be visible to:

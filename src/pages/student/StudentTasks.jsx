@@ -25,7 +25,6 @@ import {
   RefreshCw,
   ArrowLeft,
 } from "lucide-react";
-import { toast } from "sonner";
 import StudentTaskInfoModal from "../../components/student/task/StudentTaskInfoModal";
 import { getStudentTasks } from "../../services/task.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
@@ -47,7 +46,6 @@ export default function StudentTasks() {
     } catch (error) {
       console.error("Error fetching tasks:", error);
       setError("Failed to load tasks");
-      toast.error("Failed to load tasks");
     } finally {
       setLoading(false);
     }

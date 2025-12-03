@@ -186,27 +186,14 @@ export default function TeacherTasks() {
         type,
         class: selectedClass,
       };
-      const isUpdated = await updateTaskById(editingId, task);
-      if (isUpdated) {
-        toast.success(
-          `${
-            type.charAt(0).toUpperCase() + type.slice(1)
-          } updated successfully!`
-        );
-      }
+      await updateTaskById(editingId, task);
     } else {
       const newTask = {
         ...formData,
         type,
         class: selectedClass,
       };
-      console.log(newTask);
-      const isCreated = await createTask(newTask);
-      if (isCreated) {
-        toast.success(
-          `${type.charAt(0).toUpperCase() + type.slice(1)} added successfully!`
-        );
-      }
+      createTask(newTask);
     }
 
     resetForm();

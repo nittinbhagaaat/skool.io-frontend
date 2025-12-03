@@ -15,15 +15,11 @@ export const createClass = async (classData) => {
       toast.success("Class created successfully!");
       return response.data.data;
     } else {
-      toast.error("Failed to create class.", {
-        description:
-          response.data.message ||
-          "An error occurred while creating the class.",
-      });
+      toast.error(response.data.message || "Failed to create class.");
     }
   } catch (error) {
     console.error("Error creating class:", error);
-    toast.error(error?.response?.data?.message || "Error creating class.");
+    toast.error(error?.response.data.message || "Error creating class.");
     throw error;
   }
 };
@@ -38,21 +34,13 @@ export const updateClassById = async (id, classData) => {
     if (response.data.success) {
       const updatedClass = response.data.data;
       console.log(updatedClass);
-      toast.success("Class updated successfully!", {
-        description: `Class ${updatedClass.className} has been updated.`,
-      });
+      toast.success(response.data.data || "Class updated successfully!",);
       return updatedClass;
     } else {
-      toast.error("Failed to update class.", {
-        description:
-          response.data.message ||
-          "An error occurred while updating the class.",
-      });
+      toast.error(response.data.message || "Failed to update class.");
     }
   } catch (error) {
-    toast.error("Error updating class.", {
-      description: "An error occurred while updating the class.",
-    });
+    toast.error(error?.response.data.message || "Error updating class.");
     throw error;
   }
 };
@@ -64,12 +52,10 @@ export const deleteClassById = async (cls) => {
       `${API_URL}/class/delete-class/${cls._id}`
     );
     if (response.data.success) {
-      toast.success("Class deleted successfully!", {
-        description: `Class with class name ${cls.className} has been deleted.`,
-      });
+      toast.success(response.data.message || "Class deleted successfully!");
       return true;
     } else {
-      toast.error("Failed to delete class.");
+      toast.error(response.data.message || "Failed to delete class.");
     }
   } catch (error) {
     toast.error(error?.response?.data?.message || "Error deleting class.");
@@ -104,9 +90,10 @@ export const getAllClasses = async () => {
       console.log(response.data.data);
       return response.data.data;
     } else {
-      toast.error(response.data.message);
+      toast.error(response.data.message || "Failed to fetch classes");
     }
   } catch (error) {
+    toast.error(error.response.data.message || "Failed to fetch classes");
     console.error("Error fetching all classes:", error);
     throw error;
   }
@@ -120,10 +107,11 @@ export const getAttendeeClasses = async () => {
       console.log(response.data.data);
       return response.data.data;
     } else {
-      toast.error("Failed to fetch attendee classes.");
+      toast.error(response.data.message || "Failed to fetch attendee classes.");
       return;
     }
   } catch (error) {
+    toast.error(error.response.data.message || "Failed to fetch attendee classes");
     console.error("Error fetching attendee classes:", error);
     throw error;
   }

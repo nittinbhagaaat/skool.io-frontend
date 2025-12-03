@@ -94,7 +94,6 @@ export default function StudentExaminationDetails() {
       }
     } catch (error) {
       console.error("Error fetching datesheet:", error);
-      toast.error("Failed to load datesheet");
       setDatesheet([]);
     } finally {
       setFetchingDatesheet(false);

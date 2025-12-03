@@ -75,7 +75,6 @@ export default function AdminExaminations() {
       setExaminations(data || []);
     } catch (error) {
       console.error("Error fetching examinations:", error);
-      toast.error("Failed to load examinations");
     } finally {
       setLoading(false);
     }
@@ -91,15 +90,9 @@ export default function AdminExaminations() {
   const handleToggleStatus = async (examId, currentStatus) => {
     try {
       await updateExaminationStatus(examId, !currentStatus);
-      toast.success(
-        `Examination ${
-          !currentStatus ? "activated" : "deactivated"
-        } successfully!`
-      );
       fetchExaminations();
     } catch (error) {
       console.error("Error updating status:", error);
-      toast.error("Failed to update examination status");
     }
   };
 
@@ -135,7 +128,6 @@ export default function AdminExaminations() {
       }
     } catch (error) {
       console.error("Error saving examination:", error);
-      toast.error("Failed to save examination");
     } finally {
       setSubmitting(false);
     }

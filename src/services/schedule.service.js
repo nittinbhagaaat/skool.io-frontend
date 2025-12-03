@@ -13,14 +13,15 @@ export const createSchedule = async (scheduleData) => {
     );
     if (response.data.success) {
       console.log("Schedule created successfully:", response.data);
-      toast.success(
-        `Schedule ${scheduleData?.extendedProps?.type} has been created.`
-      );
+      toast.success(response.data.message || "Schedule has been created.");
+      return true;
+    }else{
+      toast.error(response.data.message || "Failed to create schedule.");
       return true;
     }
   } catch (error) {
     console.error("Error creating schedule:", error);
-    toast.error(error.response?.data?.message || "Error creating schedule.");
+    toast.error(error.response?.data?.message || "Failed to create schedule.");
     throw error;
   }
 };
@@ -35,17 +36,12 @@ export const updateScheduleById = async (id, scheduleData) => {
     if (response.data.success) {
       const updatedSchedule = response.data.data;
       console.log(updatedSchedule);
-      toast.success("Schedule updated successfully!", {
-        description: `Schedule ${updatedSchedule.title} has been updated.`,
-      });
+      toast.success(response.data.message || "Schedule updated successfully!");
       return true;
     }
   } catch (error) {
-    toast.error("Error updating schedule.", {
-      description:
-        error.response?.data?.message ||
-        "An error occurred while updating the schedule.",
-    });
+    console.log(error);
+    toast.error(error.response.data.message || "Failed to update schedule.");
     throw error;
   }
 };
@@ -77,6 +73,7 @@ export const getAllSchedules = async () => {
       toast.error(response.data.message || "Failed to fetch schedules.");
     }
   } catch (error) {
+    toast.error(error.response.data.message || "Failed to fetch schedules.");
     console.error("Error fetching all schedules:", error);
     throw error;
   }
@@ -93,6 +90,7 @@ export const getCalendarSchedules = async () => {
       toast.error(response.data.message || "Failed to fetch schedules.");
     }
   } catch (error) {
+    toast.error(error.response.data.message || "Failed to fetch schedules.");
     console.error("Error fetching all schedules:", error);
     throw error;
   }

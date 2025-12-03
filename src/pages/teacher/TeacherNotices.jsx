@@ -27,7 +27,6 @@ import {
   ArrowLeft,
   Filter,
 } from "lucide-react";
-import { toast } from "sonner";
 import { getTeacherNotices } from "../../services/notice.service";
 import TeacherNoticeDetailsModal from "../../components/teacher/notice/TeacherNoticeDetails";
 import LoadingComponent from "@/components/common/LoadingComponent";
@@ -47,7 +46,6 @@ const TeacherNotices = () => {
       setNotices(data || []);
     } catch (error) {
       console.error("Error fetching notices:", error);
-      toast.error("Failed to fetch notices");
     } finally {
       setLoading(false);
     }

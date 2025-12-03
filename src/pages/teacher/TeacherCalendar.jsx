@@ -64,7 +64,6 @@ export default function TeacherCalendar() {
       setEvents(calendarEvents || []);
     } catch (error) {
       console.error("Error fetching schedules:", error);
-      toast.error("Failed to load schedules");
       setEvents([]);
     } finally {
       setLoading(false);

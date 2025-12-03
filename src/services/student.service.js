@@ -16,14 +16,12 @@ export const registerStudent = async (studentData) => {
     );
     console.log(response);
     if (response.data.success) {
-      toast.success("Student registered successfully!", {
-        description: response.data.message,
-      });
+      toast.success(response?.data?.message || "Student registered successfully!");
+    }else {
+      toast.error(response?.data?.message || "Failed to register student")
     }
   } catch (error) {
-    toast.error("Error while registering student", {
-      description: error.response?.data?.message || error.message,
-    });
+    toast.error(error?.response?.data?.message ||"Failed to register student");
     console.error(
       "Error registering student:",
       error.response?.data || error.message
@@ -49,7 +47,7 @@ export const loginStudent = async (studentData) => {
       return response.data;
     }
   } catch (error) {
-    toast.error(error.response?.data?.message);
+    toast.error(error.response?.data?.message || "Failed to log in");
     console.error(
       "Error logging in school:",
       error.response?.data || error.message
@@ -90,14 +88,10 @@ export const updateStudent = async (id, studentData) => {
     console.log(response);
     if (response.data.success) {
       console.log(response.data.data);
-      toast.success("Student updated successfully!", {
-        description: response.data.message,
-      });
+      toast.success(response?.data?.message || "Student updated successfully!");
     }
   } catch (error) {
-    toast.error("Error while updating student", {
-      description: error.response?.data?.message || error.message,
-    });
+    toast.error(error?.response?.data?.message || "Failed to update student");
     console.error("Error updating student:", error);
     throw error;
   }
@@ -110,18 +104,16 @@ export const deleteStudent = async (id) => {
     );
     console.log(response);
     if (response.data.success) {
-      return toast.success("Student deleted successfully!", {
-        description: response.data.message,
-      });
+      return toast.success(response?.data?.message || "Student deleted successfully!");
+    }else{
+      toast.error(response?.data?.message || "Failed to delete student")
     }
   } catch (error) {
     console.error(
       "Error deleting student:",
       error.response?.data || error.message
     );
-    return toast.error("Error while deleting student", {
-      description: error.response?.data?.message || error.message,
-    });
+    return toast.error(error.response?.data?.message || "Error while deleting student");
   }
 };
 
@@ -133,18 +125,11 @@ export const getStudent = async (id) => {
     if (response.data.success) {
       return response.data.data;
     } else {
-      return toast.error("Failed to fetch student.", {
-        description:
-          response.data.message || "An error occurred while fetching student.",
-      });
+      return toast.error(response?.data?.message || "Failed to fetch student.");
     }
   } catch (error) {
     console.error("Error fetching student:", error);
-    return toast.error("Failed to fetch student.", {
-      description:
-        error.response.data.message ||
-        "An error occurred while fetching student.",
-    });
+    return toast.error(error?.response?.data?.message || "Failed to fetch student.");
   }
 };
 
@@ -156,15 +141,11 @@ export const getStudentProfile = async () => {
     if (response.data.success) {
       return response.data.data;
     } else {
-      return toast.error("Failed to fetch student profile.");
+      return toast.error(response?.data?.message || "Failed to fetch student profile.");
     }
   } catch (error) {
     console.error("Error fetching student:", error);
-    return toast.error("Failed to fetch student profile.", {
-      description:
-        error.response.data.message ||
-        "An error occurred while fetching student profile.",
-    });
+    return toast.error(error?.response?.data?.message || "Failed to fetch student profile.");
   }
 };
 
@@ -177,13 +158,11 @@ export const getStudentsByClass = async (classId) => {
     if (response.data.success) {
       return response.data.data;
     } else {
-      toast.error("Failed to fetch students.", {
-        description:
-          response.data.message || "An error occurred while fetching students.",
-      });
+      toast.error(response?.data?.message || "Failed to fetch students.");
     }
   } catch (error) {
     console.error("Error fetching all students:", error);
+    toast.error(error?.response?.data?.message || "Failed to fetch students");
     throw error;
   }
 };
@@ -204,11 +183,11 @@ export const promoteStudent = async (data) => {
     }
   } catch (error) {
     console.error("Error fetching all students:", error);
+    toast.error(error?.response?.data?.message || "Failed to promote student")
     throw error;
   }
 };
 
-// Get students by status
 export const getStudentsByStatus = async (status) => {
   try {
     const response = await axios.get(`${API_URL}/student/status/${status}`, {
@@ -219,33 +198,10 @@ export const getStudentsByStatus = async (status) => {
     return response.data.data || response.data;
   } catch (error) {
     console.error("Error fetching students by status:", error);
+    toast.error(error?.response?.data?.message || "Failed to fetch students")
     throw error;
   }
 };
-// export const updateStudentStatus = async (student, status) => {
-//   // Simulate API call
-//   try {
-//     const response = await axios.patch(
-//       `${API_URL}/student/update-status/${student?._id}`,
-//       { status }
-//     );
-//     console.log(response);
-//     if (response.data.success) {
-//       toast.success(response.data.message);
-//       return true;
-//     } else {
-//       toast.error(response.data.message || "Failed to toggle student status.");
-//     }
-//   } catch (error) {
-//     console.error("Error toggling student status: ", error);
-//     toast.error(
-//       error.response.data.message || "Failed to toggle student status."
-//     );
-//     throw error;
-//   }
-// };
-
-// Update student status
 
 export const updateStudentStatus = async (studentId, data) => {
   try {
@@ -256,6 +212,7 @@ export const updateStudentStatus = async (studentId, data) => {
     return response.data;
   } catch (error) {
     console.error("Error updating student status:", error);
+    toast.error(error?.response?.data?.message || "Failed to update student status")
     throw error;
   }
 };

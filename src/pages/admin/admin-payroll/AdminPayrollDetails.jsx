@@ -96,8 +96,6 @@ export default function AdminPayrollDetails() {
       const res = await fetchTeacherPayrollDetails(teacherId);
       console.log(res);
       setPayrolls(res);
-    } catch {
-      toast.error("Failed to fetch payroll details.");
     } finally {
       setLoading(false);
     }

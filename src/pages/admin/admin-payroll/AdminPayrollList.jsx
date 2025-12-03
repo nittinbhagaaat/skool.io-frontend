@@ -21,7 +21,6 @@ import {
   Briefcase,
   UserPlus,
 } from "lucide-react";
-import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { getAllTeachers } from "@/services/teacher.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
@@ -40,7 +39,6 @@ export default function AdminPayrollList() {
       setTeachers(data || []);
     } catch (error) {
       console.error("Error fetching teachers:", error);
-      toast.error("Failed to fetch teachers");
     } finally {
       setLoading(false);
     }

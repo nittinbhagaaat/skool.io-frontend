@@ -10,19 +10,15 @@ export const createIncome = async (incomeData) => {
       incomeData
     );
     if (response.data.success) {
-      toast.success("Income added successfully!");
+      toast.success(response.data.message || "Income added successfully!");
       return true;
     } else {
-      toast.error("Failed to add income.", {
-        description:
-          response.data.message ||
-          "An error occurred while adding the income.",
-      });
+      toast.error(response.data.message || "Failed to add income.")
       return false;
     }
   } catch (error) {
     console.error("Error adding income:", error);
-    toast.error(error?.response?.data?.message || "Error adding income.");
+    toast.error(error?.response?.data?.message || "Failed to add income.");
     throw error;
   }
 };
@@ -35,20 +31,14 @@ export const updateIncomeById = async (id, incomeData) => {
       incomeData
     );
     if (response.data.success) {
-      toast.success("Income updated successfully!");
+      toast.success(response.data.message || "Income updated successfully!");
       return true;
     } else {
-      toast.error("Failed to update income.", {
-        description:
-          response.data.message ||
-          "An error occurred while updating the income.",
-      });
+      toast.error(response.data.message || "Failed to update income.");
       return false;
     }
   } catch (error) {
-    toast.error("Error updating income.", {
-      description: "An error occurred while updating the income.",
-    });
+    toast.error(error.response.data.message || "Error updating income.");
     throw error;
   }
 };
@@ -60,10 +50,10 @@ export const deleteIncomeById = async (incomeId) => {
       `${API_URL}/income/delete-income/${incomeId}`
     );
     if (response.data.success) {
-      toast.success("Income deleted successfully!");
+      toast.success(response.data.message || "Income deleted successfully!");
       return true;
     } else {
-      toast.error("Failed to delete income.");
+      toast.error(response.data.message || "Failed to delete income.");
       return false;
     }
   } catch (error) {
@@ -80,10 +70,7 @@ export const getAllIncomes = async () => {
     if (response.data.success) {
       return response.data.data;
     } else {
-      toast.error("Failed to fetch incomes.", {
-        description:
-          response.data.message || "An error occurred while fetching incomes.",
-      });
+      toast.error(response.data.message || "Failed to fetch incomes");
       return [];
     }
   } catch (error) {

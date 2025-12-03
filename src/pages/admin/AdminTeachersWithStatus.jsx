@@ -83,7 +83,6 @@ export default function AdminTeachersWithStatus() {
       setTeachers(teachersData || []);
     } catch (error) {
       console.error("Error fetching data:", error);
-      toast.error("Failed to load teachers");
     } finally {
       setLoading(false);
     }

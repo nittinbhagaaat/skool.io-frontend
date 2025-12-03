@@ -12,15 +12,15 @@ export const createSession = async (sessionData) => {
     );
     if (response.data.success) {
       console.log("Session created successfully:", response.data.data);
-      toast.success("Session created successfully!");
+      toast.success(response.data.message || "Session created successfully!");
       return true;
     } else {
-      toast.error(response.data.message);
+      toast.error(response.data.message || "Failed to create session");
       return false;
     }
   } catch (error) {
     console.error(error?.response?.data?.message);
-    toast.error(error?.response?.data?.message);
+    toast.error(error?.response?.data?.message || "Failed to create session");
     throw error;
   }
 };
@@ -35,14 +35,14 @@ export const updateSession = async (sessionData) => {
     if (response.data.success) {
       const updatedSession = response.data.data;
       console.log(updatedSession);
-      toast.success("Session updated successfully!");
+      toast.success(response.data.message || "Session updated successfully!");
       return true;
     } else {
-      toast.error(response.data.message);
+      toast.error(response.data.message || "Failed to update session");
       return false;
     }
   } catch (error) {
-    toast.error(error?.response?.data?.message);
+    toast.error(error?.response?.data?.message || "Failed to update session");
     throw error;
   }
 };
@@ -76,13 +76,11 @@ export const getAllSessions = async () => {
       console.log(response.data.data);
       return response.data.data;
     } else {
-      toast.error("Failed to fetch sessions.", {
-        description:
-          response.data.message || "An error occurred while fetching sessions.",
-      });
+      toast.error(response.data.message || "Failed to fetch sessions.");
     }
   } catch (error) {
     console.error("Error fetching all sessions:", error);
+    toast.error(error.response.data.message || "Failed to fetch sessions.");
     throw error;
   }
 };

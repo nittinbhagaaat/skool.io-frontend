@@ -28,7 +28,6 @@ import {
   Calendar,
   ListTodo,
 } from "lucide-react";
-import { toast } from "sonner";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import { getMyTasks } from "@/services/teacherTask.service";
 
@@ -47,7 +46,6 @@ const TeacherMyTasks = () => {
       setTasks(data || []);
     } catch (error) {
       console.error("Error fetching tasks:", error);
-      toast.error("Failed to fetch tasks");
     } finally {
       setLoading(false);
     }

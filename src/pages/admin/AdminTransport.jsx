@@ -87,7 +87,6 @@ export default function AdminTransport() {
       setFilteredTransports(data || []);
     } catch (error) {
       console.error("Error fetching transports:", error);
-      toast.error("Failed to load transports");
     } finally {
       setLoading(false);
     }
@@ -155,7 +154,6 @@ export default function AdminTransport() {
       }
     } catch (error) {
       console.error("Error saving transport:", error);
-      toast.error("Failed to save transport");
     } finally {
       setSubmitting(false);
     }
@@ -192,7 +190,6 @@ export default function AdminTransport() {
       }
     } catch (error) {
       console.error("Error deleting transport:", error);
-      toast.error("Failed to delete transport");
     }
   };
 

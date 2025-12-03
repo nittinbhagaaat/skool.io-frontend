@@ -40,7 +40,7 @@ export const downloadStudentReport = async (classId) => {
   } catch (error) {
     console.error("Error downloading student report:", error);
     const obj = await blobToObject(error.response.data);
-    toast.error(obj.message);
+    toast.error(obj.message || "Failed to download student report");
     throw error;
   }
 };
@@ -78,7 +78,7 @@ export const downloadTeacherReport = async () => {
   } catch (error) {
     console.error("Error downloading teacher report:", error);
     const obj = await blobToObject(error.response.data);
-    toast.error(obj.message);
+    toast.error(obj.message || "Failed to download teacher report");
     throw error;
   }
 };
@@ -116,7 +116,7 @@ export const downloadAccountsReport = async () => {
   } catch (error) {
     console.error("Error downloading accounts report:", error);
     const obj = await blobToObject(error.response.data);
-    toast.error(obj.message);
+    toast.error(obj.message || "Failed to download accounts report");
     throw error;
   }
 };
@@ -154,7 +154,7 @@ export const downloadFeesReport = async () => {
   } catch (error) {
     console.error("Error downloading fees report:", error);
     const obj = await blobToObject(error.response.data);
-    toast.error(obj.message);
+    toast.error(obj.message || "Failed to download fees report");
     throw error;
   }
 };
@@ -192,7 +192,7 @@ export const downloadPayrollsReport = async () => {
   } catch (error) {
     console.error("Error downloading payroll report:", error);
     const obj = await blobToObject(error.response.data);
-    toast.error(obj.message);
+    toast.error(obj.message || "Failed to download payroll report");
     throw error;
   }
 };
@@ -230,7 +230,7 @@ export const downloadTransportsReport = async () => {
   } catch (error) {
     console.error("Error downloading transport report:", error);
     const obj = await blobToObject(error.response.data);
-    toast.error(obj.message);
+    toast.error(obj.message || "Failed to download transport report");
     throw error;
   }
 };
@@ -263,7 +263,7 @@ export const downloadClassAttendanceReport = async (
   } catch (error) {
     console.error("Error downloading class attendance:", error);
     const obj = await blobToObject(error.response.data);
-    toast.error(obj.message);
+    toast.error(obj.message || "Failed to download attendance report");
     throw error;
   }
 };
@@ -295,7 +295,7 @@ export const downloadStudentAttendanceReport = async (
   } catch (error) {
     console.error("Error downloading student attendance:", error);
     const obj = await blobToObject(error.response.data);
-    toast.error(obj.message);
+    toast.error(obj.message || "Failed to download student attendance report");
     throw error;
   }
 };

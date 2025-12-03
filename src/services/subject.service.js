@@ -16,22 +16,14 @@ export const createSubject = async (subjectData) => {
     );
     if (response.data.success) {
       console.log("Subject created successfully:", response.data.data);
-      toast.success("Subject created successfully!", {
-        description: `Subject ${response.data.data?.subjectName} has been created.`,
-      });
+      toast.success(response?.data?.message || "Subject created successfully!");
       return response.data.data;
     } else {
-      toast.error("Failed to create subject.", {
-        description:
-          response.data.message ||
-          "An error occurred while creating the subject.",
-      });
+      toast.error(response?.data?.message || "Failed to create subject.");
     }
   } catch (error) {
     console.error("Error creating subject:", error);
-    toast.error("Error creating subject.", {
-      description: "An error occurred while creating the subject.",
-    });
+    toast.error(error?.response?.data?.message || "Failed to subject.");
     throw error;
   }
 };
@@ -46,21 +38,13 @@ export const updateSubjectById = async (id, subjectData) => {
     if (response.data.success) {
       const updatedSubject = response.data.data;
       console.log(updatedSubject);
-      toast.success("Subject updated successfully!", {
-        description: `Subject ${updatedSubject.subjectName} has been updated.`,
-      });
+      toast.success(response?.data?.message || "Subject updated successfully!");
       return id, updatedSubject;
     } else {
-      toast.error("Failed to update subject.", {
-        description:
-          response.data.message ||
-          "An error occurred while updating the subject.",
-      });
+      toast.error(response?.data?.message || "Failed to update subject.");
     }
   } catch (error) {
-    toast.error("Error updating subject.", {
-      description: "An error occurred while updating the subject.",
-    });
+    toast.error(error?.response?.data?.message || "Failed to update subject.");
     throw error;
   }
 };
@@ -72,21 +56,13 @@ export const deleteSubjectById = async (subject) => {
       `${API_URL}/subject/delete-subject/${subject._id}`
     );
     if (response.data.success) {
-      toast.success("Subject deleted successfully!", {
-        description: `Subject with subject name ${subject.subjectName} has been deleted.`,
-      });
+      toast.success(response?.data?.message || "Subject deleted successfully!");
       return true;
     } else {
-      toast.error("Failed to delete subject.", {
-        description:
-          response.data.message ||
-          "An error occurred while deleting the subject.",
-      });
+      toast.error(response?.data?.message || "Failed to delete subject.");
     }
   } catch (error) {
-    toast.error("Error deleting subject.", {
-      description: "An error occurred while deleting the subject.",
-    });
+    toast.error(error?.response?.data?.message || "Failed to delete subject.");
     console.error("Error deleting subject:", error);
     throw error;
   }
@@ -100,13 +76,11 @@ export const getAllSubjects = async () => {
     if (response.data.success) {
       return response.data.data;
     } else {
-      toast.error("Failed to fetch subjects.", {
-        description:
-          response.data.message || "An error occurred while fetching subjects.",
-      });
+      toast.error(response?.data?.message || "Failed to fetch subjects.");
     }
   } catch (error) {
     console.error("Error fetching all subjects:", error);
+    toast.error(error?.response?.data?.message || "Failed to fetch subjects")
     throw error;
   }
 };
@@ -119,6 +93,7 @@ export const getSubjectsByTeacher = async () => {
     return response?.data?.data;
   } catch (error) {
     console.error("Error fetching subject:", error);
+    toast.error(error?.response?.data?.message || "Failde to fetch subjects")
     throw error;
   }
 };
@@ -131,6 +106,7 @@ export const getSubjectsByClass = async (classId) => {
     return response?.data?.data;
   } catch (error) {
     console.error("Error fetching subject by class:", error);
+    toast.error(error?.response?.data?.message || "Failed to fetch subjects")
     throw error;
   }
 };

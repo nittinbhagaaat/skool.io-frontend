@@ -133,7 +133,6 @@ export default function AdminIncome() {
   const handleDelete = async (inc) => {
     try {
       await deleteIncomeById(inc._id);
-      toast.success("Income deleted!");
       fetchIncomes();
       if (isEditing && editingId === inc._id) {
         setForm(initialFormState);

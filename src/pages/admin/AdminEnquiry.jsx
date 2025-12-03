@@ -133,17 +133,15 @@ export default function AdminEnquiry() {
     try {
       if (isEditing) {
         await updateEnquiryById(editingId, form);
-        toast.success("Enquiry updated!");
       } else {
         await createEnquiry(form);
-        toast.success("Enquiry added!");
       }
       fetchEnquiries();
       setForm(initialFormState);
       setIsEditing(false);
       setEditingId(null);
     } catch (error) {
-      // toast handled by service
+      console.error(error)
     }
   };
 
@@ -177,7 +175,7 @@ export default function AdminEnquiry() {
       setDeletingEnquiry(null);
       fetchEnquiries();
     } catch (error) {
-      toast.error("Failed to delete enquiry");
+      console.error("Failed to delete enquiry");
     }
   };
 

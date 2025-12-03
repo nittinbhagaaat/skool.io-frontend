@@ -58,7 +58,6 @@ export default function AdminAttendancesReport() {
       setStudents(response || []);
     } catch (error) {
       console.error("Error fetching students:", error);
-      toast.error("Failed to load students");
     } finally {
       setLoadingStudents(false);
     }
@@ -91,9 +90,6 @@ export default function AdminAttendancesReport() {
       }
     } catch (error) {
       console.error("Error downloading report:", error);
-      toast.error(
-        error.response?.data?.message || "Failed to download report"
-      );
     } finally {
       setDownloading(false);
     }

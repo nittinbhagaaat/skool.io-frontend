@@ -18,10 +18,8 @@ import {
   Search,
   RefreshCw,
   FileText,
-  BookOpen,
   ArrowLeft,
 } from "lucide-react";
-import { toast } from "sonner";
 import { getStudentExaminations } from "../../services/examination.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 
@@ -56,8 +54,6 @@ export default function StudentExaminations() {
       const res = await fetchAllExaminations();
       console.log(res);
       setExaminations(res);
-    } catch {
-      toast.error("Failed to fetch examinations.");
     } finally {
       setLoading(false);
     }

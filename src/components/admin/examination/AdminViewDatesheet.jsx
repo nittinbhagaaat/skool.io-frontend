@@ -26,7 +26,6 @@ import {
   Eye,
   ArrowLeft,
 } from "lucide-react";
-import { toast } from "sonner";
 import { getAllExaminations } from "@/services/examination.service";
 import { getAllClasses } from "@/services/class.service";
 import { getDatesheetByExamAndClass } from "@/services/datesheet.service";
@@ -98,11 +97,9 @@ export default function AdminViewDatesheet() {
         setSchoolData(schoolData);
       } else {
         setDatesheet([]);
-        toast.info("No datesheet found for selected exam and class");
       }
     } catch (error) {
       console.error("Error fetching datesheet:", error);
-      toast.error("Failed to load datesheet");
       setDatesheet([]);
     } finally {
       setFetchingDatesheet(false);

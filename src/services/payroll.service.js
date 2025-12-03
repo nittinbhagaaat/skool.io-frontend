@@ -14,13 +14,11 @@ export const updatePayroll = async (payrollId, data) => {
       console.log(response);
       return true;
     } else {
-      toast.error("Failed to update payroll.", {
-        description:
-          response.data.message || "An error occurred while update payroll.",
-      });
+      toast.error(response.data.message || "Failed to update payroll.");
     }
   } catch (error) {
     console.error("Error update payroll: ", error);
+    toast.error(error.response.data.message || "Failed to update payroll")
     throw error;
   }
 };
@@ -33,13 +31,11 @@ export const getAllPayrolls = async () => {
       console.log(response.data.data);
       return response.data.data;
     } else {
-      toast.error("Failed to get all payrolls.", {
-        description:
-          response.data.message || "An error occurred while get all payrolls.",
-      });
+      toast.error(response.data.message || "Failed to get all payrolls",);
     }
   } catch (error) {
     console.error("Error getting payrolls: ", error);
+    toast.error(error.response.data.message || "Failed to get all payrolls")
     throw error;
   }
 };
@@ -52,11 +48,11 @@ export const getPayrollByTeacherId = async (teacherId) => {
     if (response.data.success) {
       return response.data.data;
     } else {
-      toast.error("Failed to fetch payroll data.");
+      toast.error(response.data.message || "Failed to fetch payroll data.");
     }
   } catch (error) {
     console.error("Error fetching payroll: ", error);
-    toast.error("Failed to fetch payroll data.");
+    toast.error(error.response.data.message || "Failed to fetch payroll data.");
     throw error;
   }
 };
@@ -68,7 +64,7 @@ export const getMyPayrolls = async () => {
     return response.data.data || response.data;
   } catch (error) {
     console.error("Error fetching my payrolls:", error);
-    toast.error("Failed to fetch payroll data.");
+    toast.error(error.response.data.message || "Failed to fetch payroll data.");
     throw error;
   }
 };

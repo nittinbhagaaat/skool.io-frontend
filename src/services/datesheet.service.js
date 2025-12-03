@@ -8,6 +8,7 @@ export const getAllDatesheets = async () => {
     const response = await axios.get(`${API_URL}/datesheet`);
     return response.data.data;
   } catch (error) {
+      toast.error(error.response.data.message || "Failed to fetch datesheets");
     console.error("Error fetching examinations:", error);
     throw error;
   }
@@ -16,15 +17,13 @@ export const getAllDatesheets = async () => {
 export const createDatesheet = async (data) => {
   // Simulate API call
   try {
-    console.log(API_URL);
-    console.log(data);
     const response = await axios.post(
       `${API_URL}/datesheet/create-datesheet`,
       data
     );
     if (response.data.success) {
       console.log("Datesheet created successfully:", response.data);
-      toast.success("Datesheet created successfully!");
+      toast.success(response.data.message || "Datesheet created successfully!");
       return true;
     } else {
       toast.error(response.data.message || "Failed to create datesheet.");
@@ -39,8 +38,6 @@ export const createDatesheet = async (data) => {
 
 export const updateDatesheetById = async (id, data) => {
   // Simulate API call
-  console.log(id);
-  console.log(data);
   try {
     const response = await axios.patch(
       `${API_URL}/datesheet/update-datesheet/${id}`,
@@ -72,8 +69,8 @@ export const deleteDatesheetById = async (id) => {
       toast.error(response.data.message || "Failed to delete datesheet.");
       return false;
     }
-  } catch (error) {
-    toast.error("Error deleting datesheet.");
+  } catch (error) {      
+    toast.error(error.response.data.message || "Failed to delete datesheet");
     console.error("Error deleting datesheet:", error);
     throw error;
   }
@@ -96,7 +93,7 @@ export const getDatesheetByExamAndClass = async (examId, classId) => {
       toast.error(response.data.message || "Failed to fetch datesheet.");
     }
   } catch (error) {
-    toast.error("Error fetching datesheet.");
+    toast.error(error.response.data.message || "Failed to fetch datesheet");
     console.error("Error fetching datesheet:", error);
     throw error;
   }

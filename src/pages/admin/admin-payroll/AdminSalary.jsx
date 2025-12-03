@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -114,8 +113,6 @@ const AdminSalary = () => {
         }
       }
       resetForm();
-    } catch (error) {
-      toast.error("Operation failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -157,7 +154,7 @@ const AdminSalary = () => {
               <div className="flex items-center gap-3">
                 <Button
                   variant="ghost"
-                  onClick={() => navigate("/admin/payroll")}
+                  onClick={() => navigate(-1)}
                   className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
                 >
                   <ArrowLeft className="h-4 w-4" />

@@ -71,14 +71,11 @@ export const TeacherPayrollUpdate = ({ payroll, fetchData }) => {
       console.log(isUpdated);
       if (isUpdated) {
         fetchData();
-        toast.success("Payroll status updated successfully!");
         handleClose();
         return;
       }
-      toast.error("Payroll status update error!");
     } catch (error) {
       console.error("Error updating payroll:", error);
-      toast.error("Failed to update payroll status");
     } finally {
       setLoading(false);
     }

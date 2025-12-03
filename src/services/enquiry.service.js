@@ -8,14 +8,10 @@ export const createEnquiry = async (enquiryData) => {
   try {
     const response = await axios.post(`${API_URL}/enquiry/create`, enquiryData);
     if (response.data.success) {
-      toast.success("Enquiry added successfully!");
+      toast.success(response.data.message || "Enquiry added successfully!");
       return true;
     } else {
-      toast.error("Failed to add enquiry.", {
-        description:
-          response.data.message ||
-          "An error occurred while adding the enquiry.",
-      });
+      toast.error(response.data.message || "Failed to add enquiry.");
       return false;
     }
   } catch (error) {
@@ -33,20 +29,14 @@ export const updateEnquiryById = async (id, enquiryData) => {
       enquiryData
     );
     if (response.data.success) {
-      toast.success("Enquiry updated successfully!");
+      toast.success(response.data.message || "Enquiry updated successfully!");
       return true;
     } else {
-      toast.error("Failed to update enquiry.", {
-        description:
-          response.data.message ||
-          "An error occurred while updating the enquiry.",
-      });
+      toast.error(response.data.message || "Failed to update enquiry.");
       return false;
     }
   } catch (error) {
-    toast.error("Error updating enquiry.", {
-      description: "An error occurred while updating the enquiry.",
-    });
+    toast.error(error.response.data.message || "Error updating enquiry.");
     throw error;
   }
 };
@@ -56,10 +46,10 @@ export const deleteEnquiryById = async (enquiryId) => {
   try {
     const response = await axios.delete(`${API_URL}/enquiry/delete/${enquiryId}`);
     if (response.data.success) {
-      toast.success("Enquiry deleted successfully!");
+      toast.success(response.data.message || "Enquiry deleted successfully!");
       return true;
     } else {
-      toast.error("Failed to delete enquiry.");
+      toast.error(response.data.message || "Failed to delete enquiry.");
       return false;
     }
   } catch (error) {
@@ -76,10 +66,7 @@ export const getAllEnquiries = async () => {
     if (response.data.success) {
       return response.data.data;
     } else {
-      toast.error("Failed to fetch enquiries.", {
-        description:
-          response.data.message || "An error occurred while fetching enquiries.",
-      });
+      toast.error(response.data.message || "Failed to fetch enquiries.");
       return [];
     }
   } catch (error) {

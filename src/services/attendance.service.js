@@ -17,11 +17,7 @@ export const fetchAttendanceForStudents = async (studentList) => {
     return updatedAttendanceData;
   } catch (error) {
     console.error("Error fetching attendances:", error);
-    toast.error("Error fetching attendances.", {
-      description:
-        error.response?.data?.message ||
-        "An error occurred while fetching attendances.",
-    });
+    toast.error(error.response?.data?.message || "Error fetching attendances.");
     throw error;
   }
 };
@@ -44,11 +40,7 @@ export const fetchStudentAttendance = async (studentId) => {
     }
   } catch (error) {
     console.error("Error fetching student attendance:", error);
-    toast.error("Error fetching student attendance.", {
-      description:
-        error.response?.data?.message ||
-        "An error occurred while fetching student attendance.",
-    });
+    toast.error(error.response?.data?.message ||"Error fetching student attendance.");
     throw error;
   }
 };
@@ -62,6 +54,7 @@ export const markAttendance = async (attendanceData) => {
     return response.data;
   } catch (error) {
     console.error("Error marking attendance:", error);
+    toast.error(error.response?.data?.message ||"Error marking attendance.");
     throw error;
   }
 };
@@ -75,6 +68,7 @@ export const checkAttendance = async (classId) => {
     return response.data?.attendanceTaken;
   } catch (error) {
     console.error("Error marking attendance:", error);
+    toast.error(error.response?.data?.message ||"Error checking attendance.");
     throw error;
   }
 };
@@ -86,11 +80,7 @@ export const getAttendanceForStudent = async (studentId) => {
     return response.data;
   } catch (error) {
     console.error("Error fetching attendance for student:", error);
-    return toast.error("Error fetching attendance for student.", {
-      description:
-        error.response?.data?.message ||
-        "An error occurred while fetching attendance for student.",
-    });
+    return toast.error(error.response?.data?.message ||"Error fetching student attendance.");
   }
 };
 
@@ -101,10 +91,6 @@ export const getStudentOwnAttendance = async () => {
     return response.data.data;
   } catch (error) {
     console.error("Error fetching attendance for student:", error);
-    return toast.error("Error fetching attendance for student.", {
-      description:
-        error.response?.data?.message ||
-        "An error occurred while fetching attendance for student.",
-    });
+    return toast.error(error.response?.data?.message ||"Error fetching attendance.");
   }
 };

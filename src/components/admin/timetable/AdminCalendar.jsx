@@ -17,7 +17,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ArrowLeft, Calendar as CalendarIcon, X } from "lucide-react";
-import { toast } from "sonner";
 import { getAllClasses } from "@/services/class.service";
 import "@/styles/AdminCalendar.css";
 import { getCalendarSchedules } from "../../../services/schedule.service";
@@ -64,7 +63,6 @@ export default function AdminCalendar() {
       setEvents(calendarEvents || []);
     } catch (error) {
       console.error("Error fetching schedules:", error);
-      toast.error("Failed to load schedules");
       setEvents([]);
     } finally {
       setLoading(false);
@@ -87,7 +85,6 @@ export default function AdminCalendar() {
       setEvents(mergedEvents);
     } catch (error) {
       console.error("Error fetching merged events:", error);
-      toast.error("Failed to load calendar events");
       setEvents([]);
     } finally {
       setLoading(false);

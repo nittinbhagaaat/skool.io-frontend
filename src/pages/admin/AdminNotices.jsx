@@ -30,7 +30,6 @@ import {
   User,
   FileText,
 } from "lucide-react";
-import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import NoticeForm from "@/components/admin/notice/NoticeForm";
 import NoticeCard from "@/components/admin/notice/NoticeCard";
@@ -106,7 +105,6 @@ export default function AdminNotices() {
       setNotices(data || []);
     } catch (error) {
       console.error("Error fetching notices:", error);
-      toast.error("Failed to fetch notices");
     } finally {
       setLoading(false);
     }

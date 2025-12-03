@@ -154,7 +154,6 @@ export default function AdminTransferCertificate() {
     try {
       if (isEditing) {
         await updateTransferCertificateById(editingId, form);
-        toast.success("Certificate updated!");
       } else {
         if (
           form.classId === "ALL" ||
@@ -167,14 +166,11 @@ export default function AdminTransferCertificate() {
           return;
         }
         await createTransferCertificate(form);
-        toast.success("Certificate created!");
       }
       fetchAllData();
       setForm(initialFormState);
       setIsEditing(false);
       setEditingId(null);
-    } catch {
-      toast.error("Error saving certificate");
     } finally {
       setSubmitting(false);
     }
@@ -209,12 +205,10 @@ export default function AdminTransferCertificate() {
     if (!deletingEntry) return;
     try {
       await deleteTransferCertificateById(deletingEntry._id);
-      toast.success("Certificate deleted!");
       setIsDeleteOpen(false);
       setDeletingEntry(null);
       fetchAllData();
     } catch {
-      toast.error("Failed to delete certificate");
       setIsDeleteOpen(false);
     }
   };

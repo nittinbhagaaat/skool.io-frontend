@@ -10,18 +10,15 @@ export const createExpense = async (expenseData) => {
       expenseData
     );
     if (response.data.success) {
-      toast.success("Expense added successfully!");
+          toast.success(response?.data?.message || "Expense added successfully");
       return true;
     } else {
-      toast.error("Failed to add expense.", {
-        description:
-          response.data.message || "An error occurred while adding the expense.",
-      });
+      toast.error(response.data.message || "Failed to add expense.");
       return false;
     }
   } catch (error) {
     console.error("Error adding expense:", error);
-    toast.error(error?.response?.data?.message || "Error adding expense.");
+    toast.error(error?.response?.data?.message || "Failed to add expense.");
     throw error;
   }
 };
@@ -34,19 +31,14 @@ export const updateExpenseById = async (id, expenseData) => {
       expenseData
     );
     if (response.data.success) {
-      toast.success("Expense updated successfully!");
+      toast.success(response.data.message || "Expense updated successfully!");
       return true;
     } else {
-      toast.error("Failed to update expense.", {
-        description:
-          response.data.message || "An error occurred while updating the expense.",
-      });
+      toast.error(response.data.message || "Failed to update expense.");
       return false;
     }
   } catch (error) {
-    toast.error("Error updating expense.", {
-      description: "An error occurred while updating the expense.",
-    });
+        toast.error(error?.response?.data?.message || "Failed to update expense.");
     throw error;
   }
 };
@@ -58,10 +50,10 @@ export const deleteExpenseById = async (id) => {
       `${API_URL}/expense/delete-expense/${id}`
     );
     if (response.data.success) {
-      toast.success("Expense deleted successfully!");
+      toast.success(response.data.message || "Expense deleted successfully!");
       return true;
     } else {
-      toast.error("Failed to delete expense.");
+      toast.error(response.data.message || "Failed to delete expense.");
       return false;
     }
   } catch (error) {
@@ -78,10 +70,7 @@ export const getAllExpenses = async () => {
     if (response.data.success) {
       return response.data.data;
     } else {
-      toast.error("Failed to fetch expenses.", {
-        description:
-          response.data.message || "An error occurred while fetching expenses.",
-      });
+      toast.error(response.data.message || "Failed to fetch expenses.");
       return [];
     }
   } catch (error) {

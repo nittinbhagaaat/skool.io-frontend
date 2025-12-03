@@ -95,11 +95,8 @@ export function AuthForm() {
 
       if (response?.success) {
         console.log("RESPONSE SUCCESS")
-        toast.success(`Welcome back, ${user.userType}!`);
         handleClose();
         return navigate(redirectPath);
-      } else {
-        return toast.error(response.message || "Login failed");
       }
     } catch (error) {
       console.error("Login failed:", error);

@@ -67,7 +67,6 @@ export const AdminFeesUpdate = ({ fees, fetchData }) => {
       console.log(isUpdated);
       if (isUpdated) {
         fetchData();
-        toast.success("Fees status updated successfully!");
         handleClose();
         return;
       }

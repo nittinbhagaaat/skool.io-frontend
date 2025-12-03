@@ -10,10 +10,10 @@ export async function createPeriod(periodData) {
     );
     console.log("Upload response:", response.data);
     if (response.data?.success) {
-      toast.success("Class periods created successfully!");
+      toast.success(response.data.message || "Class periods created successfully!");
     }
   } catch (error) {
-    toast.error("Failed to upload class periods");
+    toast.error(error.response.data.message || "Failed to upload class periods");
     throw error;
   }
 }
@@ -26,11 +26,11 @@ export async function updatePeriodById(periodId, periodData) {
     );
     console.log("Upload response:", response.data);
     if (response.data?.success) {
-      toast.success("Period updated successfully.");
+      toast.success(response.data.message || "Period updated successfully.");
       return true;
     }
   } catch (error) {
-    toast.error("Failed to upload class periods");
+    toast.error(error.response.data.message || "Failed to upload class periods");
     throw error;
   }
 }
@@ -42,11 +42,11 @@ export async function deletePeriodById(periodId) {
     );
     console.log("Upload response:", response.data);
     if (response.data?.success) {
-      toast.success("Period deleted successfully!");
+      toast.success(response.data.message || "Period deleted successfully!");
       return true;
     }
   } catch (error) {
-    toast.error("Failed to delete period");
+    toast.error(error.response.data.message || "Failed to delete period");
     throw error;
   }
 }
@@ -60,7 +60,7 @@ export async function getPeriodsByClass(classId) {
     }
     return response.data.data;
   } catch (error) {
-    toast.error("Failed to retrieve class periods");
+    toast.error(error.response.data.message || "Failed to retrieve class periods");
     throw error;
   }
 }
@@ -75,7 +75,7 @@ export async function getPeriodsCalendar(classId) {
     }
     return response.data.data;
   } catch (error) {
-    toast.error("Failed to retrieve class periods");
+    toast.error(error.response.data.message || "Failed to retrieve class periods");
     throw error;
   }
 }
@@ -90,7 +90,7 @@ export async function getStudentPeriodsCalendar() {
     }
     return response.data.data;
   } catch (error) {
-    toast.error("Failed to retrieve class periods");
+    toast.error(error.response.data.message || "Failed to retrieve class periods");
     throw error;
   }
 }

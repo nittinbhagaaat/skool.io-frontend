@@ -309,7 +309,6 @@ export default function AdminSchedules() {
       }
     } catch (error) {
       console.error("Error adding schedules:", error);
-      toast.error("Failed to add schedules");
     } finally {
       setSubmitting(false);
     }

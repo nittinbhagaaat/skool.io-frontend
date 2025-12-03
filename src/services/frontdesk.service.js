@@ -9,7 +9,7 @@ export const getDashboardData = async () => {
     console.log(response)
     return response.data.data;
   } catch (error) {
-    toast.error("Error fetching frontdesk dashboard data")
+    toast.error(error.response.data.message || "Error fetching frontdesk dashboard data")
     console.error("Error fetching examinations:", error);
     throw error;
   }

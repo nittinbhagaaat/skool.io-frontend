@@ -12,20 +12,16 @@ export const createNewNotice = async (notice) => {
     );
     if (response.data.success) {
       console.log("Notice created successfully:", response.data.data);
-      toast.success("Notice created successfully!");
+      toast.success(response.data.message || "Notice created successfully!");
     } else {
-      toast.error("Failed to create notice.", {
-        description:
-          response.data.message ||
-          "An error occurred while creating the notice.",
-      });
+      toast.error(response.data.message || "Failed to create notice.");
     }
   } catch (error) {
-    console.error("Error creating notice:", error);
-    toast.error("Error creating notice.", {
-      description: "An error occurred while creating the notice.",
-    });
-    throw error;
+    console.error(
+      error.response.data.message || "Error creating notice:",
+      error
+    );
+    toast.error(error.response.data.message || "Error creating notice.");
   }
 };
 
@@ -39,13 +35,13 @@ export const updateNoticeById = async (id, notice) => {
     if (response.data.success) {
       const updatedNotice = response.data.data;
       console.log(updatedNotice);
-      toast.success("Notice updated successfully!");
+      toast.success(response.data.message || "Notice updated successfully!");
       return updatedNotice;
     } else {
-      toast.error("Failed to update notice.");
+      toast.error(response.data.message || "Failed to update notice.");
     }
   } catch (error) {
-    toast.error(error?.response.data.message || "Error updating notice.");
+    toast.error(error.response.data.message || "Error updating notice.");
     throw error;
   }
 };
@@ -57,13 +53,13 @@ export const deleteNoticeById = async (notice) => {
       `${API_URL}/notice/delete-notice/${notice}`
     );
     if (response.data.success) {
-      toast.success("Notice deleted successfully!");
+      toast.success(response.data.message || "Notice deleted successfully!");
     } else {
       toast.error(response.data.message || "Failed to delete notice.");
     }
     return response.data.success;
   } catch (error) {
-    toast.error(error?.response.data.message || "Error deleting notice.");
+    toast.error(error.response.data.message || "Error deleting notice.");
     console.error("Error deleting notice:", error);
     throw error;
   }
@@ -78,13 +74,11 @@ export const getNotices = async () => {
       console.log(response.data.data);
       return response.data.data;
     } else {
-      toast.error("Failed to fetch notices.", {
-        description:
-          response.data.message || "An error occurred while fetching notices.",
-      });
+      toast.error(response.data.message || "Failed to fetch notices.");
     }
   } catch (error) {
     console.error("Error fetching all notices:", error);
+    toast.error(error.response.data.message || "Failed to fetch notices.");
     throw error;
   }
 };
@@ -98,13 +92,11 @@ export const getTeacherNotices = async () => {
       console.log(response.data.data);
       return response.data.data;
     } else {
-      toast.error("Failed to fetch notices.", {
-        description:
-          response.data.message || "An error occurred while fetching notices.",
-      });
+      toast.error(response.data.message || "Failed to fetch notices.");
     }
   } catch (error) {
     console.error("Error fetching all notices:", error);
+    toast.error(error.response.data.message || "Failed to fetch notices.");
     throw error;
   }
 };
@@ -118,13 +110,11 @@ export const getStudentNotices = async () => {
       console.log(response.data.data);
       return response.data.data;
     } else {
-      toast.error("Failed to fetch notices.", {
-        description:
-          response.data.message || "An error occurred while fetching notices.",
-      });
+      toast.error(response.data.message || "Failed to fetch notices.");
     }
   } catch (error) {
     console.error("Error fetching all notices:", error);
+    toast.error(error.response.data.message || "Failed to fetch notices.");
     throw error;
   }
 };

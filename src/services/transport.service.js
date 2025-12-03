@@ -12,7 +12,7 @@ export const createTransport = async (transportData) => {
     );
     if (response.data.success) {
       console.log("Transport created successfully:", response.data.data);
-      toast.success("Transport created successfully!");
+      toast.success(response.data.message || "Transport created successfully!");
       return true;
     } else {
       toast.error(response.data.message || "Failed to create class.");
@@ -20,7 +20,7 @@ export const createTransport = async (transportData) => {
     }
   } catch (error) {
     console.error("Error creating :", error);
-    toast.error("Error creating transport.");
+    toast.error(error?.response.data.message || "Failed to create transport.");
     throw error;
   }
 };
@@ -33,14 +33,14 @@ export const updateTransportById = async (transportId, transportData) => {
       transportData
     );
     if (response.data.success) {
-      toast.success("Transport updated successfully!");
+      toast.success(response.data.message || "Transport updated successfully!");
       return true;
     } else {
       toast.error(response.data.message || "Failed to update class.");
       return false;
     }
   } catch (error) {
-    toast.error("Error updating class.");
+    toast.error(error?.response.data.message || "Failed to update class.");
     throw error;
   }
 };
@@ -55,11 +55,11 @@ export const deleteTransportById = async (transportId) => {
       toast.success(response.data.message || "Transport deleted successfully!");
       return true;
     } else {
-      toast.error("Failed to delete class.");
+      toast.error(response.data.message || "Failed to delete class.");
       return false;
     }
   } catch (error) {
-    toast.error("Error deleting class.");
+    toast.error(error?.response.data.message || "Failed to delete class.");
     console.error("Error deleting class:", error);
     throw error;
   }
@@ -78,6 +78,7 @@ export const getAllTransports = async () => {
     }
   } catch (error) {
     console.error("Error fetching all transports:", error);
+    toast.error(error?.response.data.message || "Failed to fetch transports")
     throw error;
   }
 };

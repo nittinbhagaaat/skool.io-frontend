@@ -9,6 +9,7 @@ export const getAllExaminations = async () => {
     return response.data.data;
   } catch (error) {
     console.error("Error fetching examinations:", error);
+    toast.error(error.response.data.message || "Failed to fetch examinations")
     throw error;
   }
 };
@@ -23,7 +24,7 @@ export const createExamination = async (data) => {
     );
     if (response.data.success) {
       console.log("Examination created successfully:", response.data);
-      toast.success("Examination created successfully!");
+      toast.success(response.data.message || "Examination created successfully!");
       return true;
     } else {
       toast.error(response.data.message || "Failed to create examination.");
@@ -40,7 +41,6 @@ export const createExamination = async (data) => {
 
 export const updateExaminationById = async (id, data) => {
   // Simulate API call
-  console.log(id);
   try {
     const response = await axios.patch(
       `${API_URL}/examination/update-examination/${id}`,
@@ -49,6 +49,9 @@ export const updateExaminationById = async (id, data) => {
     if (response?.data?.success) {
       toast.success(response?.data?.message || "Schedule updated successfully");
       return true;
+    }else{
+      toast.error(response?.data?.message || "Failed to update schedule");
+      return false;
     }
   } catch (error) {
     toast.error(error?.response?.data?.message || "Schedule updated failed");
@@ -70,6 +73,7 @@ export const deleteExaminationById = async (id) => {
       return true;
     } else {
       toast.error(response.data.message || "Failed to delete examination.");
+      return false;
     }
   } catch (error) {
     toast.error(error.response.data.message || "Error deleting examination.");
@@ -85,6 +89,7 @@ export const getExamination = async (id) => {
     return response.data.data;
   } catch (error) {
     console.error("Error fetching class:", error);
+    toast.error(error?.response?.data?.message || "Failed to get examination");
     throw error;
   }
 };
@@ -95,9 +100,10 @@ export const updateExaminationStatus = async (id) => {
     const response = await axios.get(
       `${API_URL}/examination/update-status/${id}`
     );
-    return response.data.data;
+    toast.success(response?.data?.message || "Status updated successfully");
   } catch (error) {
     console.error("Error fetching examinations:", error);
+    toast.error(error?.response?.data?.message || "Failed to update status");
     throw error;
   }
 };
@@ -109,6 +115,7 @@ export const getTeacherExaminations = async () => {
     return response.data.data;
   } catch (error) {
     console.error("Error fetching examinations:", error);
+    toast.error(error?.response?.data?.message || "Failed to get examinations");
     throw error;
   }
 };
@@ -121,6 +128,7 @@ export const getStudentExaminations = async () => {
     return response.data.data;
   } catch (error) {
     console.error("Error fetching examinations:", error);
+    toast.error(error?.response?.data?.message || "Failed to get examinations");
     throw error;
   }
 };

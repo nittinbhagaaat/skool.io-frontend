@@ -5,14 +5,12 @@ const API_URL = import.meta.env.VITE_API_URL;
 // CREATE DOB Certificate
 export const createDobCertificate = async (certificateData) => {
   try {
-    console.log(API_URL);
     const response = await axios.post(
       `${API_URL}/certificate/dob/create-certificate`,
       certificateData
     );
     if (response.data.success) {
-      console.log("DOB certificate created successfully:", response.data.data);
-      toast.success("DOB certificate created successfully!");
+      toast.success(response.data.message || "DOB certificate created successfully!");
       return true;
     } else {
       toast.error(response.data.message || "Failed to create DOB certificate.");
@@ -20,7 +18,7 @@ export const createDobCertificate = async (certificateData) => {
     }
   } catch (error) {
     console.error("Error creating DOB certificate:", error);
-    toast.error("Error creating DOB certificate.");
+    toast.error(error.response.data.message || "Failed to create DOB certificate");
     throw error;
   }
 };
@@ -36,14 +34,14 @@ export const updateDobCertificateById = async (
       certificateData
     );
     if (response.data.success) {
-      toast.success("DOB certificate updated successfully!");
+      toast.success(response.data.message || "DOB certificate updated successfully!");
       return true;
     } else {
       toast.error(response.data.message || "Failed to update DOB certificate.");
       return false;
     }
   } catch (error) {
-    toast.error("Error updating DOB certificate.");
+    toast.error(error.response.data.message || "Failed to update DOB certificate");
     throw error;
   }
 };
@@ -60,11 +58,11 @@ export const deleteDobCertificateById = async (certificateId) => {
       );
       return true;
     } else {
-      toast.error("Failed to delete DOB certificate.");
+      toast.error(response.data.message || "Failed to delete DOB certificate.");
       return false;
     }
   } catch (error) {
-    toast.error("Error deleting DOB certificate.");
+    toast.error(error.response.data.message || "Failed to delete DOB certificate.");
     console.error("Error deleting DOB certificate:", error);
     throw error;
   }
@@ -84,7 +82,7 @@ export const getAllDobCertificates = async () => {
     }
   } catch (error) {
     console.error("Error fetching all DOB certificates:", error);
-    toast.error("Error fetching DOB certificates.");
+    toast.error(error.response.data.message || "Failed to fetch DOB certificates.");
     throw error;
   }
 };
@@ -116,6 +114,7 @@ export const generateDobCertificateById = async (certificateId) => {
     URL.revokeObjectURL(url);
   } catch (error) {
     console.error("Error generating PDF:", error);
+    toast.error(error.response.data.message || "Failed to generate DOB certificate")
   }
 };
 
@@ -141,6 +140,7 @@ export const printDobCertificateById = async (certificateId) => {
     // Cleanup
     URL.revokeObjectURL(url);
   } catch (error) {
-    console.error("Error generating PDF:", error);
+    console.error("Error generating PDF:", error);    
+    toast.error(error.response.data.message || "Failed to print DOB certificate")
   }
 };

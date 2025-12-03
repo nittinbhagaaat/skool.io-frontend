@@ -10,14 +10,10 @@ export const createVisitor = async (visitorData) => {
       visitorData
     );
     if (response.data.success) {
-      toast.success("Visitor added successfully!");
+      toast.success(response.data.message || "Visitor added successfully!");
       return true;
     } else {
-      toast.error("Failed to add visitor.", {
-        description:
-          response.data.message ||
-          "An error occurred while adding the visitor.",
-      });
+      toast.error(response.data.message || "Failed to add visitor");
       return false;
     }
   } catch (error) {
@@ -35,20 +31,14 @@ export const updateVisitorById = async (id, visitorData) => {
       visitorData
     );
     if (response.data.success) {
-      toast.success("Visitor updated successfully!");
+      toast.success(response.data.message || "Visitor updated successfully!");
       return true;
     } else {
-      toast.error("Failed to update visitor.", {
-        description:
-          response.data.message ||
-          "An error occurred while updating the visitor.",
-      });
+      toast.error(response.data.message || "Failed to update visitor");
       return false;
     }
   } catch (error) {
-    toast.error("Error updating visitor.", {
-      description: "An error occurred while updating the visitor.",
-    });
+    toast.error(error?.response.data.message || "Failed to update visitor");
     throw error;
   }
 };
@@ -60,14 +50,14 @@ export const deleteVisitorById = async (visitorId) => {
       `${API_URL}/visitor/delete-visitor/${visitorId}`
     );
     if (response.data.success) {
-      toast.success("Visitor deleted successfully!");
+      toast.success(response.data.message || "Visitor deleted successfully!");
       return true;
     } else {
-      toast.error("Failed to delete visitor.");
+      toast.error(response.data.message || "Failed to delete visitor.");
       return false;
     }
   } catch (error) {
-    toast.error(error?.response?.data?.message || "Error deleting visitor.");
+    toast.error(error?.response?.data?.message || "Failed to delete visitor.");
     console.error("Error deleting visitor:", error);
     throw error;
   }
@@ -80,15 +70,12 @@ export const getAllVisitors = async () => {
     if (response.data.success) {
       return response.data.data;
     } else {
-      toast.error("Failed to fetch visitors.", {
-        description:
-          response.data.message || "An error occurred while fetching visitors.",
-      });
+      toast.error(response.data.message || "Failed to fetch visitors");
       return [];
     }
   } catch (error) {
     console.error("Error fetching all visitors:", error);
-    toast.error(error?.response?.data?.message || "Error fetching visitors.");
+    toast.error(error?.response?.data?.message || "Failed to fetch visitors");
     throw error;
   }
 };

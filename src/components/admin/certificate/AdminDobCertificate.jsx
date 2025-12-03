@@ -152,21 +152,17 @@ export default function AdminDobCertificate() {
     try {
       if (isEditing) {
         await updateDobCertificateById(editingId, form);
-        toast.success("Certificate updated!");
       } else {
         if (form.classId === "ALL" || !form.student || !form.dateOfIssue) {
           toast.error("Please fill all required fields");
           return;
         }
         await createDobCertificate(form);
-        toast.success("Certificate created!");
       }
       fetchAllData();
       setForm(initialFormState);
       setIsEditing(false);
       setEditingId(null);
-    } catch {
-      toast.error("Error saving certificate");
     } finally {
       setSubmitting(false);
     }
@@ -201,12 +197,10 @@ export default function AdminDobCertificate() {
     if (!deletingEntry) return;
     try {
       await deleteDobCertificateById(deletingEntry._id);
-      toast.success("Certificate deleted!");
       setIsDeleteOpen(false);
       setDeletingEntry(null);
       fetchAllData();
     } catch {
-      toast.error("Failed to delete certificate");
       setIsDeleteOpen(false);
     }
   };

@@ -15,14 +15,10 @@ export const registerSchool = async (schoolData) => {
     );
     console.log(response);
     if (response.data.success) {
-      toast.success("School registered successfully!", {
-        description: response.data.message,
-      });
+      toast.success(response.data.message || "School registered successfully");
     }
   } catch (error) {
-    toast.error("Error while registering school", {
-      description: error.response?.data?.message || error.message,
-    });
+    toast.error(error.response.data.message || "Error while registering school");
     console.error(
       "Error registering school:",
       error.response?.data || error.message
@@ -47,15 +43,11 @@ export const loginSchool = async (schoolData) => {
     if (response.data.success) {
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(response.data.data));
-      toast.success("School logged in successfully!", {
-        description: response.data.message,
-      });
+      toast.success(response.data.message || "School logged in successfully!");
       return response.data;
     }
   } catch (error) {
-    toast.error("Error while logging in", {
-      description: error.response?.data?.message || error.message,
-    });
+    toast.error(error.response.data.message || "Failed to log in");
     console.error(
       "Error logging in school:",
       error.response?.data || error.message
@@ -74,9 +66,7 @@ export const getSchool = async () => {
       return response.data?.data;
     }
   } catch (error) {
-    toast.error("Error while fetching school data", {
-      description: error.response?.data?.message || error.message,
-    });
+    toast.error(error.response.data.message || "Error while fetching school data");
     console.error(
       "Error fetching in school:",
       error.response?.data || error.message

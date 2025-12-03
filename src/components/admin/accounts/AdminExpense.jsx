@@ -112,10 +112,8 @@ export default function AdminExpense() {
     try {
       if (isEditing) {
         await updateExpenseById(editingId, form);
-        toast.success("Expense updated!");
       } else {
         await createExpense(form);
-        toast.success("Expense added!");
       }
       fetchExpenses();
       setForm(initialFormState);
@@ -142,7 +140,6 @@ export default function AdminExpense() {
   const handleDelete = async (inc) => {
     try {
       await deleteExpenseById(inc._id);
-      toast.success("Expense deleted!");
       fetchExpenses();
       if (isEditing && editingId === inc._id) {
         setForm(initialFormState);

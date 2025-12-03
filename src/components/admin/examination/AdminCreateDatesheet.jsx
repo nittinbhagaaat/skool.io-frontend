@@ -137,21 +137,18 @@ export default function AdminCreateDatesheet() {
       if (isEditing) {
         const result = await updateDatesheetById(editingId, form);
         if (result) {
-          toast.success("Datesheet entry updated successfully!");
           handleReset();
           fetchAllData();
         }
       } else {
         const result = await createDatesheet(form);
         if (result) {
-          toast.success("Datesheet entry created successfully!");
           handleReset();
           fetchAllData();
         }
       }
     } catch (error) {
       console.error("Error saving datesheet entry:", error);
-      toast.error("Failed to save datesheet entry");
     } finally {
       setSubmitting(false);
     }
@@ -181,14 +178,12 @@ export default function AdminCreateDatesheet() {
     try {
       const result = await deleteDatesheetById(deletingEntry._id);
       if (result) {
-        toast.success("Datesheet entry deleted successfully!");
         setIsDeleteOpen(false);
         setDeletingEntry(null);
         fetchAllData();
       }
     } catch (error) {
       console.error("Error deleting datesheet entry:", error);
-      toast.error("Failed to delete datesheet entry");
       setIsDeleteOpen(false);
     }
   };

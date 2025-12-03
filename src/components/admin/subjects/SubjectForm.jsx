@@ -186,13 +186,11 @@ export function SubjectForm({
       if (edit) {
         let updatedSubject = await updateSubjectById(subject._id, payload);
         if (updatedSubject) {
-          toast.success("Subject updated successfully!");
           fetchSubjects();
         }
       } else {
         let createdSubject = await createSubject(payload);
         if (createdSubject) {
-          toast.success("Subject created successfully!");
           fetchSubjects();
         }
       }
@@ -200,7 +198,6 @@ export function SubjectForm({
       handleReset();
     } catch (error) {
       console.error(error);
-      toast.error("An error occurred. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -222,13 +219,13 @@ export function SubjectForm({
       </SheetTrigger>
       <SheetContent
         side="right"
-        className="!w-full md:!w-[800px] !max-w-none p-0 border-gray-200 flex flex-col overflow-hidden [&>button]:hidden"
+        className="w-full! md:w-[800px]! max-w-none! p-0 border-gray-200 flex flex-col overflow-hidden [&>button]:hidden"
       >
         <form
           onSubmit={handleSubmit}
           className="flex flex-col h-full overflow-hidden"
         >
-          <SheetHeader className="px-6 py-4 border-b border-gray-200 bg-red-50 flex-shrink-0">
+          <SheetHeader className="px-6 py-4 border-b border-gray-200 bg-red-50 shrink-0">
             <div className="flex justify-between items-center mb-4">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-red-700 rounded-lg">
@@ -370,7 +367,7 @@ export function SubjectForm({
                     </div>
                     {formData.attendee && selectedTeacher && (
                       <div className="mt-2 p-3 bg-gray-50 border border-gray-200 rounded-md flex items-center gap-3 flex-1">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-semibold">
+                        <div className="w-10 h-10 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-semibold">
                           {selectedTeacher.name?.charAt(0)?.toUpperCase()}
                         </div>
                         <div>
@@ -423,7 +420,7 @@ export function SubjectForm({
                                     }
                                   />
                                   <div className="flex items-center gap-2 flex-1">
-                                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white font-semibold text-xs">
+                                    <div className="w-8 h-8 rounded-full bg-linear-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white font-semibold text-xs">
                                       {classItem.className?.charAt(0)}
                                     </div>
                                     <div>
@@ -475,7 +472,7 @@ export function SubjectForm({
             </div>
           </ScrollArea>
 
-          <SheetFooter className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex-shrink-0">
+          <SheetFooter className="px-6 py-4 border-t border-gray-200 bg-gray-50 shrink-0">
             <Button
               type="submit"
               className="bg-red-700 hover:bg-red-800"

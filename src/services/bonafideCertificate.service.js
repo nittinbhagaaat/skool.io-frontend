@@ -25,7 +25,7 @@ export const createBonafideCertificate = async (certificateData) => {
     }
   } catch (error) {
     console.error("Error creating bonafide certificate:", error);
-    toast.error("Error creating bonafide certificate.");
+    toast.error(error.response?.data?.message || "Error creating bonafide certificate.");
     throw error;
   }
 };
@@ -50,7 +50,7 @@ export const updateBonafideCertificateById = async (
       return false;
     }
   } catch (error) {
-    toast.error("Error updating bonafide certificate.");
+    toast.error(error.response?.data?.message || "Error updating bonafide certificate.");
     throw error;
   }
 };
@@ -71,7 +71,7 @@ export const deleteBonafideCertificateById = async (certificateId) => {
       return false;
     }
   } catch (error) {
-    toast.error("Error deleting bonafide certificate.");
+    toast.error(error.response?.data?.message || "Error deleting bonafide certificate.");
     console.error("Error deleting bonafide certificate:", error);
     throw error;
   }
@@ -93,7 +93,7 @@ export const getAllBonafideCertificates = async () => {
     }
   } catch (error) {
     console.error("Error fetching all bonafide certificates:", error);
-    toast.error("Error fetching bonafide certificates.");
+    toast.error(error.response?.data?.message || "Error fetching bonafide certificates.");
     throw error;
   }
 };
@@ -125,6 +125,7 @@ export const generateBonafideCertificateById = async (certificateId) => {
     URL.revokeObjectURL(url);
   } catch (error) {
     console.error("Error generating PDF:", error);
+    toast.error(error.response?.data?.message || "Failed to generate Bonafide Certificate")
   }
 };
 
@@ -151,5 +152,6 @@ export const printBonafideCertificateById = async (certificateId) => {
     URL.revokeObjectURL(url);
   } catch (error) {
     console.error("Error generating PDF:", error);
+    toast.error(error.response?.data?.message || "Failed to print Bonafide Certificate")
   }
 };

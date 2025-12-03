@@ -155,21 +155,17 @@ export default function AdminBonafideCertificate() {
     try {
       if (isEditing) {
         await updateBonafideCertificateById(editingId, form);
-        toast.success("Certificate updated!");
       } else {
         if (form.classId === "ALL" || !form.student || !form.dateOfIssue) {
           toast.error("Please fill all required fields");
           return;
         }
         await createBonafideCertificate(form);
-        toast.success("Certificate created!");
       }
       fetchAllData();
       setForm(initialFormState);
       setIsEditing(false);
       setEditingId(null);
-    } catch {
-      toast.error("Error saving certificate");
     } finally {
       setSubmitting(false);
     }
@@ -204,12 +200,10 @@ export default function AdminBonafideCertificate() {
     if (!deletingEntry) return;
     try {
       await deleteBonafideCertificateById(deletingEntry._id);
-      toast.success("Certificate deleted!");
       setIsDeleteOpen(false);
       setDeletingEntry(null);
       fetchAllData();
     } catch {
-      toast.error("Failed to delete certificate");
       setIsDeleteOpen(false);
     }
   };

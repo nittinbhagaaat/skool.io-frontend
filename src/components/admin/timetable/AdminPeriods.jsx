@@ -170,7 +170,6 @@ export default function AdminPeriods() {
       }
     } catch (error) {
       console.error("Error adding periods:", error);
-      toast.error("Failed to add periods");
     } finally {
       setSubmitting(false);
     }

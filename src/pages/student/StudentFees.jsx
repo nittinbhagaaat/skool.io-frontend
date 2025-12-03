@@ -104,8 +104,6 @@ export default function StudentFees() {
       const res = await fetchStudentFeesDetails(studentId);
       console.log("Fees data:", res);
       setFees(res);
-    } catch {
-      toast.error("Failed to fetch fees details.");
     } finally {
       setLoading(false);
     }

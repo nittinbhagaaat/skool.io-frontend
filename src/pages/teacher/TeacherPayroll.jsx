@@ -32,7 +32,6 @@ import {
   GraduationCap,
   IndianRupee,
 } from "lucide-react";
-import { toast } from "sonner";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import { getMyPayrolls } from "@/services/payroll.service";
 import { getAllSessions } from "@/services/session.service"; // You'll need to create this
@@ -53,7 +52,6 @@ const TeacherPayroll = () => {
       setPayrolls(data || []);
     } catch (error) {
       console.error("Error fetching payrolls:", error);
-      toast.error("Failed to fetch payroll data");
     } finally {
       setLoading(false);
     }
@@ -66,7 +64,6 @@ const TeacherPayroll = () => {
       setSessions(data || []);
     } catch (error) {
       console.error("Error fetching sessions:", error);
-      toast.error("Failed to fetch sessions");
     }
   };
 

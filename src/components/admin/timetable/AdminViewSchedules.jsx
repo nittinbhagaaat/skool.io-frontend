@@ -101,7 +101,6 @@ export default function AdminViewSchedules() {
       setSchedules(schedulesData || []);
     } catch (error) {
       console.error("Error fetching schedules:", error);
-      toast.error("Failed to load schedules");
       setSchedules([]);
     } finally {
       setLoading(false);
@@ -183,16 +182,12 @@ export default function AdminViewSchedules() {
       const result = await updateScheduleById(editingSchedule._id, updatedData);
 
       if (result) {
-        toast.success("Schedule updated successfully!");
         setIsEditOpen(false);
         setEditingSchedule(null);
         fetchSchedules();
-      } else {
-        toast.error("Failed to update schedule");
       }
     } catch (error) {
       console.error("Error updating schedule:", error);
-      toast.error("Failed to update schedule");
     } finally {
       setSubmitting(false);
     }
@@ -210,16 +205,12 @@ export default function AdminViewSchedules() {
       const result = await deleteScheduleById(deletingSchedule._id);
 
       if (result) {
-        toast.success("Schedule deleted successfully!");
         setIsDeleteOpen(false);
         setDeletingSchedule(null);
         fetchSchedules();
-      } else {
-        toast.error("Failed to delete schedule");
       }
     } catch (error) {
       console.error("Error deleting schedule:", error);
-      toast.error("Failed to delete schedule");
     }
   };
 

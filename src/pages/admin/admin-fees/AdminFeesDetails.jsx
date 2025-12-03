@@ -24,7 +24,6 @@ import {
   Search,
   CreditCard,
 } from "lucide-react";
-import { toast } from "sonner";
 import { getFeesByStudentId } from "../../../services/fees.service";
 import { AdminFeesUpdate } from "./AdminFeesUpdate";
 import LoadingComponent from "@/components/common/LoadingComponent";
@@ -105,8 +104,6 @@ export default function AdminFeesDetails() {
       const res = await fetchStudentFeesDetails(studentId);
       console.log("Fees data:", res);
       setFees(res);
-    } catch {
-      toast.error("Failed to fetch fees details.");
     } finally {
       setLoading(false);
     }

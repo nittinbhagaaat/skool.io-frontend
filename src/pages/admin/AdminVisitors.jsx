@@ -120,15 +120,9 @@ export default function AdminVisitors() {
 
     try {
       if (isEditing) {
-        const isUpdated = await updateVisitorById(editingId, form);
-        if (isUpdated) {
-          toast.success("Visitor updated!");
-        }
+        await updateVisitorById(editingId, form);
       } else {
-        const isAdded = await createVisitor(form);
-        if (isAdded) {
-          toast.success("Visitor added!");
-        }
+        await createVisitor(form);
       }
       fetchVisitors();
       setForm(initialFormState);
@@ -136,7 +130,6 @@ export default function AdminVisitors() {
       setEditingId(null);
     } catch (error) {
       console.log(error);
-      // toast handled by service
     }
   };
 
@@ -176,7 +169,6 @@ export default function AdminVisitors() {
       }
     } catch (error) {
       console.error("Error deleting transport:", error);
-      toast.error("Failed to delete transport");
     }
   };
 

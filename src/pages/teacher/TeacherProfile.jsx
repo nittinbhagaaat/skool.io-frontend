@@ -27,7 +27,6 @@ import {
   Home,
   Clock,
 } from "lucide-react";
-import { toast } from "sonner";
 import { getTeacherProfile } from "../../services/teacher.service";
 import { TEACHER_PATH } from "../../utils/constants.js";
 import LoadingComponent from "@/components/common/LoadingComponent";
@@ -87,8 +86,6 @@ export default function TeacherProfile() {
       const res = await fetchTeacherDetails(teacherId);
       console.log(res);
       setTeacher(res);
-    } catch {
-      toast.error("Failed to fetch teacher details.");
     } finally {
       setLoading(false);
     }

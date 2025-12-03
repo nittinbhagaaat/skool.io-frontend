@@ -15,7 +15,7 @@ export const createTransferCertificate = async (certificateData) => {
         "Transfer certificate created successfully:",
         response.data.data
       );
-      toast.success("Transfer certificate created successfully!");
+      toast.success(response.data.message || "Transfer certificate created successfully!");
       return true;
     } else {
       toast.error(
@@ -25,7 +25,7 @@ export const createTransferCertificate = async (certificateData) => {
     }
   } catch (error) {
     console.error("Error creating transfer certificate:", error);
-    toast.error("Error creating transfer certificate.");
+    toast.error(error?.response.data.message || "Failed to create transfer certificate.");
     throw error;
   }
 };
@@ -41,7 +41,7 @@ export const updateTransferCertificateById = async (
       certificateData
     );
     if (response.data.success) {
-      toast.success("Transfer certificate updated successfully!");
+      toast.success(response.data.message || "Transfer certificate updated successfully!");
       return true;
     } else {
       toast.error(
@@ -50,7 +50,7 @@ export const updateTransferCertificateById = async (
       return false;
     }
   } catch (error) {
-    toast.error("Error updating transfer certificate.");
+    toast.error(error?.response.data.message || "Failed to update transfer certificate.");
     throw error;
   }
 };
@@ -67,11 +67,11 @@ export const deleteTransferCertificateById = async (certificateId) => {
       );
       return true;
     } else {
-      toast.error("Failed to delete transfer certificate.");
+      toast.error(response.data.message || "Failed to delete transfer certificate.");
       return false;
     }
   } catch (error) {
-    toast.error("Error deleting transfer certificate.");
+    toast.error(error?.response.data.message || "Failed to delete transfer certificate.");
     console.error("Error deleting transfer certificate:", error);
     throw error;
   }
@@ -93,7 +93,7 @@ export const getAllTransferCertificates = async () => {
     }
   } catch (error) {
     console.error("Error fetching all transfer certificates:", error);
-    toast.error("Error fetching transfer certificates.");
+    toast.error(error?.response.data.message || "Failed to fetch transfer certificates.");
     throw error;
   }
 };
@@ -124,10 +124,10 @@ export const generateTransferCertificateById = async (certificateId) => {
     // Cleanup
     URL.revokeObjectURL(url);
 
-    toast.success("Transfer certificate downloaded successfully!");
+    toast.success(response.data.message || "Transfer certificate downloaded successfully!");
   } catch (error) {
     console.error("Error generating PDF:", error);
-    toast.error("Error generating transfer certificate PDF.");
+    toast.error(error?.response.data.message || "Failed to generate transfer certificate PDF.");
   }
 };
 
@@ -153,9 +153,9 @@ export const printTransferCertificateById = async (certificateId) => {
       printWindow.addEventListener("load", () => {
         printWindow.print();
       });
-      toast.success("Opening print dialog...");
+      toast.success(response.data.message || "Opening print dialog...");
     } else {
-      toast.error("Please allow pop-ups to print the certificate.");
+      toast.error(response.data.message || "Please allow pop-ups to print the certificate.");
     }
 
     // Cleanup after some delay to allow print dialog to open
@@ -164,6 +164,6 @@ export const printTransferCertificateById = async (certificateId) => {
     }, 1000);
   } catch (error) {
     console.error("Error printing PDF:", error);
-    toast.error("Error printing transfer certificate.");
+    toast.error(error.response.data.message || "Failed to print transfer certificate.");
   }
 };

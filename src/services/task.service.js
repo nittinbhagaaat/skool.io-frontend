@@ -8,7 +8,7 @@ export const createTask = async (taskData) => {
     const response = await axios.post(`${API_URL}/task/create-task`, taskData);
     if (response.data.success) {
       //   console.log("Task created successfully:", response.data.data);
-      toast.success("Task created successfully!");
+      toast.success(response?.data?.message || "Task created successfully!");
       return true;
     } else {
       toast.error(response.data.message || "Failed to create task.");
@@ -16,7 +16,7 @@ export const createTask = async (taskData) => {
     }
   } catch (error) {
     console.error("Error creating task:", error);
-    toast.error("Error creating task.");
+    toast.error(error?.response?.data?.message || "Failed to create task.");
     throw error;
   }
 };
@@ -30,13 +30,13 @@ export const updateTaskById = async (id, taskData) => {
     );
     if (response.data.success) {
       console.log(response.data);
-      toast.success("Task updated successfully!");
+      toast.success(response?.data?.message || "Task updated successfully!");
       return response?.data?.data;
     } else {
       toast.error(response.data.message || "Failed to update task.");
     }
   } catch (error) {
-    toast.error("Error updating task.");
+    toast.error(error?.response?.data?.message || "Failed to update task.");
     throw error;
   }
 };
@@ -46,20 +46,20 @@ export const deleteTaskById = async (id) => {
   try {
     const response = await axios.delete(`${API_URL}/task/delete-task/${id}`);
     if (response.data.success) {
-      toast.success("Task deleted successfully!");
+      toast.success(response?.data?.message || "Task deleted successfully!");
       return true;
     } else {
       toast.error(response.data.message || "Failed to delete task.");
     }
   } catch (error) {
-    toast.error("Error deleting task.");
+    toast.error(error?.response?.data?.message || "Failed to delete task.");
     console.error("Error deleting task: ", error);
     throw error;
   }
 };
 
 export const getTeacherHomeworks = async (classId) => {
-  // Simulate API callc
+  // Simulate API call
   console.log(classId)
   try {
     const response = await axios.get(`${API_URL}/task/homeworks/teacher/${classId}`);
@@ -67,10 +67,11 @@ export const getTeacherHomeworks = async (classId) => {
       console.log(response);
       return response.data.data;
     } else {
-      toast.error(response.data.message || "Failed to fetch teacher homework.");
+      toast.error(response.data.message || "Failed to fetch homework.");
     }
   } catch (error) {
     console.error("Error fetching teacher homeworks: ", error);
+    toast.error(error?.response?.data?.message || "Failed to fetch homework")
     throw error;
   }
 };
@@ -87,11 +88,12 @@ export const getTeacherAssignments = async (classId) => {
       return response.data.data;
     } else {
       toast.error(
-        response.data.message || "Failed to fetch teacher assignments."
+        response.data.message || "Failed to fetch assignments."
       );
     }
   } catch (error) {
     console.error("Error fetching teacher assignments: ", error);
+    toast.error(error?.response?.data?.message || "Failed to fetch teacher assignments");
     throw error;
   }
 };
@@ -112,6 +114,7 @@ export const getStudentTasks = async () => {
     }
   } catch (error) {
     console.error("Error fetching student tasks: ", error);
+    toast.error(error?.response?.data?.message || "Failed to fetch student tasks");
     throw error;
   }
 };

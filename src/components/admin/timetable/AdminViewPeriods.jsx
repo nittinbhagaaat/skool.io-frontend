@@ -136,7 +136,6 @@ export default function AdminViewPeriods() {
       setPeriods(periodsData || []);
     } catch (error) {
       console.error("Error fetching periods:", error);
-      toast.error("Failed to load periods");
     } finally {
       setFetchingPeriods(false);
     }
@@ -203,16 +202,12 @@ export default function AdminViewPeriods() {
       const result = await updatePeriodById(editingPeriod._id, updatedData);
 
       if (result) {
-        toast.success("Period updated successfully!");
         setIsEditOpen(false);
         setEditingPeriod(null);
         fetchPeriods();
-      } else {
-        toast.error("Failed to update period");
       }
     } catch (error) {
       console.error("Error updating period:", error);
-      toast.error("Failed to update period");
     } finally {
       setSubmitting(false);
     }
@@ -230,16 +225,12 @@ export default function AdminViewPeriods() {
       const result = await deletePeriodById(deletingPeriod._id);
 
       if (result) {
-        toast.success("Period deleted successfully!");
         setIsDeleteOpen(false);
         setDeletingPeriod(null);
         fetchPeriods();
-      } else {
-        toast.error("Failed to delete period");
       }
     } catch (error) {
       console.error("Error deleting period:", error);
-      toast.error("Failed to delete period");
     }
   };
 

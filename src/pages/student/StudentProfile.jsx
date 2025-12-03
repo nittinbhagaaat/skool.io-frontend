@@ -24,7 +24,6 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getStudentProfile } from "../../services/student.service";
-import { toast } from "sonner";
 import { STUDENT_PATH } from "../../utils/constants";
 import LoadingComponent from "@/components/common/LoadingComponent";
 
@@ -44,7 +43,6 @@ export default function StudentProfile() {
     } catch (error) {
       console.error("Error fetching student:", error);
       setError("Failed to load student profile");
-      toast.error("Failed to load student profile");
     } finally {
       setLoading(false);
     }

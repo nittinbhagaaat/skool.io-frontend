@@ -23,7 +23,6 @@ import {
   CircleUserRound,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
 import { getTeacherProfile } from "@/services/teacher.service";
 import { TEACHER_PATH } from "../../utils/constants";
 import LoadingComponent from "@/components/common/LoadingComponent";
@@ -63,7 +62,6 @@ export default function TeacherDashboard() {
       setTeacher(data);
     } catch (error) {
       console.error("Error fetching teacher data:", error);
-      toast.error("Failed to load profile data");
     } finally {
       setLoading(false);
     }

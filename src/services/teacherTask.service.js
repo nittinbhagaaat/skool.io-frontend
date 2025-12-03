@@ -10,19 +10,15 @@ export const createTeacherTask = async (taskData) => {
       taskData
     );
     if (response.data.success) {
-      toast.success("Teacher task added successfully!");
+      toast.success(response.data.message || "Teacher task added successfully!");
       return true;
     } else {
-      toast.error("Failed to add teacher task.", {
-        description:
-          response.data.message ||
-          "An error occurred while adding the teacher task.",
-      });
+      toast.error(response.data.message || "Failed to add teacher task.");
       return false;
     }
   } catch (error) {
     console.error("Error adding teacher task:", error);
-    toast.error(error?.response?.data?.message || "Error adding teacher task.");
+    toast.error(error?.response?.data?.message || "Failed to add teacher task.");
     throw error;
   }
 };
@@ -35,20 +31,14 @@ export const updateTeacherTaskById = async (id, taskData) => {
       taskData
     );
     if (response.data.success) {
-      toast.success("Teacher task updated successfully!");
+      toast.success(response.data.message || "Teacher task updated successfully!");
       return true;
     } else {
-      toast.error("Failed to update teacher task.", {
-        description:
-          response.data.message ||
-          "An error occurred while updating the teacher task.",
-      });
+      toast.error(response.data.message || "Failed to update teacher task");
       return false;
     }
   } catch (error) {
-    toast.error("Error updating teacher task.", {
-      description: "An error occurred while updating the teacher task.",
-    });
+    toast.error(error?.response.data.message || "Error updating teacher task");
     throw error;
   }
 };
@@ -60,14 +50,14 @@ export const deleteTeacherTaskById = async (taskId) => {
       `${API_URL}/teacher-task/delete-teacher-task/${taskId}`
     );
     if (response.data.success) {
-      toast.success("Teacher task deleted successfully!");
+      toast.success(response.data.message || "Teacher task deleted successfully!");
       return true;
     } else {
-      toast.error("Failed to delete teacher task.");
+      toast.error(response.data.message || "Failed to delete teacher task.");
       return false;
     }
   } catch (error) {
-    toast.error(error?.response?.data?.message || "Error deleting teacher task.");
+    toast.error(error?.response?.data?.message || "Failed to delete teacher task.");
     console.error("Error deleting teacher task:", error);
     throw error;
   }
@@ -80,25 +70,27 @@ export const getAllTeacherTasks = async () => {
     if (response.data.success) {
       return response.data.data;
     } else {
-      toast.error("Failed to fetch teacher tasks.", {
-        description:
-          response.data.message || "An error occurred while fetching teacher tasks.",
-      });
+      toast.error(response.data.message || "Failed to fetch teacher tasks");
       return [];
     }
   } catch (error) {
     console.error("Error fetching all teacher tasks:", error);
-    toast.error(error?.response?.data?.message || "Error fetching teacher tasks.");
+    toast.error(error?.response?.data?.message || "Failed to fetch teacher tasks");
     throw error;
   }
 };
 
+// GET MY TASKS
 export const getMyTasks = async () => {
   try {
     const response = await axios.get(`${API_URL}/teacher-task/my-tasks`);
+    if(!response.data.success){
+      toast.success(response.data.message || "Failed to fetch my tasks")
+    }
     return response.data.data || response.data;
   } catch (error) {
     console.error("Error fetching my tasks:", error);
+    toast.error(error?.response.data.message || "Failed to fetch my tasks");
     throw error;
   }
 };

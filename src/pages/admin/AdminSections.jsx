@@ -63,7 +63,6 @@ export default function AdminSections() {
       setSections(data || []);
     } catch (error) {
       console.error("Error fetching sections:", error);
-      toast.error("Failed to load sections");
     } finally {
       setLoading(false);
     }
@@ -94,11 +93,9 @@ export default function AdminSections() {
       if (editingSection) {
         // Update section
         await updateSection(editingSection._id, formData);
-        toast.success("Section updated successfully");
       } else {
         // Create section
         await createSection(formData);
-        toast.success("Section created successfully");
       }
 
       // Reset form and fetch updated list
@@ -106,7 +103,6 @@ export default function AdminSections() {
       fetchSections();
     } catch (error) {
       console.error("Error saving section:", error);
-      toast.error(error.response?.data?.message || "Failed to save section");
     } finally {
       setSubmitting(false);
     }
@@ -127,13 +123,11 @@ export default function AdminSections() {
 
     try {
       await deleteSection(sectionToDelete._id);
-      toast.success("Section deleted successfully");
       setDeleteDialogOpen(false);
       setSectionToDelete(null);
       fetchSections();
     } catch (error) {
       console.error("Error deleting section:", error);
-      toast.error(error.response?.data?.message || "Failed to delete section");
     }
   };
 

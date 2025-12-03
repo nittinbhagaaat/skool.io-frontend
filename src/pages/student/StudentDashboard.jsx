@@ -8,7 +8,6 @@ import {
   User,
   Calendar,
   CheckCircle2,
-  XCircle,
   Clock,
   BookOpen,
   FileText,
@@ -18,9 +17,7 @@ import {
   Download,
   Mail,
   Phone,
-  MapPin,
 } from "lucide-react";
-import { toast } from "sonner";
 import { STUDENT_PATH } from "../../utils/constants";
 import LoadingComponent from "@/components/common/LoadingComponent";
 

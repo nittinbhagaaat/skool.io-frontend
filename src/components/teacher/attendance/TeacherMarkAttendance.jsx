@@ -80,12 +80,9 @@ export default function TeacherMarkAttendance() {
       }
     } catch (error) {
       console.error("Error fetching students:", error);
-      toast.error("Failed to fetch students");
       setStudents([]);
       setAttendanceData([]);
-      console.log(error);
       console.error("Error Checking attendance:", error);
-      toast.error("Failed to check attendance");
     } finally {
       setLoading(false);
     }
@@ -138,15 +135,12 @@ export default function TeacherMarkAttendance() {
       // Execute all promises
       await Promise.all(promises);
 
-      toast.success("Attendance marked successfully!");
-
       // Reset form
       setSelectedClass("");
       setStudents([]);
       setAttendanceData([]);
     } catch (error) {
       console.error("Error marking attendance:", error);
-      toast.error("Failed to mark attendance");
     } finally {
       setSubmitting(false);
     }

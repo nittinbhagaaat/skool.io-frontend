@@ -21,7 +21,7 @@ export const registerTeacher = async (teacherData) => {
     }
   } catch (error) {
     toast.error(
-      error.response?.data?.message || "Error while registering teacher"
+      error.response?.data?.message || "Failed to register teacher"
     );
     console.error("Error registering teacher:", error.response?.data);
     throw error;
@@ -39,13 +39,11 @@ export const loginTeacher = async (teacherData) => {
     if (response.data?.success) {
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(response.data.data));
-      toast.success("School logged in successfully!", {
-        description: response.data.message,
-      });
+      toast.success(response?.data?.message || "School logged in successfully");
       return response.data;
     }
   } catch (error) {
-    toast.error(error.response?.data?.message || "Error while logging in");
+    toast.error(error.response?.data?.message || "Failed to log in");
     console.error(
       "Error logging in teacher:",
       error.response?.data || error.message
@@ -86,10 +84,12 @@ export const updateTeacher = async (id, teacherData) => {
     console.log(response);
     if (response.data.success) {
       toast.success(response.data.message || "Teacher updated successfully!");
+    }else{
+      toast.error(response?.data?.message || "Failed to update teacher")
     }
   } catch (error) {
     toast.error(
-      error.response?.data?.message || "Error while updating teacher"
+      error.response?.data?.message || "Failed to update teacher"
     );
     console.error("Error updating teacher:", error.response?.data);
     throw error;
@@ -105,6 +105,8 @@ export const deleteTeacher = async (id) => {
     if (response.data.success) {
       toast.success(response.data.message || "Teacher deleted successfully!");
       return true;
+    }else{
+      toast.error(response?.data?.message || "Failed to delete teacher")
     }
   } catch (error) {
     console.error("Error deleting teacher:", error.response?.data);
@@ -155,8 +157,14 @@ export const getTeacherProfile = async () => {
 export const getTeachersByStatus = async (status) => {
   try {
     const response = await axios.get(`${API_URL}/teacher/status/${status}`);
-    return response.data.data || response.data;
+    if(response.data.success){
+      return response.data.data || response.data;
+    }else{
+      toast.error(response?.data?.message || "Failed to fetch teachers")
+      return response.data.data || [];
+    }
   } catch (error) {
+    toast.error(error?.response?.data?.message || "Failed to fetch teachers")
     console.error("Error fetching teachers by status:", error);
     throw error;
   }
@@ -168,8 +176,14 @@ export const updateTeacherStatus = async (teacherId, data) => {
       `${API_URL}/teacher/${teacherId}/status`,
       data,
     );
+    if(response.data.success){
+      toast.success(response.data.message || "Teacher status updated successfully")
+    }else{
+      toast.error(response.data.message || "Failed to update status");
+    }
     return response.data;
   } catch (error) {
+    toast.error(error?.response.data.message || "Failed to update status")
     console.error("Error updating teacher status:", error);
     throw error;
   }
