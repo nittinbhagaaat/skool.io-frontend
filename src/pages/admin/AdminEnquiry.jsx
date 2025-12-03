@@ -123,8 +123,7 @@ export default function AdminEnquiry() {
       !form.studentName ||
       !form.forClass ||
       !form.dob ||
-      !form.address ||
-      !form.session
+      !form.address
     ) {
       toast.error("Please fill all required fields");
       return;
