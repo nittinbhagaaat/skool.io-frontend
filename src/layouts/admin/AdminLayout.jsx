@@ -3,7 +3,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Outlet } from "react-router-dom";
 
 export default function AdminLayout() {
-  document.title = "Admin | Karvidya"
+  document.title = "Admin | KarVidya"
   return (
     <SidebarProvider>
       <AdminSidebar />
