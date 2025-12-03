@@ -6,10 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import {
   Users,
   BookOpen,
-  Calendar,
-  DollarSign,
-  FileText,
-  Bus,
   Shield,
   TrendingUp,
   CheckCircle,
@@ -21,8 +17,6 @@ import {
   Sparkles,
   BarChart,
   Globe,
-  Lock,
-  IndianRupee,
 } from "lucide-react";
 import { useEffect } from "react";
 import { getFewFeatures } from "./featuresData";
@@ -96,6 +90,8 @@ export function HomePage() {
       text: "The most comprehensive school management system we've used. Highly recommended for any educational institution!",
     },
   ];
+
+  const imgs = ["https://imgs.search.brave.com/4uFJSVD9Tlq_rs7JCamPO2lBr5oq1flvKnpF3jAjPE0/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly91cy4x/MjNyZi5jb20vNDUw/d20veWVob3JsaXNu/eWkveWVob3JsaXNu/eWkxNzA3L3llaG9y/bGlzbnlpMTcwNzAw/MTg5LzgyNTU4NDYz/LXNjaG9vbC1sb2dv/LXZlY3Rvci1tb25v/Y2hyb21lLXZpbnRh/Z2Utc3R5bGUtZGVz/aWduLWVkdWNhdGlv/bmFsLWxlYXJuaW5n/LXNpZ24tYmFjay10/by1zY2hvb2wuanBn/P3Zlcj02", "https://imgs.search.brave.com/ckKewKIK3CLwnfebxlwY-FdPh32_A7Eyy7nE57Y5tvE/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90aHVt/YnMuZHJlYW1zdGlt/ZS5jb20vYi9wbGF5/ZnVsLWNvbG9yZnVs/LXNjaG9vbC1sb2dv/LW9wZW4tYm9vay1z/dGFycy1yYWluYm93/LWNvbWluZy1vdXQt/Y2FydG9vbi1zdHls/ZS1mcmllbmRseS1y/b3VuZGVkLXR5cG9n/cmFwaHktYnJpZ2h0/LWNoZWVyZnVsLTQw/NTMxMDM4MC5qcGc", "https://imgs.search.brave.com/4FX9C0VLtyu0VYZcLrv2nyOw2R_FTOuHt_NRDt15uCI/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWcu/ZnJlZXBpay5jb20v/ZnJlZS12ZWN0b3Iv/Z3JhZGllbnQtc2No/b29sLWxvZ28tZGVz/aWduLXRlbXBsYXRl/XzIzLTIxNDk2NjQz/MzIuanBnP3NlbXQ9/YWlzX2h5YnJpZCZ3/PTc0MCZxPTgw", "https://imgs.search.brave.com/_P6nawrQTRllD2paLdODvI9qiyJyZMOjstftF6eyez4/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9zdGF0/aWMudmVjdGVlenku/Y29tL3N5c3RlbS9y/ZXNvdXJjZXMvdGh1/bWJuYWlscy8wMTMv/Nzg2LzM4OS9zbWFs/bC9raWRkaWUtc2No/b29sLWVsZW1lbnRh/cnktY29sb3JmdWwt/bG9nby1kZXNpZ24t/aWxsdXN0cmF0aW9u/LXZlY3Rvci5qcGc"]
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -185,15 +181,15 @@ export function HomePage() {
               {/* Trust Indicators */}
               <div className="flex items-center gap-6 pt-4">
                 <div className="flex -space-x-3">
-                  {[1, 2, 3, 4].map((i) => (
+                  {imgs.map((i) => (
                     <div
                       key={i}
                       className="w-10 h-10 rounded-full border-2 border-white bg-red-300 overflow-hidden"
                     >
                       <img
-                        src="https://www.quantumshift.in/_next/image?url=%2Fquantumshift_logo.webp&w=96&q=75"
+                        src={i}
                         alt="Img"
-                        className="rounded-full object-cover object-center"
+                        className="rounded-full object-cover object-center h-full w-full border border-red-700"
                       />
                     </div>
                   ))}
@@ -208,7 +204,7 @@ export function HomePage() {
                     ))}
                   </div>
                   <p className="text-sm text-gray-200">
-                    Trusted by 500+ schools
+                    Trusted by 50+ schools
                   </p>
                 </div>
               </div>
@@ -242,7 +238,7 @@ export function HomePage() {
                     </div>
                     <div>
                       <div className="text-sm font-semibold text-gray-900">
-                        50K+ Students
+                        10K+ Students
                       </div>
                       <div className="text-xs text-gray-500">
                         And growing daily
@@ -377,8 +373,8 @@ export function HomePage() {
                 size="lg"
                 className="bg-red-700 hover:bg-red-800 text-white font-bold text-lg px-12 py-6 rounded-2xl shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300"
               >
-                Explore All 50+ Features
-                <ArrowRight className="ml-2 h-5 w-5" />
+                Explore All Features
+                <ArrowRight className="h-5 w-5" />
               </Button>
             </Link>
           </div>

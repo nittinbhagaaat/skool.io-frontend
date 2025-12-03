@@ -52,7 +52,7 @@ const MobileMenu = () => {
                   </div>
                   <div>
                     <SheetTitle className="text-2xl font-bold text-white">
-                      School<span className="text-yellow-200">ERP</span>
+                      Kar<span className="text-yellow-200">Vidya</span>
                     </SheetTitle>
                     <SheetDescription className="text-white/80 text-sm">
                       Navigate to your destination

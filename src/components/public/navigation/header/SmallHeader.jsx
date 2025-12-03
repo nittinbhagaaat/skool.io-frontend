@@ -51,13 +51,13 @@ const SmallHeader = () => {
         <Link to="/" className="flex items-center gap-2 group">
           <div className="relative">
             <div className="absolute inset-0 bg-red-700 rounded-lg blur-md opacity-50 group-hover:opacity-75 transition-opacity"></div>
-            <div className="relative w-10 h-10 bg-gradient-to-br from-red-700 to-red-900 rounded-lg flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+            <div className="relative w-10 h-10 bg-linear-to-br from-red-700 to-red-900 rounded-lg flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
               <GraduationCap className="h-5 w-5 text-white" />
             </div>
           </div>
           <div>
             <span className="font-bold text-lg text-gray-900 group-hover:text-red-700 transition-colors">
-              School<span className="text-red-700">ERP</span>
+              Kar<span className="text-red-700">Vidya</span>
             </span>
           </div>
         </Link>
@@ -74,7 +74,7 @@ const SmallHeader = () => {
       {/* Progress Bar */}
       <div className="absolute bottom-0 left-0 right-0 h-1 bg-gray-200 overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-red-700 via-red-600 to-red-900 transform origin-left transition-transform duration-100"
+          className="h-full bg-linear-to-r from-red-700 via-red-600 to-red-900 transform origin-left transition-transform duration-100"
           style={{
             transform: `scaleX(${scrollProgress / 100})`,
             transformOrigin: "left",
