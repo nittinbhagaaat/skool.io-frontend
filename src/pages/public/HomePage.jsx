@@ -147,7 +147,7 @@ export function HomePage() {
                 {[
                   "Cloud-Based",
                   "Fully Automatic",
-                  "Secure+",
+                  "Secure",
                   "24/7 Support",
                 ].map((tag) => (
                   <Badge
@@ -225,7 +225,7 @@ export function HomePage() {
                     </div>
                     <div>
                       <div className="text-sm font-semibold text-gray-900">
-                        98% Uptime
+                        99.9% Uptime
                       </div>
                       <div className="text-xs text-gray-500">
                         Rock-solid reliability
@@ -446,7 +446,6 @@ export function HomePage() {
                         <h3 className="text-2xl font-bold">
                           Enterprise Security
                         </h3>
-                        <p className="text-white/80">Bank-level protection</p>
                       </div>
                     </div>
 
@@ -467,26 +466,6 @@ export function HomePage() {
                               className="bg-white h-2 rounded-full transition-all duration-1000"
                               style={{ width: `${item.value}%` }}
                             ></div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Bottom Section */}
-                  <div className="p-8 bg-linear-to-br from-gray-50 to-white">
-                    <div className="grid grid-cols-3 gap-4 text-center">
-                      {[
-                        { icon: Award, label: "ISO Certified" },
-                        { icon: Shield, label: "GDPR Compliant" },
-                        { icon: Lock, label: "SSL Secure" },
-                      ].map((item, i) => (
-                        <div key={i} className="space-y-2">
-                          <div className="text-xs font-semibold text-gray-700">
-                            {/* <div className="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center mx-auto">
-                            <item.icon className="h-6 w-6 text-red-700" />
-                          </div> */}
-                            {item.label}
                           </div>
                         </div>
                       ))}
