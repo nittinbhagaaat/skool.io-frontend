@@ -22,91 +22,6 @@ import {
 } from "lucide-react";
 import { getClass } from "@/services/class.service";
 
-// Mock Data
-// const mockClassData = {
-//   _id: "class123",
-//   className: "Class 10-A",
-//   classTeacher: {
-//     name: "Sahil Rathi",
-//     username: "TR202563861",
-//     _id: "teacher123",
-//   },
-//   students: [
-//     {
-//       _id: "student1",
-//       name: "Rahul Sharma",
-//       rollNumber: "101",
-//       status: "Active",
-//     },
-//     {
-//       _id: "student2",
-//       name: "Priya Verma",
-//       rollNumber: "102",
-//       status: "Active",
-//     },
-//     {
-//       _id: "student3",
-//       name: "Amit Kumar",
-//       rollNumber: "103",
-//       status: "Active",
-//     },
-//     {
-//       _id: "student4",
-//       name: "Neha Singh",
-//       rollNumber: "104",
-//       status: "Active",
-//     },
-//     {
-//       _id: "student5",
-//       name: "Rohan Gupta",
-//       rollNumber: "105",
-//       status: "Active",
-//     },
-//     {
-//       _id: "student6",
-//       name: "Anjali Reddy",
-//       rollNumber: "106",
-//       status: "Active",
-//     },
-//     {
-//       _id: "student7",
-//       name: "Karan Mehta",
-//       rollNumber: "107",
-//       status: "Active",
-//     },
-//     {
-//       _id: "student8",
-//       name: "Pooja Patel",
-//       rollNumber: "108",
-//       status: "Active",
-//     },
-//     {
-//       _id: "student9",
-//       name: "Vikram Joshi",
-//       rollNumber: "109",
-//       status: "Active",
-//     },
-//     {
-//       _id: "student10",
-//       name: "Sneha Desai",
-//       rollNumber: "110",
-//       status: "Active",
-//     },
-//   ],
-//   subjects: [
-//     { subjectName: "Mathematics", subjectCode: "MATH101" },
-//     { subjectName: "Physics", subjectCode: "PHY101" },
-//     { subjectName: "Chemistry", subjectCode: "CHEM101" },
-//     { subjectName: "Biology", subjectCode: "BIO101" },
-//     { subjectName: "English", subjectCode: "ENG101" },
-//     { subjectName: "Hindi", subjectCode: "HIN101" },
-//     { subjectName: "Social Science", subjectCode: "SOC101" },
-//     { subjectName: "Computer Science", subjectCode: "CS101" },
-//   ],
-//   createdAt: "2024-04-15T10:30:00.000Z",
-//   updatedAt: "2025-10-01T14:20:00.000Z",
-// };
-
 export default function ClassInfoModal({
   classData,
 }) {
@@ -153,12 +68,12 @@ export default function ClassInfoModal({
         {/* Header */}
         <DialogHeader
           className={
-            "px-6 py-5 bg-gradient-to-r from-red-50 to-orange-50 border-b"
+            "px-6 py-5 bg-linear-to-r from-red-50 to-orange-50 border-b"
           }
         >
           <div className="flex items-center justify-between">
             <DialogTitle className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-bold">
+              <div className="w-12 h-12 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-bold">
                 {data?.className?.charAt(0)}
               </div>
               <div>

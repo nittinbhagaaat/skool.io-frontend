@@ -20,8 +20,22 @@ import {
   Cake,
   Bus,
   Target,
+  TrendingUp,
+  TrendingDown,
 } from "lucide-react";
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Legend,
+} from "recharts";
 import { getSchool } from "@/services/school.service";
 import { useEffect, useState } from "react";
 import AdminEditSession from "@/components/admin/dashboard/AdminEditSession";
@@ -38,6 +52,29 @@ export function AdminDashboard() {
   const navigate = useNavigate();
 
   const todayBirthdays = school?.birthdays || [];
+
+  // ✅ Get revenue data from API
+  const revenueData = school?.revenue?.chartData || [];
+  const lastMonthRevenue = school?.revenue?.lastMonth || 0;
+  const currentMonthRevenue = school?.revenue?.currentMonth || 0;
+  const percentageChange = school?.revenue?.percentageChange || 0;
+  const isPositive = percentageChange >= 0;
+
+  console.log(revenueData, lastMonthRevenue, currentMonthRevenue, percentageChange, isPositive);
+
+  // Get dynamic month names
+  const currentDate = new Date();
+  const currentMonthName = currentDate.toLocaleString("en-IN", {
+    month: "long",
+    year: "numeric",
+  });
+
+  const lastMonthDate = new Date(currentDate);
+  lastMonthDate.setMonth(lastMonthDate.getMonth() - 1);
+  const lastMonthName = lastMonthDate.toLocaleString("en-IN", {
+    month: "long",
+    year: "numeric",
+  });
 
   async function fetchSessions() {
     setLoading(true);
@@ -107,10 +144,12 @@ export function AdminDashboard() {
       color: "#2563eb",
       icon: BookOpen,
       percentage: school?.stats?.totalUsers
-        ? String((
-            (school?.stats?.totalStudents / (school?.stats?.totalUsers)) *
-            100
-          ).toFixed(2))
+        ? String(
+            (
+              (school?.stats?.totalStudents / school?.stats?.totalUsers) *
+              100
+            ).toFixed(2)
+          )
         : 0,
     },
     {
@@ -119,10 +158,12 @@ export function AdminDashboard() {
       color: "#dc2626",
       icon: GraduationCap,
       percentage: school?.stats?.totalUsers
-        ? String((
-            (school?.stats?.totalTeachers / (school?.stats?.totalUsers)) *
-            100
-          ).toFixed(2))
+        ? String(
+            (
+              (school?.stats?.totalTeachers / school?.stats?.totalUsers) *
+              100
+            ).toFixed(2)
+          )
         : 0,
     },
   ];
@@ -130,7 +171,8 @@ export function AdminDashboard() {
   async function getSchoolData() {
     let school = await getSchool();
     setSchool(school);
-    console.log(school);
+    console.log("School Data:", school);
+    console.log("Revenue Data:", school?.revenue);
   }
 
   async function handleEditSession(session) {
@@ -144,6 +186,11 @@ export function AdminDashboard() {
     }
   }
 
+  // Format currency
+  const formatCurrency = (value) => {
+    return `₹${value.toLocaleString("en-IN")}`;
+  };
+
   useEffect(() => {
     getSchoolData();
   }, []);
@@ -154,31 +201,43 @@ export function AdminDashboard() {
       title: "Total Students",
       value: school?.stats?.totalStudents || 0,
       icon: Users,
+      bgColor: "bg-gray-100",
+      borderColor: "border-gray-700",
     },
     {
       title: "Total Teachers",
       value: school?.stats?.totalTeachers || 0,
       icon: GraduationCap,
+      bgColor: "bg-red-100",
+      borderColor: "border-red-700",
     },
     {
       title: "Active Classes",
       value: school?.stats?.totalClasses || 0,
       icon: BookOpen,
+      bgColor: "bg-gray-100",
+      borderColor: "border-gray-700",
     },
     {
       title: "Monthly Revenue",
-      value: school?.stats?.monthlyRevenue || 0,
+      value: formatCurrency(school?.stats?.monthlyRevenue || 0),
       icon: IndianRupee,
+      bgColor: "bg-red-100",
+      borderColor: "border-red-700",
     },
     {
       title: "Transport Routes",
       value: school?.stats?.transportRoutes || 0,
       icon: Bus,
+      bgColor: "bg-gray-100",
+      borderColor: "border-gray-700",
     },
     {
       title: "Avg Attendance",
-      value: school?.stats?.avgAttendance || 0,
+      value: `${school?.stats?.avgAttendance || 0}%`,
       icon: Target,
+      bgColor: "bg-red-100",
+      borderColor: "border-red-700",
     },
   ];
 
@@ -203,7 +262,11 @@ export function AdminDashboard() {
                   className="border-red-700 text-red-700 flex-1"
                 >
                   Session:{" "}
-                  <span className={`font-bold ${school?.session ? "text-green-600" : "text-blue-600"}`}>
+                  <span
+                    className={`font-bold ${
+                      school?.session ? "text-green-600" : "text-blue-600"
+                    }`}
+                  >
                     {school?.session || "Create session"}
                   </span>
                   <AdminEditSession
@@ -270,16 +333,16 @@ export function AdminDashboard() {
                 return (
                   <Card
                     key={index}
-                    className="hover:shadow-xl transition-shadow duration-200 border-gray-200"
+                    className={`hover:shadow-xl transition-shadow duration-200 ${stat.bgColor} ${stat.borderColor} border-2 text-gray-900`}
                   >
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                      <CardTitle className="text-sm font-medium text-gray-600">
+                      <CardTitle className="text-sm font-medium">
                         {stat.title}
                       </CardTitle>
                       <Icon className="h-5 w-5 text-red-700" />
                     </CardHeader>
                     <CardContent>
-                      <div className="text-2xl font-bold text-gray-900 mb-2">
+                      <div className="text-2xl font-bold mb-2">
                         {stat.value}
                       </div>
                     </CardContent>
@@ -289,10 +352,10 @@ export function AdminDashboard() {
             </div>
           </div>
 
-          {/* User Distribution & Calendar Section - Improved Layout */}
-          <div className="grid lg:grid-cols-2 gap-6 mb-8">
+          {/* User Distribution & Revenue Chart Section */}
+          <div className="grid lg:grid-cols-3 gap-6 mb-8">
             {/* User Distribution Chart */}
-            <Card className="border-gray-200">
+            <Card className="border-gray-200 col-span-2 lg:col-span-1">
               <CardHeader>
                 <CardTitle className="text-xl flex items-center gap-2">
                   <Users className="h-5 w-5 text-gray-600" />
@@ -330,7 +393,7 @@ export function AdminDashboard() {
                 </div>
 
                 {/* Statistics Cards */}
-                <div className="grid sm:grid-cols-2 gap-3">
+                <div className="grid gap-3">
                   {userData.map((item, index) => {
                     const Icon = item.icon;
                     return (
@@ -379,33 +442,193 @@ export function AdminDashboard() {
               </CardContent>
             </Card>
 
-            {/* Calendar with Enhanced Design */}
-            <Card className="border-gray-200">
+            {/* ✅ Revenue Chart with Real API Data */}
+            <Card className="border-gray-200 col-span-2 lg:col-span-2">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-red-700" />
-                  Calendar
+                <CardTitle className="text-xl flex items-center gap-2">
+                  <IndianRupee className="h-5 w-5 text-green-600" />
+                  Monthly Revenue Comparison
                 </CardTitle>
+                <CardDescription>
+                  Comparing {lastMonthName} vs {currentMonthName} revenue trends
+                </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                {/* Calendar Component */}
-                <div className="flex items-center justify-center p-2 bg-linear-to-br from-red-50 to-gray-50 rounded-lg border border-red-100">
-                  <CalendarComponent
-                    mode="single"
-                    selected={date}
-                    onSelect={setDate}
-                    className="rounded-md"
-                  />
-                </div>
+              <CardContent className="space-y-6">
+                {/* Line Chart */}
+                {revenueData.length > 0 ? (
+                  <>
+                    <div className="w-full h-64">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <LineChart data={revenueData}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                          <XAxis
+                            dataKey="day"
+                            label={{
+                              value: "Day of Month",
+                              position: "insideBottom",
+                              offset: -5,
+                            }}
+                            tick={{ fontSize: 12 }}
+                          />
+                          <YAxis
+                            label={{
+                              value: "Revenue (₹)",
+                              angle: -90,
+                              position: "insideLeft",
+                            }}
+                            tick={{ fontSize: 12 }}
+                            tickFormatter={(value) => `₹${(value / 1000).toFixed(0)}k`}
+                          />
+                          <Tooltip
+                            formatter={(value) => [formatCurrency(value), ""]}
+                            labelFormatter={(label) => `Day ${label}`}
+                            contentStyle={{
+                              backgroundColor: "white",
+                              border: "1px solid #e5e7eb",
+                              borderRadius: "8px",
+                            }}
+                          />
+                          <Legend
+                            wrapperStyle={{ paddingTop: "20px" }}
+                            iconType="line"
+                          />
+                          <Line
+                            type="monotone"
+                            dataKey="lastMonth"
+                            stroke="#94a3b8"
+                            strokeWidth={2}
+                            name={lastMonthName}
+                            dot={{ fill: "#94a3b8", r: 3 }}
+                            activeDot={{ r: 5 }}
+                          />
+                          <Line
+                            type="monotone"
+                            dataKey="currentMonth"
+                            stroke="#16a34a"
+                            strokeWidth={2}
+                            name={currentMonthName}
+                            dot={{ fill: "#16a34a", r: 3 }}
+                            activeDot={{ r: 5 }}
+                          />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    </div>
+
+                    {/* Revenue Statistics Cards */}
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      {/* Last Month Revenue */}
+                      <div className="flex flex-col xl:flex-row items-center justify-between px-4 py-3 rounded-lg border-2 transition-all hover:shadow-md bg-gray-50 border-gray-200">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2.5 rounded-full bg-gray-200">
+                            <Calendar className="h-5 w-5 text-gray-500" />
+                          </div>
+                          <div>
+                            <div className="font-semibold text-base text-gray-900">
+                              Last Month
+                            </div>
+                            <div className="text-sm text-gray-600">
+                              {lastMonthName}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-3xl font-bold text-gray-600">
+                            {formatCurrency(lastMonthRevenue)}
+                          </div>
+                          <div className="text-xs text-gray-500 font-medium">
+                            revenue
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Current Month Revenue */}
+                      <div className="flex items-center flex-col xl:flex-row justify-between px-4 py-3 rounded-lg border-2 transition-all hover:shadow-md bg-green-50 border-green-200">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2.5 rounded-full bg-green-200">
+                            <Calendar className="h-5 w-5 text-green-600" />
+                          </div>
+                          <div>
+                            <div className="font-semibold text-base text-gray-900">
+                              Current Month
+                            </div>
+                            <div className="text-sm text-gray-600">
+                              {currentMonthName}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-3xl font-bold text-green-600">
+                            {formatCurrency(currentMonthRevenue)}
+                          </div>
+                          <div className="text-xs text-gray-500 font-medium">
+                            revenue
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Growth Indicator */}
+                    <div
+                      className={`flex items-center justify-between px-4 py-3 rounded-lg border-2 ${
+                        isPositive
+                          ? "bg-green-50 border-green-200"
+                          : "bg-red-50 border-red-200"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={`p-2.5 rounded-full ${
+                            isPositive ? "bg-green-100" : "bg-red-100"
+                          }`}
+                        >
+                          {isPositive ? (
+                            <TrendingUp className="h-5 w-5 text-green-600" />
+                          ) : (
+                            <TrendingDown className="h-5 w-5 text-red-600" />
+                          )}
+                        </div>
+                        <div>
+                          <div className="font-semibold text-base text-gray-900">
+                            Month-over-Month Growth
+                          </div>
+                          <div className="text-sm text-gray-600">
+                            {isPositive ? "Increase" : "Decrease"} from last month
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div
+                          className={`text-3xl font-bold ${
+                            isPositive ? "text-green-600" : "text-red-600"
+                          }`}
+                        >
+                          {isPositive ? "+" : ""}
+                          {percentageChange}%
+                        </div>
+                        <div className="text-xs text-gray-500 font-medium">
+                          {formatCurrency(
+                            Math.abs(currentMonthRevenue - lastMonthRevenue)
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex items-center justify-center h-64 text-gray-500">
+                    <div className="text-center">
+                      <IndianRupee className="h-12 w-12 mx-auto mb-2 text-gray-300" />
+                      <p className="text-sm">No revenue data available</p>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
 
-          {/* Bottom Section with 4 Cards */}
-          <div className="grid gap-6">
-
+          {/* Bottom Section with Birthdays & Calendar */}
+          <div className="grid gap-6 lg:grid-cols-3">
             {/* Today's Birthdays */}
-            <Card className="border-gray-200">
+            <Card className="border-gray-200 col-span-2 lg:col-span-2">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Cake className="h-5 w-5 text-pink-500" />
@@ -431,9 +654,7 @@ export function AdminDashboard() {
                           <p className="font-medium text-sm text-gray-900">
                             {person.name}
                           </p>
-                          <p className="text-xs text-gray-600">
-                            {person.info}
-                          </p>
+                          <p className="text-xs text-gray-600">{person.info}</p>
                         </div>
                         <Badge
                           variant="outline"
@@ -454,10 +675,26 @@ export function AdminDashboard() {
                     </div>
                   )}
                 </div>
-                {/* <Button className="w-full mt-4 bg-pink-500 hover:bg-pink-600 text-white">
-                  <Cake className="h-4 w-4 mr-2" />
-                  View All Birthdays
-                </Button> */}
+              </CardContent>
+            </Card>
+
+            {/* Calendar */}
+            <Card className="border-gray-200 col-span-2 lg:col-span-1">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Calendar className="h-5 w-5 text-red-700" />
+                  Calendar
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4 h-full">
+                <div className="flex items-center justify-center p-2 bg-linear-to-br from-red-50 to-gray-50 rounded-lg border border-red-100 h-full">
+                  <CalendarComponent
+                    mode="single"
+                    selected={date}
+                    onSelect={setDate}
+                    className="rounded-md"
+                  />
+                </div>
               </CardContent>
             </Card>
           </div>

@@ -33,7 +33,7 @@ const formatDateTime = (dateString) => {
 const getAudienceBadge = (audience) => {
   const audienceMap = {
     all: { text: "All", style: "bg-purple-100 text-purple-800", icon: Users },
-    teachers: {
+    teacher: {
       text: "Teachers",
       style: "bg-blue-100 text-blue-800",
       icon: User,

@@ -11,11 +11,10 @@ export const createClass = async (classData) => {
       classData
     );
     if (response.data.success) {
-      console.log("Class created successfully:", response.data.data);
-      toast.success("Class created successfully!");
-      return response.data.data;
+      return true;
     } else {
       toast.error(response.data.message || "Failed to create class.");
+      return false;
     }
   } catch (error) {
     console.error("Error creating class:", error);
@@ -32,12 +31,10 @@ export const updateClassById = async (id, classData) => {
       classData
     );
     if (response.data.success) {
-      const updatedClass = response.data.data;
-      console.log(updatedClass);
-      toast.success(response.data.data || "Class updated successfully!",);
-      return updatedClass;
+      return true;
     } else {
       toast.error(response.data.message || "Failed to update class.");
+      return false;
     }
   } catch (error) {
     toast.error(error?.response.data.message || "Error updating class.");
