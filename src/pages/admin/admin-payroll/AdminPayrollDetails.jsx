@@ -128,9 +128,7 @@ export default function AdminPayrollDetails() {
   });
 
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
   if (!payrolls || payrolls.length === 0) {
@@ -152,21 +150,26 @@ export default function AdminPayrollDetails() {
     stat[status] = (stat[status] || 0) + 1;
     amount[status] = (amount[status] || 0) + (parseFloat(p.amount) || 0);
   }
+  console.log("Stats:", stat);
+  console.log("Amounts:", amount);
 
   const pieData = [
-    { name: "Paid", value: amount.paid || 0, color: pieColors.paid },
-    { name: "Pending", value: amount.pending || 0, color: pieColors.pending },
-    { name: "Overdue", value: amount.overdue || 0, color: pieColors.overdue },
-  ];
+    { name: "Paid", value: amount.paid, color: pieColors.paid },
+    { name: "Pending", value: amount.pending, color: pieColors.pending },
+    { name: "Overdue", value: amount.overdue, color: pieColors.overdue },
+  ].filter((entry) => entry.value > 0); // Only include non-zero values
+
   const totalAmount = amount.paid + amount.pending + amount.overdue;
+
+  console.log("Pie Data:", pieData);
 
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="max-w-7xl mx-auto px-6 py-6">
         <div className="bg-white rounded-lg shadow-sm p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+          <div className="flex items-center flex-col space-y-3 md:flex-row justify-between">
+            <div className="flex flex-start items-center gap-3">
               <button
                 onClick={() => navigate(-1)}
                 className="bg-red-700 hover:bg-red-800 text-white rounded-lg h-10 w-10 flex items-center justify-center cursor-pointer"
@@ -182,22 +185,22 @@ export default function AdminPayrollDetails() {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center max-md:flex-1 max-md:w-full gap-3">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={fetchData}
-                className="border-gray-300"
+                className="border-gray-300 flex-1"
               >
-                <RefreshCw className="h-4 w-4 mr-2" />
+                <RefreshCw className="h-4 w-4" />
                 Refresh
               </Button>
               <Button
-                className="bg-red-700 hover:bg-red-800"
+                className="bg-red-700 hover:bg-red-800 flex-1"
                 size="sm"
                 onClick={() => toast.info("Feature coming soon.")}
               >
-                <Download className="h-4 w-4 mr-2" />
+                <Download className="h-4 w-4" />
                 Export Report
               </Button>
             </div>
@@ -244,23 +247,31 @@ export default function AdminPayrollDetails() {
                   {formatCurrency(totalAmount)}
                 </span>
               </div>
-              <ResponsiveContainer width="100%" height={230}>
-                <PieChart>
-                  <Pie
-                    data={pieData}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={80}
-                  >
-                    {pieData.map((entry, idx) => (
-                      <Cell key={`cell-${idx}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip formatter={(value) => formatCurrency(value)} />
-                </PieChart>
-              </ResponsiveContainer>
+              
+              {pieData.length === 0 ? (
+                <div className="h-[230px] flex items-center justify-center text-gray-400">
+                  <p className="text-sm">No payment data to display</p>
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height={230}>
+                  <PieChart>
+                    <Pie
+                      data={pieData}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      outerRadius={80}
+                    >
+                      {pieData.map((entry, idx) => (
+                        <Cell key={`cell-${idx}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip formatter={(value) => formatCurrency(value)} />
+                  </PieChart>
+                </ResponsiveContainer>
+              )}
+              
               <div className="grid grid-cols-3 gap-2 mt-4">
                 <div className="text-center">
                   <div className="text-xs text-green-600 font-semibold">
