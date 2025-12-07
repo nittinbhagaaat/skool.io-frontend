@@ -98,6 +98,8 @@ import AdminStudentsWithStatus from "./pages/admin/AdminStudentsWithStatus";
 import AdminTeachersWithStatus from "./pages/admin/AdminTeachersWithStatus";
 import AdminSections from "./pages/admin/AdminSections";
 import VerifyProfile from "./pages/public/VerifyProfile";
+import AddBulkStudents from "./components/admin/students/AddBulkStudents";
+import AddBulkTeachers from "./components/admin/teachers/AddBulkTeachers";
 
 const App = () => (
   <>
@@ -158,6 +160,7 @@ const App = () => (
         <Route path="front-desk" element={<AdminFrontDesk />}>
           <Route index element={<AdminFrontDeskDashboard />} />
           <Route path="admission" element={<AdminAdmission edit={false} />} />
+          <Route path="add-bulk-students" element={<AddBulkStudents />} />
           <Route path="visitors" element={<AdminVisitors />} />
           <Route path="enquiry" element={<AdminEnquiry />} />
           <Route
@@ -168,6 +171,7 @@ const App = () => (
         <Route path="hr" element={<AdminHR />}>
           <Route index element={<AdminHRDashboard />} />
           <Route path="recruit" element={<AdminHRRecruit />} />
+          <Route path="bulk-upload" element={<AddBulkTeachers />} />
           <Route path="tasks" element={<AdminTeacherTasks />} />
           <Route
             path="edit-teacher/:teacherId"

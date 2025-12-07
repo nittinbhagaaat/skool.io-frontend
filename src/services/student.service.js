@@ -216,3 +216,47 @@ export const updateStudentStatus = async (studentId, data) => {
     throw error;
   }
 };
+
+// Bulk upload students
+export const bulkUploadStudents = async (formData) => {
+  try {
+    const response = await axios.post(
+      `${API_URL}/student/bulk-upload`,
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error bulk uploading students:", error);
+    throw error;
+  }
+};
+
+// Download student template
+export const downloadStudentTemplate = async () => {
+  try {
+    const response = await axios.get(
+      `${API_URL}/student/download-template`,
+      {
+        responseType: "blob",
+      }
+    );
+
+    // Create download link
+    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", "student_upload_template.xlsx");
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error("Error downloading template:", error);
+    throw error;
+  }
+};

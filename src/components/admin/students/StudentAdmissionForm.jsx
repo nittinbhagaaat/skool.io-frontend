@@ -341,7 +341,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="class">Section</Label>
+                <Label htmlFor="class">Section <span className="text-red-700">*</span></Label>
                 <Select
                   value={formData.section?._id || formData.section}
                   onValueChange={(value) => updateFormField("section", value)}
@@ -360,7 +360,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="admissionNumber">Admission Number</Label>
+                <Label htmlFor="admissionNumber">Admission Number <span className="text-red-700">*</span></Label>
                 <Input
                   disabled
                   id="admissionNumber"
@@ -370,7 +370,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="admissionDate">Admission Date</Label>
+                <Label htmlFor="admissionDate">Admission Date <span className="text-red-700">*</span></Label>
                 <Input
                   disabled
                   id="admissionDate"
@@ -480,7 +480,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
 
               <div className="space-y-2">
                 <Label htmlFor="category">
-                  Category <span className="text-red-700">*</span>
+                  Category
                 </Label>
                 <Select
                   value={formData.category}
@@ -577,7 +577,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
             <div className="mt-6 pt-6 border-t border-gray-200">
               <Label className="text-base font-semibold flex items-center gap-2 mb-4">
                 <Camera className="h-5 w-5 text-red-700" />
-                Student Photo <span className="text-red-700">*</span>
+                Student Photo
               </Label>
               <div className="flex items-start gap-4">
                 <Input
@@ -645,7 +645,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
 
               <div className="space-y-2">
                 <Label htmlFor="city">
-                  City <span className="text-red-700">*</span>
+                  City
                 </Label>
                 <Input
                   id="city"
@@ -659,7 +659,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
 
               <div className="space-y-2">
                 <Label htmlFor="state">
-                  State <span className="text-red-700">*</span>
+                  State
                 </Label>
                 <Input
                   id="state"
@@ -673,7 +673,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
 
               <div className="space-y-2 sm:col-span-2 lg:col-span-1">
                 <Label htmlFor="pincode">
-                  Pincode <span className="text-red-700">*</span>
+                  Pincode
                 </Label>
                 <Input
                   id="pincode"
@@ -1175,7 +1175,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
                 {/* Document Name Input */}
                 <div className="space-y-2">
                   <Label htmlFor="documentName" className="text-sm font-semibold">
-                    Document Name <span className="text-red-700">*</span>
+                    Document Name
                   </Label>
                   <Input
                     id="documentName"
@@ -1189,7 +1189,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
                 {/* Document File Upload */}
                 <div className="space-y-2">
                   <Label htmlFor="documentFile" className="text-sm font-semibold">
-                    Upload Document <span className="text-red-700">*</span>
+                    Upload Document
                   </Label>
                   
                   {!formData.document?.file ? (
@@ -1295,7 +1295,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div className="space-y-2">
                   <Label htmlFor="previousSchoolName">
-                    School Name <span className="text-red-700">*</span>
+                    School Name
                   </Label>
                   <Input
                     id="previousSchoolName"
@@ -1325,7 +1325,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
 
                 <div className="space-y-2">
                   <Label htmlFor="board">
-                    Board <span className="text-red-700">*</span>
+                    Board
                   </Label>
                   <Input
                     id="board"

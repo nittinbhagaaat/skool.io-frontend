@@ -47,8 +47,11 @@ const StudentCard = ({ student, refresh }) => {
             <div className="relative mb-3">
               <img
                 src={
-                  student.studentImage &&
-                  `${STUDENT_PATH}/${student.studentImage}`
+                  student.studentImage
+                    ? `${STUDENT_PATH}/${student.studentImage}`
+                    : `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                        student.name
+                      )}&background=ef4444&color=fff&size=200`
                 }
                 alt={student.name}
                 className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border-4 border-white shadow-lg"
@@ -61,7 +64,7 @@ const StudentCard = ({ student, refresh }) => {
               <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-red-600 rounded-full flex items-center justify-center">
                 <GraduationCap className="w-3 h-3 text-white" />
               </div>
-              
+
               {/* Active/Inactive Status Badge */}
               {student.isActive !== undefined && (
                 <div className="absolute -top-1 -left-1">
@@ -104,23 +107,23 @@ const StudentCard = ({ student, refresh }) => {
 
           <div className="space-y-2 text-xs">
             <div className="flex items-center gap-2">
-              <Mail className="h-3 w-3 text-gray-400 flex-shrink-0" />
+              <Mail className="h-3 w-3 text-gray-400 shrink-0" />
               <span className="text-gray-900 truncate font-medium">
-                {student.email}
+                {student.email || "-"}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <Phone className="h-3 w-3 text-gray-400 flex-shrink-0" />
-              <span className="text-gray-900 font-medium">{student.phone}</span>
+              <Phone className="h-3 w-3 text-gray-400 shrink-0" />
+              <span className="text-gray-900 font-medium">{student.phone || "-"}</span>
             </div>
             <div className="flex items-center gap-2">
-              <MapPin className="h-3 w-3 text-gray-400 flex-shrink-0" />
+              <MapPin className="h-3 w-3 text-gray-400 shrink-0" />
               <span className="text-gray-600 truncate">
-                {student.address.city}, {student.address.state}
+                {`${student.address?.city || "-"}, ${student.address?.state || "-"}`}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <Calendar className="h-3 w-3 text-gray-400 flex-shrink-0" />
+              <Calendar className="h-3 w-3 text-gray-400 shrink-0" />
               <span className="text-gray-600">
                 DOB: {new Date(student.dob).toLocaleDateString()}
               </span>

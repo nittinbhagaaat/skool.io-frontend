@@ -70,25 +70,31 @@ const TeacherTabsSection = ({
               <div className="space-y-3">
                 <div className="flex justify-between">
                   <span className="text-gray-600">Full Name:</span>
-                  <span className="font-medium">{teacher.name}</span>
+                  <span className="font-medium">{teacher.name || "Not Specified"}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-600">Username:</span>
-                  <span className="font-medium">{teacher.username}</span>
+                  <span className="font-medium">
+                    {teacher.username || "Not Specified"}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-600">Gender:</span>
-                  <span className="font-medium">{teacher.gender}</span>
+                  <span className="font-medium">{teacher.gender || "Not Specified"}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-600">Date of Birth:</span>
                   <span className="font-medium">
-                    {new Date(teacher.dob).toLocaleDateString()}
+                    {teacher.dob
+                      ? new Date(teacher.dob).toLocaleDateString()
+                      : "Not Specified"}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-600">Blood Group:</span>
-                  <span className="font-medium">{teacher.bloodGroup}</span>
+                  <span className="font-medium">
+                    {teacher.bloodGroup || "Not Specified"}
+                  </span>
                 </div>
               </div>
             </div>
@@ -101,12 +107,14 @@ const TeacherTabsSection = ({
               <div className="space-y-3">
                 <div className="flex justify-between">
                   <span className="text-gray-600">Category:</span>
-                  <span className="font-medium">{teacher.category}</span>
+                  <span className="font-medium">
+                    {teacher.category || "Not Specified"}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-600">Aadhar Number:</span>
                   <span className="font-medium font-mono">
-                    {teacher.aadharNumber}
+                    {teacher.aadharNumber || "Not Specified"}
                   </span>
                 </div>
               </div>
@@ -121,7 +129,9 @@ const TeacherTabsSection = ({
                 <div className="flex justify-between items-center">
                   <span className="text-gray-600">Email:</span>
                   <div className="flex items-center gap-2">
-                    <span className="font-medium text-sm">{teacher.email}</span>
+                    <span className="font-medium text-sm">
+                      {teacher.email || "Not Specified"}
+                    </span>
                     <Button
                       size="sm"
                       variant="outline"
@@ -135,7 +145,9 @@ const TeacherTabsSection = ({
                 <div className="flex justify-between items-center">
                   <span className="text-gray-600">Phone:</span>
                   <div className="flex items-center gap-2">
-                    <span className="font-medium">{teacher.phone}</span>
+                    <span className="font-medium">
+                      {teacher.phone || "Not Specified"}
+                    </span>
                     <Button
                       size="sm"
                       variant="outline"
@@ -165,19 +177,21 @@ const TeacherTabsSection = ({
                   <div className="flex justify-between">
                     <span className="text-gray-600">Qualification:</span>
                     <span className="font-medium text-right">
-                      {teacher.qualification}
+                      {teacher.qualification || "Not Specified"}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Experience:</span>
                     <span className="font-medium">
-                      {teacher.experience} years
+                      {teacher.experience || 0} years
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Joining Date:</span>
                     <span className="font-medium">
-                      {new Date(teacher.joiningDate).toLocaleDateString()}
+                      {teacher.joiningDate
+                        ? new Date(teacher.joiningDate).toLocaleDateString()
+                        : "Not Specified"}
                     </span>
                   </div>
                 </div>
@@ -191,7 +205,7 @@ const TeacherTabsSection = ({
                           : "bg-red-100 text-red-800"
                       }
                     >
-                      {teacher.status}
+                      {teacher.status || "Not Specified"}
                     </Badge>
                   </div>
                 </div>
@@ -212,23 +226,27 @@ const TeacherTabsSection = ({
                 <div className="flex justify-between">
                   <span className="text-gray-600">Street Address:</span>
                   <span className="font-medium text-right">
-                    {teacher.address.street}
+                    {teacher.address.street || "Not Specified"}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-600">City:</span>
-                  <span className="font-medium">{teacher.address.city}</span>
+                  <span className="font-medium">
+                    {teacher.address.city || "Not Specified"}
+                  </span>
                 </div>
               </div>
               <div className="space-y-3">
                 <div className="flex justify-between">
                   <span className="text-gray-600">State:</span>
-                  <span className="font-medium">{teacher.address.state}</span>
+                  <span className="font-medium">
+                    {teacher.address.state || "Not Specified"}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-600">Pincode:</span>
                   <span className="font-medium font-mono">
-                    {teacher.address.pincode}
+                    {teacher.address.pincode || "Not Specified"}
                   </span>
                 </div>
               </div>
@@ -243,25 +261,27 @@ const TeacherTabsSection = ({
                     Complete Address
                   </h4>
                   <p className="text-gray-700">
-                    {teacher.address.street}, {teacher.address.city},{" "}
-                    {teacher.address.state} - {teacher.address.pincode}
+                    {teacher.address.street || "Not Specified"},{" "}
+                    {teacher.address.city || "Not Specified"},{" "}
+                    {teacher.address.state || "Not Specified"} -{" "}
+                    {teacher.address.pincode || "Not Specified"}
                   </p>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="mt-3"
-                    onClick={() =>
-                      window.open(
-                        `https://maps.google.com?q=${encodeURIComponent(
-                          `${teacher.address.street}, ${teacher.address.city}, ${teacher.address.state} ${teacher.address.pincode}`
-                        )}`,
-                        "_blank"
-                      )
-                    }
-                  >
-                    <ExternalLink className="h-4 w-4 mr-2" />
-                    View on Map
-                  </Button>
+                  {teacher.address.street && teacher.address.city && (
+                    <Button
+                      variant="link"
+                      size="sm"
+                      className="mt-2 p-0 inline-flex items-center gap-1 text-red-700"
+                      asChild
+                    >
+                      <a
+                        href={`https://www.google.com/maps?q=${teacher.address.street},${teacher.address.city}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        View on Google Maps <ExternalLink className="h-4 w-4" />
+                      </a>
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>

@@ -72,11 +72,11 @@ const BasicInfo = ({ student }) => {
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <Mail className="h-4 w-4" />
-                  <span className="text-xs">{student.email}</span>
+                  <span className="text-xs">{student.email || "-"}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Phone className="h-4 w-4" />
-                  <span className="text-xs">{student.phone}</span>
+                  <span className="text-xs">{student.phone || "-"}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4" />
@@ -86,7 +86,7 @@ const BasicInfo = ({ student }) => {
                 </div>
                 <div className="flex items-center gap-2">
                   <Heart className="h-4 w-4" />
-                  <span className="text-xs">Blood: {student.bloodGroup}</span>
+                  <span className="text-xs">Blood: {student.bloodGroup || "-"}</span>
                 </div>
               </div>
 
@@ -94,7 +94,7 @@ const BasicInfo = ({ student }) => {
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4" />
                   <span className="text-xs">
-                    {student.address.city}, {student.address.state}
+                    {student.address?.city || "-"}, {student.address?.state || "-"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">

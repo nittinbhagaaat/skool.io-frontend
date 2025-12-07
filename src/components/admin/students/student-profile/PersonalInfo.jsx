@@ -15,11 +15,11 @@ const PersonalInfo = ({ student }) => {
           <div className="space-y-3">
             <div className="flex justify-between">
               <span className="text-gray-600">Full Name:</span>
-              <span className="font-medium">{student.name}</span>
+              <span className="font-medium">{student.name || "Not specified"}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-600">Gender:</span>
-              <span className="font-medium">{student.gender}</span>
+              <span className="font-medium">{student.gender || "Not specified"}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-600">Date of Birth:</span>
@@ -29,11 +29,11 @@ const PersonalInfo = ({ student }) => {
             </div>
             <div className="flex justify-between">
               <span className="text-gray-600">Blood Group:</span>
-              <span className="font-medium">{student.bloodGroup}</span>
+              <span className="font-medium">{student.bloodGroup || "Not specified"}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-600">Category:</span>
-              <span className="font-medium">{student.category}</span>
+              <span className="font-medium">{student.category || "Not specified"}</span>
             </div>
           </div>
         </div>
@@ -46,20 +46,20 @@ const PersonalInfo = ({ student }) => {
           <div className="space-y-3">
             <div className="flex justify-between">
               <span className="text-gray-600">Nationality:</span>
-              <span className="font-medium">{student.nationality}</span>
+              <span className="font-medium">{student.nationality || "Not specified"}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-600">Religion:</span>
-              <span className="font-medium">{student.religion}</span>
+              <span className="font-medium">{student.religion || "Not specified"}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-600">Caste:</span>
-              <span className="font-medium">{student.caste}</span>
+              <span className="font-medium">{student.caste || "Not specified"}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-600">Aadhar Number:</span>
               <span className="font-medium font-mono">
-                {student.aadharNumber}
+                {student.aadharNumber || "Not specified"}
               </span>
             </div>
           </div>
@@ -73,20 +73,20 @@ const PersonalInfo = ({ student }) => {
           <div className="space-y-3">
             <div className="flex justify-between">
               <span className="text-gray-600">Class:</span>
-              <span className="font-medium">{student.studentClass.className}</span>
+              <span className="font-medium">{student.studentClass.className || "Not specified"}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-600">Username:</span>
-              <span className="font-medium">{student.username}</span>
+              <span className="font-medium">{student.username || "Not specified"}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-600">Admission No:</span>
-              <span className="font-medium">{student.admissionNumber}</span>
+              <span className="font-medium">{student.admissionNumber || "Not specified"}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-600">Admission Date:</span>
               <span className="font-medium">
-                {new Date(student.admissionDate).toLocaleDateString()}
+                {new Date(student.admissionDate).toLocaleDateString() || "Not specified"}
               </span>
             </div>
           </div>
@@ -108,13 +108,13 @@ const PersonalInfo = ({ student }) => {
                   <div className="flex justify-between">
                     <span className="">School Name:</span>
                     <span className="font-medium">
-                      {student.previousSchool.name}
+                      {student.previousSchool.name || "Not specified"}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="">Board:</span>
                     <span className="font-medium">
-                      {student.previousSchool.board}
+                      {student.previousSchool.board || "Not specified"}
                     </span>
                   </div>
                 </div>
@@ -122,13 +122,13 @@ const PersonalInfo = ({ student }) => {
                   <div className="flex justify-between">
                     <span className="">Medium:</span>
                     <span className="font-medium">
-                      {student.previousSchool.mediumOfInstruction}
+                      {student.previousSchool.mediumOfInstruction || "Not specified"}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="">Last Class:</span>
                     <span className="font-medium">
-                      {student.previousSchool.lastClassAttended}
+                      {student.previousSchool.lastClassAttended || "Not specified"}
                     </span>
                   </div>
                 </div>
@@ -136,7 +136,7 @@ const PersonalInfo = ({ student }) => {
                   <div className="flex justify-between">
                     <span className="">TC Number:</span>
                     <span className="font-medium">
-                      {student.previousSchool.tcNumber}
+                      {student.previousSchool.tcNumber || "Not specified"}
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -144,7 +144,7 @@ const PersonalInfo = ({ student }) => {
                     <span className="font-medium">
                       {new Date(
                         student.previousSchool.tcIssueDate
-                      ).toLocaleDateString()}
+                      ).toLocaleDateString() || "Not specified"}
                     </span>
                   </div>
                 </div>

@@ -31,6 +31,7 @@ export const schoolMenuItems = [
     subItems: [
       { title: "Dashboard", url: "/school/front-desk" },
       { title: "Admission", url: "/school/front-desk/admission" },
+      { title: "Add Bulk Students", url: "/school/front-desk/add-bulk-students" },
       { title: "Visitors", url: "/school/front-desk/visitors" },
       { title: "Enquiry", url: "/school/front-desk/enquiry" },
     ],
@@ -41,6 +42,7 @@ export const schoolMenuItems = [
     icon: PersonStanding,
     subItems: [
       { title: "Recruit Teacher", url: "/school/hr/recruit" },
+      { title: "Add Bulk Teachers", url: "/school/hr/bulk-upload" },
       { title: "Assign Task", url: "/school/hr/tasks" },
     ],
   },

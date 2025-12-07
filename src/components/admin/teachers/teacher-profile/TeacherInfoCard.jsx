@@ -44,7 +44,7 @@ const TeacherInfoCard = ({ teacher }) => {
 
           {/* Basic Info */}
           <div className="lg:col-span-3 text-white">
-            <h2 className="text-3xl font-bold mb-2">{teacher.name}</h2>
+            <h2 className="text-3xl font-bold mb-2">{teacher.name || "N/A"}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <div>
                 <div className="space-y-2 bg-red-50 border border-black w-fit px-5 py-2 rounded-lg text-red-700">
@@ -58,7 +58,7 @@ const TeacherInfoCard = ({ teacher }) => {
                   </div>
                   <div className="flex items-center gap-2">
                     <Hash className="h-4 w-4" />
-                    <span>{teacher?.username}</span>
+                    <span>{teacher?.username || "N/A"}</span>
                   </div>
                 </div>
               </div>
@@ -66,20 +66,20 @@ const TeacherInfoCard = ({ teacher }) => {
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <Mail className="h-4 w-4" />
-                  <span className="text-sm">{teacher.email}</span>
+                  <span className="text-sm">{teacher.email || "N/A"}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Phone className="h-4 w-4" />
-                  <span className="text-sm">{teacher.phone}</span>
+                  <span className="text-sm">{teacher.phone || "N/A"}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <GraduationCap className="h-4 w-4" />
-                  <span className="text-sm">{teacher.qualification}</span>
+                  <span className="text-sm">{teacher.qualification || "N/A"}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4" />
                   <span className="text-sm">
-                    {teacher.experience} years experience
+                    {teacher.experience || 0} years experience
                   </span>
                 </div>
               </div>
@@ -88,13 +88,13 @@ const TeacherInfoCard = ({ teacher }) => {
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4" />
                   <span className="text-sm">
-                    {teacher.address.city}, {teacher.address.state}
+                    {teacher.address.city || "N/A"}, {teacher.address.state || "N/A"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4" />
                   <span className="text-sm">
-                    Joined: {new Date(teacher.joiningDate).toLocaleDateString()}
+                    Joined: {teacher.joiningDate ? new Date(teacher.joiningDate).toLocaleDateString() : "N/A"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">

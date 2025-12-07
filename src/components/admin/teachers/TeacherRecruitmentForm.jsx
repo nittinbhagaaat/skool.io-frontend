@@ -313,7 +313,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
 
               <div className="space-y-2">
                 <Label htmlFor="category">
-                  Category <span className="text-red-700">*</span>
+                  Category
                 </Label>
                 <Select
                   value={formData.category}
@@ -460,7 +460,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
 
               <div className="space-y-2">
                 <Label htmlFor="city">
-                  City <span className="text-red-700">*</span>
+                  City
                 </Label>
                 <Input
                   id="city"
@@ -474,7 +474,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
 
               <div className="space-y-2">
                 <Label htmlFor="state">
-                  State <span className="text-red-700">*</span>
+                  State
                 </Label>
                 <Input
                   id="state"
@@ -488,7 +488,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
 
               <div className="space-y-2 sm:col-span-2 lg:col-span-1">
                 <Label htmlFor="pincode">
-                  Pincode <span className="text-red-700">*</span>
+                  Pincode
                 </Label>
                 <Input
                   id="pincode"
@@ -532,7 +532,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
 
               <div className="space-y-2">
                 <Label htmlFor="experience">
-                  Experience (Years) <span className="text-red-700">*</span>
+                  Experience (Years)
                 </Label>
                 <Input
                   id="experience"
@@ -618,7 +618,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                 {/* Document Name Input */}
                 <div className="space-y-2">
                   <Label htmlFor="documentName" className="text-sm font-semibold">
-                    Document Name <span className="text-red-700">*</span>
+                    Document Name
                   </Label>
                   <Input
                     id="documentName"
@@ -632,7 +632,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                 {/* Document File Upload */}
                 <div className="space-y-2">
                   <Label htmlFor="documentFile" className="text-sm font-semibold">
-                    Upload Document <span className="text-red-700">*</span>
+                    Upload Document
                   </Label>
                   
                   {!formData.document?.file ? (

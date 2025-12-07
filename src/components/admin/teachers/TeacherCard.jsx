@@ -32,7 +32,7 @@ const TeacherCard = ({ teacher, refresh }) => {
   const handleProfileNavigate = () => {
     navigate(`/school/teachers/profile/${teacher._id}`);
   };
-    console.log(TEACHER_PATH)
+  console.log(TEACHER_PATH);
 
   return (
     <div>
@@ -46,8 +46,11 @@ const TeacherCard = ({ teacher, refresh }) => {
             <div className="relative mb-3">
               <img
                 src={
-                  teacher.teacherImage &&
-                  `${TEACHER_PATH}/${teacher.teacherImage}`
+                  teacher.teacherImage
+                    ? `${TEACHER_PATH}/${teacher.teacherImage}`
+                    : `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                        teacher.name
+                      )}&background=ef4444&color=fff&size=200`
                 }
                 alt={teacher.name}
                 className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border-4 border-white shadow-lg"
@@ -132,8 +135,7 @@ const TeacherCard = ({ teacher, refresh }) => {
             <Button
               size="sm"
               variant="outline"
-              onClick={handleProfileNavigate
-              }
+              onClick={handleProfileNavigate}
               className="flex-1 border-gray-200 text-gray-700 hover:border-blue-500 hover:text-blue-700 hover:bg-blue-50"
             >
               <Eye className="h-3 w-3 mr-1" />
@@ -161,9 +163,7 @@ const TeacherCard = ({ teacher, refresh }) => {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-36">
-              <DropdownMenuItem
-                onClick={handleProfileNavigate}
-              >
+              <DropdownMenuItem onClick={handleProfileNavigate}>
                 <Eye className="h-4 w-4 mr-2" />
                 View Profile
               </DropdownMenuItem>
