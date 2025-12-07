@@ -97,6 +97,7 @@ import StudentResult from "./pages/student/StudentResult";
 import AdminStudentsWithStatus from "./pages/admin/AdminStudentsWithStatus";
 import AdminTeachersWithStatus from "./pages/admin/AdminTeachersWithStatus";
 import AdminSections from "./pages/admin/AdminSections";
+import VerifyProfile from "./pages/public/VerifyProfile";
 
 const App = () => (
   <>
@@ -111,6 +112,7 @@ const App = () => (
           <Route path=":slug" element={<FeatureDetailPage />} />
         </Route>
         <Route path="demo" element={<DemoPage />} />
+        <Route path="/verify/:type/:id" element={<VerifyProfile />} />
       </Route>
 
       {/* Admin Routes */}

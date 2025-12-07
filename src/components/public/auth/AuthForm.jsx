@@ -28,6 +28,7 @@ import { toast } from "sonner";
 
 export function AuthForm() {
   const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [user, setUser] = useState({
     username: "",
     password: "",
@@ -56,14 +57,15 @@ export function AuthForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+    
     // Validate fields
     if (!user.username.trim() || !user.password.trim()) {
       toast.error("Please enter username and password");
       return;
     }
-
+    
     try {
+      setLoading(true);
       const credentials = {
         username: user.username,
         password: user.password,
@@ -100,6 +102,8 @@ export function AuthForm() {
       }
     } catch (error) {
       console.error("Login failed:", error);
+    } finally{
+      setLoading(false);
     }
   };
 
@@ -277,7 +281,8 @@ export function AuthForm() {
               <Button
                 type="submit"
                 onClick={handleSubmit}
-                className={"w-full py-6 bg-red-700 hover:bg-red-800"}
+                className={"w-full py-6 bg-red-700 hover:bg-red-800 disabled:bg-gray-500 disabled:cursor-not-allowed!"}
+                disabled={loading}
               >
                 <span>
                   <LogIn />

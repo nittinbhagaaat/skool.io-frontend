@@ -1,13 +1,12 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import {
-  ArrowLeft,
   Mail,
   Phone,
   MapPin,
@@ -26,10 +25,13 @@ import {
   Contact,
   Home,
   Clock,
+  Eye,
 } from "lucide-react";
 import { getTeacherProfile } from "../../services/teacher.service";
 import { TEACHER_PATH } from "../../utils/constants.js";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import { viewDocument, downloadDocument } from "@/utils/documentUtils";
+import { toast } from "sonner";
 
 const fetchTeacherDetails = async (teacherId) => {
   try {
@@ -76,7 +78,6 @@ const formatCurrency = (amount) => {
 
 export default function TeacherProfile() {
   const { teacherId } = useParams();
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [teacher, setTeacher] = useState(null);
 
@@ -94,6 +95,46 @@ export default function TeacherProfile() {
   useEffect(() => {
     fetchData();
   }, [teacherId]);
+
+  // ✅ Updated: View document using utility function
+  const handleViewDocument = (doc) => {
+    if (!doc?.file) {
+      toast.error("Document file not found");
+      return;
+    }
+
+    const success = viewDocument(
+      "teacher",
+      doc.file,
+      doc.name || "Teacher Document"
+    );
+
+    if (success) {
+      toast.success("Opening document...");
+    }
+  };
+
+  // ✅ Updated: Download document using utility function
+  const handleDownloadDocument = async (doc) => {
+    if (!doc?.file) {
+      toast.error("Document file not found");
+      return;
+    }
+
+    toast.loading("Preparing download...");
+
+    const success = await downloadDocument(
+      "teacher",
+      doc.file,
+      doc.name || "Teacher Document"
+    );
+
+    toast.dismiss();
+
+    if (success) {
+      toast.success("Document downloaded successfully!");
+    }
+  };
 
   if (loading) {
     return <LoadingComponent />;
@@ -118,36 +159,39 @@ export default function TeacherProfile() {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100">
-      <div className="bg-white border-b border-gray-200 shadow-sm">
-      {/* Header */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-            <div className="flex items-center gap-3">
-              <Button
-                variant="ghost"
-                onClick={() => navigate(-1)}
-                className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">
-                  Teacher Profile
-                </h1>
-                <p className="text-xs text-gray-500">
-                  View detailed teacher information
-                </p>
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-7xl px-4 sm:px-6 lg:px-8 py-6 mx-auto space-y-6">
+        {/* Header */}
+        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
+          <div className="px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
+              <div className="flex items-center gap-3">
+                <Button
+                  variant="ghost"
+                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
+                >
+                  <User className="h-4 w-4" />
+                </Button>
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-900">
+                    Teacher Profile
+                  </h1>
+                  <p className="text-xs text-gray-500">
+                    View your detailed information
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <Button
+                  variant="outline"
+                  onClick={fetchData}
+                  className="hover:bg-gray-50 flex-1"
+                >
+                  <RefreshCw className="h-4 w-4" />
+                  Refresh
+                </Button>
               </div>
             </div>
-            <Button
-              variant="outline"
-              onClick={fetchData}
-              className="hover:bg-gray-50"
-            >
-              <RefreshCw className="h-4 w-4" />
-              Refresh
-            </Button>
           </div>
         </div>
       </div>
@@ -185,16 +229,16 @@ export default function TeacherProfile() {
                     {teacher?.name || "N/A"}
                   </h2>
                   <p className="text-white/90 font-medium mb-2">
-                    @{teacher?.username || "N/A"}
+                    {teacher?.username || "N/A"}
                   </p>
                   <Badge
                     className={
-                      teacher?.status === "Active"
+                      teacher?.status === "active"
                         ? "bg-green-100 text-green-800 border-green-200"
                         : "bg-gray-100 text-gray-800 border-gray-200"
                     }
                   >
-                    <CheckCircle className="h-3 w-3 mr-1" />
+                    <CheckCircle className="h-3 w-3" />
                     {teacher?.status || "N/A"}
                   </Badge>
                 </div>
@@ -439,7 +483,7 @@ export default function TeacherProfile() {
               </CardContent>
             </Card>
 
-            {/* Documents */}
+            {/* ✅ Documents - Updated with utility functions */}
             {teacher?.documents && teacher.documents.length > 0 && (
               <Card className="shadow-md border-0 p-0 overflow-hidden">
                 <CardHeader className="border-b bg-linear-to-r from-orange-50 to-amber-50 pt-6">
@@ -449,34 +493,64 @@ export default function TeacherProfile() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="pb-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4">
                     {teacher.documents.map((doc, index) => (
-                      <div
+                      <Card
                         key={doc._id || index}
-                        className="flex items-center justify-between p-4 border-2 border-gray-100 rounded-lg hover:border-red-200 hover:bg-red-50/50 transition-all group"
+                        className="hover:shadow-md transition-shadow bg-linear-to-br from-orange-50 to-amber-50 border-2 border-orange-200"
                       >
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center group-hover:bg-red-200 transition-colors">
-                            <FileText className="h-5 w-5 text-red-700" />
+                        <CardContent className="p-6">
+                          <div className="flex items-start gap-4">
+                            {/* Document Icon */}
+                            <div className="shrink-0">
+                              <div className="w-12 h-12 bg-orange-600 rounded-lg flex items-center justify-center shadow-md">
+                                <FileText className="h-6 w-6 text-white" />
+                              </div>
+                            </div>
+
+                            {/* Document Info */}
+                            <div className="flex-1 min-w-0">
+                              <h4 className="font-semibold text-gray-900 text-lg mb-1">
+                                {doc.name || `Document ${index + 1}`}
+                              </h4>
+                              <div className="flex flex-col gap-1 text-sm text-gray-600">
+                                <p className="flex items-center gap-2">
+                                  <span className="font-medium">Uploaded:</span>
+                                  {formatDate(doc.uploadedAt)}
+                                </p>
+                                {doc.file && (
+                                  <p className="flex items-center gap-2">
+                                    <span className="font-medium">File:</span>
+                                    <code className="text-xs bg-gray-100 px-2 py-1 rounded">
+                                      {doc.file.split(".").pop().toUpperCase()}
+                                    </code>
+                                  </p>
+                                )}
+                              </div>
+
+                              {/* Action Buttons */}
+                              <div className="flex gap-3 mt-4">
+                                <Button
+                                  size="sm"
+                                  onClick={() => handleViewDocument(doc)}
+                                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white border-0 h-10"
+                                >
+                                  <Eye className="h-4 w-4 mr-2" />
+                                  View
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  onClick={() => handleDownloadDocument(doc)}
+                                  className="flex-1 bg-green-600 hover:bg-green-700 text-white border-0 h-10"
+                                >
+                                  <Download className="h-4 w-4 mr-2" />
+                                  Download
+                                </Button>
+                              </div>
+                            </div>
                           </div>
-                          <div>
-                            <p className="text-sm font-medium text-gray-900">
-                              {doc.name || `Document ${index + 1}`}
-                            </p>
-                            <p className="text-xs text-gray-500">
-                              {formatDate(doc.uploadedAt)}
-                            </p>
-                          </div>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => window.open(doc.file, "_blank")}
-                          className="hover:bg-red-100 hover:text-red-700"
-                        >
-                          <Download className="h-4 w-4" />
-                        </Button>
-                      </div>
+                        </CardContent>
+                      </Card>
                     ))}
                   </div>
                 </CardContent>

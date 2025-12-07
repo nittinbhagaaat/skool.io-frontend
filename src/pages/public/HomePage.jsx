@@ -91,7 +91,12 @@ export function HomePage() {
     },
   ];
 
-  const imgs = ["https://imgs.search.brave.com/4uFJSVD9Tlq_rs7JCamPO2lBr5oq1flvKnpF3jAjPE0/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly91cy4x/MjNyZi5jb20vNDUw/d20veWVob3JsaXNu/eWkveWVob3JsaXNu/eWkxNzA3L3llaG9y/bGlzbnlpMTcwNzAw/MTg5LzgyNTU4NDYz/LXNjaG9vbC1sb2dv/LXZlY3Rvci1tb25v/Y2hyb21lLXZpbnRh/Z2Utc3R5bGUtZGVz/aWduLWVkdWNhdGlv/bmFsLWxlYXJuaW5n/LXNpZ24tYmFjay10/by1zY2hvb2wuanBn/P3Zlcj02", "https://imgs.search.brave.com/ckKewKIK3CLwnfebxlwY-FdPh32_A7Eyy7nE57Y5tvE/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90aHVt/YnMuZHJlYW1zdGlt/ZS5jb20vYi9wbGF5/ZnVsLWNvbG9yZnVs/LXNjaG9vbC1sb2dv/LW9wZW4tYm9vay1z/dGFycy1yYWluYm93/LWNvbWluZy1vdXQt/Y2FydG9vbi1zdHls/ZS1mcmllbmRseS1y/b3VuZGVkLXR5cG9n/cmFwaHktYnJpZ2h0/LWNoZWVyZnVsLTQw/NTMxMDM4MC5qcGc", "https://imgs.search.brave.com/4FX9C0VLtyu0VYZcLrv2nyOw2R_FTOuHt_NRDt15uCI/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWcu/ZnJlZXBpay5jb20v/ZnJlZS12ZWN0b3Iv/Z3JhZGllbnQtc2No/b29sLWxvZ28tZGVz/aWduLXRlbXBsYXRl/XzIzLTIxNDk2NjQz/MzIuanBnP3NlbXQ9/YWlzX2h5YnJpZCZ3/PTc0MCZxPTgw", "https://imgs.search.brave.com/_P6nawrQTRllD2paLdODvI9qiyJyZMOjstftF6eyez4/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9zdGF0/aWMudmVjdGVlenku/Y29tL3N5c3RlbS9y/ZXNvdXJjZXMvdGh1/bWJuYWlscy8wMTMv/Nzg2LzM4OS9zbWFs/bC9raWRkaWUtc2No/b29sLWVsZW1lbnRh/cnktY29sb3JmdWwt/bG9nby1kZXNpZ24t/aWxsdXN0cmF0aW9u/LXZlY3Rvci5qcGc"]
+  const imgs = [
+    "https://imgs.search.brave.com/4uFJSVD9Tlq_rs7JCamPO2lBr5oq1flvKnpF3jAjPE0/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly91cy4x/MjNyZi5jb20vNDUw/d20veWVob3JsaXNu/eWkveWVob3JsaXNu/eWkxNzA3L3llaG9y/bGlzbnlpMTcwNzAw/MTg5LzgyNTU4NDYz/LXNjaG9vbC1sb2dv/LXZlY3Rvci1tb25v/Y2hyb21lLXZpbnRh/Z2Utc3R5bGUtZGVz/aWduLWVkdWNhdGlv/bmFsLWxlYXJuaW5n/LXNpZ24tYmFjay10/by1zY2hvb2wuanBn/P3Zlcj02",
+    "https://imgs.search.brave.com/ckKewKIK3CLwnfebxlwY-FdPh32_A7Eyy7nE57Y5tvE/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90aHVt/YnMuZHJlYW1zdGlt/ZS5jb20vYi9wbGF5/ZnVsLWNvbG9yZnVs/LXNjaG9vbC1sb2dv/LW9wZW4tYm9vay1z/dGFycy1yYWluYm93/LWNvbWluZy1vdXQt/Y2FydG9vbi1zdHls/ZS1mcmllbmRseS1y/b3VuZGVkLXR5cG9n/cmFwaHktYnJpZ2h0/LWNoZWVyZnVsLTQw/NTMxMDM4MC5qcGc",
+    "https://imgs.search.brave.com/4FX9C0VLtyu0VYZcLrv2nyOw2R_FTOuHt_NRDt15uCI/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWcu/ZnJlZXBpay5jb20v/ZnJlZS12ZWN0b3Iv/Z3JhZGllbnQtc2No/b29sLWxvZ28tZGVz/aWduLXRlbXBsYXRl/XzIzLTIxNDk2NjQz/MzIuanBnP3NlbXQ9/YWlzX2h5YnJpZCZ3/PTc0MCZxPTgw",
+    "https://imgs.search.brave.com/_P6nawrQTRllD2paLdODvI9qiyJyZMOjstftF6eyez4/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9zdGF0/aWMudmVjdGVlenku/Y29tL3N5c3RlbS9y/ZXNvdXJjZXMvdGh1/bWJuYWlscy8wMTMv/Nzg2LzM4OS9zbWFs/bC9raWRkaWUtc2No/b29sLWVsZW1lbnRh/cnktY29sb3JmdWwt/bG9nby1kZXNpZ24t/aWxsdXN0cmF0aW9u/LXZlY3Rvci5qcGc",
+  ];
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -319,8 +324,8 @@ export function HomePage() {
               <span className="block text-red-700">In One Platform</span>
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-              Comprehensive modules designed to streamline operations and enhance
-              educational excellence
+              Comprehensive modules designed to streamline operations and
+              enhance educational excellence
             </p>
           </div>
 

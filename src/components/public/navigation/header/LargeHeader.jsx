@@ -39,7 +39,7 @@ const LargeHeader = () => {
     const throttledScroll = throttle(calculateScrollProgress, 50);
 
     window.addEventListener("scroll", throttledScroll, { passive: true });
-    calculateScrollProgress(); // Initial calculation
+    calculateScrollProgress();
 
     return () => window.removeEventListener("scroll", throttledScroll);
   }, [calculateScrollProgress]);
