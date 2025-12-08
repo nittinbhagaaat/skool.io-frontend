@@ -94,3 +94,58 @@ export const getStudentOwnAttendance = async () => {
     return toast.error(error.response?.data?.message ||"Error fetching attendance.");
   }
 };
+
+// Get attendance by class and date
+export const getAttendanceByClassAndDate = async (classId, date) => {
+  try {
+    const response = await axios.get(
+      `${API_URL}/attendance/get-by-class-date`,
+      {
+        params: { classId, date },
+      }
+    );
+    return response.data.data;
+  } catch (error) {
+    console.error("Error fetching attendance by class and date:", error);
+    toast.error(
+      error.response?.data?.message || "Error fetching attendance records."
+    );
+    throw error;
+  }
+};
+
+// Update single attendance record
+export const updateAttendance = async (attendanceId, status) => {
+  try {
+    const response = await axios.put(
+      `${API_URL}/attendance/update/${attendanceId}`,
+      { status }
+    );
+    toast.success("Attendance updated successfully");
+    return response.data.data;
+  } catch (error) {
+    console.error("Error updating attendance:", error);
+    toast.error(
+      error.response?.data?.message || "Error updating attendance."
+    );
+    throw error;
+  }
+};
+
+// Bulk update attendance
+export const bulkUpdateAttendance = async (attendanceUpdates) => {
+  try {
+    const response = await axios.put(
+      `${API_URL}/attendance/bulk-update`,
+      { attendanceUpdates }
+    );
+    toast.success("Attendance records updated successfully");
+    return response.data.data;
+  } catch (error) {
+    console.error("Error bulk updating attendance:", error);
+    toast.error(
+      error.response?.data?.message || "Error updating attendance records."
+    );
+    throw error;
+  }
+};

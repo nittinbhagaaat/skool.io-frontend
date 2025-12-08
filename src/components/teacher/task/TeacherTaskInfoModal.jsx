@@ -11,12 +11,15 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import {
   Calendar,
-  FileText,
   Clock,
   BookMarked,
   Eye,
-  PersonStandingIcon,
+  User,
   Book,
+  List,
+  CheckCircle,
+  FileText,
+  X,
 } from "lucide-react";
 
 export default function TeacherTaskInfoModal({
@@ -51,114 +54,187 @@ export default function TeacherTaskInfoModal({
           }
         >
           <Eye className="h-4 w-4" />
-          <span className="hidden sm:inline-block">View</span>
+          <span className="hidden sm:inline-block ml-1">View</span>
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="max-w-3xl w-[95vw] sm:w-full max-h-[95vh] p-0 gap-0 overflow-hidden [&>button]:absolute [&>button]:top-8">
-        {/* Header with gradient */}
-        <DialogHeader className="bg-linear-to-r from-red-50 to-orange-50 border-b border-gray-200 pb-4 px-6 pt-6">
+      <DialogContent className="max-w-4xl w-[95vw] sm:w-full max-h-[90vh] p-0 gap-0 overflow-hidden [&>button]:hidden">
+        {/* Header */}
+        <DialogHeader className="bg-linear-to-r from-red-700 to-red-800 border-b border-red-900 px-6 py-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1">
-              <DialogTitle className="text-xl text-start font-bold text-gray-900 mb-3 leading-tight">
-                {task?.type.charAt(0).toUpperCase() + task?.type.slice(1)}
-              </DialogTitle>
+              <div className="flex items-center gap-2 mb-3">
+                <div className="bg-white/20 p-2 rounded-lg backdrop-blur-sm">
+                  <FileText className="h-5 w-5 text-white" />
+                </div>
+                <DialogTitle className="text-2xl font-bold text-white">
+                  {task?.type.charAt(0).toUpperCase() + task?.type.slice(1)}{" "}
+                  Details
+                </DialogTitle>
+              </div>
               <div className="flex flex-wrap items-center gap-2">
-                {task.subject?.subjectName && (
-                  <>
-                    <Badge
-                      variant="outline"
-                      className="bg-blue-100 border-blue-700 flex-1 text-gray-700 font-medium py-2"
-                    >
-                      <BookMarked className="h-3.5 w-3.5" />
-                      {task.subject.subjectName}
-                    </Badge>
-                    <Badge
-                      variant="outline"
-                      className="bg-red-100 border-red-700 flex-1 text-gray-700 font-medium py-2"
-                    >
-                      <PersonStandingIcon className="h-3.5 w-3.5" />
-                      {task.subject.subjectCode}
-                    </Badge>
-                  </>
-                )}
+                <Badge className="bg-white/20 hover:bg-white/30 text-white border-white/30 backdrop-blur-sm">
+                  <BookMarked className="h-3.5 w-3.5 mr-1" />
+                  {task.subject?.subjectName}
+                </Badge>
+                <Badge className="bg-white/20 hover:bg-white/30 text-white border-white/30 backdrop-blur-sm">
+                  <User className="h-3.5 w-3.5 mr-1" />
+                  {task.subject?.subjectCode}
+                </Badge>
+                <Badge className="bg-white/20 hover:bg-white/30 text-white border-white/30 backdrop-blur-sm">
+                  <List className="h-3.5 w-3.5 mr-1" />
+                  {task.questions?.length || 0} Questions
+                </Badge>
               </div>
             </div>
+            <X
+              className="h-5 w-5 mt-2 cursor-pointer text-white"
+              onClick={() => setIsOpen(false)}
+            />
           </div>
         </DialogHeader>
 
         {/* Scrollable Content */}
-        <div className="overflow-y-auto px-6 py-6 space-y-6 max-h-[calc(95vh-160px)]">
+        <div className="overflow-y-auto px-6 py-6 space-y-6 max-h-[calc(90vh-140px)] bg-gray-50">
           {/* Title Section */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 text-sm font-bold text-gray-800 uppercase tracking-wide">
-              <div className="bg-red-100 p-1.5 rounded">
-                <Book className="h-4 w-4 text-red-700" />
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div className="bg-linear-to-r from-red-50 to-orange-50 px-4 py-3 border-b border-gray-200">
+              <div className="flex items-center gap-2">
+                <div className="bg-red-600 p-1.5 rounded">
+                  <Book className="h-4 w-4 text-white" />
+                </div>
+                <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">
+                  Title
+                </h3>
               </div>
-              Title
             </div>
-            <div className="bg-linear-to-br from-red-50 to-red-100 p-5 rounded-xl border border-red-300 shadow-sm">
-              <p className="text-gray-800 leading-relaxed whitespace-pre-wrap wrap-break-words text-xs font-semibold sm:text-sm">
+            <div className="p-5">
+              <p className="text-gray-800 leading-relaxed text-base font-medium">
                 {task.title || "No title provided"}
               </p>
             </div>
           </div>
 
-          {/* Description Section */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 text-sm font-bold text-gray-800 uppercase tracking-wide">
-              <div className="bg-red-100 p-1.5 rounded">
-                <FileText className="h-4 w-4 text-red-700" />
+          {/* Questions Section - SCROLLABLE */}
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div className="bg-linear-to-r from-blue-50 to-indigo-50 px-4 py-3 border-b border-gray-200">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="bg-blue-600 p-1.5 rounded">
+                    <List className="h-4 w-4 text-white" />
+                  </div>
+                  <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">
+                    Questions
+                  </h3>
+                </div>
+                <Badge className="bg-blue-600 hover:bg-blue-700 text-white">
+                  {task.questions?.length || 0} Total
+                </Badge>
               </div>
-              Description
             </div>
-            <div className="bg-linear-to-br from-blue-50 to-blue-100 p-5 rounded-xl border border-blue-300 shadow-sm">
-              <p className="text-gray-800 leading-relaxed whitespace-pre-wrap wrap-break-words text-xs sm:text-sm">
-                {task.description || "No description provided"}
-              </p>
+
+            {/* Scrollable Questions Container */}
+            <div className="p-5">
+              {task.questions && task.questions.length > 0 ? (
+                <div className="space-y-3 max-h-96 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+                  {task.questions.map((question, index) => (
+                    <div
+                      key={index}
+                      className="group hover:shadow-md transition-all duration-200 bg-linear-to-r from-gray-50 to-blue-50 border-l-4 border-blue-600 rounded-lg p-4"
+                    >
+                      <div className="flex gap-3">
+                        <div className="shrink-0">
+                          <div className="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold shadow-sm group-hover:scale-110 transition-transform">
+                            {index + 1}
+                          </div>
+                        </div>
+                        <p className="text-gray-800 leading-relaxed text-sm flex-1 pt-1">
+                          {question}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-12">
+                  <div className="bg-gray-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <List className="h-8 w-8 text-gray-400" />
+                  </div>
+                  <p className="text-sm text-gray-500 font-medium">
+                    No questions added
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
-          <Separator className="my-6" />
-
           {/* Due Date Section (for assignments) */}
           {task.type === "assignment" && task.dueDate && (
-            <>
-              <div className="bg-amber-50 rounded-xl border border-amber-200 p-5 shadow-sm">
-                <div className="flex items-start gap-3">
-                  <div className="bg-amber-100 p-2 rounded-lg">
-                    <Calendar className="h-5 w-5 text-amber-700" />
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+              <div className="bg-linear-to-r from-amber-50 to-yellow-50 px-4 py-3 border-b border-gray-200">
+                <div className="flex items-center gap-2">
+                  <div className="bg-amber-600 p-1.5 rounded">
+                    <Calendar className="h-4 w-4 text-white" />
                   </div>
-                  <div className="space-y-1 flex-1">
-                    <div className="text-xs font-bold text-amber-900 uppercase tracking-wide">
-                      Due Date
-                    </div>
-                    <div className="flex items-center gap-2 text-amber-900">
-                      <Clock className="h-4 w-4" />
-                      <span className="font-semibold text-base">
-                        {formatDate(task.dueDate)}
-                      </span>
-                    </div>
+                  <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">
+                    Due Date
+                  </h3>
+                </div>
+              </div>
+              <div className="p-5">
+                <div className="flex items-center gap-3 bg-linear-to-r from-amber-50 to-orange-50 px-4 py-3 rounded-lg border border-amber-200">
+                  <div className="bg-amber-100 p-2 rounded-lg">
+                    <Clock className="h-5 w-5 text-amber-700" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-amber-700 font-medium uppercase tracking-wide mb-1">
+                      Submission Deadline
+                    </p>
+                    <p className="text-amber-900 font-bold text-lg">
+                      {formatDate(task.dueDate)}
+                    </p>
                   </div>
                 </div>
               </div>
-              <Separator className="my-6" />
-            </>
+            </div>
           )}
 
-          {/* Timestamps Section */}
-          <div className="bg-gray-50 rounded-xl border border-gray-200 p-5 shadow-sm">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-gray-500" />
-                  <p className="text-xs font-bold text-gray-600 uppercase tracking-wide">
-                    Uploaded At
+          {/* Metadata Section */}
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div className="bg-linear-to-r from-gray-50 to-slate-50 px-4 py-3 border-b border-gray-200">
+              <div className="flex items-center gap-2">
+                <div className="bg-gray-600 p-1.5 rounded">
+                  <Clock className="h-4 w-4 text-white" />
+                </div>
+                <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">
+                  Additional Information
+                </h3>
+              </div>
+            </div>
+            <div className="p-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Clock className="h-4 w-4 text-gray-600" />
+                    <p className="text-xs font-bold text-gray-600 uppercase tracking-wide">
+                      Uploaded At
+                    </p>
+                  </div>
+                  <p className="text-sm font-semibold text-gray-900">
+                    {formatDate(task.createdAt)}
                   </p>
                 </div>
-                <p className="text-sm font-medium text-gray-900 pl-6">
-                  {formatDate(task.createdAt)}
-                </p>
+                <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
+                  <div className="flex items-center gap-2 mb-2">
+                    <CheckCircle className="h-4 w-4 text-blue-600" />
+                    <p className="text-xs font-bold text-blue-600 uppercase tracking-wide">
+                      Total Questions
+                    </p>
+                  </div>
+                  <p className="text-sm font-semibold text-gray-900">
+                    {task.questions?.length || 0} Questions
+                  </p>
+                </div>
               </div>
             </div>
           </div>

@@ -6,7 +6,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -42,8 +41,8 @@ import {
   Save,
   Calendar,
   X,
-  Loader2,
   AlertCircle,
+  List,
 } from "lucide-react";
 import { getAllClasses } from "../../services/class.service";
 import { getSubjectsByTeacher } from "../../services/subject.service";
@@ -69,7 +68,7 @@ export default function TeacherTasks() {
 
   const [formData, setFormData] = useState({
     title: "",
-    description: "",
+    questions: [""], // Array of questions
     subject: "",
     dueDate: "",
   });
@@ -79,28 +78,18 @@ export default function TeacherTasks() {
     setLoading(true);
     setError(null);
     try {
-      // Fetch classes and subjects in parallel
       const [classesData, subjectsData] = await Promise.all([
         getAllClasses(),
         getSubjectsByTeacher(),
       ]);
 
-      console.log("Classes:", classesData);
-      console.log("Subjects:", subjectsData);
-
-      // Handle classes data
       if (classesData && classesData.length > 0) {
         setClasses(classesData);
       }
 
-      // Handle subjects data
       if (subjectsData && subjectsData.length > 0) {
         setSubjects(subjectsData);
       }
-
-      // TODO: Fetch homeworks/assignments when endpoint is ready
-      // const homeworksData = await getHomeworksByTeacher(type);
-      // setHomeworks(homeworksData);
     } catch (error) {
       console.error("Error fetching initial data:", error);
       setError("Failed to load data. Please try again.");
@@ -144,15 +133,43 @@ export default function TeacherTasks() {
     }));
   };
 
+  // Add new question
+  const addQuestion = () => {
+    setFormData((prev) => ({
+      ...prev,
+      questions: [...prev.questions, ""],
+    }));
+  };
+
+  // Update question at index
+  const updateQuestion = (index, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      questions: prev.questions.map((q, i) => (i === index ? value : q)),
+    }));
+  };
+
+  // Remove question at index
+  const removeQuestion = (index) => {
+    if (formData.questions.length === 1) {
+      toast.error("At least one question is required");
+      return;
+    }
+    setFormData((prev) => ({
+      ...prev,
+      questions: prev.questions.filter((_, i) => i !== index),
+    }));
+  };
+
   // Reset form
   const resetForm = () => {
     setFormData({
       title: "",
-      description: "",
+      questions: [""],
       subject: "",
       dueDate: "",
     });
-    setSelectedClass(null);
+    // setSelectedClass(null);
     setEditingId(null);
   };
 
@@ -165,8 +182,16 @@ export default function TeacherTasks() {
       return;
     }
 
-    if (!formData.title || !formData.description) {
-      toast.error("Please fill in all required fields");
+    if (!formData.title) {
+      toast.error("Please enter a title");
+      return;
+    }
+
+    // Filter out empty questions
+    const validQuestions = formData.questions.filter((q) => q.trim() !== "");
+
+    if (validQuestions.length === 0) {
+      toast.error("Please add at least one question");
       return;
     }
 
@@ -183,6 +208,7 @@ export default function TeacherTasks() {
     if (editingId) {
       const task = {
         ...formData,
+        questions: validQuestions,
         type,
         class: selectedClass,
       };
@@ -190,22 +216,26 @@ export default function TeacherTasks() {
     } else {
       const newTask = {
         ...formData,
+        questions: validQuestions,
         type,
         class: selectedClass,
       };
-      createTask(newTask);
+      await createTask(newTask);
     }
 
     resetForm();
+    fetchHomeworksOrAssignments();
   };
 
   // Handle edit
   const handleEdit = (task) => {
     setFormData({
       title: task?.title,
-      description: task?.description,
+      questions: task?.questions || [""],
       subject: task?.subject?._id || "",
-      dueDate: task?.dueDate || "",
+      dueDate: task?.dueDate
+        ? new Date(task.dueDate).toISOString().split("T")[0]
+        : "",
     });
     setEditingId(task?._id);
     setSelectedClass(task?.class);
@@ -222,7 +252,7 @@ export default function TeacherTasks() {
     }
   };
 
-  // Filter homeworks by selected class and type
+  // Filter tasks by selected class and type
   const filteredTasks = tasks.filter(
     (task) => task.class === selectedClass && task.type === type
   );
@@ -266,8 +296,8 @@ export default function TeacherTasks() {
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
-      {/* Header */}
       <div className="max-w-7xl mx-auto space-y-6">
+        {/* Header */}
         <Card className="shadow-sm p-0 overflow-hidden">
           <CardHeader className="border-b border-gray-200 bg-gray-50 pt-6">
             <div className="flex items-center gap-3">
@@ -306,6 +336,7 @@ export default function TeacherTasks() {
                     <Select
                       value={selectedClass}
                       onValueChange={setSelectedClass}
+                      disabled={editingId !== null}
                     >
                       <SelectTrigger className="border-gray-300">
                         <SelectValue placeholder="Choose a class" />
@@ -366,20 +397,56 @@ export default function TeacherTasks() {
                         />
                       </div>
 
-                      {/* Description */}
+                      {/* Questions */}
                       <div className="space-y-2">
-                        <Label className="text-sm font-medium text-gray-700">
-                          Description <span className="text-red-700">*</span>
-                        </Label>
-                        <Textarea
-                          placeholder={`Enter ${type} description`}
-                          value={formData.description}
-                          onChange={(e) =>
-                            handleInputChange("description", e.target.value)
-                          }
-                          className="border-gray-300 min-h-[100px]"
-                          required
-                        />
+                        <div className="flex items-center justify-between">
+                          <Label className="text-sm font-medium text-gray-700">
+                            Questions <span className="text-red-700">*</span>
+                          </Label>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={addQuestion}
+                            className="border-gray-300 text-xs"
+                          >
+                            <Plus className="h-3 w-3 mr-1" />
+                            Add Question
+                          </Button>
+                        </div>
+
+                        <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2">
+                          {formData.questions.map((question, index) => (
+                            <div
+                              key={index}
+                              className="flex gap-2 items-start bg-gray-50 p-3 rounded-lg border border-gray-200"
+                            >
+                              <div className="shrink-0 w-6 h-6 bg-red-100 text-red-700 rounded-full flex items-center justify-center text-xs font-bold mt-2">
+                                {index + 1}
+                              </div>
+                              <Input
+                                type="text"
+                                placeholder={`Question ${index + 1}`}
+                                value={question}
+                                onChange={(e) =>
+                                  updateQuestion(index, e.target.value)
+                                }
+                                className="flex-1 border-gray-300"
+                              />
+                              {formData.questions.length > 1 && (
+                                <Button
+                                  type="button"
+                                  size="icon"
+                                  variant="ghost"
+                                  onClick={() => removeQuestion(index)}
+                                  className="shrink-0 text-red-600 hover:text-red-700 hover:bg-red-50"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              )}
+                            </div>
+                          ))}
+                        </div>
                       </div>
 
                       {/* Due Date - Only show for assignments */}
@@ -428,7 +495,7 @@ export default function TeacherTasks() {
             </Card>
           </div>
 
-          {/* Right Side - Homeworks Table */}
+          {/* Right Side - Tasks Table */}
           <div className="lg:col-span-2">
             <Card className="shadow-sm p-0 pb-6 overflow-hidden">
               <CardHeader className="border-b border-gray-200 bg-gray-50 pt-6">
@@ -453,6 +520,9 @@ export default function TeacherTasks() {
                             <TableHead className="font-semibold">
                               Subject
                             </TableHead>
+                            <TableHead className="font-semibold">
+                              Questions
+                            </TableHead>
                             {type === "assignment" && (
                               <TableHead className="font-semibold">
                                 Due Date
@@ -470,11 +540,9 @@ export default function TeacherTasks() {
                               className="hover:bg-gray-50"
                             >
                               <TableCell>
-                                <div>
-                                  <p className="font-medium text-gray-900">
-                                    {task.title}
-                                  </p>
-                                </div>
+                                <p className="font-medium text-gray-900">
+                                  {task.title}
+                                </p>
                               </TableCell>
                               <TableCell>
                                 <Badge
@@ -482,6 +550,15 @@ export default function TeacherTasks() {
                                   className="bg-gray-50 text-gray-700 border-gray-200"
                                 >
                                   {task.subject?.subjectName}
+                                </Badge>
+                              </TableCell>
+                              <TableCell>
+                                <Badge
+                                  variant="outline"
+                                  className="bg-blue-50 text-blue-700 border-blue-200"
+                                >
+                                  <List className="h-3 w-3 mr-1" />
+                                  {task.questions?.length || 0} questions
                                 </Badge>
                               </TableCell>
                               {type === "assignment" && (

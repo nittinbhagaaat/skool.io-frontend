@@ -19,8 +19,9 @@ export const teacherMenuItems = [
     title: "Attendance",
     icon: CheckCheck,
     subItems: [
-      // { title: "Self Attendance", url: "/teacher/attendance/self-attendance" },
       { title: "Mark Attendance", url: "/teacher/attendance/mark-attendance" },
+      { title: "Edit Attendance", url: "/teacher/attendance/edit-attendance" },
+      { title: "See Attendance", url: "/teacher/attendance/see-attendance" },
     ],
   },
   {

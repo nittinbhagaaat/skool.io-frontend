@@ -100,6 +100,8 @@ import AdminSections from "./pages/admin/AdminSections";
 import VerifyProfile from "./pages/public/VerifyProfile";
 import AddBulkStudents from "./components/admin/students/AddBulkStudents";
 import AddBulkTeachers from "./components/admin/teachers/AddBulkTeachers";
+import TeacherEditAttendance from "./components/teacher/attendance/TeacherEditAttendance";
+import TeacherSeeAttendance from "./components/teacher/attendance/TeacherSeeAttendance";
 
 const App = () => (
   <>
@@ -248,6 +250,8 @@ const App = () => (
         <Route path="attendance" element={<TeacherAttendance />}>
           <Route path="self-attendance" element={<TeacherSelfAttendance />} />
           <Route path="mark-attendance" element={<TeacherMarkAttendance />} />
+          <Route path="edit-attendance" element={<TeacherEditAttendance />} />
+          <Route path="see-attendance" element={<TeacherSeeAttendance />} />
         </Route>
         <Route path="my-tasks" element={<TeacherMyTasks />} />
         <Route path="tasks/:type">
