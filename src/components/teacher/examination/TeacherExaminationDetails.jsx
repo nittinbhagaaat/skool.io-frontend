@@ -23,7 +23,6 @@ import {
   Printer,
   Calendar,
   Users,
-  Eye,
   ArrowLeft,
 } from "lucide-react";
 import { toast } from "sonner";

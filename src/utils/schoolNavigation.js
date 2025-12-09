@@ -126,7 +126,8 @@ export const schoolMenuItems = [
     icon: TicketPercentIcon,
     subItems: [
       { title: "Create Result", url: "/school/results/create-result" },
-      { title: "View Result", url: "/school/results/view-result" },
+      { title: "View and Edit Result", url: "/school/results/view-result" },
+      { title: "Student Performance", url: "/school/results/performance" },
     ],
   },
   // TRANSPORT

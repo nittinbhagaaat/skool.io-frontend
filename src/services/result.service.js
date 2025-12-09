@@ -47,6 +47,19 @@ export const updateResult = async (resultId, data) => {
   }
 };
 
+export const deleteResult = async (resultId) => {
+  try {
+    const response = await axios.delete(`${API_URL}/result/${resultId}`);
+    toast.success(response.data.message || "Result deleted successfully");
+    return response.data.data;
+  } catch (error) {
+    console.error("Error deleting result:", error);
+    toast.error(error.response?.data?.message || "Error deleting result");
+    throw error;
+  }
+};
+
+
 export const getStudentResult = async ({ classId, examId, studentId }) => {
   try {
     const params = new URLSearchParams({
@@ -72,6 +85,72 @@ export const getMyResult = async ({ examId, session }) => {
   } catch (error) {
     console.error("Error fetching student results:", error);
     toast.error(error.response.data.message || "Failed to get result")
+    throw error;
+  }
+};
+
+export const getCumulativeReport = async (classId, studentId, session = "") => {
+  try {
+    const params = new URLSearchParams({
+      classId,
+      studentId,
+    });
+    
+    if (session) {
+      params.append("session", session);
+    }
+
+    const response = await axios.get(
+      `${API_URL}/result/cumulative-report?${params.toString()}`
+    );
+    return response.data.data;
+  } catch (error) {
+    console.error("Error fetching cumulative report:", error);
+    toast.error(
+      error.response?.data?.message || "Error fetching cumulative report"
+    );
+    throw error;
+  }
+};
+
+export const getPerformanceReport = async (studentId, classId, session = "") => {
+  try {
+    const params = new URLSearchParams({
+      studentId,
+      classId,
+    });
+
+    if (session) {
+      params.append("session", session);
+    }
+
+    const response = await axios.get(
+      `${API_URL}/result/performance-report?${params.toString()}`
+    );
+    return response.data.data;
+  } catch (error) {
+    console.error("Error fetching performance report:", error);
+    toast.error(
+      error.response?.data?.message || "Error fetching performance report"
+    );
+    throw error;
+  }
+};
+
+export const getStudentPerformanceReport = async (sessionId) => {
+  try {
+    const response = await axios.get(
+      `${API_URL}/result/student-performance`,
+      {
+        params: { sessionId },
+      }
+    );
+    return response.data.data;
+  } catch (error) {
+    console.error("Error fetching student performance report:", error);
+    toast.error(
+      error.response?.data?.message || "Error fetching performance report"
+    );
     throw error;
   }
 };

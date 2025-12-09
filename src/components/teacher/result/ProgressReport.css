@@ -1,0 +1,50 @@
+@media print {
+  /* Hide non-printable elements */
+  .no-print {
+    display: none !important;
+  }
+
+  /* Page setup */
+  @page {
+    size: A4 landscape;
+    margin: 0.5cm;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Report card styling */
+  .report-card {
+    page-break-after: always;
+    width: 100%;
+    max-width: none;
+    box-shadow: none !important;
+    border: 2px solid black !important;
+  }
+
+  /* Table styling */
+  table {
+    page-break-inside: avoid;
+  }
+
+  /* Prevent page breaks */
+  .border-2,
+  .border-4 {
+    page-break-inside: avoid;
+  }
+
+  /* Ensure colors print */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+/* Screen styling */
+.report-card {
+  background: white;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+

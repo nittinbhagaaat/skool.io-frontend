@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,12 +12,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ArrowLeft, FileText, Edit2, Save, Printer, X } from "lucide-react";
+import { ArrowLeft, FileText, Edit2, Save, X, Trash2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { getAllClasses } from "@/services/class.service";
 import { getAllExaminations } from "@/services/examination.service";
 import { getStudentsByClass } from "@/services/student.service";
-import { getStudentResult, updateResult } from "@/services/result.service";
+import { getSubjectsByClass } from "@/services/subject.service";
+import {
+  getStudentResult,
+  updateResult,
+  deleteResult,
+  createResult,
+} from "@/services/result.service";
 import {
   Table,
   TableBody,
@@ -31,6 +38,7 @@ export default function AdminViewResult() {
   const [classes, setClasses] = useState([]);
   const [exams, setExams] = useState([]);
   const [students, setStudents] = useState([]);
+  const [allSubjects, setAllSubjects] = useState([]);
   const [form, setForm] = useState({ classId: "", examId: "", studentId: "" });
 
   const [results, setResults] = useState([]);
@@ -40,6 +48,8 @@ export default function AdminViewResult() {
   const [fetchingResult, setFetchingResult] = useState(false);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [showAddSubject, setShowAddSubject] = useState(false);
+  const [selectedSubjectToAdd, setSelectedSubjectToAdd] = useState("");
 
   const navigate = useNavigate();
 
@@ -60,15 +70,26 @@ export default function AdminViewResult() {
     fetchInitialData();
   }, []);
 
-  // Fetch students on class change
+  // Fetch students and subjects on class change
   useEffect(() => {
     setStudents([]);
+    setAllSubjects([]);
     setForm((f) => ({ ...f, studentId: "" }));
     if (!form.classId) return;
+
     setStudentsLoading(true);
-    getStudentsByClass(form.classId)
-      .then((studs) => setStudents(studs || []))
-      .catch(() => setStudents([]))
+    Promise.all([
+      getStudentsByClass(form.classId),
+      getSubjectsByClass(form.classId),
+    ])
+      .then(([studs, subs]) => {
+        setStudents(studs || []);
+        setAllSubjects(subs || []);
+      })
+      .catch(() => {
+        setStudents([]);
+        setAllSubjects([]);
+      })
       .finally(() => setStudentsLoading(false));
   }, [form.classId]);
 
@@ -76,7 +97,10 @@ export default function AdminViewResult() {
   useEffect(() => {
     setResults([]);
     setEditData([]);
+    setEditing(false);
+    setShowAddSubject(false);
     if (!(form.classId && form.examId && form.studentId)) return;
+
     setFetchingResult(true);
     getStudentResult(form)
       .then((data) => {
@@ -89,7 +113,7 @@ export default function AdminViewResult() {
         toast.error("No result found for selected student.");
       })
       .finally(() => setFetchingResult(false));
-  }, [form.classId, form.examId, form.studentId, form]);
+  }, [form.classId, form.examId, form.studentId]);
 
   const handleEdit = () => setEditing(true);
 
@@ -99,56 +123,227 @@ export default function AdminViewResult() {
     );
   };
 
-  const handleSave = async () => {
+  const handleFormChange = (field, value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleCancelEdit = () => {
+    setEditData(results.map((obj) => ({ ...obj })));
+    setEditing(false);
+    setShowAddSubject(false);
+    setSelectedSubjectToAdd("");
+  };
+
+  // ✅ Get available subjects (not in current results OR editData)
+  const getAvailableSubjects = () => {
+    const currentSubjectIds = new Set(
+      editData.map((r) => r.subject?._id || r.subjectId)
+    );
+    return allSubjects.filter((sub) => !currentSubjectIds.has(sub._id));
+  };
+
+  // ✅ Add new subject
+  const handleAddSubject = async () => {
+    if (!selectedSubjectToAdd) {
+      toast.error("Please select a subject to add");
+      return;
+    }
+
+    const selectedSubject = allSubjects.find(
+      (s) => s._id === selectedSubjectToAdd
+    );
+
+    if (!selectedSubject) {
+      toast.error("Subject not found");
+      return;
+    }
+
+    // Check if subject already exists
+    const alreadyExists = editData.some(
+      (entry) =>
+        (entry.subject?._id || entry.subjectId) === selectedSubject._id
+    );
+
+    if (alreadyExists) {
+      toast.error(`${selectedSubject.subjectName} is already in the list`);
+      return;
+    }
+
+    // Add new entry to editData
+    const newEntry = {
+      _id: null,
+      classId: form.classId,
+      studentId: form.studentId,
+      examId: form.examId,
+      subjectId: selectedSubject._id,
+      subject: selectedSubject,
+      minMarks: "",
+      maxMarks: "",
+      obtainedMarks: "",
+      grade: "",
+      isNew: true,
+    };
+
+    setEditData((prev) => [...prev, newEntry]);
+    setSelectedSubjectToAdd("");
+    setShowAddSubject(false);
+    toast.success(`${selectedSubject.subjectName} added. Enter marks and save.`);
+  };
+
+  // ✅ Delete subject result
+  const handleDeleteSubject = async (entry, idx, subjectName) => {
+    if (!confirm(`Are you sure you want to delete result for ${subjectName}?`)) {
+      return;
+    }
+
+    // If it has an _id, delete from backend
+    if (entry._id) {
+      try {
+        await deleteResult(entry._id);
+        toast.success("Subject result deleted successfully");
+      } catch (error) {
+        console.log(error)
+        toast.error("Failed to delete subject result");
+        return;
+      }
+    }
+
+    // Remove from editData
+    setEditData((prev) => prev.filter((_, i) => i !== idx));
+
+    // Also remove from results if it exists there
+    if (entry._id) {
+      setResults((prev) => prev.filter((r) => r._id !== entry._id));
+    }
+  };
+
+  // ✅ Validate before saving
+  const validateResults = () => {
+    const errors = [];
+
+    editData.forEach((entry, idx) => {
+      const subjectName = entry.subjectName || entry.subject?.subjectName || `Subject ${idx + 1}`;
+
+      // Check if all required fields are filled
+      if (!entry.minMarks || entry.minMarks === "") {
+        errors.push(`${subjectName}: Min Marks is required`);
+      }
+      if (!entry.maxMarks || entry.maxMarks === "") {
+        errors.push(`${subjectName}: Max Marks is required`);
+      }
+      if (!entry.obtainedMarks || entry.obtainedMarks === "") {
+        errors.push(`${subjectName}: Obtained Marks is required`);
+      }
+      if (!entry.grade || entry.grade.trim() === "") {
+        errors.push(`${subjectName}: Grade is required`);
+      }
+
+      // Validate marks logic
+      const min = parseFloat(entry.minMarks);
+      const max = parseFloat(entry.maxMarks);
+      const obtained = parseFloat(entry.obtainedMarks);
+
+      if (!isNaN(min) && !isNaN(max) && min > max) {
+        errors.push(`${subjectName}: Min Marks cannot be greater than Max Marks`);
+      }
+
+      if (!isNaN(obtained) && !isNaN(max) && obtained > max) {
+        errors.push(`${subjectName}: Obtained Marks cannot be greater than Max Marks`);
+      }
+
+      if (!isNaN(obtained) && !isNaN(min) && obtained < min) {
+        errors.push(`${subjectName}: Obtained Marks cannot be less than Min Marks`);
+      }
+    });
+
+    return errors;
+  };
+
+  // ✅ Save with new subject creation
+  const handleSaveWithNew = async () => {
+    // Validate before saving
+    const validationErrors = validateResults();
+
+    if (validationErrors.length > 0) {
+      toast.error("Please fix the following errors:");
+      validationErrors.forEach((error) => {
+        toast.error(error, { duration: 4000 });
+      });
+      return;
+    }
+
     setSaving(true);
     try {
-      const updatePromises = editData.map((entry) => {
-        const {
-          _id,
-          class: classId,
-          subject,
-          examination,
-          student,
-          minMarks,
-          maxMarks,
-          obtainedMarks,
-          grade,
-        } = entry;
-        return updateResult(_id, {
-          classId: classId || form.classId,
-          subjectId: subject || entry.subjectId,
-          examId: examination || entry.examId,
-          studentId: student || form.studentId,
-          minMarks,
-          maxMarks,
-          obtainedMarks,
-          grade,
-        });
+      const updatePromises = [];
+      const createPromises = [];
+
+      editData.forEach((entry) => {
+        if (entry.isNew || !entry._id) {
+          // Create new result
+          createPromises.push(
+            createResult({
+              classId: form.classId,
+              studentId: form.studentId,
+              examId: form.examId,
+              subjectId: entry.subject?._id || entry.subjectId,
+              minMarks: entry.minMarks,
+              maxMarks: entry.maxMarks,
+              obtainedMarks: entry.obtainedMarks,
+              grade: entry.grade,
+            })
+          );
+        } else {
+          // Update existing result
+          const {
+            _id,
+            class: classId,
+            subject,
+            examination,
+            student,
+            minMarks,
+            maxMarks,
+            obtainedMarks,
+            grade,
+          } = entry;
+          updatePromises.push(
+            updateResult(_id, {
+              classId: classId || form.classId,
+              subjectId: subject?._id || subject || entry.subjectId,
+              examId: examination?._id || examination || entry.examId,
+              studentId: student?._id || student || form.studentId,
+              minMarks,
+              maxMarks,
+              obtainedMarks,
+              grade,
+            })
+          );
+        }
       });
 
-      await Promise.all(updatePromises);
+      await Promise.all([...updatePromises, ...createPromises]);
 
-      setResults(editData.map((obj) => ({ ...obj })));
+      // Refetch results
+      const freshData = await getStudentResult(form);
+      setResults(Array.isArray(freshData) ? freshData : []);
+      setEditData(Array.isArray(freshData) ? freshData.map((obj) => ({ ...obj })) : []);
+
       setEditing(false);
-      toast.success("Result updated!");
-    } catch {
-      toast.error("Failed to update result");
+      setShowAddSubject(false);
+      setSelectedSubjectToAdd("");
+      toast.success("Results saved successfully!");
+    } catch (error) {
+      console.error("Save error:", error);
+      toast.error("Failed to save results");
     } finally {
       setSaving(false);
     }
   };
 
-  const handleFormChange = (field, value) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const handleCancelEdit = async () => {
-    setEditing(!editing);
-  };
-
   if (loading) {
     return <LoadingComponent />;
   }
+
+  const availableSubjects = getAvailableSubjects();
 
   return (
     <div className="min-h-screen p-6 bg-gray-50">
@@ -161,27 +356,32 @@ export default function AdminViewResult() {
                 <Button
                   variant="ghost"
                   onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
+                  className=" bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div>
                   <h1 className="text-2xl font-bold text-gray-900">
-                    View Results
+                    View & Edit Results
                   </h1>
-                  <p className="text-xs text-gray-600 mt-1">
-                    View and update results
+                  <p className="text-sm text-gray-600 mt-1">
+                    View, edit, add, and delete student results
                   </p>
                 </div>
               </div>
             </div>
           </CardContent>
         </Card>
-        <Card className={"p-0"}>
+
+        {/* Filter Form */}
+        <Card className="shadow-sm">
           <CardContent className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Class */}
               <div className="space-y-2">
-                <Label>Class *</Label>
+                <Label className="text-sm font-medium">
+                  Class <span className="text-red-700">*</span>
+                </Label>
                 <Select
                   value={form.classId}
                   onValueChange={(v) => handleFormChange("classId", v)}
@@ -204,8 +404,12 @@ export default function AdminViewResult() {
                   </SelectContent>
                 </Select>
               </div>
+
+              {/* Exam */}
               <div className="space-y-2">
-                <Label>Exam *</Label>
+                <Label className="text-sm font-medium">
+                  Exam <span className="text-red-700">*</span>
+                </Label>
                 <Select
                   value={form.examId}
                   onValueChange={(v) => handleFormChange("examId", v)}
@@ -233,12 +437,16 @@ export default function AdminViewResult() {
                   </SelectContent>
                 </Select>
               </div>
+
+              {/* Student */}
               <div className="space-y-2">
-                <Label>Student *</Label>
+                <Label className="text-sm font-medium">
+                  Student <span className="text-red-700">*</span>
+                </Label>
                 <Select
                   value={form.studentId}
                   onValueChange={(v) => handleFormChange("studentId", v)}
-                  disabled={!form.classId}
+                  disabled={!form.classId || studentsLoading}
                 >
                   <SelectTrigger className="h-10">
                     <SelectValue
@@ -270,39 +478,120 @@ export default function AdminViewResult() {
 
             {/* Results Table */}
             {fetchingResult ? (
-              <div className="w-full text-center text-gray-400 py-10">
-                Loading result...
+              <div className="text-center text-gray-400 py-12 mt-6">
+                <LoadingComponent />
+                <p className="mt-4">Loading results...</p>
               </div>
-            ) : results.length > 0 ? (
-              <>
+            ) : results.length > 0 || editData.length > 0 ? (
+              <div className="mt-6">
+                {/* Add Subject Button */}
+                {editing && availableSubjects.length > 0 && (
+                  <div className="mb-4">
+                    {!showAddSubject ? (
+                      <Button
+                        type="button"
+                        onClick={() => setShowAddSubject(true)}
+                        variant="outline"
+                        className="border-green-500 text-green-600 hover:bg-green-50"
+                      >
+                        <Plus className="h-4 w-4 " />
+                        Add Subject
+                      </Button>
+                    ) : (
+                      <div className="flex gap-2 items-end">
+                        <div className="flex-1 max-w-xs">
+                          <Label className="text-sm font-medium mb-2 block">
+                            Select Subject to Add
+                          </Label>
+                          <Select
+                            value={selectedSubjectToAdd}
+                            onValueChange={setSelectedSubjectToAdd}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Choose subject" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {availableSubjects.map((sub) => (
+                                <SelectItem key={sub._id} value={sub._id}>
+                                  {sub.subjectName}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <Button
+                          type="button"
+                          onClick={handleAddSubject}
+                          className="bg-green-600 hover:bg-green-700"
+                        >
+                          <Plus className="h-4 w-4 " />
+                          Add
+                        </Button>
+                        <Button
+                          type="button"
+                          onClick={() => {
+                            setShowAddSubject(false);
+                            setSelectedSubjectToAdd("");
+                          }}
+                          variant="outline"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Info when all subjects added */}
+                {editing && availableSubjects.length === 0 && (
+                  <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-md">
+                    <p className="text-sm text-blue-800">
+                      ℹ️ All subjects for this class have been added.
+                    </p>
+                  </div>
+                )}
+
                 <div className="overflow-x-auto">
-                  <Table className="min-w-full table-fixed border border-gray-200">
+                  <Table className="border border-gray-200">
                     <TableHeader>
-                      <TableRow className="bg-gray-100">
-                        <TableHead className="border px-4 py-2">
+                      <TableRow className="bg-gray-50">
+                        <TableHead className="border px-4 py-3 font-semibold">
                           Subject
                         </TableHead>
-                        <TableHead className="border px-4 py-2">
+                        <TableHead className="border px-4 py-3 font-semibold">
                           Min Marks
                         </TableHead>
-                        <TableHead className="border px-4 py-2">
+                        <TableHead className="border px-4 py-3 font-semibold">
                           Max Marks
                         </TableHead>
-                        <TableHead className="border px-4 py-2">
-                          Obtained
+                        <TableHead className="border px-4 py-3 font-semibold">
+                          Obtained Marks
                         </TableHead>
-                        <TableHead className="border px-4 py-2">
+                        <TableHead className="border px-4 py-3 font-semibold">
                           Grade
                         </TableHead>
+                        {editing && (
+                          <TableHead className="border px-4 py-3 font-semibold text-center">
+                            Actions
+                          </TableHead>
+                        )}
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {(editing ? editData : results).map((entry, idx) => (
-                        <TableRow key={entry._id || idx}>
-                          <TableCell className="border px-4 py-2">
+                        <TableRow
+                          key={entry._id || idx}
+                          className={entry.isNew ? "bg-green-50" : ""}
+                        >
+                          <TableCell className="border px-4 py-3 font-medium">
                             {entry.subjectName ||
                               entry.subject?.subjectName ||
-                              ""}
+                              "N/A"}
+                            {entry.isNew && (
+                              <span className="ml-2 text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
+                                NEW
+                              </span>
+                            )}
                           </TableCell>
                           <TableCell className="border px-4 py-2">
                             <Input
@@ -316,6 +605,9 @@ export default function AdminViewResult() {
                                   e.target.value
                                 )
                               }
+                              placeholder="0"
+                              className={!editing ? "bg-gray-50" : ""}
+                              required
                             />
                           </TableCell>
                           <TableCell className="border px-4 py-2">
@@ -330,6 +622,9 @@ export default function AdminViewResult() {
                                   e.target.value
                                 )
                               }
+                              placeholder="100"
+                              className={!editing ? "bg-gray-50" : ""}
+                              required
                             />
                           </TableCell>
                           <TableCell className="border px-4 py-2">
@@ -344,6 +639,9 @@ export default function AdminViewResult() {
                                   e.target.value
                                 )
                               }
+                              placeholder="0"
+                              className={!editing ? "bg-gray-50" : ""}
+                              required
                             />
                           </TableCell>
                           <TableCell className="border px-4 py-2">
@@ -352,55 +650,85 @@ export default function AdminViewResult() {
                               maxLength={2}
                               disabled={!editing}
                               onChange={(e) =>
-                                handleMarkChange(idx, "grade", e.target.value)
+                                handleMarkChange(
+                                  idx,
+                                  "grade",
+                                  e.target.value.toUpperCase()
+                                )
                               }
+                              placeholder="A+"
+                              className={!editing ? "bg-gray-50" : ""}
+                              required
                             />
                           </TableCell>
+                          {editing && (
+                            <TableCell className="border px-4 py-2 text-center">
+                              <Button
+                                type="button"
+                                variant="destructive"
+                                size="sm"
+                                onClick={() =>
+                                  handleDeleteSubject(
+                                    entry,
+                                    idx,
+                                    entry.subjectName ||
+                                      entry.subject?.subjectName ||
+                                      "this subject"
+                                  )
+                                }
+                                className="h-8"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </TableCell>
+                          )}
                         </TableRow>
                       ))}
                     </TableBody>
                   </Table>
                 </div>
-                <div className="flex gap-2 justify-end mt-6">
-                  {!editing && (
+                <div className="flex gap-3 justify-end mt-6">
+                  {!editing ? (
                     <Button
-                      variant="outline"
                       onClick={handleEdit}
-                      className="rounded-md border-blue-500 text-blue-700"
+                      className="bg-red-700 hover:bg-red-800"
                     >
-                      <Edit2 className="h-4 w-4" />
-                      Edit
+                      <Edit2 className="h-4 w-4 " />
+                      Edit Results
                     </Button>
-                  )}
-                  {editing && (
-                    <Button
-                      onClick={handleSave}
-                      disabled={saving}
-                      className="bg-red-700 text-white hover:bg-red-800 rounded-md"
-                    >
-                      <Save className="h-4 w-4" />
-                      {saving ? "Saving..." : "Save"}
-                    </Button>
-                  )}
-                  {editing && (
-                    <Button
-                      variant="outline"
-                      onClick={handleCancelEdit}
-                      className="rounded-md border-blue-500 text-blue-700"
-                    >
-                      <X className="h-4 w-4" />
-                      Cancel
-                    </Button>
+                  ) : (
+                    <>
+                      <Button
+                        variant="outline"
+                        onClick={handleCancelEdit}
+                        disabled={saving}
+                        className="border-gray-300"
+                      >
+                        <X className="h-4 w-4 " />
+                        Cancel
+                      </Button>
+                      <Button
+                        onClick={handleSaveWithNew}
+                        disabled={saving}
+                        className="bg-red-700 hover:bg-red-800"
+                      >
+                        <Save className="h-4 w-4 " />
+                        {saving ? "Saving..." : "Save Changes"}
+                      </Button>
+                    </>
                   )}
                 </div>
-              </>
+              </div>
             ) : (
               form.classId &&
               form.examId &&
               form.studentId && (
-                <div className="w-full text-center text-gray-400 py-10">
-                  <FileText className="h-12 w-12 text-gray-200 mx-auto mb-2" />
-                  No result found for this selection.
+                <div className="text-center py-12 text-gray-500 mt-6 border-t">
+                  <FileText className="h-16 w-16 text-gray-300 mx-auto mb-3" />
+                  <p className="font-medium">No results found</p>
+                  <p className="text-sm mt-1">
+                    No results exist for this selection.
+                  </p>
                 </div>
               )
             )}

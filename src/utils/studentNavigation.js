@@ -26,6 +26,7 @@ export const studentMenuItems = [
     subItems: [
       { title: "View Examinations", url: "/student/examinations" },
       { title: "View Results", url: "/student/results" },
+      { title: "View Performance", url: "/student/results/performance" },
     ],
   },
   // FEES

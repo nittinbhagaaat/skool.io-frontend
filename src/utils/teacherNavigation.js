@@ -7,6 +7,7 @@ import {
   Home,
   List,
   Pen,
+  TicketPercentIcon,
 } from "lucide-react";
 
 export const teacherMenuItems = [
@@ -44,6 +45,15 @@ export const teacherMenuItems = [
     icon: Pen,
     subItems: [
       { title: "See Examinations", url: "/teacher/examinations" },
+    ],
+  },
+  {
+    title: "Results",
+    icon: TicketPercentIcon,
+    subItems: [
+      { title: "Create Result", url: "/teacher/results/create-result" },
+      { title: "See and Edit Result", url: "/teacher/results/see-result" },
+      { title: "Student Performance", url: "/teacher/results/performance" },
     ],
   },
   {

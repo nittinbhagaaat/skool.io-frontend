@@ -102,6 +102,11 @@ import AddBulkStudents from "./components/admin/students/AddBulkStudents";
 import AddBulkTeachers from "./components/admin/teachers/AddBulkTeachers";
 import TeacherEditAttendance from "./components/teacher/attendance/TeacherEditAttendance";
 import TeacherSeeAttendance from "./components/teacher/attendance/TeacherSeeAttendance";
+import TeacherCreateResult from "./components/teacher/result/TeacherCreateResult";
+import TeacherViewResult from "./components/teacher/result/TeacherViewResult";
+import AdminStudentPerformance from "./components/admin/result/AdminStudentPerformance";
+import TeacherStudentPerformance from "./components/teacher/result/TeacherStudentPerformance";
+import StudentPerformanceReport from "./components/student/results/StudentPerformanceReport";
 
 const App = () => (
   <>
@@ -204,6 +209,7 @@ const App = () => (
           <Route index element={<AdminResults />} />
           <Route path="create-result" element={<AdminCreateResult />} />
           <Route path="view-result" element={<AdminViewResult />} />
+          <Route path="performance" element={<AdminStudentPerformance />} />
         </Route>
         <Route path="id-cards">
           <Route path="students" element={<AdminStudentIds />} />
@@ -259,12 +265,16 @@ const App = () => (
         </Route>
         <Route path="examinations">
           <Route index element={<TeacherExaminations />} />
-          <Route path=":examId" element={<TeacherExaminationDetails />} />
+          <Route path="datesheets" element={<TeacherExaminationDetails />} />
+        </Route>
+        <Route path="results">
+          <Route path="create-result" element={<TeacherCreateResult />} />
+          <Route path="see-result" element={<TeacherViewResult />} />
+          <Route path="performance" element={<TeacherStudentPerformance />} />
         </Route>
         <Route path="calendar" element={<TeacherCalendar />} />
         <Route path="payroll" element={<TeacherPayroll />} />
         <Route path="notices" element={<TeacherNotices />} />
-        {/* <Route path="profile" element={<TeacherProfile />} /> */}
       </Route>
 
       {/* Student Routes */}
@@ -286,7 +296,10 @@ const App = () => (
           <Route index element={<StudentExaminations />} />
           <Route path=":examId" element={<StudentExaminationDetails />} />
         </Route>
-        <Route path="results" element={<StudentResult />} />
+        <Route path="results">
+          <Route index element={<StudentResult />} />
+          <Route path="performance" element={<StudentPerformanceReport />} />
+        </Route>
         <Route path="fees" element={<StudentFees />} />
         <Route path="calendar" element={<StudentCalendar />} />
         <Route path="notices" element={<StudentNotices />} />

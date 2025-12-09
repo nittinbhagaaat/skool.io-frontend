@@ -200,7 +200,7 @@ export default function TeacherExaminations() {
                           variant="outline"
                           size="sm"
                           onClick={() =>
-                            navigate(`/teacher/examinations/${exam._id}`)
+                            navigate(`/teacher/examinations/datesheets`)
                           }
                           className="text-red-700 hover:text-red-800 hover:bg-red-50"
                         >

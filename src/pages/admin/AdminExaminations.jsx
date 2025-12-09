@@ -193,8 +193,8 @@ export default function AdminExaminations() {
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <Card className="shadow-sm p-0">
-          <CardContent className="p-6 flex items-center justify-between">
-            <div className="flex items-center gap-3">
+          <CardContent className="p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between">
+            <div className="flex flex-1 items-center gap-3">
               <Button
                 variant="ghost"
                 onClick={() => navigate(-1)}
@@ -204,14 +204,14 @@ export default function AdminExaminations() {
               </Button>
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">
-                  Examination Management
+                  Examinations
                 </h1>
                 <p className="text-sm text-gray-600 mt-1">
-                  Create and manage school examinations
+                  Manage school examinations
                 </p>
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 mt-2 lg:mt-0 w-full lg:w-auto">
               <Button
                 className="bg-red-700 hover:bg-red-800 text-white flex-1"
                 onClick={() =>
