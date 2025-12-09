@@ -257,14 +257,14 @@ export function FeaturesPage() {
               COMPARISON
             </Badge>
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-              Why Choose SchoolStream?
+              Why Choose KarVidya?
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
               See how we compare with traditional school management methods
             </p>
           </div>
 
-          <Card className="border-2 border-gray-100 shadow-2xl overflow-hidden">
+          <Card className="border-2 border-gray-100 shadow-2xl overflow-hidden p-0">
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <table className="w-full">
@@ -277,7 +277,7 @@ export function FeaturesPage() {
                         Traditional Method
                       </th>
                       <th className="px-6 py-4 text-center font-semibold bg-red-600">
-                        SchoolStream
+                        KarVidya
                       </th>
                     </tr>
                   </thead>
@@ -286,32 +286,32 @@ export function FeaturesPage() {
                       {
                         feature: "Student Records",
                         traditional: "Paper-based",
-                        schoolerp: "Digital & Centralized",
+                        karvidya: "Digital & Centralized",
                       },
                       {
                         feature: "Attendance Tracking",
                         traditional: "Manual registers",
-                        schoolerp: "Automated with alerts",
+                        karvidya: "Automated with alerts",
                       },
                       {
                         feature: "Fee Collection",
                         traditional: "Cash/Cheque",
-                        schoolerp: "Online payments",
+                        karvidya: "Online payments",
                       },
                       {
                         feature: "Report Generation",
                         traditional: "Hours of work",
-                        schoolerp: "One-click generation",
+                        karvidya: "One-click generation",
                       },
                       {
                         feature: "Parent Communication",
                         traditional: "Diaries & Meetings",
-                        schoolerp: "Real-time updates",
+                        karvidya: "Real-time updates",
                       },
                       {
                         feature: "Data Security",
                         traditional: "Physical storage",
-                        schoolerp: "Bank-level encryption",
+                        karvidya: "Data encryption",
                       },
                     ].map((row, index) => (
                       <tr
@@ -327,7 +327,7 @@ export function FeaturesPage() {
                           {row.traditional}
                         </td>
                         <td className="px-6 py-4 text-center font-semibold text-green-700 bg-green-50">
-                          {row.schoolerp}
+                          {row.karvidya}
                         </td>
                       </tr>
                     ))}
@@ -351,7 +351,7 @@ export function FeaturesPage() {
             Ready to Experience All Features?
           </h2>
           <p className="text-xl text-white/90 mb-12 max-w-2xl mx-auto">
-            Get a personalized demo and see how SchoolStream can transform your
+            Get a personalized demo and see how KarVidya can transform your
             school management
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

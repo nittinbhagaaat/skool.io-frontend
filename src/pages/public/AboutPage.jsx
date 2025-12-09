@@ -60,63 +60,20 @@ export function AboutPage() {
     { number: "99.9%", label: "Uptime", icon: TrendingUp },
   ];
 
-  const milestones = [
-    {
-      year: "2015",
-      title: "Company Founded",
-      description: "Started with a vision to transform school management",
-    },
-    {
-      year: "2017",
-      title: "First 100 Schools",
-      description: "Reached our first major milestone of 100+ schools",
-    },
-    {
-      year: "2020",
-      title: "Cloud Migration",
-      description:
-        "Fully migrated to cloud infrastructure for better scalability",
-    },
-    {
-      year: "2023",
-      title: "AI Integration",
-      description: "Integrated AI-powered analytics and insights",
-    },
-    {
-      year: "2025",
-      title: "500+ Schools",
-      description: "Serving over 500 schools with 50,000+ active users",
-    },
-  ];
-
   const team = [
     {
-      name: "Dr. Rajesh Kumar",
-      role: "Founder & CEO",
+      name: "Nittin Bhagat",
+      role: "Co-founder",
       image:
-        "https://ui-avatars.com/api/?name=Rajesh+Kumar&background=ef4444&color=fff&size=200",
-      bio: "15+ years in EdTech",
+        "https://ui-avatars.com/api/?name=Nittin+Bhagat&background=ef4444&color=fff&size=200",
+      bio: "Passionate about EdTech innovations",
     },
     {
-      name: "Priya Sharma",
-      role: "Chief Technology Officer",
+      name: "Prashant Kumar",
+      role: "Co-founder",
       image:
-        "https://ui-avatars.com/api/?name=Priya+Sharma&background=ef4444&color=fff&size=200",
-      bio: "Expert in Cloud Architecture",
-    },
-    {
-      name: "Amit Patel",
-      role: "Head of Product",
-      image:
-        "https://ui-avatars.com/api/?name=Amit+Patel&background=ef4444&color=fff&size=200",
-      bio: "Product Innovation Leader",
-    },
-    {
-      name: "Sneha Reddy",
-      role: "Customer Success Lead",
-      image:
-        "https://ui-avatars.com/api/?name=Sneha+Reddy&background=ef4444&color=fff&size=200",
-      bio: "Customer-First Approach",
+        "https://ui-avatars.com/api/?name=Prashant+Kumar&background=ef4444&color=fff&size=200",
+      bio: "Dedicated to transforming school management",
     },
   ];
 
@@ -297,79 +254,26 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* Timeline */}
-      <section className="py-24 bg-linear-to-b from-gray-50 to-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <Badge className="bg-red-100 text-red-700 px-4 py-2 mb-6">
-              OUR JOURNEY
-            </Badge>
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-              Our Growth Story
-            </h2>
-            <p className="text-xl text-gray-600">
-              From humble beginnings to serving hundreds of schools
-            </p>
-          </div>
-
-          <div className="relative">
-            {/* Timeline Line */}
-            <div className="absolute left-1/2 transform -translate-x-1/2 w-1 h-full bg-linear-to-b from-red-200 via-red-400 to-red-700 hidden md:block"></div>
-
-            {/* Timeline Items */}
-            <div className="space-y-12">
-              {milestones.map((milestone, index) => (
-                <div
-                  key={index}
-                  className={`relative flex items-center ${
-                    index % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"
-                  }`}
-                >
-                  <div className="flex-1 md:pr-8 md:text-right">
-                    <Card className="border-2 border-gray-100 hover:border-red-200 hover:shadow-xl transition-all duration-300">
-                      <CardContent className="p-6">
-                        <div className="text-4xl font-bold text-red-700 mb-2">
-                          {milestone.year}
-                        </div>
-                        <h3 className="text-xl font-bold text-gray-900 mb-2">
-                          {milestone.title}
-                        </h3>
-                        <p className="text-gray-600">{milestone.description}</p>
-                      </CardContent>
-                    </Card>
-                  </div>
-
-                  {/* Center Dot */}
-                  <div className="hidden md:flex w-8 h-8 bg-red-700 rounded-full border-4 border-white shadow-lg z-10 shrink-0"></div>
-
-                  <div className="flex-1 md:pl-8"></div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Team Section */}
       <section className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <Badge className="bg-red-100 text-red-700 px-4 py-2 mb-6">
               OUR TEAM
             </Badge>
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-              Meet the People Behind SchoolERP
+              Meet the People Behind KarVidya
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
               A passionate team dedicated to transforming education management
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid md:grid-cols-2 gap-8">
             {team.map((member, index) => (
               <Card
                 key={index}
-                className="group border-2 border-gray-100 hover:border-red-200 hover:shadow-2xl transition-all duration-300 overflow-hidden"
+                className="group border-2 p-0 border-gray-100 hover:border-red-200 hover:shadow-2xl transition-all duration-300 overflow-hidden"
               >
                 <CardContent className="p-0">
                   <div className="relative overflow-hidden">
@@ -408,7 +312,7 @@ export function AboutPage() {
             Ready to Transform Your School?
           </h2>
           <p className="text-xl text-white/90 mb-12 max-w-2xl mx-auto">
-            Join hundreds of schools that trust SchoolERP for their management
+            Join hundreds of schools that trust KarVidya for their management
             needs
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -424,7 +328,7 @@ export function AboutPage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="border-3 border-white text-white hover:bg-white/10 backdrop-blur-sm font-bold text-lg px-12 py-7 rounded-2xl"
+                className="border-3 border-white hover:bg-white/10 backdrop-blur-sm font-bold text-lg px-12 py-7 rounded-2xl"
               >
                 Contact Us
               </Button>

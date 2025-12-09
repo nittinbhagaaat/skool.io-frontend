@@ -71,7 +71,7 @@ export function HomePage() {
       image:
         "https://ui-avatars.com/api/?name=Priya+Sharma&background=ef4444&color=fff",
       rating: 5,
-      text: "SchoolERP has transformed how we manage our institution. The automation saves us countless hours every week!",
+      text: "KarVidya has transformed how we manage our institution. The automation saves us countless hours every week!",
     },
     {
       name: "Rajesh Kumar",
@@ -557,7 +557,7 @@ export function HomePage() {
             Ready to Transform Your School?
           </h2>
           <p className="text-xl md:text-2xl text-white/90 mb-12 max-w-3xl mx-auto leading-relaxed">
-            Join 500+ schools already using SchoolERP to streamline operations
+            Join 500+ schools already using KarVidya to streamline operations
             and improve student outcomes
           </p>
 

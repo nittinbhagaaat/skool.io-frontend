@@ -166,7 +166,7 @@ const MobileMenu = () => {
                 Need help? Contact us at
                 <br />
                 <span className="font-semibold text-red-700">
-                  support@schoolerp.com
+                  support@karvidya.in
                 </span>
               </p>
             </div>

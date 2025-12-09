@@ -13,7 +13,6 @@ import {
   Send,
   MessageSquare,
   HeadphonesIcon,
-  Globe,
   CheckCircle,
   Sparkles,
 } from "lucide-react";
@@ -58,20 +57,14 @@ export function ContactPage() {
     {
       icon: Phone,
       title: "Phone",
-      details: ["+91 98765 43210", "+91 98765 43211"],
+      details: ["+91 91039 37xxx", "+91 96254 51xxx"],
       color: "from-green-500 to-green-700",
     },
     {
       icon: Mail,
       title: "Email",
-      details: ["info@schoolerp.com", "support@schoolerp.com"],
+      details: ["info@karvidya.in", "support@karvidya.in"],
       color: "from-blue-500 to-blue-700",
-    },
-    {
-      icon: MapPin,
-      title: "Address",
-      details: ["123 Education Street", "Mumbai, Maharashtra 400001"],
-      color: "from-red-500 to-red-700",
     },
     {
       icon: Clock,
@@ -129,7 +122,7 @@ export function ContactPage() {
               </span>
             </h1>
             <p className="text-xl md:text-2xl text-gray-100 max-w-3xl mx-auto leading-relaxed">
-              Have questions about SchoolERP? Our team is here to help you
+              Have questions about KarVidya? Our team is here to help you
               transform your school management experience.
             </p>
           </div>
@@ -151,7 +144,7 @@ export function ContactPage() {
       {/* Contact Info Cards */}
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid md:grid-cols-3 gap-6">
             {contactInfo.map((info, index) => (
               <Card
                 key={index}
@@ -194,7 +187,7 @@ export function ContactPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-5">
+              <div className="grid md:grid-cols-2 gap-5">
                 <Card className="border-2 border-gray-100 shadow-xl">
                   <CardContent className="p-8">
                     <form onSubmit={handleSubmit} className="space-y-6">
@@ -308,7 +301,7 @@ export function ContactPage() {
                     </form>
                   </CardContent>
                 </Card>
-                {/* Right Side Info */}
+
                 {/* Why Contact Us */}
                 <Card className="border-2 border-gray-100 shadow-xl">
                   <CardContent className="p-8">
@@ -333,7 +326,6 @@ export function ContactPage() {
                 </Card>
               </div>
             </div>
-
           </div>
           {/* FAQs */}
           <Card className="border-2 border-gray-100 shadow-xl">
@@ -373,42 +365,14 @@ export function ContactPage() {
               <p className="text-gray-600 mb-6">
                 Our support team is available 24/7 to assist you
               </p>
-              <Button className="bg-red-700 hover:bg-red-800 text-white w-full">
-                <Phone className="h-4 w-4 mr-2" />
+              <Button className="bg-red-700 hover:bg-red-800 text-white">
+                <Phone className="h-4 w-4" />
                 Call Us Now
               </Button>
             </CardContent>
           </Card>
         </div>
       </section>
-
-      {/* Map Section (Optional) */}
-      {/* <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Card className="border-2 border-gray-100 shadow-xl overflow-hidden">
-            <CardContent className="p-0">
-              <div className="aspect-video bg-linear-to-br from-gray-100 to-gray-200 flex items-center justify-center">
-                <div className="text-center">
-                  <MapPin className="h-16 w-16 text-red-700 mx-auto mb-4" />
-                  <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                    Visit Our Office
-                  </h3>
-                  <p className="text-gray-600">
-                    123 Education Street, Mumbai, Maharashtra 400001
-                  </p>
-                  <Button
-                    variant="outline"
-                    className="mt-6 border-red-700 text-red-700 hover:bg-red-50"
-                  >
-                    <Globe className="h-4 w-4 mr-2" />
-                    Open in Google Maps
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </section> */}
 
       {/* CTA Section */}
       <section className="relative py-24 overflow-hidden">
@@ -421,7 +385,7 @@ export function ContactPage() {
             Prefer a Live Demo?
           </h2>
           <p className="text-xl text-white/90 mb-12 max-w-2xl mx-auto">
-            Schedule a personalized demo with our team and see SchoolERP in
+            Schedule a personalized demo with our team and see KarVidya in
             action
           </p>
           <Button

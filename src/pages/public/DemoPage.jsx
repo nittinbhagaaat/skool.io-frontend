@@ -101,7 +101,7 @@ export function DemoPage() {
               LIVE DEMO
             </Badge>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-              See SchoolERP
+              See KarVidya
               <span className="block bg-linear-to-r from-yellow-200 to-pink-200 bg-clip-text text-transparent">
                 In Action
               </span>
@@ -158,7 +158,7 @@ export function DemoPage() {
               Watch Our Demo Video
             </h2>
             <p className="text-lg text-gray-600">
-              Get a quick overview of SchoolERP in just 5 minutes
+              Get a quick overview of KarVidya in just 5 minutes
             </p>
           </div>
 
@@ -180,14 +180,15 @@ export function DemoPage() {
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
                     {/* Replace this with actual video embed */}
-                    <iframe
+                    {/* <iframe
                       className="w-full h-full"
-                      src="https://www.youtube.com"
-                      title="SchoolERP Demo"
+                      // src="https://www.youtube.com"
+                      title="KarVidya Demo"
                       frameBorder="0"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen
-                    ></iframe>
+                    ></iframe> */}
+                    <p className="text-4xl text-white text-shadow-md text-shadow-red-600">Launching soon...</p>
                   </div>
                 )}
               </div>
@@ -418,12 +419,12 @@ export function DemoPage() {
                       <div className="space-y-3">
                         <div className="flex items-center justify-center gap-3 text-gray-700">
                           <Phone className="h-5 w-5 text-red-700" />
-                          <span className="font-semibold">+91 98765 43210</span>
+                          <span className="font-semibold">+91 91039 37xxx</span>
                         </div>
                         <div className="flex items-center justify-center gap-3 text-gray-700">
                           <Mail className="h-5 w-5 text-red-700" />
                           <span className="font-semibold">
-                            demo@schoolerp.com
+                            demo@karvidya.in
                           </span>
                         </div>
                       </div>
@@ -450,18 +451,11 @@ export function DemoPage() {
             Join hundreds of schools that have already made the switch
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button
-              size="lg"
-              className="bg-white text-red-700 hover:bg-gray-100 hover:scale-105 transform transition-all duration-300 font-bold text-lg px-12 py-7 rounded-2xl shadow-2xl"
-            >
-              <Download className="h-5 w-5 mr-2" />
-              Download Brochure
-            </Button>
             <Link to="/contact">
               <Button
                 size="lg"
                 variant="outline"
-                className="border-3 border-white text-white hover:bg-white/10 backdrop-blur-sm font-bold text-lg px-12 py-7 rounded-2xl"
+                className="border-3 border-white hover:bg-white/10 backdrop-blur-sm font-bold text-lg px-12 py-7 rounded-2xl"
               >
                 Contact Sales
                 <ArrowRight className="h-5 w-5 ml-2" />
