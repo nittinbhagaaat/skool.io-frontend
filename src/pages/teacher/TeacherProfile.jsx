@@ -32,6 +32,8 @@ import { TEACHER_PATH } from "../../utils/constants.js";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import { viewDocument, downloadDocument } from "@/utils/documentUtils";
 import { toast } from "sonner";
+import { changeTeacherPassword } from "@/services/auth.service";
+import ChangePasswordModal from "@/components/common/ChangePasswordModal";
 
 const fetchTeacherDetails = async (teacherId) => {
   try {
@@ -80,6 +82,11 @@ export default function TeacherProfile() {
   const { teacherId } = useParams();
   const [loading, setLoading] = useState(true);
   const [teacher, setTeacher] = useState(null);
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+
+  const handlePasswordChange = async (data) => {
+    await changeTeacherPassword(data);
+  };
 
   const fetchData = async () => {
     setLoading(true);
@@ -174,7 +181,7 @@ export default function TeacherProfile() {
                 </Button>
                 <div>
                   <h1 className="text-2xl font-bold text-gray-900">
-                    Teacher Profile
+                    My Profile
                   </h1>
                   <p className="text-xs text-gray-500">
                     View your detailed information
@@ -190,6 +197,18 @@ export default function TeacherProfile() {
                   <RefreshCw className="h-4 w-4" />
                   Refresh
                 </Button>
+                <Button
+                  onClick={() => setShowPasswordModal(true)}
+                  className="bg-red-700 hover:bg-red-800 text-white"
+                >
+                  Change Password
+                </Button>
+                <ChangePasswordModal
+                  isOpen={showPasswordModal}
+                  onClose={() => setShowPasswordModal(false)}
+                  userType="school"
+                  onPasswordChange={handlePasswordChange}
+                />
               </div>
             </div>
           </div>
@@ -347,7 +366,7 @@ export default function TeacherProfile() {
                   {[
                     {
                       label: "Teacher ID",
-                      value: teacher?.teacherId,
+                      value: teacher?.username,
                       icon: Award,
                     },
                     {

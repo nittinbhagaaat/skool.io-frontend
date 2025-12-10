@@ -340,7 +340,7 @@ export default function TeacherStudentPerformance() {
                         {reportData.student.name}
                       </h2>
                       <p className="text-blue-100 mt-1">
-                        Roll No: {reportData.student.rollNo} | Class:{" "}
+                        Username: {reportData.student.username} | Class:{" "}
                         {reportData.student.class} | Session:{" "}
                         {sessions.find((s) => s._id === selectedSession)?.session}
                       </p>

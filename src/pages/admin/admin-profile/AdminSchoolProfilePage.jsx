@@ -32,11 +32,18 @@ import {
   isImage,
 } from "@/utils/documentUtils";
 import { toast } from "sonner";
+import { changeSchoolPassword } from "@/services/auth.service";
+import ChangePasswordModal from "@/components/common/ChangePasswordModal";
 
 export default function AdminSchoolProfilePage() {
   const navigate = useNavigate();
   const [schoolData, setSchoolData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+
+  const handlePasswordChange = async (data) => {
+    await changeSchoolPassword(data);
+  };
 
   useEffect(() => {
     fetchSchoolProfile();
@@ -85,7 +92,6 @@ export default function AdminSchoolProfilePage() {
       </div>
     );
   }
-  console.log(`${SCHOOL_PATH}/${schoolData.logo}`);
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -117,9 +123,21 @@ export default function AdminSchoolProfilePage() {
                   onClick={handleContactUs}
                   className="bg-red-700 hover:bg-red-800 text-white"
                 >
-                  <MessageCircle className="h-4 w-4 mr-2" />
+                  <MessageCircle className="h-4 w-4" />
                   Query? Contact Us
                 </Button>
+                <Button
+                  onClick={() => setShowPasswordModal(true)}
+                  className="bg-red-700 hover:bg-red-800 text-white"
+                >
+                  Change Password
+                </Button>
+                <ChangePasswordModal
+                  isOpen={showPasswordModal}
+                  onClose={() => setShowPasswordModal(false)}
+                  userType="school"
+                  onPasswordChange={handlePasswordChange}
+                />
               </div>
             </div>
           </div>

@@ -30,12 +30,19 @@ import { STUDENT_PATH } from "../../utils/constants";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import { viewDocument, downloadDocument } from "@/utils/documentUtils";
 import { toast } from "sonner";
+import { changeStudentPassword } from "@/services/auth.service";
+import ChangePasswordModal from "@/components/common/ChangePasswordModal";
 
 export default function StudentProfile() {
   const navigate = useNavigate();
   const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+
+  const handlePasswordChange = async (data) => {
+    await changeStudentPassword(data);
+  };
 
   const fetchStudent = async () => {
     setLoading(true);
@@ -175,10 +182,9 @@ export default function StudentProfile() {
               <div className="flex items-center gap-3">
                 <Button
                   variant="ghost"
-                  onClick={() => navigate(-1)}
                   className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
                 >
-                  <ArrowLeft className="h-4 w-4" />
+                  <User className="h-4 w-4" />
                 </Button>
                 <div>
                   <h1 className="text-2xl font-bold text-gray-900">
@@ -189,14 +195,28 @@ export default function StudentProfile() {
                   </p>
                 </div>
               </div>
-              <Button
-                variant="outline"
-                onClick={fetchStudent}
-                className="hover:bg-gray-50"
-              >
-                <RefreshCcw className="h-4 w-4" />
-                Refresh
-              </Button>
+              <div className="flex items-center gap-3">
+                <Button
+                  variant="outline"
+                  onClick={fetchStudent}
+                  className="hover:bg-gray-50"
+                >
+                  <RefreshCcw className="h-4 w-4" />
+                  Refresh
+                </Button>
+                <Button
+                  onClick={() => setShowPasswordModal(true)}
+                  className="bg-red-700 hover:bg-red-800 text-white"
+                >
+                  Change Password
+                </Button>
+                <ChangePasswordModal
+                  isOpen={showPasswordModal}
+                  onClose={() => setShowPasswordModal(false)}
+                  userType="school"
+                  onPasswordChange={handlePasswordChange}
+                />
+              </div>
             </div>
           </div>
         </div>

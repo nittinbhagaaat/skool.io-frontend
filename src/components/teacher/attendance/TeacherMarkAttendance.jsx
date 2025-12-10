@@ -134,6 +134,7 @@ export default function TeacherMarkAttendance() {
 
       // Execute all promises
       await Promise.all(promises);
+      toast.success("Attendance marked successfully");
 
       // Reset form
       setSelectedClass("");
@@ -226,14 +227,6 @@ export default function TeacherMarkAttendance() {
                   </Select>
                 </div>
               </CardContent>
-              <p className="px-6">
-                <b className="text-red-700 underline">IMPORTANT:</b>{" "}
-                <i className="text-gray-600">
-                  Attendance for a class can be marked only once per day and
-                  cannot be altered later to maintain integrity and avoid bias.
-                  Please verify all entries before confirming.
-                </i>
-              </p>
             </Card>
           </>
         )}
