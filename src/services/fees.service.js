@@ -11,7 +11,7 @@ export const updateFees = async (feesId, data) => {
     );
     console.log(response);
     if (response.data.success) {
-      toast.error(response.data.message || "Fee updated successfully");
+      toast.success(response.data.message || "Fee updated successfully");
       console.log(response);
       return true;
     } else {
