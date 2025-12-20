@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -43,6 +43,7 @@ import {
   X,
   AlertCircle,
   List,
+  ArrowLeft,
 } from "lucide-react";
 import { getAllClasses } from "../../services/class.service";
 import { getSubjectsByTeacher } from "../../services/subject.service";
@@ -65,6 +66,7 @@ export default function TeacherTasks() {
   const [selectedClass, setSelectedClass] = useState("");
   const [editingId, setEditingId] = useState(null);
   const { type } = useParams();
+  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     title: "",
@@ -301,9 +303,12 @@ export default function TeacherTasks() {
         <Card className="shadow-sm p-0 overflow-hidden">
           <CardHeader className="border-b border-gray-200 bg-gray-50 pt-6">
             <div className="flex items-center gap-3">
-              <div className="bg-red-700 rounded-lg h-10 w-10 flex items-center justify-center">
-                <BookOpen className="h-5 w-5 text-white" />
-              </div>
+              <Button
+                className="bg-red-700 hover:bg-red-800 cursor-pointer rounded-lg h-10 w-10 flex items-center justify-center"
+                onClick={() => navigate(-1)}
+              >
+                <ArrowLeft className="h-5 w-5 text-white" />
+              </Button>
               <div>
                 <CardTitle className="text-xl font-bold text-gray-900">
                   {type?.charAt(0)?.toUpperCase() + type?.slice(1)} Management

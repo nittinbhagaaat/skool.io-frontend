@@ -30,7 +30,7 @@ import { toast } from "sonner";
 import { API_URL } from "@/utils/constants";
 import axios from "axios";
 import { getAllClasses } from "@/services/class.service";
-import { getAllStudents } from "@/services/student.service";
+import { getStudentsWithQuery } from "@/services/student.service";
 import AttendanceStudentsCard from "@/components/admin/attendance/AttendanceStudentsCard";
 import LoadingComponent from "@/components/common/LoadingComponent";
 
@@ -58,7 +58,7 @@ export default function AdminStudentAttendance() {
         if (classes) {
           setClasses(classes);
         }
-        let students = await getAllStudents();
+        let students = await getStudentsWithQuery();
         if (students) {
           setStudents(students);
         }

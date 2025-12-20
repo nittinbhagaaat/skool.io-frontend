@@ -39,7 +39,7 @@ import {
   updateTeacherTaskById,
   deleteTeacherTaskById,
 } from "@/services/teacherTask.service";
-import { getAllTeachers } from "@/services/teacher.service";
+import { getTeachersWithQuery } from "@/services/teacher.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import { Textarea } from "@/components/ui/textarea";
 import AdminTaskViewModal from "@/components/admin/tasks/AdminViewTaskModal";
@@ -66,7 +66,7 @@ export default function AdminTeacherTasks() {
 
   const fetchTeachers = async () => {
     try {
-      const result = await getAllTeachers();
+      const result = await getTeachersWithQuery();
       setTeachers(result || []);
     } catch {
       setTeachers([]);

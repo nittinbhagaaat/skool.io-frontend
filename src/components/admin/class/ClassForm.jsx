@@ -28,11 +28,10 @@ import {
   User,
   Hash,
   Edit,
-  DollarSign,
   IndianRupee,
 } from "lucide-react";
 import { createClass, updateClassById } from "@/services/class.service";
-import { getAllTeachers } from "@/services/teacher.service";
+import { getTeachersWithQuery } from "@/services/teacher.service";
 
 export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -50,8 +49,7 @@ export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
 
   useEffect(() => {
     async function fetchAttendees() {
-      let attendees = await getAllTeachers();
-      console.log(attendees);
+      let attendees = await getTeachersWithQuery();
       setAttendeeList(attendees || []);
     }
     fetchAttendees();

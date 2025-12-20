@@ -140,7 +140,7 @@ export default function TeacherSeeAttendance() {
       toast.error("No data to export");
       return;
     }
-    
+
     const headers = ["Student Name", "Username", "Status"];
     const rows = attendanceRecords.map((record) => [
       record.student?.name || "N/A",
@@ -172,35 +172,33 @@ export default function TeacherSeeAttendance() {
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
-
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
+        <Card className="shadow-sm p-0 overflow-hidden">
+          <CardHeader className="border-b border-gray-200 pt-6">
+            <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <Button
-                  variant="ghost"
+                  className="bg-red-700 hover:bg-red-800 cursor-pointer rounded-lg h-10 w-10 flex items-center justify-center"
                   onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
                 >
-                  <ArrowLeft className="h-4 w-4" />
+                  <ArrowLeft className="h-5 w-5 text-white" />
                 </Button>
                 <div>
-                  <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+                  <CardTitle className="text-xl font-bold text-gray-900">
                     View Attendance
-                  </h1>
+                  </CardTitle>
                   <p className="text-sm text-gray-600 mt-1">
                     View attendance records by class and date
                   </p>
                 </div>
               </div>
-              <div className="flex items-center mt-2 justify-start md:justify-between gap-2 text-xs text-gray-600">
+              <div className="flex items-center justify-between gap-2 text-xs text-gray-600">
                 <Calendar className="h-4 w-4" />
                 {currentDate}
               </div>
             </div>
-          </div>
-        </div>
+          </CardHeader>
+        </Card>
 
         {/* Filters */}
         <Card className="shadow-sm p-0 overflow-hidden">
@@ -364,7 +362,10 @@ export default function TeacherSeeAttendance() {
                 {attendanceRecords.length > 0 && (
                   <div className="flex flex-wrap items-center gap-3">
                     {/* Status Filter */}
-                    <Select value={filterStatus} onValueChange={setFilterStatus}>
+                    <Select
+                      value={filterStatus}
+                      onValueChange={setFilterStatus}
+                    >
                       <SelectTrigger className="w-[150px]">
                         <SelectValue />
                       </SelectTrigger>
@@ -418,18 +419,16 @@ export default function TeacherSeeAttendance() {
                     </TableHeader>
                     <TableBody>
                       {filteredRecords.map((record, index) => (
-                        <TableRow
-                          key={record._id}
-                          className="hover:bg-gray-50"
-                        >
+                        <TableRow key={record._id} className="hover:bg-gray-50">
                           <TableCell className="font-medium text-gray-500">
                             {index + 1}
                           </TableCell>
                           <TableCell className="font-medium">
                             <div className="flex items-center gap-2">
                               <div className="w-8 h-8 rounded-full bg-linear-to-br from-blue-400 to-purple-500 flex items-center justify-center text-white font-semibold text-sm">
-                                {record.student?.name?.charAt(0)?.toUpperCase() ||
-                                  "?"}
+                                {record.student?.name
+                                  ?.charAt(0)
+                                  ?.toUpperCase() || "?"}
                               </div>
                               {record.student?.name || "N/A"}
                             </div>
@@ -461,7 +460,8 @@ export default function TeacherSeeAttendance() {
                     </TableBody>
                   </Table>
                 </div>
-              ) : attendanceRecords.length > 0 && filteredRecords.length === 0 ? (
+              ) : attendanceRecords.length > 0 &&
+                filteredRecords.length === 0 ? (
                 <div className="text-center py-12">
                   <Filter className="h-12 w-12 text-gray-400 mx-auto mb-3" />
                   <p className="text-gray-500 text-lg font-medium">

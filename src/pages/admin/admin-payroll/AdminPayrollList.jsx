@@ -22,7 +22,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { getAllTeachers } from "@/services/teacher.service";
+import { getTeachersWithQuery } from "@/services/teacher.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 
 export default function AdminPayrollList() {
@@ -35,7 +35,7 @@ export default function AdminPayrollList() {
   const fetchTeachersData = async () => {
     try {
       setLoading(true);
-      const data = await getAllTeachers();
+      const data = await getTeachersWithQuery();
       setTeachers(data || []);
     } catch (error) {
       console.error("Error fetching teachers:", error);

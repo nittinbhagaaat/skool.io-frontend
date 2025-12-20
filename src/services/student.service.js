@@ -30,48 +30,28 @@ export const registerStudent = async (studentData) => {
   }
 };
 
-export const loginStudent = async (studentData) => {
+export const getStudentsWithQuery = async (query = {}) => {
   try {
-    const response = await axios.post(
-      `${API_URL}/student/login-student`,
-      studentData
+    const response = await axios.get(
+      `${API_URL}/student/students`,
+      { params: query }
     );
-    console.log(response);
-    const token = response.headers.get("Authorization");
-    if (response.data.success) {
-      localStorage.setItem("token", token);
-      localStorage.setItem("user", JSON.stringify(response.data.data));
-      toast.success(
-        response?.data?.message || "Student logged in successfully!"
-      );
-      return response.data;
-    }
-  } catch (error) {
-    toast.error(error.response?.data?.message || "Failed to log in");
-    console.error(
-      "Error logging in school:",
-      error.response?.data || error.message
-    );
-    throw error;
-  }
-};
 
-export const getAllStudents = async () => {
-  // Simulate API call
-  try {
-    const response = await axios.get(`${API_URL}/student/students`);
-    console.log(response);
     if (response.data.success) {
       return response.data.data;
     } else {
       toast.error(response.data.message || "Failed to fetch students.");
+      return null;
     }
   } catch (error) {
-    toast.error(error.response.data.message || "Failed to fetch students.");
-    console.error("Error fetching all students:", error);
+    toast.error(
+      error?.response?.data?.message || "Failed to fetch students."
+    );
+    console.error("Error fetching students with query:", error);
     throw error;
   }
 };
+
 
 export const updateStudent = async (id, studentData) => {
   try {

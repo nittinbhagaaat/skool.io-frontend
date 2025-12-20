@@ -1,7 +1,6 @@
-// services/auth.service.js
-
 import { API_URL } from "@/utils/constants";
 import axios from "axios";
+import { toast } from "sonner";
 
 // ✅ Change School Password
 export const changeSchoolPassword = async (data) => {
@@ -32,6 +31,88 @@ export const changeStudentPassword = async (data) => {
     return response.data;
   } catch (error) {
     console.error("Error changing student password:", error);
+    throw error;
+  }
+};
+
+// ✅ Login School
+export const loginSchool = async (schoolData) => {
+  try {
+    const response = await axios.post(
+      `${API_URL}/auth/login-school`,
+      schoolData,
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    console.log(response);
+    const token = response.headers.get("Authorization");
+    if (response.data.success) {
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(response.data.data));
+      toast.success(response.data.message || "School logged in successfully!");
+      return response.data;
+    }
+  } catch (error) {
+    toast.error(error.response.data.message || "Failed to log in");
+    console.error(
+      "Error logging in school:",
+      error.response?.data || error.message
+    );
+    throw error;
+  }
+};
+
+// ✅ Login Teacher
+export const loginTeacher = async (teacherData) => {
+  try {
+    const response = await axios.post(
+      `${API_URL}/auth/login-teacher`,
+      teacherData
+    );
+    console.log(response);
+    const token = response.headers.get("Authorization");
+    if (response.data?.success) {
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(response.data.data));
+      toast.success(response?.data?.message || "School logged in successfully");
+      return response.data;
+    }
+  } catch (error) {
+    toast.error(error.response?.data?.message || "Failed to log in");
+    console.error(
+      "Error logging in teacher:",
+      error.response?.data || error.message
+    );
+    throw error;
+  }
+};
+
+// ✅ Login Student
+export const loginStudent = async (studentData) => {
+  try {
+    const response = await axios.post(
+      `${API_URL}/auth/login-student`,
+      studentData
+    );
+    console.log(response);
+    const token = response.headers.get("Authorization");
+    if (response.data.success) {
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(response.data.data));
+      toast.success(
+        response?.data?.message || "Student logged in successfully!"
+      );
+      return response.data;
+    }
+  } catch (error) {
+    toast.error(error.response?.data?.message || "Failed to log in");
+    console.error(
+      "Error logging in school:",
+      error.response?.data || error.message
+    );
     throw error;
   }
 };

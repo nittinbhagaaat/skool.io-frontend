@@ -41,8 +41,25 @@ const TeacherCard = ({ teacher, refresh }) => {
         className="group hover:shadow-2xl bg-red-100/20 transition-all duration-300 p-0 overflow-hidden"
       >
         {/* Teacher Image & Status */}
-        <div className="relative p-6 bg-red-700">
-          <div className="flex flex-col items-center">
+        <div className="relative bg-red-700">
+          {/* Active/Inactive Status Badge */}
+          {teacher.status !== undefined && (
+            <div className="w-full absolute -top-1">
+              <Badge
+                variant={
+                  teacher.status === "active" ? "default" : "destructive"
+                }
+                className={`text-[10px] px-4 py-0.5 m-0 w-full rounded-none ${
+                  teacher.status === "active"
+                    ? "bg-green-600"
+                    : "bg-gray-600"
+                }`}
+              >
+                {teacher.status === "active" ? "Active" : "Inactive"}
+              </Badge>
+            </div>
+          )}
+          <div className="flex flex-col p-8 items-center">
             <div className="relative mb-3">
               <img
                 src={
@@ -68,12 +85,6 @@ const TeacherCard = ({ teacher, refresh }) => {
             <h3 className="font-bold text-lg tracking-wide text-white text-center mb-1">
               {teacher.name || "N/A"}
             </h3>
-            <Badge
-              variant="outline"
-              className="text-xs bg-white border-red-200 text-red-700"
-            >
-              {teacher.status}
-            </Badge>
           </div>
         </div>
 

@@ -42,8 +42,25 @@ const StudentCard = ({ student, refresh }) => {
         className="group hover:shadow-2xl bg-red-100/20 transition-all duration-300 p-0 overflow-hidden"
       >
         {/* Student Image & Status */}
-        <div className="relative p-6 bg-red-700">
-          <div className="flex flex-col items-center">
+        <div className="relative bg-red-700 p-0">
+          {/* Active/Inactive Status Badge */}
+          {student.status !== undefined && (
+            <div className="w-full absolute -top-1">
+              <Badge
+                variant={
+                  student.status === "active" ? "default" : "destructive"
+                }
+                className={`text-[10px] px-4 py-0.5 m-0 w-full rounded-none ${
+                  student.status === "active"
+                    ? "bg-green-600"
+                    : "bg-gray-600"
+                }`}
+              >
+                {student.status === "active" ? "Active" : "Inactive"}
+              </Badge>
+            </div>
+          )}
+          <div className="flex p-8 flex-col items-center">
             <div className="relative mb-3">
               <img
                 src={
@@ -64,33 +81,28 @@ const StudentCard = ({ student, refresh }) => {
               <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-red-600 rounded-full flex items-center justify-center">
                 <GraduationCap className="w-3 h-3 text-white" />
               </div>
-
-              {/* Active/Inactive Status Badge */}
-              {student.isActive !== undefined && (
-                <div className="absolute -top-1 -left-1">
-                  <Badge
-                    variant={student.isActive ? "default" : "destructive"}
-                    className={`text-[10px] px-1.5 py-0.5 ${
-                      student.isActive
-                        ? "bg-green-500 hover:bg-green-600"
-                        : "bg-gray-500 hover:bg-gray-600"
-                    }`}
-                  >
-                    {student.isActive ? "Active" : "Inactive"}
-                  </Badge>
-                </div>
-              )}
             </div>
 
             <h3 className="font-bold text-lg tracking-wide text-white text-center mb-1">
               {student.name}
             </h3>
-            <Badge
-              variant="outline"
-              className="text-xs bg-white border-red-200 text-red-700"
-            >
-              {student.studentClass?.className}
-            </Badge>
+            <div className="flex items-center gap-1">
+              <Badge
+                variant="outline"
+                className="text-xs bg-white border-red-200 text-red-700"
+              >
+                {student.studentClass?.className}
+              </Badge>
+
+              {student.section && (
+                <Badge
+                  variant="outline"
+                  className="text-xs bg-white border-red-200 text-red-700"
+                >
+                  Section {student?.section?.name}
+                </Badge>
+              )}
+            </div>
           </div>
         </div>
 
@@ -114,12 +126,16 @@ const StudentCard = ({ student, refresh }) => {
             </div>
             <div className="flex items-center gap-2">
               <Phone className="h-3 w-3 text-gray-400 shrink-0" />
-              <span className="text-gray-900 font-medium">{student.phone || "-"}</span>
+              <span className="text-gray-900 font-medium">
+                {student.phone || "-"}
+              </span>
             </div>
             <div className="flex items-center gap-2">
               <MapPin className="h-3 w-3 text-gray-400 shrink-0" />
               <span className="text-gray-600 truncate">
-                {`${student.address?.city || "-"}, ${student.address?.state || "-"}`}
+                {`${student.address?.city || "-"}, ${
+                  student.address?.state || "-"
+                }`}
               </span>
             </div>
             <div className="flex items-center gap-2">

@@ -26,7 +26,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { BookOpen, User, Plus, Save, Edit, Users } from "lucide-react";
 import { toast } from "sonner";
 import { createSubject, updateSubjectById } from "@/services/subject.service";
-import { getAllTeachers } from "@/services/teacher.service";
+import { getTeachersWithQuery } from "@/services/teacher.service";
 import { getAllClasses } from "@/services/class.service";
 
 function calcProgress(subject, selectedClasses) {
@@ -73,7 +73,7 @@ export function SubjectForm({
     try {
       setLoadingData(true);
       const [teachersData, classesData] = await Promise.all([
-        getAllTeachers(),
+        getTeachersWithQuery(),
         getAllClasses(),
       ]);
       setTeachers(teachersData || []);

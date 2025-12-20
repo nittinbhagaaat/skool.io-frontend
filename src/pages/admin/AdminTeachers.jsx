@@ -1,6 +1,6 @@
-import { useState, useMemo, useEffect } from "react";
+/* eslint-disable react-hooks/exhaustive-deps */
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
   Select,
@@ -10,19 +10,20 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Search,
-  Filter,
   SortAsc,
   UserPlus,
   Users,
-  X,
   ArrowLeft,
-  Loader2,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+
 import TeacherCard from "@/components/admin/teachers/TeacherCard";
-import { getAllTeachers } from "../../services/teacher.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import { TeacherFilters } from "@/components/admin/teachers/TeacherFilters";
+
+import { getTeachersWithQuery } from "@/services/teacher.service";
+
+/* ---------------- CONSTANTS ---------------- */
 
 const sortOptions = [
   { value: "name", label: "Name (A-Z)" },
@@ -31,217 +32,167 @@ const sortOptions = [
   { value: "username", label: "Username" },
 ];
 
+/* ---------------- COMPONENT ---------------- */
+
 export default function AdminTeachers() {
-  const [teachers, setTeachers] = useState([]);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [sortBy, setSortBy] = useState("name");
-  const [loading, setLoading] = useState(false);
-  const [statusFilter, setStatusFilter] = useState("all");
   const navigate = useNavigate();
 
-  // Filtering and sorting logic
-  const filteredAndSortedTeachers = useMemo(() => {
-    let filtered = teachers;
+  const [teachers, setTeachers] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-    // Search filter
-    if (searchTerm) {
-      filtered = filtered.filter(
-        (teacher) =>
-          teacher.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          teacher.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          teacher.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          teacher.phone.includes(searchTerm)
-      );
-    }
+  const [sortBy, setSortBy] = useState("name");
 
-    // Status filter
-    if (statusFilter && statusFilter !== "all") {
-      filtered = filtered.filter((teacher) => teacher.status === statusFilter);
-    }
+  // 🔥 applied only after clicking Search
+  const [appliedFilters, setAppliedFilters] = useState(null);
+  const [hasSearched, setHasSearched] = useState(false);
 
-    // Sorting
-    filtered.sort((a, b) => {
-      switch (sortBy) {
-        case "name":
-          return a.name.localeCompare(b.name);
-        case "name_desc":
-          return b.name.localeCompare(a.name);
-        case "joining_date":
-          return new Date(b.joiningDate) - new Date(a.joiningDate);
-        case "username":
-          return a.username.localeCompare(b.username);
-        default:
-          return 0;
-      }
-    });
+  /* ---------------- FETCH TEACHERS ---------------- */
 
-    return filtered;
-  }, [teachers, searchTerm, sortBy, statusFilter]);
-
-  const clearFilters = () => {
-    setSearchTerm("");
-    setStatusFilter("all");
-    setSortBy("name");
-  };
-
-  const activeFiltersCount = [
-    searchTerm,
-    statusFilter !== "all" ? statusFilter : "",
-  ].filter(Boolean).length;
-
-  // FETCH TEACHERS
-  const fetchTeachers = async () => {
+  const fetchTeachers = async (filters) => {
     setLoading(true);
+    setHasSearched(true);
+
     try {
-      const allTeachers = await getAllTeachers();
-      setTeachers(allTeachers || []);
-    } catch (error) {
-      console.error(error);
+      const query = {
+        ...(filters.search && { search: filters.search }),
+        ...(filters.status !== "all" && { status: filters.status }),
+        ...(sortBy === "name_desc"
+          ? { sortBy: "name", order: "desc" }
+          : sortBy === "joining_date"
+          ? { sortBy: "joiningDate", order: "desc" }
+          : sortBy === "username"
+          ? { sortBy: "username", order: "asc" }
+          : { sortBy: "name", order: "asc" }),
+      };
+
+      const res = await getTeachersWithQuery(query);
+      setTeachers(res || []);
+      setAppliedFilters(filters);
+    } catch (err) {
+      console.error("Error fetching teachers:", err);
     } finally {
       setLoading(false);
     }
   };
 
+  /* ---------------- SORT CHANGE ---------------- */
   useEffect(() => {
-    fetchTeachers();
-  }, []);
+    if (appliedFilters) {
+      fetchTeachers(appliedFilters);
+    }
+  }, [sortBy]);
 
-  if (loading) {
-    return (
-      <LoadingComponent />
-    );
-  }
+  /* ---------------- APPLY FILTERS ---------------- */
+  const handleApplyFilters = (filters) => {
+    fetchTeachers(filters);
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    All Teachers
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    Manage and view all teachers
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <Badge variant="secondary" className="px-3 py-1">
-                  {filteredAndSortedTeachers.length} of {teachers.length}{" "}
-                  teachers
-                </Badge>
-                <Button
-                  className="bg-red-700 hover:bg-red-800 text-white flex-1"
-                  onClick={() => navigate("/school/hr/recruit")}
-                >
-                  <UserPlus className="w-4 h-4 mr-2" />
-                  Add New Teacher
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Filters and Search */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
-            {/* Search */}
-            <div className="flex-1 w-full lg:max-w-md">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input
-                  placeholder="Search by name, username, email or phone"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 border-gray-300 focus:border-red-600 focus:ring-red-600"
-                />
-              </div>
-            </div>
-
-            {/* Filters */}
-            <div className="flex flex-wrap gap-3 w-full lg:w-auto">
-              {/* Status Filter */}
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-[180px] border-gray-300">
-                  <Filter className="h-4 w-4 mr-2" />
-                  <SelectValue placeholder="Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="Active">Active</SelectItem>
-                  <SelectItem value="Inactive">Inactive</SelectItem>
-                </SelectContent>
-              </Select>
-
-              {/* Sort */}
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-full sm:w-[180px] border-gray-300">
-                  <SortAsc className="h-4 w-4 mr-2" />
-                  <SelectValue placeholder="Sort by" />
-                </SelectTrigger>
-                <SelectContent>
-                  {sortOptions.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              {/* Clear Filters */}
-              {activeFiltersCount > 0 && (
-                <Button
-                  variant="outline"
-                  onClick={clearFilters}
-                  className="border-red-300 text-red-700 hover:bg-red-50"
-                >
-                  <X className="h-4 w-4 mr-2" />
-                  Clear ({activeFiltersCount})
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Teachers Grid */}
-        {filteredAndSortedTeachers.length === 0 ? (
-          <div className="text-center py-16">
-            <Users className="mx-auto h-16 w-16 text-gray-300 mb-4" />
-            <h3 className="text-xl font-medium text-gray-900 mb-2">
-              No teachers found
-            </h3>
-            <p className="text-gray-500 mb-6">
-              {searchTerm || statusFilter !== "all"
-                ? "Try adjusting your search criteria"
-                : "No teachers have been added yet"}
-            </p>
-            {(searchTerm || statusFilter !== "all") && (
-              <Button variant="outline" onClick={clearFilters}>
-                Clear Filters
+        {/* ================= HEADER ================= */}
+        <div className="bg-white border border-gray-200 shadow-sm rounded-xl">
+          <div className="px-4 sm:px-6 py-6 flex justify-between flex-col md:flex-row gap-4">
+            <div className="flex items-center gap-3">
+              <Button
+                variant="ghost"
+                onClick={() => navigate(-1)}
+                className="bg-red-700 rounded-md text-white hover:text-white hover:bg-red-800"
+              >
+                <ArrowLeft className="h-4 w-4" />
               </Button>
-            )}
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">
+                  All Teachers
+                </h1>
+                <p className="text-xs text-gray-500">
+                  Search teachers using filters
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <Badge variant="secondary" className={"h-9 w-9"}>{teachers.length}</Badge>
+              <Button
+                className="flex-1 bg-red-700 hover:bg-red-800 text-white"
+                onClick={() => navigate("/school/hr/recruit")}
+              >
+                <UserPlus className="h-4 w-4" />
+                Add Teacher
+              </Button>
+            </div>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredAndSortedTeachers.map((teacher) => (
-              <TeacherCard
-                teacher={teacher}
-                key={teacher._id}
-                refresh={fetchTeachers}
-              />
-            ))}
+        </div>
+
+        {/* ================= SORT ================= */}
+        {hasSearched && (
+          <div className="bg-white p-4 rounded-lg border">
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="w-48 h-9">
+                <SortAsc className="h-4 w-4 mr-1" />
+                <SelectValue placeholder="Sort" />
+              </SelectTrigger>
+              <SelectContent>
+                {sortOptions.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
+        )}
+
+        {/* ================= FILTERS ================= */}
+        <TeacherFilters onApply={handleApplyFilters} />
+
+        {/* ================= INITIAL EMPTY STATE ================= */}
+        {!hasSearched && !loading && (
+          <div className="bg-white border rounded-lg p-12 text-center">
+            <Users className="h-12 w-12 mx-auto text-gray-400 mb-4" />
+            <h3 className="font-semibold text-gray-900">
+              Select filters to fetch teachers
+            </h3>
+            <p className="text-sm text-gray-500 mt-1">
+              Choose status or search and click Search
+            </p>
+          </div>
+        )}
+
+        {/* ================= LOADING ================= */}
+        {loading && <LoadingComponent />}
+
+        {/* ================= NO RESULTS ================= */}
+        {hasSearched && !loading && teachers.length === 0 && (
+          <div className="bg-white rounded-lg border p-12 text-center">
+            <Users className="h-12 w-12 mx-auto text-gray-400 mb-3" />
+            <h3 className="font-semibold">No teachers found</h3>
+            <p className="text-sm text-gray-500">
+              Try adjusting the filters
+            </p>
+          </div>
+        )}
+
+        {/* ================= RESULTS ================= */}
+        {teachers.length > 0 && (
+          <>
+            {/* Applied Filters Summary */}
+            <div className="text-sm text-gray-600">
+              Showing teachers{" "}
+              {appliedFilters?.status !== "all" &&
+                `(${appliedFilters.status})`}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {teachers.map((teacher) => (
+                <TeacherCard
+                  key={teacher._id}
+                  teacher={teacher}
+                  refresh={() => fetchTeachers(appliedFilters)}
+                />
+              ))}
+            </div>
+          </>
         )}
       </div>
     </div>

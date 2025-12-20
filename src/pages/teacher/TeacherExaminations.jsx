@@ -19,6 +19,7 @@ import {
   RefreshCw,
   FileText,
   BookOpen,
+  ArrowLeft,
 } from "lucide-react";
 import { getTeacherExaminations } from "../../services/examination.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
@@ -82,21 +83,22 @@ export default function TeacherExaminations() {
   });
 
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-6 py-6">
-      {/* Header */}
+        {/* Header */}
         <div className="bg-white rounded-lg shadow-sm p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="bg-red-700 rounded-lg h-10 w-10 flex items-center justify-center">
-                <BookOpen className="h-5 w-5 text-white" />
-              </div>
+              <Button
+                className="bg-red-700 hover:bg-red-800 cursor-pointer rounded-lg h-10 w-10 flex items-center justify-center"
+                onClick={() => navigate(-1)}
+              >
+                <ArrowLeft className="h-5 w-5 text-white" />
+              </Button>
               <div>
                 <h1 className="text-xl font-bold text-gray-900">
                   Examinations

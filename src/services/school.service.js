@@ -27,35 +27,6 @@ export const registerSchool = async (schoolData) => {
   }
 };
 
-export const loginSchool = async (schoolData) => {
-  try {
-    const response = await axios.post(
-      `${API_URL}/school/login-school`,
-      schoolData,
-      {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
-    console.log(response);
-    const token = response.headers.get("Authorization");
-    if (response.data.success) {
-      localStorage.setItem("token", token);
-      localStorage.setItem("user", JSON.stringify(response.data.data));
-      toast.success(response.data.message || "School logged in successfully!");
-      return response.data;
-    }
-  } catch (error) {
-    toast.error(error.response.data.message || "Failed to log in");
-    console.error(
-      "Error logging in school:",
-      error.response?.data || error.message
-    );
-    throw error;
-  }
-};
-
 export const getSchool = async () => {
   try {
     const response = await axios.get(

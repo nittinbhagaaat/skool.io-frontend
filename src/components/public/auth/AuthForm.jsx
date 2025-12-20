@@ -9,10 +9,11 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { loginSchool } from "@/services/school.service";
-import { loginStudent } from "@/services/student.service";
-import { loginTeacher } from "@/services/teacher.service";
-// import { loginTeacher } from "@/services/teacher.service";
+import {
+  loginSchool,
+  loginStudent,
+  loginTeacher,
+} from "@/services/auth.service";
 import {
   ChevronRight,
   LogIn,
@@ -57,13 +58,13 @@ export function AuthForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     // Validate fields
     if (!user.username.trim() || !user.password.trim()) {
       toast.error("Please enter username and password");
       return;
     }
-    
+
     try {
       setLoading(true);
       const credentials = {
@@ -79,30 +80,30 @@ export function AuthForm() {
         case "student":
           response = await loginStudent(credentials);
           redirectPath = "/student";
-          console.log(user.userType)
+          console.log(user.userType);
           break;
         case "teacher":
           response = await loginTeacher(credentials);
           redirectPath = "/teacher";
-          console.log(user.userType)
+          console.log(user.userType);
           break;
         case "school":
         default:
           response = await loginSchool(credentials);
           redirectPath = "/school";
-          console.log(user.userType)
+          console.log(user.userType);
           break;
       }
       console.log(response);
 
       if (response?.success) {
-        console.log("RESPONSE SUCCESS")
+        console.log("RESPONSE SUCCESS");
         handleClose();
         return navigate(redirectPath);
       }
     } catch (error) {
       console.error("Login failed:", error);
-    } finally{
+    } finally {
       setLoading(false);
     }
   };
@@ -126,7 +127,7 @@ export function AuthForm() {
         <SheetContent
           className={"[&>button.absolute]:hidden w-full md:w-[400px]"}
         >
-          {/* Animated Header */}
+          {/* Header */}
           <div className="relative overflow-hidden">
             <div className="absolute inset-0 bg-red-700"></div>
             <div className="relative p-8 text-white">
@@ -281,7 +282,9 @@ export function AuthForm() {
               <Button
                 type="submit"
                 onClick={handleSubmit}
-                className={"w-full py-6 bg-red-700 hover:bg-red-800 disabled:bg-gray-500 disabled:cursor-not-allowed!"}
+                className={
+                  "w-full py-6 bg-red-700 hover:bg-red-800 disabled:bg-gray-500 disabled:cursor-not-allowed!"
+                }
                 disabled={loading}
               >
                 <span>

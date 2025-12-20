@@ -189,33 +189,32 @@ export default function TeacherEditAttendance() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
+        <Card className="shadow-sm p-0 overflow-hidden">
+          <CardHeader className="border-b border-gray-200 pt-6">
+            <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <Button
-                  variant="ghost"
+                  className="bg-red-700 hover:bg-red-800 cursor-pointer rounded-lg h-10 w-10 flex items-center justify-center"
                   onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
                 >
-                  <ArrowLeft className="h-4 w-4" />
+                  <ArrowLeft className="h-5 w-5 text-white" />
                 </Button>
                 <div>
-                  <h1 className="text-xl font-bold text-gray-900">
+                  <CardTitle className="text-xl font-bold text-gray-900">
                     Edit Attendance
-                  </h1>
+                  </CardTitle>
                   <p className="text-sm text-gray-600 mt-1">
                     Modify existing attendance records
                   </p>
                 </div>
               </div>
-              <div className="flex items-center mt-2 justify-start md:justify-between gap-2 text-xs text-gray-600">
+              <div className="flex items-center justify-between gap-2 text-xs text-gray-600">
                 <Calendar className="h-4 w-4" />
                 {currentDate}
               </div>
             </div>
-          </div>
-        </div>
+          </CardHeader>
+        </Card>
 
         {/* Filters */}
         <Card className="shadow-sm p-0 pb-4">

@@ -50,7 +50,7 @@ import {
 import { toast } from "sonner";
 import { getAllClasses } from "@/services/class.service";
 import { getAllSubjects } from "@/services/subject.service";
-import { getAllTeachers } from "@/services/teacher.service";
+import { getTeachersWithQuery } from "@/services/teacher.service";
 import {
   getPeriodsByClass,
   updatePeriodById,
@@ -114,7 +114,7 @@ export default function AdminViewPeriods() {
       const [classesData, subjectsData, teachersData] = await Promise.all([
         getAllClasses(),
         getAllSubjects(),
-        getAllTeachers(),
+        getTeachersWithQuery(),
       ]);
 
       setClasses(classesData || []);

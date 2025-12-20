@@ -167,15 +167,15 @@ export default function TeacherMarkAttendance() {
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <Card className="shadow-sm p-0 overflow-hidden">
-          <CardHeader className="border-b border-gray-200 pt-6 bg-gray-50">
+          <CardHeader className="border-b border-gray-200 pt-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div
-                  className="bg-red-700 rounded-lg h-10 w-10 flex items-center justify-center"
+                <Button
+                  className="bg-red-700 hover:bg-red-800 cursor-pointer rounded-lg h-10 w-10 flex items-center justify-center"
                   onClick={() => navigate(-1)}
                 >
                   <ArrowLeft className="h-5 w-5 text-white" />
-                </div>
+                </Button>
                 <div>
                   <CardTitle className="text-xl font-bold text-gray-900">
                     Attendance
