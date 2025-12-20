@@ -639,7 +639,7 @@ export default function AdminFrontDeskDashboard() {
           </Card>
 
           {/* Average Duration */}
-          <Card className="hover:shadow-xl transition-all duration-300 bg-linear-to-br from-indigo-500 to-indigo-700 text-white">
+          <Card className="hover:shadow-xl transition-all duration-300 bg-linear-to-br from-red-700 to-red-800 text-white">
             <CardContent className="p-8 flex flex-col justify-center h-full">
               <div className="flex items-center justify-between mb-6">
                 <Clock className="h-12 w-12 opacity-80" />
