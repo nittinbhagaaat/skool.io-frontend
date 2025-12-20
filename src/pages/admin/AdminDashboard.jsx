@@ -39,15 +39,11 @@ import {
 import { getSchool } from "@/services/school.service";
 import { useEffect, useState } from "react";
 import AdminEditSession from "@/components/admin/dashboard/AdminEditSession";
-import AdminCreateSession from "@/components/admin/dashboard/AdminCreateSession";
-import AdminViewSession from "@/components/admin/dashboard/AdminViewSession";
 import { getAllSessions, updateSession } from "@/services/session.service";
 import { useNavigate } from "react-router-dom";
 
 export function AdminDashboard() {
   const [school, setSchool] = useState(null);
-  const [sessions, setSessions] = useState([]);
-  const [loading, setLoading] = useState(false);
   const [date, setDate] = useState(new Date());
   const navigate = useNavigate();
 
@@ -75,16 +71,6 @@ export function AdminDashboard() {
     month: "long",
     year: "numeric",
   });
-
-  async function fetchSessions() {
-    setLoading(true);
-    let fetchedSessions = await getAllSessions();
-    console.log("Sessions", fetchedSessions);
-    if (fetchedSessions) {
-      setSessions(fetchedSessions);
-    }
-    setLoading(false);
-  }
 
   // Quick Actions Data
   const quickActions = [
@@ -171,15 +157,13 @@ export function AdminDashboard() {
   async function getSchoolData() {
     let school = await getSchool();
     setSchool(school);
-    console.log("School Data:", school);
-    console.log("Revenue Data:", school?.revenue);
   }
 
   async function handleEditSession(session) {
     try {
       let isUpdated = await updateSession({ session });
       if (isUpdated) {
-        getSchoolData();
+        await getSchoolData();
       }
     } catch (err) {
       console.log(err);
@@ -270,20 +254,11 @@ export function AdminDashboard() {
                     {school?.session || "Create session"}
                   </span>
                   <AdminEditSession
-                    sessions={sessions}
-                    loading={loading}
+                    fetchSessions={getAllSessions}
                     session={school?.session}
                     handleEditSession={handleEditSession}
                   />
                 </Badge>
-                <div className="flex items-center flex-1 gap-2">
-                  <AdminCreateSession fetchSessions={fetchSessions} />
-                  <AdminViewSession
-                    fetchSessions={fetchSessions}
-                    sessions={sessions}
-                    loading={loading}
-                  />
-                </div>
               </div>
             </div>
           </div>
@@ -364,7 +339,7 @@ export function AdminDashboard() {
                 <CardDescription>
                   Total users:{" "}
                   <span className="text-red-600 font-bold">
-                    {totalUsers || 526}
+                    {totalUsers || 0}
                   </span>
                 </CardDescription>
               </CardHeader>

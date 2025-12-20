@@ -107,6 +107,7 @@ import TeacherViewResult from "./components/teacher/result/TeacherViewResult";
 import AdminStudentPerformance from "./components/admin/result/AdminStudentPerformance";
 import TeacherStudentPerformance from "./components/teacher/result/TeacherStudentPerformance";
 import StudentPerformanceReport from "./components/student/results/StudentPerformanceReport";
+import AdminSessions from "./pages/admin/AdminSessions";
 
 const App = () => (
   <>
@@ -139,6 +140,7 @@ const App = () => (
           <Route path="teacher" element={<AdminTeacherAttendance />} />
           <Route path=":type/details/:id" element={<AttendanceDetails />} />
         </Route>
+        <Route path="sessions" element={<AdminSessions />} />
         <Route path="classes" element={<AdminClasses />} />
         <Route path="sections" element={<AdminSections />} />
         <Route path="id-cards" element={<AdminIdCards />} />

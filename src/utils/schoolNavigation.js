@@ -72,6 +72,7 @@ export const schoolMenuItems = [
     title: "Academics",
     icon: School2,
     subItems: [
+      { title: "Manage Sessions", url: "/school/sessions" },
       { title: "Manage Classes", url: "/school/classes" },
       { title: "Manage Sections", url: "/school/sections" },
       { title: "Manage Subjects", url: "/school/subjects" },

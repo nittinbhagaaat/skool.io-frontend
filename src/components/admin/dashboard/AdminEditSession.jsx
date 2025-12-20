@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import {
   Dialog,
   DialogTrigger,
@@ -15,31 +16,52 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 import { Pencil } from "lucide-react";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import LoadingComponent from "@/components/common/LoadingComponent";
 
 export default function AdminEditSession({
   session,
-  sessions,
-  loading,
+  fetchSessions,
   handleEditSession,
 }) {
   const [open, setOpen] = useState(false);
   const [selectedSession, setSelectedSession] = useState(session);
-  console.log(session)
+  const [sessions, setSessions] = useState([]);
   const [submitting, setSubmitting] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleUpdate = async (e) => {
     e.preventDefault();
     setSubmitting(true);
-
     try {
-      handleEditSession(selectedSession);
-      setOpen(false);
+      await handleEditSession(selectedSession);
+    } catch (err) {
+      console.log(err);
     } finally {
       setSubmitting(false);
+      setOpen(false);
     }
   };
+
+  const getSessions = async () => {
+    setLoading(true);
+    try {
+      const sessions = await fetchSessions();
+      if (sessions && sessions?.length > 0) {
+        setSessions(sessions);
+      } else {
+        setSessions([]);
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    getSessions();
+  }, []);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
