@@ -51,6 +51,7 @@ export const schoolMenuItems = [
     title: "Accounts",
     icon: HandCoins,
     subItems: [
+      { title: "Dashboard", url: "/school/accounts" },
       { title: "Manage income", url: "/school/accounts/income" },
       { title: "Manage expense", url: "/school/accounts/expense" },
       { title: "Manage fees", url: "/school/accounts/fees" },

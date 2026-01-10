@@ -41,6 +41,8 @@ import { useEffect, useState } from "react";
 import AdminEditSession from "@/components/admin/dashboard/AdminEditSession";
 import { getAllSessions, updateSession } from "@/services/session.service";
 import { useNavigate } from "react-router-dom";
+import { Skeleton } from "@/components/ui/skeleton";
+import { SCHOOL_PATH } from "@/utils/constants";
 
 export function AdminDashboard() {
   const [school, setSchool] = useState(null);
@@ -56,7 +58,13 @@ export function AdminDashboard() {
   const percentageChange = school?.revenue?.percentageChange || 0;
   const isPositive = percentageChange >= 0;
 
-  console.log(revenueData, lastMonthRevenue, currentMonthRevenue, percentageChange, isPositive);
+  console.log(
+    revenueData,
+    lastMonthRevenue,
+    currentMonthRevenue,
+    percentageChange,
+    isPositive
+  );
 
   // Get dynamic month names
   const currentDate = new Date();
@@ -156,7 +164,7 @@ export function AdminDashboard() {
 
   async function getSchoolData() {
     let school = await getSchool();
-    setSchool(school);
+    setSchool(school || {});
   }
 
   async function handleEditSession(session) {
@@ -230,15 +238,35 @@ export function AdminDashboard() {
       <div className="max-w-7xl mx-auto space-y-6">
         <div className="px-6 py-4 md:py-6 lg:py-8">
           {/* Header */}
-          <div className="mb-8">
+          <div className="mb-8 shadow-sm p-6 rounded-2xl outline outline-red-700">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
-                  Dashboard
+                <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900">
+                  {school?.name ? (
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={`${SCHOOL_PATH}/${
+                          school?.logo ||
+                          "studentImage-1764665530923-749694668-1764665530923-94411078.png"
+                        }`}
+                        alt=""
+                        className="h-12 w-12 rounded-full shadow-xl border-2 border-red-200"
+                      />
+                      <p className="text-red-800 [text-shadow:1px_1px_0px_rgba(255,200,0,0.8)]">
+                        {school?.name}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <Skeleton className="h-12 w-12 rounded-full bg-red-200" />
+                      <Skeleton
+                        className={
+                          "h-10 w-70 sm:w-100 lg:w-150 rounded-xl bg-red-200"
+                        }
+                      />
+                    </div>
+                  )}
                 </h1>
-                <p className="text-gray-600 mt-1">
-                  Welcome back! Here's what's happening at your school.
-                </p>
               </div>
               <div className="flex items-center gap-3">
                 <Badge
@@ -435,7 +463,10 @@ export function AdminDashboard() {
                     <div className="w-full h-64">
                       <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={revenueData}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                          <CartesianGrid
+                            strokeDasharray="3 3"
+                            stroke="#e5e7eb"
+                          />
                           <XAxis
                             dataKey="day"
                             label={{
@@ -452,7 +483,9 @@ export function AdminDashboard() {
                               position: "insideLeft",
                             }}
                             tick={{ fontSize: 12 }}
-                            tickFormatter={(value) => `₹${(value / 1000).toFixed(0)}k`}
+                            tickFormatter={(value) =>
+                              `₹${(value / 1000).toFixed(0)}k`
+                            }
                           />
                           <Tooltip
                             formatter={(value) => [formatCurrency(value), ""]}
@@ -567,7 +600,8 @@ export function AdminDashboard() {
                             Month-over-Month Growth
                           </div>
                           <div className="text-sm text-gray-600">
-                            {isPositive ? "Increase" : "Decrease"} from last month
+                            {isPositive ? "Increase" : "Decrease"} from last
+                            month
                           </div>
                         </div>
                       </div>

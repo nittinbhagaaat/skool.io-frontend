@@ -21,7 +21,7 @@ import {
   Mail,
   GraduationCap,
   AlertCircle,
-  IndianRupee,
+  Printer,
 } from "lucide-react";
 import { getAllClasses } from "@/services/class.service";
 import { getStudentsByClass } from "@/services/student.service";
@@ -123,12 +123,6 @@ export default function AdminFeesList() {
       maximumFractionDigits: 0,
     }).format(amount);
   };
-
-  // Calculate total fees (you can modify based on your fee structure)
-  // const calculateTotalFees = (student) => {
-  //   // Replace with your actual fee calculation logic
-  //   return student?.fees?.totalAmount || 0;
-  // };
 
   const calculateTotalFees = (student) => {
     let sum =
@@ -275,6 +269,13 @@ export default function AdminFeesList() {
                       Contact
                     </TableHead>
                     <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
+                      Status (
+                      <span className="text-red-700">
+                        {new Date().toLocaleString("en-US", { month: "long" })}
+                      </span>
+                      )
+                    </TableHead>
+                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
                       Fee Details
                     </TableHead>
                     <TableHead className="text-right py-4 px-6 font-semibold text-gray-700 text-sm">
@@ -289,7 +290,7 @@ export default function AdminFeesList() {
                     return (
                       <TableRow
                         key={student._id}
-                        className="hover:bg-gray-50 transition-colors"
+                        className={`hover:bg-gray-50 transition-colors`}
                       >
                         {/* Student Info */}
                         <TableCell className="py-4 px-6">
@@ -336,6 +337,25 @@ export default function AdminFeesList() {
                           </div>
                         </TableCell>
 
+                        {/* Status */}
+                        <TableCell className="py-4 px-6">
+                          <div className="space-y-1">
+                            <div className="font-semibold text-gray-900">
+                              <Badge
+                                className={`text-gray-800 outline ${
+                                  student?.feeStatus == "paid"
+                                    ? "bg-green-200"
+                                    : student?.feeStatus == "pending"
+                                    ? "bg-red-200"
+                                    : "bg-yellow-200"
+                                }`}
+                              >
+                                {student?.feeStatus}
+                              </Badge>
+                            </div>
+                          </div>
+                        </TableCell>
+
                         {/* Fee Details */}
                         <TableCell className="py-4 px-6">
                           <div className="space-y-1">
@@ -356,6 +376,15 @@ export default function AdminFeesList() {
                             >
                               <Eye className="h-4 w-4" />
                               Details
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleViewDetails(student._id)}
+                              className="border-gray-300 hover:bg-gray-50"
+                            >
+                              <Printer className="h-4 w-4" />
+                              Print
                             </Button>
                           </div>
                         </TableCell>

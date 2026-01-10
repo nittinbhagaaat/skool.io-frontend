@@ -108,6 +108,7 @@ import AdminStudentPerformance from "./components/admin/result/AdminStudentPerfo
 import TeacherStudentPerformance from "./components/teacher/result/TeacherStudentPerformance";
 import StudentPerformanceReport from "./components/student/results/StudentPerformanceReport";
 import AdminSessions from "./pages/admin/AdminSessions";
+import AdminAccountsDashboard from "./components/admin/accounts/AdminAccountsDashboard";
 
 const App = () => (
   <>
@@ -188,6 +189,7 @@ const App = () => (
           />
         </Route>
         <Route path="accounts" element={<AdminAccounts />}>
+          <Route index element={<AdminAccountsDashboard />} />
           <Route path="payroll" element={<AdminPayrollList />} />
           <Route
             path="payroll/details/:teacherId"
