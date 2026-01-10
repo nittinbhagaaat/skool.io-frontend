@@ -58,14 +58,6 @@ export function AdminDashboard() {
   const percentageChange = school?.revenue?.percentageChange || 0;
   const isPositive = percentageChange >= 0;
 
-  console.log(
-    revenueData,
-    lastMonthRevenue,
-    currentMonthRevenue,
-    percentageChange,
-    isPositive
-  );
-
   // Get dynamic month names
   const currentDate = new Date();
   const currentMonthName = currentDate.toLocaleString("en-IN", {
@@ -107,7 +99,7 @@ export function AdminDashboard() {
       title: "Generate IDs",
       description: "Create Student ID Cards",
       icon: FileText,
-      color: "bg-gray-600 hover:bg-gray-700",
+      color: "bg-gray-700 hover:bg-gray-800",
       action: "/school/id-cards/students",
     },
     {
@@ -239,7 +231,7 @@ export function AdminDashboard() {
         <div className="px-6 py-4 md:py-6 lg:py-8">
           {/* Header */}
           <div className="mb-8 shadow-sm p-6 rounded-2xl outline outline-red-700">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex flex-col lg:flex-row md:items-center justify-between gap-4">
               <div>
                 <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900">
                   {school?.name ? (
@@ -372,7 +364,7 @@ export function AdminDashboard() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                {/* Recharts Pie Chart */}
+                {/* Pie Chart */}
                 <div className="w-full h-64 flex items-center justify-center">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
@@ -508,6 +500,7 @@ export function AdminDashboard() {
                             name={lastMonthName}
                             dot={{ fill: "#94a3b8", r: 3 }}
                             activeDot={{ r: 5 }}
+                            className={"mt-5"}
                           />
                           <Line
                             type="monotone"
@@ -517,6 +510,7 @@ export function AdminDashboard() {
                             name={currentMonthName}
                             dot={{ fill: "#16a34a", r: 3 }}
                             activeDot={{ r: 5 }}
+                            className={"mt-5"}
                           />
                         </LineChart>
                       </ResponsiveContainer>
@@ -525,7 +519,7 @@ export function AdminDashboard() {
                     {/* Revenue Statistics Cards */}
                     <div className="grid sm:grid-cols-2 gap-3">
                       {/* Last Month Revenue */}
-                      <div className="flex flex-col xl:flex-row items-center justify-between px-4 py-3 rounded-lg border-2 transition-all hover:shadow-md bg-gray-50 border-gray-200">
+                      <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between px-4 py-3 rounded-lg border-2 transition-all hover:shadow-md bg-gray-50 border-gray-200">
                         <div className="flex items-center gap-3">
                           <div className="p-2.5 rounded-full bg-gray-200">
                             <Calendar className="h-5 w-5 text-gray-500" />
@@ -550,7 +544,7 @@ export function AdminDashboard() {
                       </div>
 
                       {/* Current Month Revenue */}
-                      <div className="flex items-center flex-col xl:flex-row justify-between px-4 py-3 rounded-lg border-2 transition-all hover:shadow-md bg-green-50 border-green-200">
+                      <div className="flex xl:items-center flex-col xl:flex-row xl:justify-between px-4 py-3 rounded-lg border-2 transition-all hover:shadow-md bg-green-50 border-green-200">
                         <div className="flex items-center gap-3">
                           <div className="p-2.5 rounded-full bg-green-200">
                             <Calendar className="h-5 w-5 text-green-600" />
@@ -577,7 +571,7 @@ export function AdminDashboard() {
 
                     {/* Growth Indicator */}
                     <div
-                      className={`flex items-center justify-between px-4 py-3 rounded-lg border-2 ${
+                      className={`flex xl:items-center flex-col xl:flex-row xl:justify-between px-4 py-3 rounded-lg border-2 ${
                         isPositive
                           ? "bg-green-50 border-green-200"
                           : "bg-red-50 border-red-200"

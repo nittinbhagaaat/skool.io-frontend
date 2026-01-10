@@ -38,7 +38,7 @@ export const updateVisitorById = async (id, visitorData) => {
       return false;
     }
   } catch (error) {
-    toast.error(error?.response.data.message || "Failed to update visitor");
+    toast.error(error?.response?.data.message || "Failed to update visitor");
     throw error;
   }
 };
@@ -63,19 +63,66 @@ export const deleteVisitorById = async (visitorId) => {
   }
 };
 
-// GET ALL Visitors
-export const getAllVisitors = async () => {
+// ✅ GET ALL Visitors with Pagination, Filter, and Search
+export const getAllVisitors = async (
+  page = 1,
+  limit = 8,
+  session = "ALL",
+  search = ""
+) => {
   try {
-    const response = await axios.get(`${API_URL}/visitor`);
+    // Build query parameters
+    const params = new URLSearchParams({
+      page: page.toString(),
+      limit: limit.toString(),
+    });
+
+    // Add session filter if not "ALL"
+    if (session && session !== "ALL") {
+      params.append("session", session);
+    }
+
+    // Add search query if provided
+    if (search && search.trim()) {
+      params.append("search", search.trim());
+    }
+
+    const response = await axios.get(`${API_URL}/visitor?${params.toString()}`);
+
     if (response.data.success) {
-      return response.data.data;
+      // Return both data and pagination info
+      return {
+        data: response.data.data || [],
+        pagination: response.data.pagination || {
+          currentPage: 1,
+          totalPages: 1,
+          totalItems: 0,
+          itemsPerPage: limit,
+        },
+      };
     } else {
       toast.error(response.data.message || "Failed to fetch visitors");
-      return [];
+      return {
+        data: [],
+        pagination: {
+          currentPage: 1,
+          totalPages: 1,
+          totalItems: 0,
+          itemsPerPage: limit,
+        },
+      };
     }
   } catch (error) {
     console.error("Error fetching all visitors:", error);
     toast.error(error?.response?.data?.message || "Failed to fetch visitors");
-    throw error;
+    return {
+      data: [],
+      pagination: {
+        currentPage: 1,
+        totalPages: 1,
+        totalItems: 0,
+        itemsPerPage: limit,
+      },
+    };
   }
 };

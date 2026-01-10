@@ -588,8 +588,9 @@ export default function AdminFrontDeskDashboard() {
             <CardContent className="p-0 pb-4">
               <div className="overflow-x-auto">
                 <Table>
-                  <TableHeader>
+                  <TableHeader className="bg-gray-50">
                     <TableRow className="bg-gray-50">
+                      <TableHead className="font-semibold w-8">#</TableHead>
                       <TableHead className="font-semibold">Name</TableHead>
                       <TableHead className="font-semibold">Date</TableHead>
                       <TableHead className="font-semibold">Purpose</TableHead>
@@ -616,11 +617,16 @@ export default function AdminFrontDeskDashboard() {
                             className="hover:bg-gray-50 transition-colors"
                           >
                             <TableCell className="font-medium">
+                              {index}
+                            </TableCell>
+                            <TableCell className="font-medium">
                               {name}
                             </TableCell>
                             <TableCell>{date}</TableCell>
                             <TableCell>
-                              <Badge variant="outline">{purpose}</Badge>
+                              {purpose?.length > 10
+                                ? `${String(purpose).slice(0, 20)}...`
+                                : purpose}
                             </TableCell>
                             <TableCell className="text-green-600 font-medium">
                               {checkin || "-"}
