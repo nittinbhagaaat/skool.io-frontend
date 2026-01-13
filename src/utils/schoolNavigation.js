@@ -29,11 +29,14 @@ export const schoolMenuItems = [
     title: "Front Desk",
     icon: LampDesk,
     subItems: [
-      { title: "Dashboard", url: "/school/front-desk" },
-      { title: "Admission", url: "/school/front-desk/admission" },
-      { title: "Add Bulk Students", url: "/school/front-desk/add-bulk-students" },
-      { title: "Visitors", url: "/school/front-desk/visitors" },
-      { title: "Enquiry", url: "/school/front-desk/enquiry" },
+      { title: "Dashboard", url: "/school/frontdesk" },
+      { title: "Admission", url: "/school/frontdesk/admission" },
+      {
+        title: "Add Bulk Students",
+        url: "/school/frontdesk/add-bulk-students",
+      },
+      { title: "Visitors", url: "/school/frontdesk/visitors" },
+      { title: "Enquiry", url: "/school/frontdesk/enquiry" },
     ],
   },
   // HUMAN RESOURCE
@@ -42,7 +45,7 @@ export const schoolMenuItems = [
     icon: PersonStanding,
     subItems: [
       { title: "Recruit Teacher", url: "/school/hr/recruit" },
-      { title: "Add Bulk Teachers", url: "/school/hr/bulk-upload" },
+      { title: "Add Bulk Teachers", url: "/school/hr/add-bulk-teachers" },
       { title: "Assign Task", url: "/school/hr/tasks" },
     ],
   },
@@ -63,9 +66,9 @@ export const schoolMenuItems = [
     title: "User Management",
     icon: User,
     subItems: [
-      { title: "Student", url: "/school/students" },
-      { title: "Teacher", url: "/school/teachers" },
-      { title: "Operator", url: "/school/operators" },
+      { title: "Student", url: "/school/user-management/students" },
+      { title: "Teacher", url: "/school/user-management/teachers" },
+      { title: "Operator", url: "/school/user-management/operators" },
     ],
   },
   // ACADEMICS
@@ -73,13 +76,13 @@ export const schoolMenuItems = [
     title: "Academics",
     icon: School2,
     subItems: [
-      { title: "Manage Sessions", url: "/school/sessions" },
-      { title: "Manage Classes", url: "/school/classes" },
-      { title: "Manage Sections", url: "/school/sections" },
-      { title: "Manage Subjects", url: "/school/subjects" },
-      { title: "Manage Examinations", url: "/school/examinations" },
-      { title: "Promotions", url: "/school/promotions" },
-      { title: "Notices", url: "/school/notices" },
+      { title: "Manage Sessions", url: "/school/academics/sessions" },
+      { title: "Manage Classes", url: "/school/academics/classes" },
+      { title: "Manage Sections", url: "/school/academics/sections" },
+      { title: "Manage Subjects", url: "/school/academics/subjects" },
+      { title: "Manage Examinations", url: "/school/academics/examinations" },
+      { title: "Promotions", url: "/school/academics/promotions" },
+      { title: "Notices", url: "/school/academics/notices" },
     ],
   },
   // STUDENTS
@@ -151,10 +154,6 @@ export const schoolMenuItems = [
         title: "Bonafide Certificate",
         url: "/school/certificates/bonafide-certificate",
       },
-      {
-        title: "DOB Certificate",
-        url: "/school/certificates/dob-certificate",
-      },
     ],
   },
   // ID CARDS
@@ -192,8 +191,8 @@ export const schoolMenuItems = [
     title: "Settings",
     icon: Settings,
     subItems: [
-      { title: "Profile", url: "/school/profile" },
-      { title: "Contact for Query", url: "/school/profile/query" },
+      { title: "Profile", url: "/school/settings/profile" },
+      { title: "Contact for Query", url: "/school/settings/query" },
     ],
   },
 ];

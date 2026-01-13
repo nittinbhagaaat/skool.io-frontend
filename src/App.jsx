@@ -3,12 +3,12 @@ import PublicLayout from "./layouts/public/PublicLayout";
 import AdminLayout from "./layouts/admin/AdminLayout";
 import { AdminDashboard } from "./pages/admin/AdminDashboard";
 import AdminAttendance from "./pages/admin/AdminAttendance";
-import AdminClasses from "./pages/admin/AdminClasses";
-import AdminExaminations from "./pages/admin/AdminExaminations";
-import AdminNotices from "./pages/admin/AdminNotices";
-import AdminStudents from "./pages/admin/AdminStudents";
-import AdminSubjects from "./pages/admin/AdminSubjects";
-import AdminTeachers from "./pages/admin/AdminTeachers";
+import AdminClasses from "./pages/admin/academics/AdminClasses";
+import AdminExaminations from "./pages/admin/academics/AdminExaminations";
+import AdminNotices from "./pages/admin/academics/AdminNotices";
+import AdminStudents from "./pages/admin/user-management/AdminStudents";
+import AdminSubjects from "./pages/admin/academics/AdminSubjects";
+import AdminTeachers from "./pages/admin/user-management/AdminTeachers";
 import TeacherLayout from "./layouts/teacher/TeacherLayout";
 import TeacherAttendance from "./pages/teacher/TeacherAttendance";
 import TeacherExaminations from "./pages/teacher/TeacherExaminations";
@@ -20,25 +20,21 @@ import StudentNotices from "./pages/student/StudentNotices";
 import { AddSchool } from "./pages/super_admin/AddSchool";
 import SuperAdminDashboard from "./pages/super_admin/SuperAdminDashboard";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
-import AdminAdmission from "./pages/admin/admin-front-desk/AdminAdmission";
+import AdminStudentAdmission from "./pages/admin/frontdesk/AdminStudentAdmission";
 import AdminFrontDesk from "./pages/admin/AdminFrontDesk";
-import { AdminStudentProfile } from "./pages/admin/AdminStudentProfile";
 import AdminHR from "./pages/admin/AdminHR";
-import AdminHRDashboard from "./pages/admin/admin-human-resource/AdminHRDashboard";
-import AdminHRRecruit from "./pages/admin/admin-human-resource/AdminHRRecruit";
-import { AdminTeacherProfile } from "./pages/admin/AdminTeacherProfile";
+import AdminHRDashboard from "./pages/admin/hr/AdminHRDashboard";
+import AdminHRRecruit from "./pages/admin/hr/AdminHRRecruit";
+import { AdminTeacherProfile } from "./pages/admin/teachers/AdminTeacherProfile";
 import AttendanceDetails from "./pages/admin/attendance/AttendanceDetails";
 import AdminStudentAttendance from "./pages/admin/attendance/AdminStudentAttendance";
 import AdminTeacherAttendance from "./pages/admin/attendance/AdminTeacherAttendance";
-import AdminPayrollDetails from "./pages/admin/admin-payroll/AdminPayrollDetails";
-import AdminPayrollList from "./pages/admin/admin-payroll/AdminPayrollList";
-import AdminSalary from "./pages/admin/admin-payroll/AdminSalary";
-import AdminOperators from "./pages/admin/AdminOperators";
-import AdminFeesList from "./pages/admin/admin-fees/AdminFeesList";
-import AdminSchoolProfile from "./pages/admin/AdminSchoolProfile";
-import AdminSchoolProfilePage from "./pages/admin/admin-profile/AdminSchoolProfilePage";
-import AdminSchoolQuery from "./pages/admin/admin-profile/AdminSchoolQuery";
-import AdminFeesDetails from "./pages/admin/admin-fees/AdminFeesDetails";
+import AdminPayrollDetails from "./pages/admin/accounts/payroll/AdminPayrollDetails";
+import AdminPayrollList from "./pages/admin/accounts/payroll/AdminPayrollList";
+import AdminSalary from "./pages/admin/accounts/payroll/AdminSalary";
+import AdminOperators from "./pages/admin/user-management/AdminOperators";
+import AdminSchoolProfilePage from "./pages/admin/profile/AdminSchoolProfilePage";
+import AdminSchoolQuery from "./pages/admin/profile/AdminSchoolQuery";
 import TeacherProfile from "./pages/teacher/TeacherProfile";
 import TeacherExaminationDetails from "./components/teacher/examination/TeacherExaminationDetails";
 import TeacherMarkAttendance from "./components/teacher/attendance/TeacherMarkAttendance";
@@ -46,38 +42,37 @@ import TeacherSelfAttendance from "./components/teacher/attendance/TeacherSelfAt
 import TeacherTasks from "./pages/teacher/TeacherTasks";
 import StudentProfile from "./pages/student/StudentProfile";
 import StudentTasks from "./pages/student/StudentTasks";
-import AdminPromotions from "./pages/admin/AdminPromotions";
+import AdminPromotions from "./pages/admin/academics/AdminPromotions";
 import AdminTimeTable from "./pages/admin/AdminTimeTable";
-import AdminPeriods from "./components/admin/timetable/AdminPeriods";
-import AdminViewPeriods from "./components/admin/timetable/AdminViewPeriods";
-import AdminSchedules from "./components/admin/timetable/AdminSchedules";
-import AdminViewSchedules from "./components/admin/timetable/AdminViewSchedules";
-import AdminCalendar from "./components/admin/timetable/AdminCalendar";
+import AdminPeriods from "./pages/admin/timetable/AdminPeriods";
+import AdminViewPeriods from "./pages/admin/timetable/AdminViewPeriods";
+import AdminSchedules from "./pages/admin/timetable/AdminSchedules";
+import AdminViewSchedules from "./pages/admin/timetable/AdminViewSchedules";
+import AdminCalendar from "./pages/admin/timetable/AdminCalendar";
 import AdminTransport from "./pages/admin/AdminTransport";
 import AdminAccounts from "./pages/admin/AdminAccounts";
 import AdminCreateDatesheet from "./components/admin/examination/AdminCreateDatesheet";
 import AdminViewDatesheet from "./components/admin/examination/AdminViewDatesheet";
-import AdminVisitors from "./pages/admin/AdminVisitors";
-import AdminTeacherTasks from "./pages/admin/AdminTeacherTasks";
-import AdminIncome from "./components/admin/accounts/AdminIncome";
-import AdminExpense from "./components/admin/accounts/AdminExpense";
+import AdminVisitors from "./pages/admin/frontdesk/AdminVisitors";
+import AdminTeacherTasks from "./pages/admin/hr/AdminTeacherTasks";
+import AdminIncome from "./pages/admin/accounts/AdminIncome";
+import AdminExpense from "./pages/admin/accounts/AdminExpense";
 import AdminCertificates from "./pages/admin/AdminCertificates";
-import AdminTransferCertificate from "./components/admin/certificate/AdminTransferCertificate";
+import AdminTransferCertificate from "./pages/admin/certificates/AdminTransferCertificate";
 import AdminResults from "./pages/admin/AdminResults";
-import AdminCreateResult from "./components/admin/result/AdminCreateResult";
-import AdminViewResult from "./components/admin/result/AdminViewResult";
-import AdminFrontDeskDashboard from "./pages/admin/admin-front-desk/AdminFrontDeskDashboard";
-import AdminEnquiry from "./pages/admin/AdminEnquiry";
-import AdminBonafideCertificate from "./components/admin/certificate/AdminBonafideCertificate";
-import AdminDobCertificate from "./components/admin/certificate/AdminDobCertificate";
+import AdminCreateResult from "./pages/admin/results/AdminCreateResult";
+import AdminViewResult from "./pages/admin/results/AdminViewResult";
+import AdminFrontDeskDashboard from "./pages/admin/frontdesk/AdminFrontDeskDashboard";
+import AdminEnquiry from "./pages/admin/frontdesk/AdminEnquiry";
+import AdminBonafideCertificate from "./pages/admin/certificates/AdminBonafideCertificate";
 import AdminReports from "./pages/admin/AdminReports";
-import AdminTeachersReport from "./components/admin/reports/AdminTeachersReport";
-import AdminStudentsReport from "./components/admin/reports/AdminStudentsReport";
-import AdminAccountsReport from "./components/admin/reports/AdminAccountsReport";
-import AdminFeesReport from "./components/admin/reports/AdminFeesReport";
-import AdminPayrollsReport from "./components/admin/reports/AdminPayrollsReport";
-import AdminAttendancesReport from "./components/admin/reports/AdminAttendancesReport";
-import AdminTransportsReport from "./components/admin/reports/AdminTransportsReport";
+import AdminTeachersReport from "./pages/admin/reports/AdminTeachersReport";
+import AdminStudentsReport from "./pages/admin/reports/AdminStudentsReport";
+import AdminAccountsReport from "./pages/admin/reports/AdminAccountsReport";
+import AdminFeesReport from "./pages/admin/reports/AdminFeesReport";
+import AdminPayrollsReport from "./pages/admin/reports/AdminPayrollsReport";
+import AdminAttendancesReport from "./pages/admin/reports/AdminAttendancesReport";
+import AdminTransportsReport from "./pages/admin/reports/AdminTransportsReport";
 import AdminIdCards from "./pages/admin/AdminIdCards";
 import { HomePage } from "./pages/public/HomePage";
 import { ContactPage } from "./pages/public/ContactPage";
@@ -85,8 +80,8 @@ import { AboutPage } from "./pages/public/AboutPage";
 import { FeaturesPage } from "./pages/public/FeaturesPage";
 import { FeatureDetailPage } from "./pages/public/FeatureDetailPage";
 import { DemoPage } from "./pages/public/DemoPage";
-import { AdminTeacherIds } from "./components/admin/ids/AdminTeacherIds";
-import { AdminStudentIds } from "./components/admin/ids/AdminStudentIds";
+import { AdminTeacherIds } from "./pages/admin/ids/AdminTeacherIds";
+import { AdminStudentIds } from "./pages/admin/ids/AdminStudentIds";
 import TeacherMyTasks from "./pages/teacher/TeacherMyTasks";
 import TeacherPayroll from "./pages/teacher/TeacherPayroll";
 import TeacherCalendar from "./pages/teacher/TeacherCalendar";
@@ -94,21 +89,28 @@ import StudentCalendar from "./pages/student/StudentCalendar";
 import StudentExaminationDetails from "./components/student/examination/StudentExaminationDetails";
 import StudentFees from "./pages/student/StudentFees";
 import StudentResult from "./pages/student/StudentResult";
-import AdminStudentsWithStatus from "./pages/admin/AdminStudentsWithStatus";
-import AdminTeachersWithStatus from "./pages/admin/AdminTeachersWithStatus";
-import AdminSections from "./pages/admin/AdminSections";
+import AdminStudentsWithStatus from "./pages/admin/students/AdminStudentsWithStatus";
+import AdminTeachersWithStatus from "./pages/admin/teachers/AdminTeachersWithStatus";
+import AdminSections from "./pages/admin/academics/AdminSections";
 import VerifyProfile from "./pages/public/VerifyProfile";
-import AddBulkStudents from "./components/admin/students/AddBulkStudents";
-import AddBulkTeachers from "./components/admin/teachers/AddBulkTeachers";
+import AddBulkStudents from "./pages/admin/frontdesk/AddBulkStudents";
+import AddBulkTeachers from "./pages/admin/hr/AddBulkTeachers";
 import TeacherEditAttendance from "./components/teacher/attendance/TeacherEditAttendance";
 import TeacherSeeAttendance from "./components/teacher/attendance/TeacherSeeAttendance";
 import TeacherCreateResult from "./components/teacher/result/TeacherCreateResult";
 import TeacherViewResult from "./components/teacher/result/TeacherViewResult";
-import AdminStudentPerformance from "./components/admin/result/AdminStudentPerformance";
+import AdminStudentPerformance from "./pages/admin/results/AdminStudentPerformance";
 import TeacherStudentPerformance from "./components/teacher/result/TeacherStudentPerformance";
 import StudentPerformanceReport from "./components/student/results/StudentPerformanceReport";
-import AdminSessions from "./pages/admin/AdminSessions";
-import AdminAccountsDashboard from "./components/admin/accounts/AdminAccountsDashboard";
+import AdminSessions from "./pages/admin/academics/AdminSessions";
+import AdminAccountsDashboard from "./pages/admin/accounts/AdminAccountsDashboard";
+import AdminUserManagement from "./pages/admin/AdminUserManagement";
+import { AdminStudentProfile } from "./pages/admin/students/AdminStudentProfile";
+import AdminAcademics from "./pages/admin/AdminAcademics";
+import AdminSettings from "./pages/admin/AdminSettings";
+import AdminFeesList from "./pages/admin/accounts/fees/AdminFeesList";
+import AdminFeesDetails from "./pages/admin/accounts/fees/AdminFeesDetails";
+import FeeStructurePage from "./pages/admin/accounts/fees/FeeStructurePage";
 
 const App = () => (
   <>
@@ -136,52 +138,24 @@ const App = () => (
         }
       >
         <Route index element={<AdminDashboard />} />
-        <Route path="attendance" element={<AdminAttendance />}>
-          <Route path="student" element={<AdminStudentAttendance />} />
-          <Route path="teacher" element={<AdminTeacherAttendance />} />
-          <Route path=":type/details/:id" element={<AttendanceDetails />} />
-        </Route>
-        <Route path="sessions" element={<AdminSessions />} />
-        <Route path="classes" element={<AdminClasses />} />
-        <Route path="sections" element={<AdminSections />} />
-        <Route path="id-cards" element={<AdminIdCards />} />
-        <Route path="notices" element={<AdminNotices />} />
-        <Route path="timetable" element={<AdminTimeTable />}>
-          <Route path="schedules" element={<AdminSchedules />} />
-          <Route path="view-schedules" element={<AdminViewSchedules />} />
-          <Route path="periods" element={<AdminPeriods />} />
-          <Route path="view-periods" element={<AdminViewPeriods />} />
-          <Route path="calendar" element={<AdminCalendar />} />
-        </Route>
-        <Route path="transport" element={<AdminTransport />} />
-        <Route path="promotions" element={<AdminPromotions />} />
-        <Route path="students">
-          <Route index element={<AdminStudents />} />
-          <Route path=":status" element={<AdminStudentsWithStatus />} />
-          <Route path="profile/:studentId" element={<AdminStudentProfile />} />
-        </Route>
-        <Route path="subjects" element={<AdminSubjects />} />
-        <Route path="teachers">
-          <Route index element={<AdminTeachers />} />
-          <Route path=":status" element={<AdminTeachersWithStatus />} />
-          <Route path="profile/:teacherId" element={<AdminTeacherProfile />} />
-        </Route>
-        <Route path="operators" element={<AdminOperators />} />
-        <Route path="front-desk" element={<AdminFrontDesk />}>
+        <Route path="frontdesk" element={<AdminFrontDesk />}>
           <Route index element={<AdminFrontDeskDashboard />} />
-          <Route path="admission" element={<AdminAdmission edit={false} />} />
+          <Route
+            path="admission"
+            element={<AdminStudentAdmission edit={false} />}
+          />
           <Route path="add-bulk-students" element={<AddBulkStudents />} />
           <Route path="visitors" element={<AdminVisitors />} />
           <Route path="enquiry" element={<AdminEnquiry />} />
           <Route
             path="edit-student/:studentId"
-            element={<AdminAdmission edit={true} />}
+            element={<AdminStudentAdmission edit={true} />}
           />
         </Route>
         <Route path="hr" element={<AdminHR />}>
           <Route index element={<AdminHRDashboard />} />
           <Route path="recruit" element={<AdminHRRecruit />} />
-          <Route path="bulk-upload" element={<AddBulkTeachers />} />
+          <Route path="add-bulk-teachers" element={<AddBulkTeachers />} />
           <Route path="tasks" element={<AdminTeacherTasks />} />
           <Route
             path="edit-teacher/:teacherId"
@@ -197,6 +171,7 @@ const App = () => (
           />
           <Route path="salaries" element={<AdminSalary />} />
           <Route path="fees" element={<AdminFeesList />} />
+          <Route path="fees/create" element={<FeeStructurePage />} />
           <Route
             path="fees/details/:studentId"
             element={<AdminFeesDetails />}
@@ -204,10 +179,57 @@ const App = () => (
           <Route path="income" element={<AdminIncome />} />
           <Route path="expense" element={<AdminExpense />} />
         </Route>
-        <Route path="examinations">
-          <Route index element={<AdminExaminations />} />
-          <Route path="create-datesheet" element={<AdminCreateDatesheet />} />
-          <Route path="view-datesheet" element={<AdminViewDatesheet />} />
+        <Route path="attendance" element={<AdminAttendance />}>
+          <Route path="student" element={<AdminStudentAttendance />} />
+          <Route path="teacher" element={<AdminTeacherAttendance />} />
+          <Route path=":type/details/:id" element={<AttendanceDetails />} />
+        </Route>
+        <Route path="user-management" element={<AdminUserManagement />}>
+          <Route path="students">
+            <Route index element={<AdminStudents />} />
+            <Route path=":status" element={<AdminStudentsWithStatus />} />
+            <Route
+              path="profile/:studentId"
+              element={<AdminStudentProfile />}
+            />
+          </Route>
+          <Route path="teachers">
+            <Route index element={<AdminTeachers />} />
+            <Route path=":status" element={<AdminTeachersWithStatus />} />
+            <Route
+              path="profile/:teacherId"
+              element={<AdminTeacherProfile />}
+            />
+          </Route>
+          <Route path="operators" element={<AdminOperators />} />
+        </Route>
+        <Route path="academics" element={<AdminAcademics />}>
+          <Route path="sessions" element={<AdminSessions />} />
+          <Route path="classes" element={<AdminClasses />} />
+          <Route path="sections" element={<AdminSections />} />
+          <Route path="subjects" element={<AdminSubjects />} />
+          <Route path="examinations">
+            <Route index element={<AdminExaminations />} />
+            <Route path="create-datesheet" element={<AdminCreateDatesheet />} />
+            <Route path="view-datesheet" element={<AdminViewDatesheet />} />
+          </Route>
+          <Route path="promotions" element={<AdminPromotions />} />
+          <Route path="notices" element={<AdminNotices />} />
+        </Route>
+        <Route path="students">
+          <Route path=":status" element={<AdminStudentsWithStatus />} />
+          <Route path="profile/:studentId" element={<AdminStudentProfile />} />
+        </Route>
+        <Route path="teachers">
+          <Route path=":status" element={<AdminTeachersWithStatus />} />
+          <Route path="profile/:teacherId" element={<AdminTeacherProfile />} />
+        </Route>
+        <Route path="timetable" element={<AdminTimeTable />}>
+          <Route path="schedules" element={<AdminSchedules />} />
+          <Route path="view-schedules" element={<AdminViewSchedules />} />
+          <Route path="periods" element={<AdminPeriods />} />
+          <Route path="view-periods" element={<AdminViewPeriods />} />
+          <Route path="calendar" element={<AdminCalendar />} />
         </Route>
         <Route path="results">
           <Route index element={<AdminResults />} />
@@ -215,10 +237,7 @@ const App = () => (
           <Route path="view-result" element={<AdminViewResult />} />
           <Route path="performance" element={<AdminStudentPerformance />} />
         </Route>
-        <Route path="id-cards">
-          <Route path="students" element={<AdminStudentIds />} />
-          <Route path="teachers" element={<AdminTeacherIds />} />
-        </Route>
+        <Route path="transport" element={<AdminTransport />} />
         <Route path="certificates">
           <Route index element={<AdminCertificates />} />
           <Route
@@ -229,7 +248,11 @@ const App = () => (
             path="bonafide-certificate"
             element={<AdminBonafideCertificate />}
           />
-          <Route path="dob-certificate" element={<AdminDobCertificate />} />
+        </Route>
+        <Route path="id-cards">
+          <Route index element={<AdminIdCards />} />
+          <Route path="students" element={<AdminStudentIds />} />
+          <Route path="teachers" element={<AdminTeacherIds />} />
         </Route>
         <Route path="reports">
           <Route index element={<AdminReports />} />
@@ -241,8 +264,8 @@ const App = () => (
           <Route path="attendance" element={<AdminAttendancesReport />} />
           <Route path="transport" element={<AdminTransportsReport />} />
         </Route>
-        <Route path="profile" element={<AdminSchoolProfile />}>
-          <Route index element={<AdminSchoolProfilePage />} />
+        <Route path="settings" element={<AdminSettings />}>
+          <Route path="profile" element={<AdminSchoolProfilePage />} />
           <Route path="query" element={<AdminSchoolQuery />} />
         </Route>
       </Route>

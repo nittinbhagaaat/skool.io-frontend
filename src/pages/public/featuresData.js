@@ -438,8 +438,8 @@ export const featuresData = [
   },
 
   {
-    id: "front-desk-management",
-    slug: "front-desk-management",
+    id: "frontdesk-management",
+    slug: "frontdesk-management",
     icon: UserCog,
     title: "Front Desk Management",
     subtitle: "Visitor & Inquiry Management",

@@ -28,7 +28,7 @@ const StudentCard = ({ student, refresh }) => {
   const navigate = useNavigate();
 
   const handleEditNavigate = () => {
-    navigate(`/school/front-desk/edit-student/${student._id}`);
+    navigate(`/school/frontdesk/edit-student/${student._id}`);
   };
 
   const handleProfileNavigate = () => {
@@ -51,9 +51,7 @@ const StudentCard = ({ student, refresh }) => {
                   student.status === "active" ? "default" : "destructive"
                 }
                 className={`text-[10px] px-4 py-0.5 m-0 w-full rounded-none ${
-                  student.status === "active"
-                    ? "bg-green-600"
-                    : "bg-gray-600"
+                  student.status === "active" ? "bg-green-600" : "bg-gray-600"
                 }`}
               >
                 {student.status === "active" ? "Active" : "Inactive"}
