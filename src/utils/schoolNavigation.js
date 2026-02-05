@@ -191,6 +191,7 @@ export const schoolMenuItems = [
     title: "Settings",
     icon: Settings,
     subItems: [
+      { title: "Payments", url: "/school/settings/payments" },
       { title: "Profile", url: "/school/settings/profile" },
       { title: "Contact for Query", url: "/school/settings/query" },
     ],

@@ -33,8 +33,8 @@ import AdminPayrollDetails from "./pages/admin/accounts/payroll/AdminPayrollDeta
 import AdminPayrollList from "./pages/admin/accounts/payroll/AdminPayrollList";
 import AdminSalary from "./pages/admin/accounts/payroll/AdminSalary";
 import AdminOperators from "./pages/admin/user-management/AdminOperators";
-import AdminSchoolProfilePage from "./pages/admin/profile/AdminSchoolProfilePage";
-import AdminSchoolQuery from "./pages/admin/profile/AdminSchoolQuery";
+import AdminSchoolProfilePage from "./pages/admin/settings/profile/AdminSchoolProfilePage";
+import AdminSchoolQuery from "./pages/admin/settings/query/AdminSchoolQuery";
 import TeacherProfile from "./pages/teacher/TeacherProfile";
 import TeacherExaminationDetails from "./components/teacher/examination/TeacherExaminationDetails";
 import TeacherMarkAttendance from "./components/teacher/attendance/TeacherMarkAttendance";
@@ -111,10 +111,14 @@ import AdminSettings from "./pages/admin/AdminSettings";
 import AdminFeesList from "./pages/admin/accounts/fees/AdminFeesList";
 import AdminFeesDetails from "./pages/admin/accounts/fees/AdminFeesDetails";
 import FeeStructurePage from "./pages/admin/accounts/fees/FeeStructurePage";
+import { LoginPage } from "./components/public/auth/LoginPage";
+import AdminSchoolPayments from "./pages/admin/settings/payments/AdminSchoolPayments";
+import RazorpayCallback from "./pages/admin/settings/payments/razorpay/RazorpayCallback";
 
 const App = () => (
   <>
     <Routes>
+      <Route path="/login" element={<LoginPage />} />
       {/* Public Routes */}
       <Route path="/" element={<PublicLayout />}>
         <Route index element={<HomePage />} />
@@ -267,6 +271,10 @@ const App = () => (
         <Route path="settings" element={<AdminSettings />}>
           <Route path="profile" element={<AdminSchoolProfilePage />} />
           <Route path="query" element={<AdminSchoolQuery />} />
+          <Route path="payments">
+            <Route index element={<AdminSchoolPayments />} />
+            <Route path="razorpay_callback" element={<RazorpayCallback />} />
+          </Route>
         </Route>
       </Route>
 

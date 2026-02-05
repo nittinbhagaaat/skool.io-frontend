@@ -183,7 +183,7 @@ export default function Footer() {
             <p className="text-sm text-gray-400 flex items-center gap-1">
               © {currentYear} KarVidya. Made with
               <Heart className="h-4 w-4 text-red-600 fill-current" />
-              by <span className="text-red-600">The TechNous</span>. All rights reserved.
+              by <span className="text-red-600">The TechNous</span>
             </p>
 
             {/* Legal Links */}

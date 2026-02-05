@@ -1,6 +1,6 @@
 // components/public/MobileMenu.jsx
 import { Button } from "@/components/ui/button";
-import { Menu, X, GraduationCap, ArrowRight } from "lucide-react";
+import { Menu, X, GraduationCap, ArrowRight, ChevronRight } from "lucide-react";
 import React, { useState } from "react";
 import { publicMenuItems } from "@/utils/publicNavigation";
 import { Link, useLocation } from "react-router-dom";
@@ -10,7 +10,6 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { AuthForm } from "../../auth/AuthForm";
 
 const MobileMenu = () => {
   const [open, setOpen] = useState(false);
@@ -23,7 +22,7 @@ const MobileMenu = () => {
   const isActive = (path) => location.pathname === path;
 
   return (
-    <div className="md:hidden block">
+    <div className="lg:hidden block">
       <Button
         onClick={toggleMenu}
         size="sm"
@@ -43,7 +42,7 @@ const MobileMenu = () => {
             <div className="absolute inset-0 bg-linear-to-br from-red-700 via-red-800 to-red-900">
               <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
             </div>
-            
+
             <div className="relative p-8 text-white">
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3">
@@ -59,7 +58,7 @@ const MobileMenu = () => {
                     </SheetDescription>
                   </div>
                 </div>
-                
+
                 <Button
                   variant="ghost"
                   size="sm"
@@ -147,17 +146,26 @@ const MobileMenu = () => {
             <div className="border-t border-gray-200 my-6"></div>
 
             {/* CTA Buttons */}
-            <div className="space-y-3">
+            <div className="flex flex-col gap-2">
               <Link to="/demo" onClick={() => setOpen(false)}>
-                <Button
-                  className="w-full bg-red-700 hover:bg-red-800 text-white font-semibold py-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
-                >
-                  <GraduationCap className="h-5 w-5 mr-2" />
+                <Button variant="outline" className="w-full font-semibold py-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
+                  <GraduationCap className="h-5 w-5" />
                   Get Free Demo
                 </Button>
               </Link>
 
-              <AuthForm className="w-full" />
+              <Link to="/login" onClick={() => setOpen(false)}>
+                <Button
+                  className={
+                    "w-full bg-red-700 hover:bg-red-800 text-white font-semibold py-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                  }
+                >
+                  <span className=" md:text-base text-sm">Login</span>
+                  <span>
+                    <ChevronRight />
+                  </span>
+                </Button>
+              </Link>
             </div>
 
             {/* Footer Info */}

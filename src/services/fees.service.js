@@ -53,7 +53,7 @@ export const getFeesById = async (feesId) => {
     }
   } catch (error) {
     console.error("Error update fees: ", error);
-    toast.error(error.response.data.message || "Failed to update fees")
+    toast.error(error.response.data.message || "Failed to update fees");
     throw error;
   }
 };
@@ -69,23 +69,80 @@ export const getFeesByStudentId = async (studentId) => {
     }
   } catch (error) {
     console.error("Error fetching fees: ", error);
-    toast.error(error.response.data.message || "Failed to fetch fees data")
+    toast.error(error.response.data.message || "Failed to fetch fees data");
     throw error;
   }
 };
 
-export const getMyFees = async () => {
+export const getMyFees = async (params = {}) => {
+  try {
+    const queryParams = new URLSearchParams({
+      page: params.page || 1,
+      limit: params.limit || 10,
+      search: params.search || "",
+    });
+
+    console.log("📡 Fetching fees with params:", queryParams.toString());
+
+    const response = await axios.get(`${API_URL}/fees/my-fees?${queryParams}`);
+
+    console.log("📦 Response:", response.data);
+
+    if (response.data.success) {
+      return response.data; // Return full response including pagination
+    } else {
+      toast.error(response.data.message || "Failed to fetch fees data.");
+      return {
+        success: false,
+        data: [],
+        pagination: { currentPage: 1, totalPages: 0, totalRecords: 0 },
+        stats: {
+          counts: { paid: 0, pending: 0, overdue: 0, partial_paid: 0 },
+          amounts: { paid: 0, pending: 0, overdue: 0 },
+          pieData: [],
+          totalAmount: 0,
+        },
+      };
+    }
+  } catch (error) {
+    console.error("❌ Error fetching fees:", error);
+
+    const errorMessage =
+      error.response?.data?.message ||
+      error.message ||
+      "Failed to fetch fees data";
+
+    toast.error(errorMessage);
+    return {
+      success: false,
+      data: [],
+      pagination: { currentPage: 1, totalPages: 0, totalRecords: 0 },
+      stats: {
+        counts: { paid: 0, pending: 0, overdue: 0, partial_paid: 0 },
+        amounts: { paid: 0, pending: 0, overdue: 0 },
+        pieData: [],
+        totalAmount: 0,
+      },
+    };
+  }
+};
+
+export const createOrder = async (feeId) => {
   // Simulate API call
   try {
-    const response = await axios.get(`${API_URL}/fees/my-fees`);
-    if (response.data.success) {
-      return response.data.data;
+    console.log(feeId);
+    const response = await axios.post(`${API_URL}/fees/create-order`, {
+      feeId,
+      amount: 3000,
+    });
+    if (response) {
+      return response.data;
     } else {
       toast.error(response.data.message || "Failed to fetch fees data.");
     }
   } catch (error) {
     console.error("Error fetching fees: ", error);
-    toast.error(error.response.data.message || "Failed to fetch fees data")
+    toast.error(error.response.data.message || "Failed to fetch fees data");
     throw error;
   }
 };

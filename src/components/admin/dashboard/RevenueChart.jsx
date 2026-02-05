@@ -129,7 +129,7 @@ const RevenueChart = ({ school, formatCurrency, loading }) => {
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-3xl font-bold text-gray-600">
+                  <div className="text-xl font-bold text-gray-600">
                     {formatCurrency(lastMonthRevenue)}
                   </div>
                   <div className="text-xs text-gray-500 font-medium">
@@ -154,7 +154,7 @@ const RevenueChart = ({ school, formatCurrency, loading }) => {
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-3xl font-bold text-green-600">
+                  <div className="text-xl font-bold text-green-600">
                     {formatCurrency(currentMonthRevenue)}
                   </div>
                   <div className="text-xs text-gray-500 font-medium">
@@ -195,7 +195,7 @@ const RevenueChart = ({ school, formatCurrency, loading }) => {
               </div>
               <div className="text-right">
                 <div
-                  className={`text-3xl font-bold ${
+                  className={`text-xl font-bold ${
                     isPositive ? "text-green-600" : "text-red-600"
                   }`}
                 >
