@@ -22,7 +22,7 @@ const CommonHeader = ({ title, description, elements = [] }) => {
             <p className="text-sm text-gray-600 mt-1">{description}</p>
           </div>
         </div>
-        <div className="flex gap-1 max-md:w-full mt-2">
+        <div className="flex gap-1 max-md:w-full mt-2 items-center">
           {elements?.length > 0 &&
             elements.map((el, index) => (
               <React.Fragment key={index}>{el}</React.Fragment>

@@ -212,7 +212,7 @@ export function SubjectForm({
           </Button>
         ) : (
           <Button className="bg-red-700 hover:bg-red-800 text-white shadow">
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="h-4 w-4" />
             Add Subject
           </Button>
         )}

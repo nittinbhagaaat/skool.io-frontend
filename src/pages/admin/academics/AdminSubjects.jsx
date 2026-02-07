@@ -5,22 +5,19 @@ import {
   CardContent,
   CardFooter,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Book, ArrowLeft } from "lucide-react";
+import { Book } from "lucide-react";
 import { SubjectForm } from "@/components/admin/subjects/SubjectForm";
 import DeleteModal from "@/components/admin/subjects/DeleteModal";
 import { formatDate } from "@/utils/formatDate";
 import { getAllSubjects } from "@/services/subject.service";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { SubjectInfoModal } from "@/components/admin/subjects/SubjectInfoModal";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import AdminSubjectsHeader from "@/components/admin/academics/AdminSubjectsHeader";
 
 export default function AdminSubjects() {
   const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
 
   // API CALL
   const fetchSubjects = async () => {
@@ -47,35 +44,10 @@ export default function AdminSubjects() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    All Subjects
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    Manage and view all subjects
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <Badge variant="secondary" className="px-3 py-1">
-                  {subjects.length} Total Subjects
-                </Badge>
-                <SubjectForm edit={false} fetchSubjects={fetchSubjects} />
-              </div>
-            </div>
-          </div>
-        </div>
+        <AdminSubjectsHeader
+          subjectsLength={subjects?.length}
+          fetchSubjects={fetchSubjects}
+        />
 
         {/* Content */}
         {subjects.length === 0 ? (

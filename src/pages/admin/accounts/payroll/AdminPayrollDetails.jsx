@@ -161,12 +161,12 @@ export default function AdminPayrollDetails() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="max-w-7xl mx-auto px-6 py-6">
+      <div className="max-w-7xl mx-auto py-6">
         <PayrollDetailsHeader />
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-6 pb-6">
+      <div className="max-w-7xl mx-auto pb-6">
         {/* Teacher Info Card */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
           <div className="flex items-center gap-3">

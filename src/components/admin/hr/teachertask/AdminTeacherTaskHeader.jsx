@@ -1,7 +1,7 @@
 import CommonHeader from '@/components/common/CommonHeader'
 import React from 'react'
 
-const TeacherTaskHeader = () => {
+const AdminTeacherTaskHeader = () => {
   return (
     <CommonHeader
       title={"Teacher Tasks"}
@@ -10,4 +10,4 @@ const TeacherTaskHeader = () => {
   );
 }
 
-export default TeacherTaskHeader
+export default AdminTeacherTaskHeader;

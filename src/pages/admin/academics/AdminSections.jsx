@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,18 +17,14 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  ArrowLeft,
   Plus,
   Edit2,
   Trash2,
   Save,
   X,
-  Users,
   Layers,
-  RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -39,9 +34,9 @@ import {
   deleteSection,
 } from "@/services/section.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import AdminSectionsHeader from "@/components/admin/academics/AdminSectionsHeader";
 
 export default function AdminSections() {
-  const navigate = useNavigate();
   const [sections, setSections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -155,40 +150,7 @@ export default function AdminSections() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Section Management
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    Create and manage class sections
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center justify-center gap-2">
-                <Button
-                  variant="outline"
-                  onClick={fetchSections}
-                  className="hover:bg-gray-50 flex-1"
-                >
-                  <RefreshCw className="h-4 w-4" />
-                  Refresh
-                </Button>
-                <Badge variant={"primary"} className={"bg-red-400 text-white"}>{sections.length} section(s)</Badge>
-              </div>
-            </div>
-          </div>
-        </div>
+        <AdminSectionsHeader sectionsLength={sections?.length} />
 
         {/* Main Content - Form on Left, Sections on Right */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -263,8 +225,8 @@ export default function AdminSections() {
                     {submitting
                       ? "Saving..."
                       : editingSection
-                      ? "Update Section"
-                      : "Create Section"}
+                        ? "Update Section"
+                        : "Create Section"}
                   </Button>
                 </CardFooter>
               </form>

@@ -1,7 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -9,14 +7,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { SortAsc, UserPlus, Users, ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { SortAsc, Users } from "lucide-react";
 
 import StudentCard from "@/components/admin/students/StudentCard";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import { StudentFilters } from "@/components/admin/students/StudentFilters";
 
 import { getStudentsWithQuery } from "@/services/student.service";
+import AdminUserManagementStudentHeader from "@/components/admin/user-management/AdminUserManagementStudentHeader";
 
 /* ---------------- CONSTANTS ---------------- */
 
@@ -28,7 +26,6 @@ const sortOptions = [
 /* ---------------- COMPONENT ---------------- */
 
 export default function AdminStudents() {
-  const navigate = useNavigate();
 
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -84,38 +81,7 @@ export default function AdminStudents() {
     <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 p-4 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-4">
         {/* ================= HEADER ================= */}
-        <div className="bg-white border border-gray-200 shadow-sm rounded-lg">
-          <div className="px-4 sm:px-6 py-4 flex justify-between flex-col sm:flex-row gap-3">
-            <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                onClick={() => navigate(-1)}
-                className="h-9 w-9 p-0 bg-red-700 rounded-md text-white hover:bg-red-800"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-              <div>
-                <h1 className="text-xl font-bold">All Students</h1>
-                <p className="text-xs text-gray-500">
-                  Search and view students
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <Badge variant="secondary" className={"h-9 w-9"}>
-                {students.length}
-              </Badge>
-              <Button
-                className="bg-red-700 flex-1 hover:bg-red-800 text-white"
-                onClick={() => navigate("/school/frontdesk/admission")}
-              >
-                <UserPlus className="h-4 w-4" />
-                Add Student
-              </Button>
-            </div>
-          </div>
-        </div>
+        <AdminUserManagementStudentHeader studentsLength={students?.length} />
 
         {/* ================= SORT ================= */}
         {hasSearched && (

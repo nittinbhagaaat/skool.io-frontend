@@ -22,7 +22,6 @@ import {
   Plus,
   Users,
   X,
-  ArrowLeft,
   GraduationCap,
   UserCheck,
   Bell,
@@ -30,7 +29,6 @@ import {
   User,
   FileText,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 import NoticeForm from "@/components/admin/notice/NoticeForm";
 import NoticeCard from "@/components/admin/notice/NoticeCard";
 import {
@@ -42,9 +40,9 @@ import {
 import NoNotices from "@/components/admin/notice/NoNotices";
 import NoticeStats from "@/components/admin/notice/NoticeStats";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import AdminNoticesHeader from "@/components/admin/academics/AdminNoticesHeader";
 
 export default function AdminNotices() {
-  const navigate = useNavigate();
   const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -205,92 +203,59 @@ export default function AdminNotices() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <Card className="shadow-sm border border-gray-200 p-0">
-          <CardContent className="p-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="bg-red-700 rounded-md hover:bg-red-800 text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <div className="flex items-center gap-3">
-                    <h1 className="text-2xl font-bold text-gray-900">
-                      Notice Board
-                    </h1>
-                    <Badge className="bg-red-100 text-red-700 border-red-200">
-                      <Bell className="w-3 h-3 mr-1" />
-                      {statistics.all}
-                    </Badge>
+        <AdminNoticesHeader
+          statistics={statistics.all}
+          elements={[
+            <Select value={audienceFilter} onValueChange={setAudienceFilter}>
+              <SelectTrigger className="w-48 border-gray-300 focus:border-red-400">
+                <SelectValue placeholder="Filter by audience" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">
+                  <div className="flex items-center gap-2">
+                    <Users className="h-4 w-4" />
+                    <span>All Notices ({statistics.all || 0})</span>
                   </div>
-                  <p className="text-sm hidden sm:block text-gray-600 mt-1">
-                    Manage and broadcast notices
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 flex-wrap">
-                {/* Audience Filter */}
-                <Select
-                  value={audienceFilter}
-                  onValueChange={setAudienceFilter}
+                </SelectItem>
+                <SelectItem value="teacher">
+                  <div className="flex items-center gap-2">
+                    <GraduationCap className="h-4 w-4" />
+                    <span>Teachers ({statistics.teacher || 0})</span>
+                  </div>
+                </SelectItem>
+                <SelectItem value="student">
+                  <div className="flex items-center gap-2">
+                    <UserCheck className="h-4 w-4" />
+                    <span>Students ({statistics.student || 0})</span>
+                  </div>
+                </SelectItem>
+              </SelectContent>
+            </Select>,
+            <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  className="bg-red-700 hover:bg-red-800 text-white flex-1"
+                  onClick={handleCreateNotice}
                 >
-                  <SelectTrigger className="w-48 border-gray-300 focus:border-red-400">
-                    <SelectValue placeholder="Filter by audience" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">
-                      <div className="flex items-center gap-2">
-                        <Users className="h-4 w-4" />
-                        <span>All Notices ({statistics.all || 0})</span>
-                      </div>
-                    </SelectItem>
-                    <SelectItem value="teacher">
-                      <div className="flex items-center gap-2">
-                        <GraduationCap className="h-4 w-4" />
-                        <span>Teachers ({statistics.teacher || 0})</span>
-                      </div>
-                    </SelectItem>
-                    <SelectItem value="student">
-                      <div className="flex items-center gap-2">
-                        <UserCheck className="h-4 w-4" />
-                        <span>Students ({statistics.student || 0})</span>
-                      </div>
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-
-                {/* Create Notice Button */}
-                <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-                  <SheetTrigger asChild>
-                    <Button
-                      className="bg-red-700 hover:bg-red-800 text-white flex-1"
-                      onClick={handleCreateNotice}
-                    >
-                      <Plus className="h-4 w-4" />
-                      Create Notice
-                    </Button>
-                  </SheetTrigger>
-                  <SheetContent
-                    side="right"
-                    className="w-full! md:w-[500px]! max-w-none! p-0 border-gray-200 [&>button.absolute]:hidden"
-                  >
-                    <NoticeForm
-                      notice={editingNotice}
-                      onClose={handleCloseSheet}
-                      onSuccess={handleFormSuccess}
-                      createNotice={createNotice}
-                      updateNotice={updateNotice}
-                    />
-                  </SheetContent>
-                </Sheet>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+                  <Plus className="h-4 w-4" />
+                  Create Notice
+                </Button>
+              </SheetTrigger>
+              <SheetContent
+                side="right"
+                className="w-full! md:w-[500px]! max-w-none! p-0 border-gray-200 [&>button.absolute]:hidden"
+              >
+                <NoticeForm
+                  notice={editingNotice}
+                  onClose={handleCloseSheet}
+                  onSuccess={handleFormSuccess}
+                  createNotice={createNotice}
+                  updateNotice={updateNotice}
+                />
+              </SheetContent>
+            </Sheet>,
+          ]}
+        />
 
         {/* Statistics Cards */}
         <NoticeStats
@@ -420,8 +385,8 @@ export default function AdminNotices() {
                         viewingNotice.audience === "teacher"
                           ? "bg-blue-100 text-blue-700 border-blue-200"
                           : viewingNotice.audience === "student"
-                          ? "bg-green-100 text-green-700 border-green-200"
-                          : "bg-red-100 text-red-700 border-red-200"
+                            ? "bg-green-100 text-green-700 border-green-200"
+                            : "bg-red-100 text-red-700 border-red-200"
                       }`}
                     >
                       {viewingNotice.audience === "teacher" ? (
@@ -434,8 +399,8 @@ export default function AdminNotices() {
                       {viewingNotice.audience === "teacher"
                         ? "Teachers"
                         : viewingNotice.audience === "student"
-                        ? "Students"
-                        : "All"}
+                          ? "Students"
+                          : "All"}
                     </Badge>
                   </div>
 

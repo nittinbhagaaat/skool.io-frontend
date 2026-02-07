@@ -30,9 +30,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { ArrowLeft, Edit, Trash2, Calendar, User, ListTodo } from "lucide-react";
+import { Edit, Trash2, Calendar, User, ListTodo } from "lucide-react";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
 import {
   getAllTeacherTasks,
   createTeacherTask,
@@ -43,6 +42,7 @@ import { getTeachersWithQuery } from "@/services/teacher.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import { Textarea } from "@/components/ui/textarea";
 import AdminTaskViewModal from "@/components/admin/tasks/AdminViewTaskModal";
+import AdminTeacherTaskHeader from "@/components/admin/hr/teachertask/AdminTeacherTaskHeader";
 
 const initialFormState = {
   teacher: "",
@@ -56,7 +56,6 @@ export default function AdminTeacherTasks() {
   const [form, setForm] = useState(initialFormState);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -177,29 +176,7 @@ export default function AdminTeacherTasks() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <Card className="shadow-sm p-0 overflow-hidden">
-          <CardContent className="p-0">
-            <div className="px-6 py-6">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Teacher Tasks Management
-                  </h1>
-                  <p className="text-sm text-gray-600 mt-1">
-                    Assign and manage tasks for teachers
-                  </p>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <AdminTeacherTaskHeader />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Form */}
@@ -215,7 +192,8 @@ export default function AdminTeacherTasks() {
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="space-y-2">
                     <Label className="text-sm font-medium">
-                      Assign To (Teacher) <span className="text-red-700">*</span>
+                      Assign To (Teacher){" "}
+                      <span className="text-red-700">*</span>
                     </Label>
                     <Select
                       value={form.teacher}

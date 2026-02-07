@@ -7,13 +7,12 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Users, ArrowLeft, GraduationCap, Plus, BookOpen, } from "lucide-react";
+import { Users, GraduationCap, Plus, BookOpen } from "lucide-react";
 import { ClassForm } from "@/components/admin/class/ClassForm";
 import { formatDate } from "@/utils/formatDate";
 import DeleteModal from "@/components/admin/class/DeleteModal";
 import { useEffect, useState } from "react";
 import { getAllClasses } from "@/services/class.service";
-import { useNavigate } from "react-router-dom";
 import {
   BarChart,
   Bar,
@@ -25,11 +24,11 @@ import {
 } from "recharts";
 import ClassInfoModal from "@/components/admin/class/ClassInfoModal";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import AdminClassesHeader from "@/components/admin/academics/AdminClassesHeader";
 
 export default function AdminClasses() {
   const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
 
   // API CALL
   async function fetchClasses() {
@@ -63,36 +62,7 @@ export default function AdminClasses() {
       <div className="min-h-screen bg-gray-50 p-6">
         <div className="max-w-7xl mx-auto space-y-6">
           {/* Header */}
-          <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-            <div className="px-4 sm:px-6 lg:px-8">
-              <div className="flex justify-between py-8 flex-col sm:flex-row gap-4">
-                <div className="flex items-center gap-3">
-                  <Button
-                    variant="ghost"
-                    onClick={() => navigate(-1)}
-                    className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                  >
-                    <ArrowLeft className="h-4 w-4" />
-                  </Button>
-                  <div>
-                    <h1 className="text-2xl font-bold text-gray-900">
-                      All Classes
-                    </h1>
-                    <p className="text-xs text-gray-500">
-                      Manage and view all classes
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <ClassForm
-                    edit={false}
-                    id={null}
-                    fetchClasses={fetchClasses}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
+          <AdminClassesHeader fetchClasses={fetchClasses} />
 
           {/* Empty State */}
           <div className="flex items-center justify-center min-h-[500px]">
@@ -161,35 +131,10 @@ export default function AdminClasses() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col sm:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    All Classes
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    Manage and view all classes
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <ClassForm edit={false} id={null} fetchClasses={fetchClasses} />
-              </div>
-            </div>
-          </div>
-        </div>
-
+        <AdminClassesHeader fetchClasses={fetchClasses} />
         {/* Content */}
         <div className="flex flex-col-reverse lg:flex-row gap-6">
+
           {/* CLASS CARDS */}
           <div className="flex-1">
             <div className="grid gap-6 grid-cols-1 sm:grid-cols-2">

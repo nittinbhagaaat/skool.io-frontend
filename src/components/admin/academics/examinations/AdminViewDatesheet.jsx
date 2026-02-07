@@ -23,17 +23,15 @@ import {
   Printer,
   Calendar,
   Users,
-  Eye,
-  ArrowLeft,
 } from "lucide-react";
 import { getAllExaminations } from "@/services/examination.service";
 import { getAllClasses } from "@/services/class.service";
 import { getDatesheetByExamAndClass } from "@/services/datesheet.service";
 import { useReactToPrint } from "react-to-print";
 import { SCHOOL_PATH } from "@/utils/constants";
-import { useNavigate } from "react-router-dom";
 import { Separator } from "@/components/ui/separator";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import AdminViewDatesheetHeader from "./AdminViewDatesheetHeade";
 
 export default function AdminViewDatesheet() {
   const [loading, setLoading] = useState(true);
@@ -138,7 +136,6 @@ export default function AdminViewDatesheet() {
       minute: "2-digit",
     });
   };
-  const navigate = useNavigate();
 
   if (loading) {
     return <LoadingComponent />;
@@ -148,27 +145,7 @@ export default function AdminViewDatesheet() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <Card className="shadow-sm p-0">
-          <CardContent className="p-6">
-            <div className="flex items-center gap-3">
-              <Button
-                variant="ghost"
-                onClick={() => navigate(-1)}
-                className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">
-                  View Datesheet
-                </h1>
-                <p className="text-sm text-gray-600 mt-1">
-                  Select examination and class to view datesheet
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <AdminViewDatesheetHeader />
 
         {/* Filters */}
         <Card className="shadow-sm p-0">
@@ -265,7 +242,6 @@ export default function AdminViewDatesheet() {
             )}
           </CardContent>
         </Card>
-
         {/* Datesheet Card */}
         {selectedExam && selectedClass && (
           <Card className="shadow-sm p-0 overflow-hidden pb-6">
@@ -372,7 +348,6 @@ export default function AdminViewDatesheet() {
             </CardContent>
           </Card>
         )}
-
         {/* No Selection Message */}
         {!selectedExam && !selectedClass && (
           <Card className="shadow-sm">

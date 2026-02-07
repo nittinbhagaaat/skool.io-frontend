@@ -29,11 +29,6 @@ const FrontdeskDashboardHeader = ({
           handleRefresh={handleRefresh}
           refreshing={refreshing}
         />,
-        <Refresh
-          key="refresh"
-          handleRefresh={handleRefresh}
-          refreshing={refreshing}
-        />,
       ]}
     />
   );

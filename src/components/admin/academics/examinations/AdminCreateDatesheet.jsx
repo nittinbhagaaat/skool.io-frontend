@@ -37,8 +37,6 @@ import {
   BookOpen,
   Clock,
   Users,
-  Eye,
-  ArrowLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 import { getAllExaminations } from "@/services/examination.service";
@@ -50,8 +48,8 @@ import {
   updateDatesheetById,
   deleteDatesheetById,
 } from "@/services/datesheet.service";
-import { useNavigate } from "react-router-dom";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import AdminCreateDatesheetHeader from "./AdminCreateDatesheetHeader";
 
 const initialFormState = {
   examination: "",
@@ -225,8 +223,6 @@ export default function AdminCreateDatesheet() {
     return subject?.subjectName || "Unknown";
   };
 
-  const navigate = useNavigate();
-
   if (loading) {
     return <LoadingComponent />;
   }
@@ -235,36 +231,7 @@ export default function AdminCreateDatesheet() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <Card className="shadow-sm p-0">
-          <CardContent className="p-6">
-            <div className="flex items-center flex-col sm:flex-row justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Create Datesheet
-                  </h1>
-                  <p className="text-sm text-gray-600 mt-1">
-                    Add and manage examination datesheet entries
-                  </p>
-                </div>
-              </div>
-              <Button
-                className="bg-red-700 hover:bg-red-800 text-white max-sm:flex-1"
-                onClick={() => navigate("/school/examinations/view-datesheet")}
-              >
-                <Eye className="w-4 h-4" />
-                View Datesheet
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        <AdminCreateDatesheetHeader />
 
         {/* Form Card */}
         <Card className="shadow-sm">
@@ -323,11 +290,13 @@ export default function AdminCreateDatesheet() {
                       <SelectValue placeholder="Select class" />
                     </SelectTrigger>
                     <SelectContent>
-                      {classes.length > 0 ?classes.map((cls) => (
-                        <SelectItem key={cls._id} value={cls._id}>
-                          {cls.className}
-                        </SelectItem>
-                      )) : (
+                      {classes.length > 0 ? (
+                        classes.map((cls) => (
+                          <SelectItem key={cls._id} value={cls._id}>
+                            {cls.className}
+                          </SelectItem>
+                        ))
+                      ) : (
                         <div className="px-3 py-2 text-sm text-muted-foreground">
                           No classes available
                         </div>
@@ -353,11 +322,13 @@ export default function AdminCreateDatesheet() {
                       <SelectValue placeholder="Select subject" />
                     </SelectTrigger>
                     <SelectContent>
-                      {subjects.length > 0 ?subjects.map((subject) => (
-                        <SelectItem key={subject._id} value={subject._id}>
-                          {subject.subjectName}
-                        </SelectItem>
-                      )) : (
+                      {subjects.length > 0 ? (
+                        subjects.map((subject) => (
+                          <SelectItem key={subject._id} value={subject._id}>
+                            {subject.subjectName}
+                          </SelectItem>
+                        ))
+                      ) : (
                         <div className="px-3 py-2 text-sm text-muted-foreground">
                           No subjects available
                         </div>

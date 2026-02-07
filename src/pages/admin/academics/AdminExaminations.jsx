@@ -23,19 +23,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Switch } from "@/components/ui/switch";
-import {
-  Calendar,
-  Plus,
-  Edit,
-  Trash2,
-  FileText,
-  Eye,
-  UserPlus,
-  CalendarDaysIcon,
-  ArrowLeft,
-} from "lucide-react";
+import { Calendar, Plus, Edit, Trash2, FileText } from "lucide-react";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
 import {
   getAllExaminations,
   createExamination,
@@ -44,6 +33,7 @@ import {
   updateExaminationStatus,
 } from "@/services/examination.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import AdminExaminationsHeader from "@/components/admin/academics/examinations/AdminExaminationsHeader";
 
 const initialFormState = {
   name: "",
@@ -52,7 +42,6 @@ const initialFormState = {
 };
 
 export default function AdminExaminations() {
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [examinations, setExaminations] = useState([]);
@@ -183,54 +172,14 @@ export default function AdminExaminations() {
   };
 
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <Card className="shadow-sm p-0">
-          <CardContent className="p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between">
-            <div className="flex flex-1 items-center gap-3">
-              <Button
-                variant="ghost"
-                onClick={() => navigate(-1)}
-                className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">
-                  Examinations
-                </h1>
-                <p className="text-sm text-gray-600 mt-1">
-                  Manage school examinations
-                </p>
-              </div>
-            </div>
-            <div className="flex gap-2 mt-2 lg:mt-0 w-full lg:w-auto">
-              <Button
-                className="bg-red-700 hover:bg-red-800 text-white flex-1"
-                onClick={() =>
-                  navigate("/school/examinations/create-datesheet")
-                }
-              >
-                <CalendarDaysIcon className="w-4 h-4" />
-                Create Datesheet
-              </Button>
-              <Button
-                className="bg-red-700 hover:bg-red-800 text-white flex-1"
-                onClick={() => navigate("/school/examinations/view-datesheet")}
-              >
-                <Eye className="w-4 h-4" />
-                View Datesheet
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        <AdminExaminationsHeader />
 
         {/* Main Content */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -18,6 +18,7 @@ import {
   FileText,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import AdminUserManagementOperatorHeader from "@/components/admin/user-management/AdminUserManagementOperatorHeader";
 
 export default function AdminOperator() {
   const navigate = useNavigate();
@@ -26,14 +27,16 @@ export default function AdminOperator() {
     {
       icon: <Users className="w-6 h-6" />,
       title: "Operator Accounts",
-      description: "Create and manage multiple operator accounts with unique credentials",
+      description:
+        "Create and manage multiple operator accounts with unique credentials",
       color: "bg-blue-100 text-blue-700",
       status: "coming-soon",
     },
     {
       icon: <Shield className="w-6 h-6" />,
       title: "Role Management",
-      description: "Define custom roles with specific permissions and access levels",
+      description:
+        "Define custom roles with specific permissions and access levels",
       color: "bg-purple-100 text-purple-700",
       status: "coming-soon",
     },
@@ -92,35 +95,7 @@ export default function AdminOperator() {
     <div className="min-h-screen bg-linear-to-br from-gray-50 via-blue-50 to-purple-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <Card className="shadow-md border-0 bg-white/80 backdrop-blur">
-          <CardContent className="p-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="bg-red-700 rounded-md hover:bg-red-800 text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <div className="flex items-center gap-3">
-                    <h1 className="text-2xl font-bold text-gray-900">
-                      Operators Management
-                    </h1>
-                    <Badge className="bg-linear-to-r from-purple-500 to-pink-500 text-white border-0 animate-pulse">
-                      <Sparkles className="w-3 h-3 mr-1" />
-                      Coming Soon
-                    </Badge>
-                  </div>
-                  <p className="text-sm text-gray-600 mt-1">
-                    Manage system operators, roles, and permissions
-                  </p>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <AdminUserManagementOperatorHeader />
 
         {/* Coming Soon Banner */}
         <Card className="shadow-lg border-0 bg-linear-to-r from-red-700 via-red-600 to-red-700 overflow-hidden relative">

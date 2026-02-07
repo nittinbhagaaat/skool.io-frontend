@@ -15,9 +15,9 @@ const PayrollHeader = () => {
           className="bg-red-700 hover:bg-red-800 text-white flex-1"
           onClick={() => navigate("/school/accounts/salaries")}
         >
-          <UserPlus className="w-4 h-4 mr-2" />
+          <UserPlus className="w-4 h-4" />
           Add Salaries
-        </Button>,
+        </Button>
       ]}
     />
   );
