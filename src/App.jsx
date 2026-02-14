@@ -271,10 +271,10 @@ const App = () => (
         <Route path="settings" element={<AdminSettings />}>
           <Route path="profile" element={<AdminSchoolProfilePage />} />
           <Route path="query" element={<AdminSchoolQuery />} />
-          <Route path="payments">
+          {/* <Route path="payments">
             <Route index element={<AdminSchoolPayments />} />
             <Route path="razorpay_callback" element={<RazorpayCallback />} />
-          </Route>
+          </Route> */}
         </Route>
       </Route>
 

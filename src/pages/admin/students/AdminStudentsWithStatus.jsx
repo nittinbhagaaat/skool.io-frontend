@@ -45,6 +45,7 @@ import {
 } from "@/services/student.service";
 import { getAllClasses } from "@/services/class.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import AdminStudentsHeader from "@/components/admin/students/AdminStudentsHeader";
 
 const STATUS_CONFIG = {
   active: {
@@ -115,7 +116,7 @@ export default function AdminStudentsWithStatus() {
     setSelectedStudents((prev) =>
       prev.includes(studentId)
         ? prev.filter((id) => id !== studentId)
-        : [...prev, studentId]
+        : [...prev, studentId],
     );
   };
 
@@ -180,7 +181,7 @@ export default function AdminStudentsWithStatus() {
       await Promise.all(updates);
 
       toast.success(
-        `Successfully updated ${selectedStudents.length} student(s)`
+        `Successfully updated ${selectedStudents.length} student(s)`,
       );
       setDialogOpen(false);
       setSelectedStudents([]);
@@ -229,268 +230,218 @@ export default function AdminStudentsWithStatus() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
+        <AdminStudentsHeader
+          elements={[
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <DialogTrigger asChild>
                 <Button
-                  variant="ghost"
-                  onClick={() => navigate("/school/students")}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
+                  className="bg-red-700 hover:bg-red-800 disabled:bg-gray-400 disabled:cursor-not-allowed!"
+                  disabled={selectedStudents?.length == 0}
                 >
-                  <ArrowLeft className="h-4 w-4" />
+                  <Save className="h-4 w-4" />
+                  Update Status ({selectedStudents.length})
                 </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                    <Icon className="h-6 w-6" />
-                    {config.title}
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    Manage students with {status} status
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                {selectedStudents.length > 0 && (
-                  <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                    <DialogTrigger asChild>
-                      <Button className="bg-red-700 hover:bg-red-800">
-                        <Save className="h-4 w-4" />
-                        Update Status ({selectedStudents.length})
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-md">
-                      <DialogHeader>
-                        <DialogTitle>Update Student Status</DialogTitle>
-                        <DialogDescription>
-                          Update status for {selectedStudents.length} selected
-                          student(s)
-                        </DialogDescription>
-                      </DialogHeader>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Update Student Status</DialogTitle>
+                  <DialogDescription>
+                    Update status for {selectedStudents.length} selected
+                    student(s)
+                  </DialogDescription>
+                </DialogHeader>
 
-                      <div className="space-y-4 py-4">
-                        {/* ACTIVE STATUS - Can change to inactive (keeps class) OR withdrawn/passout/transferred (removes class) */}
-                        {status === "active" && (
-                          <>
-                            <div className="space-y-2">
-                              <Label>
-                                New Status{" "}
-                                <span className="text-red-700">*</span>
-                              </Label>
-                              <Select
-                                value={bulkStatus}
-                                onValueChange={setBulkStatus}
-                              >
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Select new status" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="inactive">
-                                    <div className="flex flex-col py-1">
-                                      <span className="font-medium">
-                                        Inactive
-                                      </span>
-                                      <span className="text-xs text-gray-500">
-                                        Keep current class
-                                      </span>
-                                    </div>
-                                  </SelectItem>
-                                  <SelectItem value="withdrawn">
-                                    <div className="flex flex-col py-1">
-                                      <span className="font-medium">
-                                        Withdrawn
-                                      </span>
-                                      <span className="text-xs text-gray-500">
-                                        Remove from class
-                                      </span>
-                                    </div>
-                                  </SelectItem>
-                                  <SelectItem value="passout">
-                                    <div className="flex flex-col py-1">
-                                      <span className="font-medium">
-                                        Passed Out
-                                      </span>
-                                      <span className="text-xs text-gray-500">
-                                        Remove from class
-                                      </span>
-                                    </div>
-                                  </SelectItem>
-                                  <SelectItem value="transferred">
-                                    <div className="flex flex-col py-1">
-                                      <span className="font-medium">
-                                        Transferred
-                                      </span>
-                                      <span className="text-xs text-gray-500">
-                                        Remove from class
-                                      </span>
-                                    </div>
-                                  </SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
-
-                            {/* Info Alert */}
-                            {bulkStatus &&
-                              ["withdrawn", "passout", "transferred"].includes(
-                                bulkStatus
-                              ) && (
-                                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                                  <p className="text-xs text-amber-900">
-                                    <span className="font-semibold">Note:</span>{" "}
-                                    Students will be removed from their current
-                                    class when marked as {bulkStatus}.
-                                  </p>
-                                </div>
-                              )}
-                          </>
-                        )}
-
-                        {/* INACTIVE STATUS - Can only change to active (keeps class) */}
-                        {status === "inactive" && (
-                          <>
-                            <div className="space-y-2">
-                              <Label>
-                                New Status{" "}
-                                <span className="text-red-700">*</span>
-                              </Label>
-                              <Select
-                                value={bulkStatus}
-                                onValueChange={setBulkStatus}
-                              >
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Select new status" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="active">
-                                    <div className="flex flex-col py-1">
-                                      <span className="font-medium">
-                                        Active
-                                      </span>
-                                      <span className="text-xs text-gray-500">
-                                        Reactivate student with current class
-                                      </span>
-                                    </div>
-                                  </SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
-
-                            <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                              <p className="text-xs text-blue-900">
-                                <span className="font-semibold">Note:</span>{" "}
-                                Students will be reactivated with their current
-                                class assignment.
-                              </p>
-                            </div>
-                          </>
-                        )}
-
-                        {/* WITHDRAWN/PASSOUT/TRANSFERRED STATUS - Must select active status AND a class to readmit */}
-                        {["withdrawn", "passout", "transferred"].includes(
-                          status
-                        ) && (
-                          <>
-                            <div className="space-y-2">
-                              <Label>
-                                New Status{" "}
-                                <span className="text-red-700">*</span>
-                              </Label>
-                              <Select
-                                value={bulkStatus}
-                                onValueChange={setBulkStatus}
-                              >
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Select new status" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="active">
-                                    <div className="flex flex-col py-1">
-                                      <span className="font-medium">
-                                        Active
-                                      </span>
-                                      <span className="text-xs text-gray-500">
-                                        Readmit student to a class
-                                      </span>
-                                    </div>
-                                  </SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
-
-                            {/* Class Selection - MANDATORY for readmission */}
-                            {bulkStatus === "active" && (
-                              <div className="space-y-2">
-                                <Label>
-                                  Select Class{" "}
-                                  <span className="text-red-700">*</span>
-                                </Label>
-                                <Select
-                                  value={bulkClass}
-                                  onValueChange={setBulkClass}
-                                >
-                                  <SelectTrigger>
-                                    <SelectValue placeholder="Choose a class for readmission" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {classes.map((cls) => (
-                                      <SelectItem key={cls._id} value={cls._id}>
-                                        {cls.className}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
+                <div className="space-y-4 py-4">
+                  {/* ACTIVE STATUS - Can change to inactive (keeps class) OR withdrawn/passout/transferred (removes class) */}
+                  {status === "active" && (
+                    <>
+                      <div className="space-y-2">
+                        <Label>
+                          New Status <span className="text-red-700">*</span>
+                        </Label>
+                        <Select
+                          value={bulkStatus}
+                          onValueChange={setBulkStatus}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select new status" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="inactive">
+                              <div className="flex flex-col py-1">
+                                <span className="font-medium">Inactive</span>
+                                <span className="text-xs text-gray-500">
+                                  Keep current class
+                                </span>
                               </div>
-                            )}
-
-                            <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
-                              <p className="text-xs text-green-900">
-                                <span className="font-semibold">
-                                  Readmission:
-                                </span>{" "}
-                                Students will be marked as active and assigned
-                                to the selected class.
-                              </p>
-                            </div>
-                          </>
-                        )}
+                            </SelectItem>
+                            <SelectItem value="withdrawn">
+                              <div className="flex flex-col py-1">
+                                <span className="font-medium">Withdrawn</span>
+                                <span className="text-xs text-gray-500">
+                                  Remove from class
+                                </span>
+                              </div>
+                            </SelectItem>
+                            <SelectItem value="passout">
+                              <div className="flex flex-col py-1">
+                                <span className="font-medium">Passed Out</span>
+                                <span className="text-xs text-gray-500">
+                                  Remove from class
+                                </span>
+                              </div>
+                            </SelectItem>
+                            <SelectItem value="transferred">
+                              <div className="flex flex-col py-1">
+                                <span className="font-medium">Transferred</span>
+                                <span className="text-xs text-gray-500">
+                                  Remove from class
+                                </span>
+                              </div>
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
                       </div>
 
-                      <DialogFooter>
-                        <Button
-                          variant="outline"
-                          onClick={() => {
-                            setDialogOpen(false);
-                            setBulkStatus("");
-                            setBulkClass("");
-                          }}
-                          disabled={updating}
-                        >
-                          Cancel
-                        </Button>
-                        <Button
-                          onClick={handleBulkUpdate}
-                          disabled={updating}
-                          className="bg-red-700 hover:bg-red-800"
-                        >
-                          {updating ? "Updating..." : "Update Students"}
-                        </Button>
-                      </DialogFooter>
-                    </DialogContent>
-                  </Dialog>
-                )}
-                <Button
-                  variant="outline"
-                  onClick={fetchData}
-                  className="hover:bg-gray-50"
-                >
-                  <RefreshCw className="h-4 w-4" />
-                  Refresh
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
+                      {/* Info Alert */}
+                      {bulkStatus &&
+                        ["withdrawn", "passout", "transferred"].includes(
+                          bulkStatus,
+                        ) && (
+                          <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                            <p className="text-xs text-amber-900">
+                              <span className="font-semibold">Note:</span>{" "}
+                              Students will be removed from their current class
+                              when marked as {bulkStatus}.
+                            </p>
+                          </div>
+                        )}
+                    </>
+                  )}
 
+                  {/* INACTIVE STATUS - Can only change to active (keeps class) */}
+                  {status === "inactive" && (
+                    <>
+                      <div className="space-y-2">
+                        <Label>
+                          New Status <span className="text-red-700">*</span>
+                        </Label>
+                        <Select
+                          value={bulkStatus}
+                          onValueChange={setBulkStatus}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select new status" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="active">
+                              <div className="flex flex-col py-1">
+                                <span className="font-medium">Active</span>
+                                <span className="text-xs text-gray-500">
+                                  Reactivate student with current class
+                                </span>
+                              </div>
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                        <p className="text-xs text-blue-900">
+                          <span className="font-semibold">Note:</span> Students
+                          will be reactivated with their current class
+                          assignment.
+                        </p>
+                      </div>
+                    </>
+                  )}
+
+                  {/* WITHDRAWN/PASSOUT/TRANSFERRED STATUS - Must select active status AND a class to readmit */}
+                  {["withdrawn", "passout", "transferred"].includes(status) && (
+                    <>
+                      <div className="space-y-2">
+                        <Label>
+                          New Status <span className="text-red-700">*</span>
+                        </Label>
+                        <Select
+                          value={bulkStatus}
+                          onValueChange={setBulkStatus}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select new status" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="active">
+                              <div className="flex flex-col py-1">
+                                <span className="font-medium">Active</span>
+                                <span className="text-xs text-gray-500">
+                                  Readmit student to a class
+                                </span>
+                              </div>
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Class Selection - MANDATORY for readmission */}
+                      {bulkStatus === "active" && (
+                        <div className="space-y-2">
+                          <Label>
+                            Select Class <span className="text-red-700">*</span>
+                          </Label>
+                          <Select
+                            value={bulkClass}
+                            onValueChange={setBulkClass}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Choose a class for readmission" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {classes.map((cls) => (
+                                <SelectItem key={cls._id} value={cls._id}>
+                                  {cls.className}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+
+                      <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+                        <p className="text-xs text-green-900">
+                          <span className="font-semibold">Readmission:</span>{" "}
+                          Students will be marked as active and assigned to the
+                          selected class.
+                        </p>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                <DialogFooter>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setDialogOpen(false);
+                      setBulkStatus("");
+                      setBulkClass("");
+                    }}
+                    disabled={updating}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleBulkUpdate}
+                    disabled={updating}
+                    className="bg-red-700 hover:bg-red-800"
+                  >
+                    {updating ? "Updating..." : "Update Students"}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>,
+          ]}
+        />
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
@@ -537,7 +488,6 @@ export default function AdminStudentsWithStatus() {
             </div>
           </div>
         </div>
-
         {/* Students Table */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
           {students.length > 0 ? (

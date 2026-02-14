@@ -40,6 +40,7 @@ import {
   updateTeacherStatus,
 } from "@/services/teacher.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import AdminTeachersHeader from "@/components/admin/teachers/AdminTeachersHeader";
 
 const STATUS_CONFIG = {
   active: {
@@ -93,7 +94,7 @@ export default function AdminTeachersWithStatus() {
     setSelectedTeachers((prev) =>
       prev.includes(teacherId)
         ? prev.filter((id) => id !== teacherId)
-        : [...prev, teacherId]
+        : [...prev, teacherId],
     );
   };
 
@@ -116,13 +117,13 @@ export default function AdminTeachersWithStatus() {
     setUpdating(true);
     try {
       const updates = selectedTeachers.map((teacherId) =>
-        updateTeacherStatus(teacherId, { status: newStatus })
+        updateTeacherStatus(teacherId, { status: newStatus }),
       );
 
       await Promise.all(updates);
 
       toast.success(
-        `Successfully updated ${selectedTeachers.length} teacher(s) to ${newStatus}`
+        `Successfully updated ${selectedTeachers.length} teacher(s) to ${newStatus}`,
       );
       setDialogOpen(false);
       setSelectedTeachers([]);
@@ -179,127 +180,98 @@ export default function AdminTeachersWithStatus() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
+        <AdminTeachersHeader
+          elements={[
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <DialogTrigger asChild>
                 <Button
-                  variant="ghost"
-                  onClick={() => navigate("/school/teachers")}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
+                  className="bg-red-700 hover:bg-red-800 disabled:bg-gray-400"
+                  disabled={selectedTeachers?.length == 0}
                 >
-                  <ArrowLeft className="h-4 w-4" />
+                  <Save className="h-4 w-4" />
+                  Change Status ({selectedTeachers.length})
                 </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                    <Icon className="h-6 w-6" />
-                    {config.title}
-                  </h1>
-                  <p className="text-xs text-gray-500">{config.description}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                {selectedTeachers.length > 0 && (
-                  <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                    <DialogTrigger asChild>
-                      <Button className="bg-red-700 hover:bg-red-800">
-                        <Save className="h-4 w-4" />
-                        Change Status ({selectedTeachers.length})
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-md">
-                      <DialogHeader>
-                        <DialogTitle>Update Teacher Status</DialogTitle>
-                        <DialogDescription>
-                          Change status for {selectedTeachers.length} selected
-                          teacher(s)
-                        </DialogDescription>
-                      </DialogHeader>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Update Teacher Status</DialogTitle>
+                  <DialogDescription>
+                    Change status for {selectedTeachers.length} selected
+                    teacher(s)
+                  </DialogDescription>
+                </DialogHeader>
 
-                      <div className="py-6">
-                        <div className="p-4 bg-linear-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
-                          <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center gap-2">
-                              <div
-                                className={`w-10 h-10 rounded-full ${STATUS_CONFIG[status].color} flex items-center justify-center`}
-                              >
-                                <Icon className="h-5 w-5" />
-                              </div>
-                              <div>
-                                <p className="text-sm font-medium text-gray-900">
-                                  Current Status
-                                </p>
-                                <Badge className={STATUS_CONFIG[status].color}>
-                                  {status}
-                                </Badge>
-                              </div>
-                            </div>
-                            <ArrowLeft className="h-6 w-6 text-gray-400 rotate-180" />
-                            <div className="flex items-center gap-2">
-                              <div>
-                                <p className="text-sm font-medium text-gray-900 text-right">
-                                  New Status
-                                </p>
-                                <Badge
-                                  className={STATUS_CONFIG[newStatus].color}
-                                >
-                                  {newStatus}
-                                </Badge>
-                              </div>
-                              <div
-                                className={`w-10 h-10 rounded-full ${STATUS_CONFIG[newStatus].color} flex items-center justify-center`}
-                              >
-                                {newStatus === "active" ? (
-                                  <UserCheck className="h-5 w-5" />
-                                ) : (
-                                  <UserX className="h-5 w-5" />
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                          <p className="text-xs text-gray-600 text-center mt-3">
-                            {newStatus === "active"
-                              ? "Teachers will be marked as active and can resume teaching duties."
-                              : "Teachers will be temporarily deactivated but remain in the system."}
+                <div className="py-6">
+                  <div className="p-4 bg-linear-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <div
+                          className={`w-10 h-10 rounded-full ${STATUS_CONFIG[status].color} flex items-center justify-center`}
+                        >
+                          <Icon className="h-5 w-5" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-gray-900">
+                            Current Status
                           </p>
+                          <Badge className={STATUS_CONFIG[status].color}>
+                            {status}
+                          </Badge>
                         </div>
                       </div>
+                      <ArrowLeft className="h-6 w-6 text-gray-400 rotate-180" />
+                      <div className="flex items-center gap-2">
+                        <div>
+                          <p className="text-sm font-medium text-gray-900 text-right">
+                            New Status
+                          </p>
+                          <Badge className={STATUS_CONFIG[newStatus].color}>
+                            {newStatus}
+                          </Badge>
+                        </div>
+                        <div
+                          className={`w-10 h-10 rounded-full ${STATUS_CONFIG[newStatus].color} flex items-center justify-center`}
+                        >
+                          {newStatus === "active" ? (
+                            <UserCheck className="h-5 w-5" />
+                          ) : (
+                            <UserX className="h-5 w-5" />
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <p className="text-xs text-gray-600 text-center mt-3">
+                      {newStatus === "active"
+                        ? "Teachers will be marked as active and can resume teaching duties."
+                        : "Teachers will be temporarily deactivated but remain in the system."}
+                    </p>
+                  </div>
+                </div>
 
-                      <DialogFooter>
-                        <Button
-                          variant="outline"
-                          onClick={() => {
-                            setDialogOpen(false);
-                          }}
-                          disabled={updating}
-                        >
-                          Cancel
-                        </Button>
-                        <Button
-                          onClick={handleBulkUpdate}
-                          disabled={updating}
-                          className="bg-red-700 hover:bg-red-800"
-                        >
-                          {updating
-                            ? "Updating..."
-                            : `Mark as ${newStatus.charAt(0).toUpperCase() + newStatus.slice(1)}`}
-                        </Button>
-                      </DialogFooter>
-                    </DialogContent>
-                  </Dialog>
-                )}
-                <Button
-                  variant="outline"
-                  onClick={fetchData}
-                  className="hover:bg-gray-50"
-                >
-                  <RefreshCw className="h-4 w-4" />
-                  Refresh
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
+                <DialogFooter>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setDialogOpen(false);
+                    }}
+                    disabled={updating}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleBulkUpdate}
+                    disabled={updating}
+                    className="bg-red-700 hover:bg-red-800"
+                  >
+                    {updating
+                      ? "Updating..."
+                      : `Mark as ${newStatus.charAt(0).toUpperCase() + newStatus.slice(1)}`}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>,
+          ]}
+        />
 
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
