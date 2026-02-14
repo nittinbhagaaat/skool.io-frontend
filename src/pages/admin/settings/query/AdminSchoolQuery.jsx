@@ -408,7 +408,7 @@ export default function AdminSchoolQuery() {
         </Card>
 
         {/* Help Info */}
-        <Card className="bg-red-50 border-red-700 p-0">
+        {/* <Card className="bg-red-50 border-red-700 p-0">
           <CardContent className="p-6">
             <h3 className="font-semibold text-gray-900 mb-3">
               Need Immediate Help?
@@ -426,7 +426,7 @@ export default function AdminSchoolQuery() {
               </p>
             </div>
           </CardContent>
-        </Card>
+        </Card> */}
       </div>
     </div>
   );
