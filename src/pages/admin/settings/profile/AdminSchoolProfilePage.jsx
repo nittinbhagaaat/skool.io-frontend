@@ -64,7 +64,7 @@ export default function AdminSchoolProfilePage() {
   };
 
   const handleContactUs = () => {
-    navigate("/school/profile/query");
+    navigate("/school/settings/profile/query");
   };
 
   if (loading) {
@@ -154,7 +154,7 @@ export default function AdminSchoolProfilePage() {
                     <div className="w-32 h-32 mx-auto mb-4 rounded-full overflow-hidden border-4 border-red-100 shadow-lg">
                       <img
                         src={`${SCHOOL_PATH}/${schoolData.logo}`}
-                        alt={schoolData.name}
+                        alt={schoolData.name || "-"}
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -164,10 +164,10 @@ export default function AdminSchoolProfilePage() {
                     </div>
                   )}
                   <h2 className="text-xl font-bold text-gray-900 mb-1">
-                    {schoolData.name}
+                    {schoolData.name || "-"}
                   </h2>
                   <p className="text-sm text-gray-500 mb-3">
-                    {schoolData.ownerName}
+                    {schoolData.ownerName || "-"}
                   </p>
                   <Badge className="bg-red-100 text-red-800 border-red-200">
                     {schoolData.recognition || "Not Recognized"}
@@ -186,7 +186,7 @@ export default function AdminSchoolProfilePage() {
                   <div>
                     <p className="text-xs text-gray-500">Affiliation</p>
                     <p className="font-semibold text-gray-900">
-                      {schoolData.affiliationNumber}
+                      {schoolData.affiliationNumber || "-"}
                     </p>
                   </div>
                 </div>
@@ -198,7 +198,7 @@ export default function AdminSchoolProfilePage() {
                   <div>
                     <p className="text-xs text-gray-500">Board</p>
                     <p className="font-semibold text-gray-900">
-                      {schoolData.board}
+                      {schoolData.board || "-"}
                     </p>
                   </div>
                 </div>
@@ -210,7 +210,7 @@ export default function AdminSchoolProfilePage() {
                   <div>
                     <p className="text-xs text-gray-500">Established</p>
                     <p className="font-semibold text-gray-900">
-                      {schoolData.yearEstablished}
+                      {schoolData.yearEstablished || "-"}
                     </p>
                   </div>
                 </div>
@@ -222,7 +222,7 @@ export default function AdminSchoolProfilePage() {
                   <div>
                     <p className="text-xs text-gray-500">Current Session</p>
                     <p className="font-semibold text-gray-900">
-                      {schoolData.session}
+                      {schoolData.session || "-"}
                     </p>
                   </div>
                 </div>
@@ -246,7 +246,7 @@ export default function AdminSchoolProfilePage() {
                         variant="secondary"
                         className="bg-gray-100 text-gray-800"
                       >
-                        {lang}
+                        {lang || "-"}
                       </Badge>
                     ))}
                   </div>
@@ -269,7 +269,7 @@ export default function AdminSchoolProfilePage() {
                   <div className="absolute inset-0 bg-linear-to-t from-black/50 to-transparent"></div>
                   <div className="absolute bottom-4 left-6">
                     <h3 className="text-white text-2xl font-bold">
-                      {schoolData.name}
+                      {schoolData.name || "-"}
                     </h3>
                   </div>
                 </div>
@@ -285,26 +285,30 @@ export default function AdminSchoolProfilePage() {
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-3">
-                    <div>
-                      <p className="text-xs text-gray-500 mb-1">Email</p>
-                      <a
-                        href={`mailto:${schoolData.contact.email}`}
-                        className="text-sm text-red-700 hover:text-red-800 flex items-center gap-2"
-                      >
-                        <Mail className="h-4 w-4" />
-                        {schoolData.contact.email}
-                      </a>
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-500 mb-1">Phone</p>
-                      <a
-                        href={`tel:${schoolData.contact.phone}`}
-                        className="text-sm text-red-700 hover:text-red-800 flex items-center gap-2"
-                      >
-                        <Phone className="h-4 w-4" />
-                        {schoolData.contact.phone}
-                      </a>
-                    </div>
+                    {schoolData?.contact?.email && (
+                      <div>
+                        <p className="text-xs text-gray-500 mb-1">Email</p>
+                        <a
+                          href={`mailto:${schoolData?.contact?.email}`}
+                          className="text-sm text-red-700 hover:text-red-800 flex items-center gap-2"
+                        >
+                          <Mail className="h-4 w-4" />
+                          {schoolData.contact.email || "-"}
+                        </a>
+                      </div>
+                    )}
+                    {schoolData.contact.phone && (
+                      <div>
+                        <p className="text-xs text-gray-500 mb-1">Phone</p>
+                        <a
+                          href={`tel:${schoolData.contact.phone}`}
+                          className="text-sm text-red-700 hover:text-red-800 flex items-center gap-2"
+                        >
+                          <Phone className="h-4 w-4" />
+                          {schoolData.contact.phone || "-"}
+                        </a>
+                      </div>
+                    )}
                   </div>
                   <div className="space-y-3">
                     {schoolData.contact.landline && (
@@ -315,7 +319,7 @@ export default function AdminSchoolProfilePage() {
                           className="text-sm text-red-700 hover:text-red-800 flex items-center gap-2"
                         >
                           <Phone className="h-4 w-4" />
-                          {schoolData.contact.landline}
+                          {schoolData.contact.landline || "-"}
                         </a>
                       </div>
                     )}
@@ -323,7 +327,7 @@ export default function AdminSchoolProfilePage() {
                       <div>
                         <p className="text-xs text-gray-500 mb-1">Website</p>
                         <a
-                          href={schoolData.contact.website}
+                          href={schoolData.contact.website || "-"}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-sm text-red-700 hover:text-red-800 flex items-center gap-2"
@@ -410,7 +414,7 @@ export default function AdminSchoolProfilePage() {
                               const success = viewDocument(
                                 "school",
                                 doc.file,
-                                doc.name
+                                doc.name,
                               );
                               if (success) toast.success("Opening document...");
                             }}
@@ -427,7 +431,7 @@ export default function AdminSchoolProfilePage() {
                               const success = await downloadDocument(
                                 "school",
                                 doc.file,
-                                doc.name
+                                doc.name,
                               );
                               toast.dismiss();
                               if (success)
@@ -456,19 +460,19 @@ export default function AdminSchoolProfilePage() {
                   <div>
                     <p className="text-gray-500">Username</p>
                     <p className="font-medium text-gray-900">
-                      {schoolData.username}
+                      {schoolData.username || "-"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500">UDISE Code</p>
                     <p className="font-medium text-gray-900">
-                      {schoolData.udiseCode}
+                      {schoolData.udiseCode || "-"}
                     </p>
                   </div>
                   <div>
                     <p className="text-gray-500">School Code</p>
                     <p className="font-medium text-gray-900">
-                      {schoolData.code}
+                      {schoolData.code || "-"}
                     </p>
                   </div>
                   <div>
