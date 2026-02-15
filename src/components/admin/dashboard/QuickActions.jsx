@@ -25,7 +25,7 @@ const quickActions = [
     description: "Setup new class",
     icon: Plus,
     color: "bg-gray-700 hover:bg-gray-800",
-    action: "/school/classes",
+    action: "/school/academics/classes",
   },
   {
     title: "Schedule Event",
