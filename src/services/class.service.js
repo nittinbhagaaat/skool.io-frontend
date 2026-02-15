@@ -12,9 +12,6 @@ export const createClass = async (classData) => {
     );
     if (response.data.success) {
       return true;
-    } else {
-      toast.error(response.data.message || "Failed to create class.");
-      return false;
     }
   } catch (error) {
     console.error("Error creating class:", error);
@@ -32,9 +29,6 @@ export const updateClassById = async (id, classData) => {
     );
     if (response.data.success) {
       return true;
-    } else {
-      toast.error(response.data.message || "Failed to update class.");
-      return false;
     }
   } catch (error) {
     toast.error(error?.response.data.message || "Error updating class.");
@@ -51,9 +45,7 @@ export const deleteClassById = async (cls) => {
     if (response.data.success) {
       toast.success(response.data.message || "Class deleted successfully!");
       return true;
-    } else {
-      toast.error(response.data.message || "Failed to delete class.");
-    }
+    } 
   } catch (error) {
     toast.error(error?.response?.data?.message || "Error deleting class.");
     console.error("Error deleting class:", error);
@@ -68,8 +60,6 @@ export const getClass = async (id) => {
     if (response.data.success) {
       console.log(response.data.data);
       return response.data.data;
-    } else {
-      toast.error(response.data.message || "Failed to fetch class.");
     }
   } catch (error) {
     toast.error(error.response.data.message || "Failed to fetch class.");
@@ -86,8 +76,6 @@ export const getAllClasses = async () => {
     if (response.data.success) {
       console.log(response.data.data);
       return response.data.data;
-    } else {
-      toast.error(response.data.message || "Failed to fetch classes");
     }
   } catch (error) {
     toast.error(error.response.data.message || "Failed to fetch classes");
@@ -103,9 +91,6 @@ export const getAttendeeClasses = async () => {
     if (response.data.success) {
       console.log(response.data.data);
       return response.data.data;
-    } else {
-      toast.error(response.data.message || "Failed to fetch attendee classes.");
-      return;
     }
   } catch (error) {
     toast.error(error.response.data.message || "Failed to fetch attendee classes");
