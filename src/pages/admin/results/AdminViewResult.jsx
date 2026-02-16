@@ -1,6 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,6 +32,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import AdminViewResultHeader from "@/components/admin/results/AdminViewResultHeader";
 
 export default function AdminViewResult() {
   const [classes, setClasses] = useState([]);
@@ -50,8 +50,6 @@ export default function AdminViewResult() {
   const [saving, setSaving] = useState(false);
   const [showAddSubject, setShowAddSubject] = useState(false);
   const [selectedSubjectToAdd, setSelectedSubjectToAdd] = useState("");
-
-  const navigate = useNavigate();
 
   useEffect(() => {
     async function fetchInitialData() {
@@ -349,29 +347,7 @@ export default function AdminViewResult() {
     <div className="min-h-screen p-6 bg-gray-50">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <Card className="shadow-sm p-0">
-          <CardContent className="p-6">
-            <div className="flex flex-col items-center justify-between sm:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className=" bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    View & Edit Results
-                  </h1>
-                  <p className="text-sm text-gray-600 mt-1">
-                    View, edit, add, and delete student results
-                  </p>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <AdminViewResultHeader />
 
         {/* Filter Form */}
         <Card className="shadow-sm">

@@ -43,8 +43,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useNavigate } from "react-router-dom";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import AdminTransportHeader from "@/components/admin/transports/AdminTransportHeader";
 
 const initialFormState = {
   vehicleName: "",
@@ -65,7 +65,6 @@ export default function AdminTransport() {
   const [form, setForm] = useState(initialFormState);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const navigate = useNavigate();
 
   // Delete dialog state
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -209,27 +208,7 @@ export default function AdminTransport() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <Card className="shadow-sm p-0">
-          <CardContent className="p-6">
-            <div className="flex items-center gap-3">
-              <Button
-                variant="ghost"
-                onClick={() => navigate(-1)}
-                className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">
-                  Transport Management
-                </h1>
-                <p className="text-sm text-gray-600 mt-1">
-                  Manage school transport vehicles
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <AdminTransportHeader />
 
         {/* Main Content */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

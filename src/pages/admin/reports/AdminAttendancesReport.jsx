@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
   ArrowLeft,
@@ -17,9 +16,9 @@ import {
 } from "@/services/report.service";
 import { getAllClasses } from "@/services/class.service";
 import { getStudentsByClass } from "@/services/student.service";
+import AdminReportsHeader from "@/components/admin/reports/AdminReportsHeader";
 
 export default function AdminAttendancesReport() {
-  const navigate = useNavigate();
   const [downloading, setDownloading] = useState(false);
   const [reportType, setReportType] = useState("class");
   const [classes, setClasses] = useState([]);
@@ -99,29 +98,7 @@ export default function AdminAttendancesReport() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Attendance Reports
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    Download attendance report
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <AdminReportsHeader />
 
         {/* Main Content */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
@@ -133,8 +110,9 @@ export default function AdminAttendancesReport() {
                 About Attendance Reports
               </h3>
               <p className="text-sm text-blue-700">
-                Generate detailed Excel reports with attendance records, analytics charts, 
-                and comprehensive statistics for classes or individual students.
+                Generate detailed Excel reports with attendance records,
+                analytics charts, and comprehensive statistics for classes or
+                individual students.
               </p>
             </div>
           </div>
@@ -145,7 +123,8 @@ export default function AdminAttendancesReport() {
               📊 Select Report Type
             </label>
             <div className="flex flex-col sm:flex-row gap-4">
-              <label className="flex-1 flex items-center p-4 cursor-pointer group border-2 rounded-lg transition-all hover:border-red-700 hover:bg-red-50"
+              <label
+                className="flex-1 flex items-center p-4 cursor-pointer group border-2 rounded-lg transition-all hover:border-red-700 hover:bg-red-50"
                 style={{
                   borderColor: reportType === "class" ? "#b91c1c" : "#e5e7eb",
                   backgroundColor: reportType === "class" ? "#fef2f2" : "white",
@@ -176,10 +155,12 @@ export default function AdminAttendancesReport() {
                 </div>
               </label>
 
-              <label className="flex-1 flex items-center p-4 cursor-pointer group border-2 rounded-lg transition-all hover:border-red-700 hover:bg-red-50"
+              <label
+                className="flex-1 flex items-center p-4 cursor-pointer group border-2 rounded-lg transition-all hover:border-red-700 hover:bg-red-50"
                 style={{
                   borderColor: reportType === "student" ? "#b91c1c" : "#e5e7eb",
-                  backgroundColor: reportType === "student" ? "#fef2f2" : "white",
+                  backgroundColor:
+                    reportType === "student" ? "#fef2f2" : "white",
                 }}
               >
                 <input
@@ -249,8 +230,8 @@ export default function AdminAttendancesReport() {
                     {loadingStudents
                       ? "Loading students..."
                       : !selectedClass
-                      ? "Please select a class first"
-                      : "-- Select Student --"}
+                        ? "Please select a class first"
+                        : "-- Select Student --"}
                   </option>
                   {students.map((student) => (
                     <option key={student._id} value={student._id}>
@@ -312,7 +293,8 @@ export default function AdminAttendancesReport() {
           </Button>
 
           <p className="text-xs text-gray-500 mt-3 text-center">
-            The report will be downloaded as an Excel file with Dashboard and Data sheets
+            The report will be downloaded as an Excel file with Dashboard and
+            Data sheets
           </p>
 
           {/* Report Features */}
@@ -362,8 +344,8 @@ export default function AdminAttendancesReport() {
                       Track Student Presence
                     </h5>
                     <p className="text-sm text-green-800">
-                      Monitor attendance patterns with visual charts and identify 
-                      irregular attendance trends easily.
+                      Monitor attendance patterns with visual charts and
+                      identify irregular attendance trends easily.
                     </p>
                   </div>
                 </div>
@@ -377,7 +359,7 @@ export default function AdminAttendancesReport() {
                       Compliance & Records
                     </h5>
                     <p className="text-sm text-blue-800">
-                      Maintain accurate attendance records with professional 
+                      Maintain accurate attendance records with professional
                       formatting for regulatory compliance.
                     </p>
                   </div>
@@ -395,8 +377,9 @@ export default function AdminAttendancesReport() {
                   Comprehensive Tracking
                 </h5>
                 <p className="text-sm text-purple-800">
-                  Reports include visual charts, summary cards, and detailed 
-                  statistics to help you analyze attendance patterns effectively.
+                  Reports include visual charts, summary cards, and detailed
+                  statistics to help you analyze attendance patterns
+                  effectively.
                 </p>
               </div>
             </div>

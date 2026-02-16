@@ -43,7 +43,6 @@ import {
   Loader,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
 
 import {
   getAllTransferCertificates,
@@ -58,6 +57,7 @@ import { getStudentsByClass } from "@/services/student.service";
 import { getAllClasses } from "@/services/class.service";
 import { getAllSessions } from "@/services/session.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import AdminTransferCertificateHeader from "@/components/admin/certificates/AdminTransferCertificateHeader";
 
 const initialFormState = {
   classId: "ALL",
@@ -88,8 +88,6 @@ export default function AdminTransferCertificate() {
   const [deletingEntry, setDeletingEntry] = useState(null);
 
   const [sessionFilter, setSessionFilter] = useState("ALL");
-
-  const navigate = useNavigate();
 
   useEffect(() => {
     fetchAllData();
@@ -248,28 +246,8 @@ export default function AdminTransferCertificate() {
   return (
     <div className="min-h-screen p-6 bg-gray-50">
       <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header with back and view buttons */}
-        <Card className="shadow-sm p-0">
-          <CardContent className="p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <Button
-                variant="ghost"
-                onClick={() => navigate(-1)}
-                className="bg-red-700 rounded-md hover:bg-red-800 text-white"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">
-                  Transfer Certificates
-                </h1>
-                <p className="text-sm text-gray-600 mt-1">
-                  Add and track student transfer certificates
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        {/* Header */}
+       <AdminTransferCertificateHeader />
 
         {/* Form card */}
         <Card className="shadow-sm">

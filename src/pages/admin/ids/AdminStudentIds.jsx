@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import axios from "axios";
 import { getAllClasses } from "@/services/class.service";
 import { API_URL } from "@/utils/constants";
-import { useNavigate } from "react-router-dom";
+import AdminStudentIdsHeader from "@/components/admin/ids/AdminStudentIdsHeader";
 
 export function AdminStudentIds() {
   const [selectedClass, setSelectedClass] = useState("");
@@ -93,35 +93,12 @@ export function AdminStudentIds() {
   useEffect(() => {
     fetchClasses();
   }, []);
-  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Student ID Cards
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    Generate and download student ids
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <AdminStudentIdsHeader />
 
         {/* Class Selection Card */}
         <Card className="my-8 border-2 border-gray-200 shadow-lg p-0">

@@ -56,8 +56,8 @@ import {
   updatePeriodById,
   deletePeriodById,
 } from "@/services/period.service";
-import { useNavigate } from "react-router-dom";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import AdminViewPeriodsHeader from "@/components/admin/timetable/periods/AdminViewPeriodsHeader";
 
 const DAYS = [
   "Monday",
@@ -77,7 +77,6 @@ export default function AdminViewPeriods() {
   const [teachers, setTeachers] = useState([]);
   const [selectedClass, setSelectedClass] = useState("");
   const [periods, setPeriods] = useState([]);
-  const navigate = useNavigate();
 
   // Edit sheet state
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -256,27 +255,7 @@ export default function AdminViewPeriods() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <Card className="shadow-sm p-0">
-          <CardContent className="p-6">
-            <div className="flex items-center gap-3">
-              <Button
-                variant="ghost"
-                onClick={() => navigate(-1)}
-                className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">
-                  Manage Periods
-                </h1>
-                <p className="text-sm text-gray-600 mt-1">
-                  View, edit, and delete class periods
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <AdminViewPeriodsHeader />
 
         {/* Class Selection */}
         <Card className="shadow-sm p-0">

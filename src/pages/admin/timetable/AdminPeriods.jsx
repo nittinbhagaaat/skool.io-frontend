@@ -29,6 +29,7 @@ import { getTeachersWithQuery } from "@/services/teacher.service";
 import { createPeriod } from "@/services/period.service";
 import { useNavigate } from "react-router-dom";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import AdminPeriodsHeader from "@/components/admin/timetable/periods/AdminPeriodsHeader";
 
 const DAYS = [
   "Monday",
@@ -191,35 +192,16 @@ export default function AdminPeriods() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <Card className="shadow-sm p-0">
-          <CardContent className="p-6">
-            <div className="flex flex-col items-center justify-between sm:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Class Periods
-                  </h1>
-                  <p className="text-sm text-gray-600 mt-1">
-                    Add class periods
-                  </p>
-                </div>
-              </div>
-              <Button
-                onClick={() => navigate("/school/timetable/view-periods")}
-                className="bg-red-700 hover:bg-red-800"
-              >
-                <Eye className="h-4 w-4" /> View Periods
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        <AdminPeriodsHeader
+          elements={[
+            <Button
+              onClick={() => navigate("/school/timetable/view-periods")}
+              className="bg-red-700 hover:bg-red-800"
+            >
+              <Eye className="h-4 w-4" /> View Periods
+            </Button>,
+          ]}
+        />
 
         {/* Add Periods Form */}
         <Card className="shadow-sm p-0">
@@ -433,7 +415,7 @@ export default function AdminPeriods() {
                             handlePeriodChange(
                               index,
                               "startTime",
-                              e.target.value
+                              e.target.value,
                             )
                           }
                           disabled={submitting}

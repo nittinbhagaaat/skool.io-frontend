@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,9 +32,9 @@ import { getAllClasses } from "@/services/class.service";
 import { getStudentsWithQuery } from "@/services/student.service";
 import AttendanceStudentsCard from "@/components/admin/attendance/AttendanceStudentsCard";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import StudentAttendanceHeader from "@/components/admin/attendance/student/StudentAttendanceHeader";
 
 export default function AdminStudentAttendance() {
-  const navigate = useNavigate();
   const [classes, setClasses] = useState([]);
   const [students, setStudents] = useState([]);
 
@@ -80,13 +79,13 @@ export default function AdminStudentAttendance() {
         console.log(attendanceRecords);
         const totalClasses = attendanceRecords.length;
         const presentCount = attendanceRecords.filter(
-          (record) => record.status === "present"
+          (record) => record.status === "present",
         ).length;
         const attendancePercentage =
           totalClasses > 0 ? (presentCount / totalClasses) * 100 : 0;
 
         console.log(
-          `✅ Student ${studentId}: ${presentCount}/${totalClasses} = ${attendancePercentage}%`
+          `✅ Student ${studentId}: ${presentCount}/${totalClasses} = ${attendancePercentage}%`,
         );
 
         return {
@@ -107,7 +106,7 @@ export default function AdminStudentAttendance() {
     } catch (error) {
       console.error(
         `❌ Error fetching student attendance for ${studentId}:`,
-        error
+        error,
       );
 
       return {
@@ -127,13 +126,13 @@ export default function AdminStudentAttendance() {
 
       try {
         console.log(
-          `🔍 Fetching attendance for ${studentList.length} students...`
+          `🔍 Fetching attendance for ${studentList.length} students...`,
         );
 
         setState((prev) => ({ ...prev, attendanceLoading: true }));
 
         const attendancePromises = studentList.map((student) =>
-          fetchStudentAttendance(student._id)
+          fetchStudentAttendance(student._id),
         );
 
         const results = await Promise.all(attendancePromises);
@@ -147,13 +146,13 @@ export default function AdminStudentAttendance() {
               totalDays: totalClasses,
               presentDays: presentCount,
             };
-          }
+          },
         );
 
         console.log(
           `✅ Successfully processed attendance for ${
             Object.keys(updatedAttendanceData).length
-          } students`
+          } students`,
         );
 
         setAttendanceData(updatedAttendanceData);
@@ -175,7 +174,7 @@ export default function AdminStudentAttendance() {
         throw error;
       }
     },
-    [fetchStudentAttendance]
+    [fetchStudentAttendance],
   );
 
   useEffect(() => {
@@ -189,7 +188,7 @@ export default function AdminStudentAttendance() {
         (student) =>
           student.studentClass &&
           (student.studentClass._id === state.selectedClass ||
-            student.studentClass === state.selectedClass)
+            student.studentClass === state.selectedClass),
       );
 
       if (studentsInClass.length === 0) {
@@ -208,7 +207,7 @@ export default function AdminStudentAttendance() {
 
   const CLASSES_LIST = useMemo(
     () => [{ _id: "all", className: "All Classes" }, ...classes],
-    [classes]
+    [classes],
   );
 
   const filteredStudents = useMemo(() => {
@@ -219,7 +218,7 @@ export default function AdminStudentAttendance() {
         (student) =>
           student.studentClass &&
           (student.studentClass._id === state.selectedClass ||
-            student.studentClass === state.selectedClass)
+            student.studentClass === state.selectedClass),
       );
     }
 
@@ -229,7 +228,7 @@ export default function AdminStudentAttendance() {
         (student) =>
           student.name?.toLowerCase().includes(query) ||
           student.username?.toLowerCase().includes(query) ||
-          student.admissionNumber?.toLowerCase().includes(query)
+          student.admissionNumber?.toLowerCase().includes(query),
       );
     }
 
@@ -239,11 +238,11 @@ export default function AdminStudentAttendance() {
   const statistics = useMemo(() => {
     const totalStudents = filteredStudents.length;
     const studentsWithAttendance = filteredStudents.filter(
-      (student) => attendanceData[student._id]
+      (student) => attendanceData[student._id],
     );
 
     const excellentAttendance = studentsWithAttendance.filter(
-      (student) => attendanceData[student._id]?.percentage >= 90
+      (student) => attendanceData[student._id]?.percentage >= 90,
     ).length;
 
     const goodAttendance = studentsWithAttendance.filter((student) => {
@@ -252,7 +251,7 @@ export default function AdminStudentAttendance() {
     }).length;
 
     const poorAttendance = studentsWithAttendance.filter(
-      (student) => (attendanceData[student._id]?.percentage || 0) < 75
+      (student) => (attendanceData[student._id]?.percentage || 0) < 75,
     ).length;
 
     const averageAttendance =
@@ -260,7 +259,7 @@ export default function AdminStudentAttendance() {
         ? studentsWithAttendance.reduce(
             (sum, student) =>
               sum + (attendanceData[student._id]?.percentage || 0),
-            0
+            0,
           ) / studentsWithAttendance.length
         : 0;
 
@@ -282,63 +281,26 @@ export default function AdminStudentAttendance() {
       console.log(`🎯 Class filter changed to: ${value}`);
       updateState({ selectedClass: value });
     },
-    [updateState]
+    [updateState],
   );
 
   const handleSearchChange = useCallback(
     (e) => {
       updateState({ searchQuery: e.target.value });
     },
-    [updateState]
+    [updateState],
   );
 
   const handleSearchClear = useCallback(() => {
     updateState({ searchQuery: "" });
   }, [updateState]);
 
-  const handleExportData = useCallback(() => {
-    console.log("📊 Exporting attendance data...");
-    toast.info("Export functionality coming soon!");
-  }, []);
-
-  const handleRefreshAttendance = useCallback(async () => {
-    if (state.selectedClass === "all") {
-      toast.warning("Please select a specific class to refresh attendance");
-      return;
-    }
-
-    const studentsInClass = students.filter(
-      (student) =>
-        student.studentClass &&
-        (student.studentClass._id === state.selectedClass ||
-          student.studentClass === state.selectedClass)
-    );
-
-    if (studentsInClass.length === 0) {
-      toast.warning("No students found in the selected class");
-      return;
-    }
-
-    try {
-      console.log("🔄 Refreshing attendance data...");
-      toast.info("Refreshing attendance data...");
-
-      setAttendanceData({});
-      await fetchAttendanceForStudents(studentsInClass);
-
-      toast.success("Attendance data refreshed successfully!");
-    } catch (error) {
-      console.error("❌ Failed to refresh attendance:", error);
-      toast.error("Failed to refresh attendance data");
-    }
-  }, [state.selectedClass, students, fetchAttendanceForStudents]);
-
   const getClassName = useCallback(
     (classId) => {
       const cls = CLASSES_LIST.find((c) => c._id === classId);
       return cls?.className || "Unknown Class";
     },
-    [CLASSES_LIST]
+    [CLASSES_LIST],
   );
 
   const stats = [
@@ -382,57 +344,7 @@ export default function AdminStudentAttendance() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Attendance Management
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    {state.selectedClass === "all"
-                      ? "Monitor attendance across all classes"
-                      : `Track attendance for ${getClassName(
-                          state.selectedClass
-                        )}`}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 flex-wrap">
-                <Button
-                  onClick={handleRefreshAttendance}
-                  variant="outline"
-                  className="border-red-200 hover:bg-red-50"
-                  disabled={
-                    state.attendanceLoading || state.selectedClass === "all"
-                  }
-                >
-                  {state.attendanceLoading ? (
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  ) : (
-                    <RefreshCw className="h-4 w-4 mr-2" />
-                  )}
-                  Refresh
-                </Button>
-                <Button
-                  onClick={handleExportData}
-                  className="bg-red-700 hover:bg-red-800"
-                >
-                  <Download className="h-4 w-4 mr-2" />
-                  Export Data
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <StudentAttendanceHeader state={state} getClassName={getClassName} />
 
         {/* Filters */}
         <Card className="shadow-sm border-l-4 border-l-red-700">

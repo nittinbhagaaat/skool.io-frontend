@@ -21,8 +21,8 @@ import { getAllClasses } from "@/services/class.service";
 import "@/styles/AdminCalendar.css";
 import { getCalendarSchedules } from "../../../services/schedule.service";
 import { getPeriodsCalendar } from "../../../services/period.service";
-import { useNavigate } from "react-router-dom";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import AdminCalendarHeader from "@/components/admin/timetable/calendar/AdminCalendarHeader";
 
 export default function AdminCalendar() {
   const [loading, setLoading] = useState(true);
@@ -102,7 +102,6 @@ export default function AdminCalendar() {
   const handleResetClass = () => {
     setSelectedClass("");
   };
-  const navigate = useNavigate();
 
   if (loading && events.length === 0) {
     return <LoadingComponent />;
@@ -112,27 +111,7 @@ export default function AdminCalendar() {
     <div className="min-h-screen bg-gray-50 p-4 md:p-6">
       <div className="max-w-7xl mx-auto space-y-4 md:space-y-6">
         {/* Header */}
-        <Card className="shadow-sm p-0">
-          <CardContent className="p-4 md:p-6">
-            <div className="flex items-center gap-3">
-              <Button
-                variant="ghost"
-                onClick={() => navigate(-1)}
-                className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-              <div>
-                <h1 className="text-xl md:text-2xl font-bold text-gray-900">
-                  School Calendar
-                </h1>
-                <p className="text-xs md:text-sm text-gray-600 mt-1">
-                  View schedules and class periods
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <AdminCalendarHeader />
 
         {/* Filters */}
         <Card className="shadow-sm p-0">

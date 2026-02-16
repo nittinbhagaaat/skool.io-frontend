@@ -1,8 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-// pages/teacher/result/StudentPerformanceReport.jsx
-
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -48,6 +45,7 @@ import { getStudentsByClass } from "@/services/student.service";
 import { getPerformanceReport } from "@/services/result.service";
 import { getAllSessions } from "@/services/session.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import AdminStudentPerformanceHeader from "@/components/admin/results/AdminStudentPerformanceHeader";
 
 const COLORS = [
   "#ef4444",
@@ -71,8 +69,6 @@ export default function AdminStudentPerformance() {
   const [loading, setLoading] = useState(true);
   const [studentsLoading, setStudentsLoading] = useState(false);
   const [reportLoading, setReportLoading] = useState(false);
-
-  const navigate = useNavigate();
 
   useEffect(() => {
     fetchInitialData();
@@ -180,29 +176,7 @@ export default function AdminStudentPerformance() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <Card className="shadow-sm p-0 overflow-hidden">
-          <CardContent className="p-0">
-            <div className="border-b border-gray-200 px-6 py-6">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Student Performance Analysis
-                  </h1>
-                  <p className="text-sm text-gray-600 mt-1">
-                    Detailed performance trends and insights
-                  </p>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <AdminStudentPerformanceHeader />
 
         {/* Filters */}
         {classes.length > 0 && (

@@ -14,7 +14,7 @@ import {
 import { toast } from "sonner";
 import axios from "axios";
 import { API_URL } from "@/utils/constants";
-import { useNavigate } from "react-router-dom";
+import AdminTeacherIdsHeader from "@/components/admin/ids/AdminTeacherIdsHeader";
 
 export function AdminTeacherIds() {
   const [isGenerating, setIsGenerating] = useState(false);
@@ -28,12 +28,12 @@ export function AdminTeacherIds() {
 
       setGeneratedIds(response.data.idCards);
       toast.success(
-        `Generated ${response.data.idCards.length} ID cards successfully!`
+        `Generated ${response.data.idCards.length} ID cards successfully!`,
       );
     } catch (error) {
       console.error("Error generating ID cards:", error);
       toast.error(
-        error.response?.data?.message || "Failed to generate ID cards"
+        error.response?.data?.message || "Failed to generate ID cards",
       );
     } finally {
       setIsGenerating(false);
@@ -51,7 +51,7 @@ export function AdminTeacherIds() {
       const response = await axios.post(
         `${API_URL}/ids/teachers/download`,
         {},
-        { responseType: "blob" }
+        { responseType: "blob" },
       );
 
       // Create download link
@@ -71,35 +71,12 @@ export function AdminTeacherIds() {
       setIsDownloading(false);
     }
   };
-  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Teacher ID Cards
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    Generate and download teacher ids
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <AdminTeacherIdsHeader />
 
         {/* Generate Button Card */}
         <Card className="my-8 border-2 border-gray-200 shadow-lg p-0">

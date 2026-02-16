@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -19,9 +18,9 @@ import {
 import { toast } from "sonner";
 import { getAllClasses } from "@/services/class.service";
 import { downloadStudentReport } from "@/services/report.service";
+import AdminReportsHeader from "@/components/admin/reports/AdminReportsHeader";
 
 export default function AdminStudentsReport() {
-  const navigate = useNavigate();
   const [classes, setClasses] = useState([]);
   const [selectedClass, setSelectedClass] = useState("");
   const [loading, setLoading] = useState(true);
@@ -67,29 +66,7 @@ export default function AdminStudentsReport() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Student Reports
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    Download student reports
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <AdminReportsHeader />
 
         {/* Main Content */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
@@ -122,10 +99,7 @@ export default function AdminStudentsReport() {
                   <Loader2 className="h-8 w-8 animate-spin text-red-700" />
                 </div>
               ) : (
-                <Select
-                  value={selectedClass}
-                  onValueChange={setSelectedClass}
-                >
+                <Select value={selectedClass} onValueChange={setSelectedClass}>
                   <SelectTrigger
                     className={`w-full max-w-md h-12 ${
                       !selectedClass
@@ -141,9 +115,7 @@ export default function AdminStudentsReport() {
                         <SelectItem key={cls._id} value={cls._id}>
                           <div className="flex items-center gap-2">
                             <GraduationCap className="h-4 w-4 text-gray-500" />
-                            <span className="font-medium">
-                              {cls.className}
-                            </span>
+                            <span className="font-medium">{cls.className}</span>
                             <span className="text-xs text-gray-500">
                               ({cls.studentsCount || 0} students)
                             </span>

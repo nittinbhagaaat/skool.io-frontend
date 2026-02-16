@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
   ArrowLeft,
@@ -10,9 +9,9 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { downloadFeesReport } from "@/services/report.service";
+import AdminReportsHeader from "@/components/admin/reports/AdminReportsHeader";
 
 export default function AdminFeesReport() {
-  const navigate = useNavigate();
   const [downloading, setDownloading] = useState(false);
 
   // Handle download report
@@ -33,29 +32,7 @@ export default function AdminFeesReport() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Fees Reports
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    Download fees report
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <AdminReportsHeader />
 
         {/* Main Content */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
@@ -67,9 +44,9 @@ export default function AdminFeesReport() {
                 About Fees Reports
               </h3>
               <p className="text-sm text-blue-700">
-                Generate detailed Excel reports containing complete fee collection
-                data including monthly payments, outstanding amounts, payment modes,
-                and transaction history for all students.
+                Generate detailed Excel reports containing complete fee
+                collection data including monthly payments, outstanding amounts,
+                payment modes, and transaction history for all students.
               </p>
             </div>
           </div>

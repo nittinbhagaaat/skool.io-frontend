@@ -30,6 +30,7 @@ import {
 import { toast } from "sonner";
 import { createSchedule } from "@/services/schedule.service";
 import { useNavigate } from "react-router-dom";
+import AdminScheduleHeader from "@/components/admin/timetable/schedules/AdminScheduleHeader";
 
 const SCHEDULE_TYPES = [
   { value: "holiday", label: "Holiday", icon: Hotel },
@@ -81,7 +82,6 @@ const initialGlobalRecurrence = {
 };
 
 export default function AdminSchedules() {
-  const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [schedules, setSchedules] = useState([{ ...initialScheduleState }]);
   const [isRecurring, setIsRecurring] = useState(false);
@@ -327,33 +327,16 @@ export default function AdminSchedules() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <Card className="shadow-sm p-0">
-          <CardContent className="p-6">
-            <div className="flex flex-col items-center justify-between sm:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Manage Schedules
-                  </h1>
-                  <p className="text-sm text-gray-600 mt-1">Add schedules</p>
-                </div>
-              </div>
-              <Button
-                onClick={() => navigate("/school/timetable/view-schedules")}
-                className="bg-red-700 hover:bg-red-800"
-              >
-                <Eye className="h-4 w-4" /> View Schedules
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        <AdminScheduleHeader
+          elements={[
+            <Button
+              onClick={() => navigate("/school/timetable/view-schedules")}
+              className="bg-red-700 hover:bg-red-800"
+            >
+              <Eye className="h-4 w-4" /> View Schedules
+            </Button>,
+          ]}
+        />
 
         {/* Add Schedules Form */}
         <Card className="shadow-sm p-0">
@@ -476,7 +459,7 @@ export default function AdminSchedules() {
                               onChange={(e) =>
                                 handleGlobalRecurrenceChange(
                                   "interval",
-                                  e.target.value
+                                  e.target.value,
                                 )
                               }
                               className="w-20"
@@ -501,7 +484,7 @@ export default function AdminSchedules() {
                                   size="sm"
                                   variant={
                                     globalRecurrence.byweekday.includes(
-                                      day.value
+                                      day.value,
                                     )
                                       ? "default"
                                       : "outline"
@@ -509,7 +492,7 @@ export default function AdminSchedules() {
                                   onClick={() => toggleGlobalWeekday(day.value)}
                                   className={
                                     globalRecurrence.byweekday.includes(
-                                      day.value
+                                      day.value,
                                     )
                                       ? "bg-orange-700 hover:bg-orange-800"
                                       : ""
@@ -535,7 +518,7 @@ export default function AdminSchedules() {
                               onChange={(e) =>
                                 handleGlobalRecurrenceChange(
                                   "count",
-                                  e.target.value
+                                  e.target.value,
                                 )
                               }
                             />
@@ -550,7 +533,7 @@ export default function AdminSchedules() {
                               onChange={(e) =>
                                 handleGlobalRecurrenceChange(
                                   "until",
-                                  e.target.value
+                                  e.target.value,
                                 )
                               }
                             />
@@ -668,7 +651,7 @@ export default function AdminSchedules() {
                           handleScheduleChange(
                             index,
                             "description",
-                            e.target.value
+                            e.target.value,
                           )
                         }
                         disabled={submitting}
@@ -688,7 +671,7 @@ export default function AdminSchedules() {
                               handleScheduleChange(
                                 index,
                                 "date",
-                                e.target.value
+                                e.target.value,
                               )
                             }
                             disabled={submitting}
@@ -710,7 +693,7 @@ export default function AdminSchedules() {
                                   handleScheduleChange(
                                     index,
                                     "startTime",
-                                    e.target.value
+                                    e.target.value,
                                   )
                                 }
                                 disabled={submitting}
@@ -730,7 +713,7 @@ export default function AdminSchedules() {
                                   handleScheduleChange(
                                     index,
                                     "endTime",
-                                    e.target.value
+                                    e.target.value,
                                   )
                                 }
                                 disabled={submitting}
@@ -756,7 +739,7 @@ export default function AdminSchedules() {
                               handleScheduleChange(
                                 index,
                                 "startTime",
-                                e.target.value
+                                e.target.value,
                               )
                             }
                             disabled={submitting}
@@ -776,7 +759,7 @@ export default function AdminSchedules() {
                               handleScheduleChange(
                                 index,
                                 "endTime",
-                                e.target.value
+                                e.target.value,
                               )
                             }
                             disabled={submitting}
@@ -802,7 +785,7 @@ export default function AdminSchedules() {
                               handleScheduleRecurrenceChange(
                                 index,
                                 "frequency",
-                                value
+                                value,
                               )
                             }
                           >
@@ -830,7 +813,7 @@ export default function AdminSchedules() {
                                 handleScheduleRecurrenceChange(
                                   index,
                                   "interval",
-                                  e.target.value
+                                  e.target.value,
                                 )
                               }
                               className="h-9"
@@ -849,7 +832,7 @@ export default function AdminSchedules() {
                                   size="sm"
                                   variant={
                                     schedule.recurrence.byweekday?.includes(
-                                      day.value
+                                      day.value,
                                     )
                                       ? "default"
                                       : "outline"
@@ -859,7 +842,7 @@ export default function AdminSchedules() {
                                   }
                                   className={
                                     schedule.recurrence.byweekday?.includes(
-                                      day.value
+                                      day.value,
                                     )
                                       ? "bg-orange-700 hover:bg-orange-800 h-8 text-xs"
                                       : "h-8 text-xs"
@@ -884,7 +867,7 @@ export default function AdminSchedules() {
                                 handleScheduleRecurrenceChange(
                                   index,
                                   "count",
-                                  e.target.value
+                                  e.target.value,
                                 )
                               }
                               className="h-9"
@@ -899,7 +882,7 @@ export default function AdminSchedules() {
                                 handleScheduleRecurrenceChange(
                                   index,
                                   "until",
-                                  e.target.value
+                                  e.target.value,
                                 )
                               }
                               className="h-9"

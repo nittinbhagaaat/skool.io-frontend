@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Download, FileText, Bus, Loader2 } from "lucide-react";
+import { Download, FileText, Bus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { downloadTransportsReport } from "@/services/report.service";
+import AdminReportsHeader from "@/components/admin/reports/AdminReportsHeader";
 
 export default function AdminTransportsReport() {
-  const navigate = useNavigate();
   const [downloading, setDownloading] = useState(false);
 
   // Handle download report
@@ -27,30 +26,7 @@ export default function AdminTransportsReport() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Transport Reports
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    Download comprehensive transport and route management
-                    reports
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <AdminReportsHeader />
 
         {/* Main Content */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
@@ -161,7 +137,8 @@ export default function AdminTransportsReport() {
                       Route Management
                     </h5>
                     <p className="text-sm text-orange-800">
-                      Track all transport routes and manage student distribution efficiently.
+                      Track all transport routes and manage student distribution
+                      efficiently.
                     </p>
                   </div>
                 </div>

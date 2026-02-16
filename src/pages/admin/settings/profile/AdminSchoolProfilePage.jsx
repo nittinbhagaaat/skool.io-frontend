@@ -34,6 +34,7 @@ import {
 import { toast } from "sonner";
 import { changeSchoolPassword } from "@/services/auth.service";
 import ChangePasswordModal from "@/components/common/ChangePasswordModal";
+import AdminProfileHeader from "@/components/admin/settings/AdminProfileHeader";
 
 export default function AdminSchoolProfilePage() {
   const navigate = useNavigate();
@@ -64,7 +65,7 @@ export default function AdminSchoolProfilePage() {
   };
 
   const handleContactUs = () => {
-    navigate("/school/settings/profile/query");
+    navigate("/school/settings/query");
   };
 
   if (loading) {
@@ -97,51 +98,29 @@ export default function AdminSchoolProfilePage() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    School Profile
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    View and manage school information
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <Button
-                  onClick={handleContactUs}
-                  className="bg-red-700 hover:bg-red-800 text-white"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  Query? Contact Us
-                </Button>
-                <Button
-                  onClick={() => setShowPasswordModal(true)}
-                  className="bg-red-700 hover:bg-red-800 text-white"
-                >
-                  Change Password
-                </Button>
-                <ChangePasswordModal
-                  isOpen={showPasswordModal}
-                  onClose={() => setShowPasswordModal(false)}
-                  userType="school"
-                  onPasswordChange={handlePasswordChange}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+        <AdminProfileHeader
+          elements={[
+            <Button
+              onClick={handleContactUs}
+              className="bg-red-700 hover:bg-red-800 text-white"
+            >
+              <MessageCircle className="h-4 w-4" />
+              Query? Contact Us
+            </Button>,
+            <Button
+              onClick={() => setShowPasswordModal(true)}
+              className="bg-red-700 hover:bg-red-800 text-white"
+            >
+              Change Password
+            </Button>,
+            <ChangePasswordModal
+              isOpen={showPasswordModal}
+              onClose={() => setShowPasswordModal(false)}
+              userType="school"
+              onPasswordChange={handlePasswordChange}
+            />,
+          ]}
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column - School Logo & Basic Info */}
