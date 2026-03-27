@@ -114,6 +114,7 @@ import FeeStructurePage from "./pages/admin/accounts/fees/FeeStructurePage";
 import { LoginPage } from "./components/public/auth/LoginPage";
 import AdminSchoolPayments from "./pages/admin/settings/payments/AdminSchoolPayments";
 import RazorpayCallback from "./pages/admin/settings/payments/razorpay/RazorpayCallback";
+import NotFound from "./pages/public/NotFound";
 
 const App = () => (
   <>
@@ -345,6 +346,8 @@ const App = () => (
         <Route index element={<SuperAdminDashboard />} />
         <Route path="add" element={<AddSchool />} />
       </Route>
+
+      <Route path="*" element={<NotFound />}></Route>
     </Routes>
   </>
 );

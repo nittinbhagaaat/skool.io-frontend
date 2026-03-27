@@ -29,7 +29,9 @@ export default function Footer() {
               <div className="w-10 h-10 bg-linear-to-br from-red-600 to-red-800 rounded-lg flex items-center justify-center">
                 <GraduationCap className="h-6 w-6 text-white" />
               </div>
-              <h3 className="text-2xl font-bold text-white">Kar<span className="text-red-700">Vidya</span></h3>
+              <h3 className="text-2xl font-bold text-white">
+                Kar<span className="text-red-700">Vidya</span>
+              </h3>
             </div>
             <p className="text-sm text-gray-400 leading-relaxed">
               Empowering educational institutions with comprehensive school
@@ -117,20 +119,20 @@ export default function Footer() {
             </h4>
             <ul className="space-y-3">
               {[
-                "Student Management",
-                "Teacher Portal",
-                "Attendance Tracking",
-                "Fee Management",
-                "Examination System",
-                "Report Cards",
-              ].map((feature) => (
-                <li key={feature}>
+                { name: "Student Management", link: "student-management" },
+                { name: "Teacher Management", link: "teacher-management" },
+                { name: "Fees Management", link: "fee-management" },
+                { name: "Timetable Management", link: "timetable-management" },
+                { name: "Transport Management", link: "transport-management" },
+                { name: "more", link: "" },
+              ].map(({name, link}) => (
+                <li key={name}>
                   <Link
-                    to="/features"
+                    to={`/features/${link}`}
                     className="text-sm hover:text-red-500 transition-colors flex items-center gap-2 group"
                   >
                     <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
-                    {feature}
+                    {name}
                   </Link>
                 </li>
               ))}
@@ -144,30 +146,22 @@ export default function Footer() {
               Contact Us
             </h4>
             <ul className="space-y-4">
-              <li className="flex items-start gap-3">
-                <MapPin className="h-5 w-5 text-red-600 mt-0.5 shrink-0" />
-                <span className="text-sm">
-                  123 Education Street,
-                  <br />
-                  New Delhi, India - 110001
-                </span>
-              </li>
               <li className="flex items-center gap-3">
                 <Phone className="h-5 w-5 text-red-600 shrink-0" />
                 <a
-                  href="tel:+911234567890"
+                  href="tel:+919103937527"
                   className="text-sm hover:text-red-500 transition-colors"
                 >
-                  +91 123 456 7890
+                  +91 9103937527
                 </a>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="h-5 w-5 text-red-600 shrink-0" />
                 <a
-                  href="mailto:info@karvidya.in"
+                  href="mailto:thetechnous@outlook.com"
                   className="text-sm hover:text-red-500 transition-colors"
                 >
-                  info@karvidya.in
+                  thetechnous@outlook.com
                 </a>
               </li>
             </ul>
@@ -187,7 +181,7 @@ export default function Footer() {
             </p>
 
             {/* Legal Links */}
-            <div className="flex items-center gap-6">
+            {/* <div className="flex items-center gap-6">
               <Link
                 to="/privacy-policy"
                 className="text-sm text-gray-400 hover:text-red-500 transition-colors"
@@ -206,7 +200,7 @@ export default function Footer() {
               >
                 Cookie Policy
               </Link>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

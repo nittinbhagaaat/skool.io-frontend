@@ -27,12 +27,10 @@ export function FeatureDetailPage() {
           <p className="text-gray-600 mb-6">
             The feature you're looking for doesn't exist or has been removed.
           </p>
-          <Link to="/features">
-            <Button className="bg-red-700 hover:bg-red-800">
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Features
-            </Button>
-          </Link>
+          <Button className="bg-red-700 hover:bg-red-800" onClick={navigate("/features")}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Features
+          </Button>
         </div>
       </div>
     );
@@ -42,12 +40,10 @@ export function FeatureDetailPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      
       {/* Hero Section */}
       <section className="relative bg-linear-to-br from-red-700 via-red-800 to-red-900 text-white overflow-hidden">
         <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
-
           {/* Back Button */}
           <Button
             variant="ghost"
