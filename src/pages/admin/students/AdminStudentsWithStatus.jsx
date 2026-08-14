@@ -12,14 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import DataTable from "@/components/common/DataTable";
 import {
   Dialog,
   DialogContent,
@@ -32,11 +25,11 @@ import {
 import {
   ArrowLeft,
   Users,
-  RefreshCw,
   Save,
   UserCheck,
   UserX,
   GraduationCap,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -46,6 +39,8 @@ import {
 import { getAllClasses } from "@/services/class.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import AdminStudentsHeader from "@/components/admin/students/AdminStudentsHeader";
+import { Card, CardContent } from "@/components/ui/card";
+import { useTheme } from "@/context/ThemeProvider";
 
 const STATUS_CONFIG = {
   active: {
@@ -76,8 +71,15 @@ const STATUS_CONFIG = {
 };
 
 export default function AdminStudentsWithStatus() {
-  const { status } = useParams();
+  const { status: paramStatus } = useParams();
   const navigate = useNavigate();
+  const { theme } = useTheme();
+  const primaryColor = theme?.primaryColor || "#b91c1c";
+
+  // Determine current active status selection
+  const validStatus = STATUS_CONFIG[paramStatus] ? paramStatus : "active";
+  const [currentStatus, setCurrentStatus] = useState(validStatus);
+
   const [students, setStudents] = useState([]);
   const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -87,19 +89,27 @@ export default function AdminStudentsWithStatus() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [updating, setUpdating] = useState(false);
 
-  const config = STATUS_CONFIG[status] || STATUS_CONFIG.active;
+  // Sync state if URL param changes
+  useEffect(() => {
+    if (paramStatus && STATUS_CONFIG[paramStatus]) {
+      setCurrentStatus(paramStatus);
+    }
+  }, [paramStatus]);
+
+  const config = STATUS_CONFIG[currentStatus] || STATUS_CONFIG.active;
   const Icon = config.icon;
 
   // Fetch students and classes
   useEffect(() => {
     fetchData();
-  }, [status]);
+  }, [currentStatus]);
 
   const fetchData = async () => {
     setLoading(true);
+    setSelectedStudents([]);
     try {
       const [studentsData, classesData] = await Promise.all([
-        getStudentsByStatus(status),
+        getStudentsByStatus(currentStatus),
         getAllClasses(),
       ]);
       setStudents(studentsData || []);
@@ -109,6 +119,12 @@ export default function AdminStudentsWithStatus() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleStatusChange = (newStatus) => {
+    setCurrentStatus(newStatus);
+    // Optionally update URL smoothly
+    navigate(`/school/user-management/students-status/${newStatus}`, { replace: true });
   };
 
   // Handle checkbox selection
@@ -131,7 +147,6 @@ export default function AdminStudentsWithStatus() {
 
   // Handle bulk status update
   const handleBulkUpdate = async () => {
-    // Validation
     if (selectedStudents.length === 0) {
       toast.error("Please select at least one student");
       return;
@@ -142,9 +157,8 @@ export default function AdminStudentsWithStatus() {
       return;
     }
 
-    // For readmission (withdrawn/passout/transferred to active) - class is mandatory
     if (
-      ["withdrawn", "passout", "transferred"].includes(status) &&
+      ["withdrawn", "passout", "transferred"].includes(currentStatus) &&
       bulkStatus === "active" &&
       !bulkClass
     ) {
@@ -155,33 +169,17 @@ export default function AdminStudentsWithStatus() {
     setUpdating(true);
     try {
       const updates = selectedStudents.map((studentId) => {
-        const updateData = { status: bulkStatus };
-
-        // If changing from active to withdrawn/passout/transferred - set class to null
-        if (
-          status === "active" &&
-          ["withdrawn", "passout", "transferred"].includes(bulkStatus)
-        ) {
-          updateData.class = null;
+        const payload = { status: bulkStatus };
+        if (bulkStatus === "active" && bulkClass) {
+          payload.studentClass = bulkClass;
         }
-
-        // If readmitting (from withdrawn/passout/transferred to active) - assign class
-        if (
-          ["withdrawn", "passout", "transferred"].includes(status) &&
-          bulkStatus === "active"
-        ) {
-          updateData.class = bulkClass;
-        }
-
-        // For inactive to active or active to inactive - keep class unchanged (don't send class field)
-
-        return updateStudentStatus(studentId, updateData);
+        return updateStudentStatus(studentId, payload);
       });
 
       await Promise.all(updates);
 
       toast.success(
-        `Successfully updated ${selectedStudents.length} student(s)`,
+        `Successfully updated ${selectedStudents.length} student(s) status`,
       );
       setDialogOpen(false);
       setSelectedStudents([]);
@@ -196,11 +194,10 @@ export default function AdminStudentsWithStatus() {
     }
   };
 
-  // Get status badge
   const getStatusBadge = (studentStatus) => {
-    const config = STATUS_CONFIG[studentStatus] || STATUS_CONFIG.active;
+    const statusConfig = STATUS_CONFIG[studentStatus] || STATUS_CONFIG.active;
     return (
-      <Badge variant="secondary" className={config.color}>
+      <Badge variant="secondary" className={statusConfig.color}>
         {studentStatus}
       </Badge>
     );
@@ -210,212 +207,68 @@ export default function AdminStudentsWithStatus() {
     return <LoadingComponent />;
   }
 
-  // Check if status is valid
-  if (!STATUS_CONFIG[status]) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">
-            Invalid Status
-          </h2>
-          <Button onClick={() => navigate("/school/students")}>
-            Go Back to Students
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-6 space-y-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <AdminStudentsHeader
+          currentStatus={currentStatus}
           elements={[
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
               <DialogTrigger asChild>
                 <Button
-                  className="bg-red-700 hover:bg-red-800 disabled:bg-gray-400 disabled:cursor-not-allowed!"
-                  disabled={selectedStudents?.length == 0}
+                  style={{ backgroundColor: primaryColor }}
+                  className="text-white hover:opacity-90 disabled:bg-gray-400 font-bold text-xs"
+                  disabled={selectedStudents?.length === 0}
                 >
-                  <Save className="h-4 w-4" />
-                  Update Status ({selectedStudents.length})
+                  <Save className="h-4 w-4 mr-1" />
+                  Change Status ({selectedStudents.length})
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md">
                 <DialogHeader>
                   <DialogTitle>Update Student Status</DialogTitle>
                   <DialogDescription>
-                    Update status for {selectedStudents.length} selected
+                    Change status for {selectedStudents.length} selected
                     student(s)
                   </DialogDescription>
                 </DialogHeader>
 
                 <div className="space-y-4 py-4">
-                  {/* ACTIVE STATUS - Can change to inactive (keeps class) OR withdrawn/passout/transferred (removes class) */}
-                  {status === "active" && (
-                    <>
+                  <div className="space-y-2">
+                    <Label>New Status</Label>
+                    <Select value={bulkStatus} onValueChange={setBulkStatus}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Object.keys(STATUS_CONFIG).map((st) => (
+                          <SelectItem key={st} value={st}>
+                            {st.charAt(0).toUpperCase() + st.slice(1)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {["withdrawn", "passout", "transferred"].includes(currentStatus) &&
+                    bulkStatus === "active" && (
                       <div className="space-y-2">
-                        <Label>
-                          New Status <span className="text-red-700">*</span>
-                        </Label>
-                        <Select
-                          value={bulkStatus}
-                          onValueChange={setBulkStatus}
-                        >
+                        <Label>Select Class for Readmission</Label>
+                        <Select value={bulkClass} onValueChange={setBulkClass}>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select new status" />
+                            <SelectValue placeholder="Select class" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="inactive">
-                              <div className="flex flex-col py-1">
-                                <span className="font-medium">Inactive</span>
-                                <span className="text-xs text-gray-500">
-                                  Keep current class
-                                </span>
-                              </div>
-                            </SelectItem>
-                            <SelectItem value="withdrawn">
-                              <div className="flex flex-col py-1">
-                                <span className="font-medium">Withdrawn</span>
-                                <span className="text-xs text-gray-500">
-                                  Remove from class
-                                </span>
-                              </div>
-                            </SelectItem>
-                            <SelectItem value="passout">
-                              <div className="flex flex-col py-1">
-                                <span className="font-medium">Passed Out</span>
-                                <span className="text-xs text-gray-500">
-                                  Remove from class
-                                </span>
-                              </div>
-                            </SelectItem>
-                            <SelectItem value="transferred">
-                              <div className="flex flex-col py-1">
-                                <span className="font-medium">Transferred</span>
-                                <span className="text-xs text-gray-500">
-                                  Remove from class
-                                </span>
-                              </div>
-                            </SelectItem>
+                            {classes.map((cls) => (
+                              <SelectItem key={cls._id} value={cls._id}>
+                                {cls.className}
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                       </div>
-
-                      {/* Info Alert */}
-                      {bulkStatus &&
-                        ["withdrawn", "passout", "transferred"].includes(
-                          bulkStatus,
-                        ) && (
-                          <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                            <p className="text-xs text-amber-900">
-                              <span className="font-semibold">Note:</span>{" "}
-                              Students will be removed from their current class
-                              when marked as {bulkStatus}.
-                            </p>
-                          </div>
-                        )}
-                    </>
-                  )}
-
-                  {/* INACTIVE STATUS - Can only change to active (keeps class) */}
-                  {status === "inactive" && (
-                    <>
-                      <div className="space-y-2">
-                        <Label>
-                          New Status <span className="text-red-700">*</span>
-                        </Label>
-                        <Select
-                          value={bulkStatus}
-                          onValueChange={setBulkStatus}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select new status" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="active">
-                              <div className="flex flex-col py-1">
-                                <span className="font-medium">Active</span>
-                                <span className="text-xs text-gray-500">
-                                  Reactivate student with current class
-                                </span>
-                              </div>
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                        <p className="text-xs text-blue-900">
-                          <span className="font-semibold">Note:</span> Students
-                          will be reactivated with their current class
-                          assignment.
-                        </p>
-                      </div>
-                    </>
-                  )}
-
-                  {/* WITHDRAWN/PASSOUT/TRANSFERRED STATUS - Must select active status AND a class to readmit */}
-                  {["withdrawn", "passout", "transferred"].includes(status) && (
-                    <>
-                      <div className="space-y-2">
-                        <Label>
-                          New Status <span className="text-red-700">*</span>
-                        </Label>
-                        <Select
-                          value={bulkStatus}
-                          onValueChange={setBulkStatus}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select new status" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="active">
-                              <div className="flex flex-col py-1">
-                                <span className="font-medium">Active</span>
-                                <span className="text-xs text-gray-500">
-                                  Readmit student to a class
-                                </span>
-                              </div>
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      {/* Class Selection - MANDATORY for readmission */}
-                      {bulkStatus === "active" && (
-                        <div className="space-y-2">
-                          <Label>
-                            Select Class <span className="text-red-700">*</span>
-                          </Label>
-                          <Select
-                            value={bulkClass}
-                            onValueChange={setBulkClass}
-                          >
-                            <SelectTrigger>
-                              <SelectValue placeholder="Choose a class for readmission" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {classes.map((cls) => (
-                                <SelectItem key={cls._id} value={cls._id}>
-                                  {cls.className}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      )}
-
-                      <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
-                        <p className="text-xs text-green-900">
-                          <span className="font-semibold">Readmission:</span>{" "}
-                          Students will be marked as active and assigned to the
-                          selected class.
-                        </p>
-                      </div>
-                    </>
-                  )}
+                    )}
                 </div>
 
                 <DialogFooter>
@@ -433,15 +286,46 @@ export default function AdminStudentsWithStatus() {
                   <Button
                     onClick={handleBulkUpdate}
                     disabled={updating}
-                    className="bg-red-700 hover:bg-red-800"
+                    style={{ backgroundColor: primaryColor }}
+                    className="text-white font-bold text-xs"
                   >
-                    {updating ? "Updating..." : "Update Students"}
+                    {updating ? "Updating..." : "Update Status"}
                   </Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>,
           ]}
         />
+
+        {/* STATUS FILTER DROPDOWN BAR */}
+        <Card className="shadow-sm border border-gray-200">
+          <CardContent className="p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-red-700" />
+              <div>
+                <h3 className="text-sm font-bold text-gray-900">Manage Students by Status</h3>
+                <p className="text-xs text-gray-500">Filter student records dynamically by current enrollment status.</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <Label className="text-xs font-bold text-gray-700 whitespace-nowrap">Filter Status:</Label>
+              <Select value={currentStatus} onValueChange={handleStatusChange}>
+                <SelectTrigger className="h-9 w-full sm:w-[220px] text-xs bg-white border-gray-300 font-semibold">
+                  <SelectValue placeholder="Select status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="active">Active Students</SelectItem>
+                  <SelectItem value="inactive">Inactive Students</SelectItem>
+                  <SelectItem value="withdrawn">Withdrawn Students</SelectItem>
+                  <SelectItem value="passout">Passout Students</SelectItem>
+                  <SelectItem value="transferred">Transferred Students</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
@@ -477,9 +361,9 @@ export default function AdminStudentsWithStatus() {
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600 mb-1">Status</p>
+                <p className="text-sm text-gray-600 mb-1">Current Status</p>
                 <Badge className={`${config.color} text-base px-3 py-1`}>
-                  {status}
+                  {currentStatus}
                 </Badge>
               </div>
               <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
@@ -488,117 +372,84 @@ export default function AdminStudentsWithStatus() {
             </div>
           </div>
         </div>
+
         {/* Students Table */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          {students.length > 0 ? (
-            <div className="overflow-x-auto">
-              <Table className="w-full">
-                <TableHeader className="bg-gray-50 border-b border-gray-200">
-                  <TableRow>
-                    <TableHead className="text-left py-4 px-6 w-12">
-                      <Checkbox
-                        checked={
-                          selectedStudents.length === students.length &&
-                          students.length > 0
-                        }
-                        onCheckedChange={handleSelectAll}
-                      />
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Student Details
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Class
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Admission Number
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Contact
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Status
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="divide-y divide-gray-100">
-                  {students.map((student) => (
-                    <TableRow
-                      key={student._id}
-                      className="hover:bg-gray-50 transition-colors"
-                    >
-                      {/* Checkbox */}
-                      <TableCell className="py-4 px-6">
-                        <Checkbox
-                          checked={selectedStudents.includes(student._id)}
-                          onCheckedChange={() =>
-                            handleSelectStudent(student._id)
-                          }
-                        />
-                      </TableCell>
-
-                      {/* Student Details */}
-                      <TableCell className="py-4 px-6">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-red-700 font-semibold">
-                            {student.name?.charAt(0).toUpperCase()}
-                          </div>
-                          <div>
-                            <div className="font-medium text-gray-900">
-                              {student.name}
-                            </div>
-                            <div className="text-sm text-gray-500">
-                              {student.email}
-                            </div>
-                          </div>
-                        </div>
-                      </TableCell>
-
-                      {/* Class */}
-                      <TableCell className="py-4 px-6">
-                        <div className="flex items-center gap-2">
-                          <GraduationCap className="h-4 w-4 text-gray-400" />
-                          <span className="text-sm text-gray-900">
-                            {student.studentClass?.className || "N/A"}
-                          </span>
-                        </div>
-                      </TableCell>
-
-                      {/* Admission Number */}
-                      <TableCell className="py-4 px-6">
-                        <span className="text-sm text-gray-900 font-mono">
-                          {student.admissionNumber || "N/A"}
-                        </span>
-                      </TableCell>
-
-                      {/* Contact */}
-                      <TableCell className="py-4 px-6">
-                        <span className="text-sm text-gray-600">
-                          {student.phone || "N/A"}
-                        </span>
-                      </TableCell>
-
-                      {/* Status */}
-                      <TableCell className="py-4 px-6">
-                        {getStatusBadge(student.status)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          ) : (
-            <div className="text-center py-12">
-              <Icon className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                No {status} Students Found
-              </h3>
-              <p className="text-gray-600">
-                There are no students with {status} status at the moment.
-              </p>
-            </div>
-          )}
-        </div>
+        <DataTable
+          title={`${config.title}`}
+          titleIcon={<Icon className="h-4 w-4 text-red-700" />}
+          headerBadge={`${students.length} Students`}
+          columns={[
+            {
+              key: "select",
+              label: (
+                <Checkbox
+                  checked={
+                    selectedStudents.length === students.length &&
+                    students.length > 0
+                  }
+                  onCheckedChange={handleSelectAll}
+                  className="border-gray-300"
+                />
+              ),
+              headerClassName: "w-12 text-center",
+              className: "text-center",
+              render: (student) => (
+                <Checkbox
+                  checked={selectedStudents.includes(student._id)}
+                  onCheckedChange={() => handleSelectStudent(student._id)}
+                  className="border-gray-300"
+                />
+              ),
+            },
+            {
+              key: "name",
+              label: "Name",
+              render: (student) => (
+                <div className="font-semibold text-sm text-gray-900">
+                  {student.name}
+                </div>
+              ),
+            },
+            {
+              key: "username",
+              label: "Username",
+              render: (student) => (
+                <div className="text-xs font-mono text-gray-600">
+                  {student.username || "-"}
+                </div>
+              ),
+            },
+            {
+              key: "email",
+              label: "Email",
+              className: "text-xs text-gray-600 font-medium",
+              render: (student) => student.email || "-",
+            },
+            {
+              key: "class",
+              label: "Class",
+              className: "text-xs text-gray-700 font-medium",
+              render: (student) => student.studentClass?.className || "-",
+            },
+            {
+              key: "admissionNumber",
+              label: "Admission No",
+              className: "text-xs font-mono text-gray-700 font-semibold",
+              render: (student) => student.admissionNumber || "-",
+            },
+            {
+              key: "status",
+              label: "Status",
+              render: (student) => getStatusBadge(student.status),
+            },
+          ]}
+          data={students}
+          isLoading={loading}
+          itemsPerPage={10}
+          emptyMessage={`There are no students with ${currentStatus} status at the moment.`}
+          emptyIcon={<Icon className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          cardWrapper={true}
+        />
       </div>
     </div>
   );

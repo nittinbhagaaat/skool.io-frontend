@@ -146,3 +146,19 @@ export const createOrder = async (feeId) => {
     throw error;
   }
 };
+
+export const generateFees = async (data) => {
+  try {
+    const response = await axios.post(`${API_URL}/fees/generate`, data);
+    if (response.data.success) {
+      toast.success(response.data.message || "Fees generated successfully");
+      return response.data;
+    } else {
+      toast.error(response.data.message || "Failed to generate fees.");
+    }
+  } catch (error) {
+    console.error("Error generating fees: ", error);
+    toast.error(error.response?.data?.message || "Failed to generate fees");
+    throw error;
+  }
+};

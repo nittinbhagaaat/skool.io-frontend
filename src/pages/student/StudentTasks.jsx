@@ -2,14 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import DataTable from "@/components/common/DataTable";
 import {
   Select,
   SelectContent,
@@ -151,121 +144,90 @@ export default function StudentTasks() {
         </div>
 
         {/* Tasks Table */}
-        <Card className="shadow-sm p-0 overflow-hidden pb-6">
-          <CardHeader className="border-b border-gray-200 bg-gray-50 pt-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <span>All Tasks</span>
-                <Badge variant="secondary">{filteredTasks.length} tasks</Badge>
-              </CardTitle>
-
-              {/* Type Filter */}
-              <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger className="w-full sm:w-40 border-gray-300">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Types</SelectItem>
-                  <SelectItem value="homework">Homework</SelectItem>
-                  <SelectItem value="assignment">Assignment</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </CardHeader>
-
-          <CardContent>
-            {filteredTasks.length === 0 ? (
-              <div className="p-12 text-center">
-                <BookOpen className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  No Tasks Found
-                </h3>
-                <p className="text-gray-600">
-                  {typeFilter !== "all"
-                    ? `No ${typeFilter}s available.`
-                    : "You don't have any tasks at the moment."}
-                </p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="bg-gray-50">
-                      <TableHead className="font-semibold">Title</TableHead>
-                      <TableHead className="font-semibold">Subject</TableHead>
-                      <TableHead className="font-semibold">Type</TableHead>
-                      <TableHead className="font-semibold">
-                        Assigned Date
-                      </TableHead>
-                      <TableHead className="font-semibold hidden sm:table-cell">
-                        Due Date
-                      </TableHead>
-                      <TableHead className="font-semibold text-center">
-                        Action
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredTasks.map((task) => (
-                      <TableRow
-                        key={task._id}
-                        className="hover:bg-gray-50 transition-colors"
-                      >
-                        {/* Title */}
-                        <TableCell className="font-medium max-w-xs">
-                          <p className="truncate">{task.title}</p>
-                        </TableCell>
-
-                        {/* Subject */}
-                        <TableCell>
-                          <Badge
-                            variant="outline"
-                            className="bg-gray-50 text-gray-700 border-gray-200"
-                          >
-                            {task.subject?.subjectName || "-"}
-                          </Badge>
-                        </TableCell>
-
-                        {/* Type */}
-                        <TableCell>
-                          <Badge className={getTypeColor(task.type)}>
-                            {task.type?.charAt(0).toUpperCase() +
-                              task.type?.slice(1)}
-                          </Badge>
-                        </TableCell>
-
-                        {/* Assigned Date */}
-                        <TableCell>
-                          <div className="flex items-center gap-2 text-sm text-gray-600">
-                            <Calendar className="h-4 w-4 text-gray-400" />
-                            {formatDate(task.createdAt)}
-                          </div>
-                        </TableCell>
-
-                        {/* Due Date */}
-                        <TableCell className="hidden sm:table-cell">
-                          {task.type === "assignment" && task.dueDate ? (
-                            <div className="flex items-center gap-2 text-sm text-amber-700 font-medium">
-                              <Calendar className="h-4 w-4" />
-                              {formatDate(task.dueDate)}
-                            </div>
-                          ) : (
-                            <span className="text-sm text-gray-400">-</span>
-                          )}
-                        </TableCell>
-
-                        {/* Action */}
-                        <TableCell className="text-center">
-                          <StudentTaskInfoModal task={task} />
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <DataTable
+          title="All Tasks"
+          titleIcon={<BookOpen className="h-4 w-4 text-red-700" />}
+          headerBadge={`${filteredTasks.length} Tasks`}
+          headerActions={
+            <Select value={typeFilter} onValueChange={setTypeFilter}>
+              <SelectTrigger className="w-32 h-8 text-xs bg-white border-gray-200">
+                <SelectValue placeholder="All Types" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Types</SelectItem>
+                <SelectItem value="homework">Homework</SelectItem>
+                <SelectItem value="assignment">Assignment</SelectItem>
+              </SelectContent>
+            </Select>
+          }
+          columns={[
+            {
+              key: "title",
+              label: "Title",
+              render: (task) => <p className="truncate font-bold text-sm text-gray-900">{task.title}</p>,
+            },
+            {
+              key: "subject",
+              label: "Subject",
+              render: (task) => (
+                <Badge variant="outline" className="bg-gray-50 text-gray-700 border-gray-200 text-xs">
+                  {task.subject?.subjectName || "-"}
+                </Badge>
+              ),
+            },
+            {
+              key: "type",
+              label: "Type",
+              render: (task) => (
+                <Badge className={`${getTypeColor(task.type)} text-xs`}>
+                  {task.type?.charAt(0).toUpperCase() + task.type?.slice(1)}
+                </Badge>
+              ),
+            },
+            {
+              key: "assignedDate",
+              label: "Assigned Date",
+              render: (task) => (
+                <div className="flex items-center gap-1.5 text-xs text-gray-600 font-medium">
+                  <Calendar className="h-3.5 w-3.5 text-gray-400" />
+                  {formatDate(task.createdAt)}
+                </div>
+              ),
+            },
+            {
+              key: "dueDate",
+              label: "Due Date",
+              className: "hidden sm:table-cell",
+              headerClassName: "hidden sm:table-cell",
+              render: (task) =>
+                task.type === "assignment" && task.dueDate ? (
+                  <div className="flex items-center gap-1.5 text-xs text-amber-700 font-semibold">
+                    <Calendar className="h-3.5 w-3.5" />
+                    {formatDate(task.dueDate)}
+                  </div>
+                ) : (
+                  <span className="text-xs text-gray-400">-</span>
+                ),
+            },
+            {
+              key: "action",
+              label: "Action",
+              headerClassName: "text-center",
+              className: "text-center",
+              render: (task) => <StudentTaskInfoModal task={task} />,
+            },
+          ]}
+          data={filteredTasks}
+          isLoading={loading}
+          emptyMessage={
+            typeFilter !== "all"
+              ? `No ${typeFilter}s available.`
+              : "You don't have any tasks at the moment."
+          }
+          emptyIcon={<BookOpen className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          itemsPerPage={10}
+          cardWrapper={true}
+        />
       </div>
     </div>
   );

@@ -12,14 +12,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -29,7 +21,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { ArrowLeft, Edit, Trash2, Plus } from "lucide-react";
+import { Edit, Trash2, Plus, UserPlus, FileText, X } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import {
@@ -40,33 +32,52 @@ import {
 } from "@/services/enquiry.service";
 import { getAllSessions } from "@/services/session.service";
 import { getAllClasses } from "@/services/class.service";
-import LoadingComponent from "@/components/common/LoadingComponent";
+import DataTable from "@/components/common/DataTable";
 import EnquiryHeader from "@/components/admin/frontdesk/enquiry/EnquiryHeader";
+import { useTheme } from "@/context/ThemeProvider";
+import Modal from "@/components/common/Modal";
+
+
+
+const todayStr = new Date().toISOString().slice(0, 10);
 
 const initialFormState = {
   studentName: "",
   forClass: "",
   dob: "",
-  gender: "",
-  religion: "",
-  category: "",
-  status: "",
-  guardianName: "",
-  relationToGuardian: "",
-  phone: "",
+  enquiryDate: todayStr,
+  session: "",
+  fatherName: "",
+  fatherPhone: "",
+  motherName: "",
+  motherPhone: "",
+  previousSchool: "",
+  previousClass: "",
   address: "",
+  referredBy: "",
+  remark: "",
+  gender: "",
+  status: "live",
 };
 
 export default function AdminEnquiry() {
+  const navigate = useNavigate();
+  const { theme } = useTheme();
+  const primaryColor = theme?.primaryColor || "#b91c1c";
   const [sessions, setSessions] = useState([]);
+
   const [classes, setClasses] = useState([]);
   const [sessionFilter, setSessionFilter] = useState("ALL");
   const [enquiries, setEnquiries] = useState([]);
+  
+  // Modal & Form states
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [form, setForm] = useState(initialFormState);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
+  
+  // Delete dialog state
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [deletingEnquiry, setDeletingEnquiry] = useState(null);
 
@@ -115,25 +126,43 @@ export default function AdminEnquiry() {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
+  const handleOpenAddModal = () => {
+    setForm(initialFormState);
+    setIsEditing(false);
+    setEditingId(null);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setForm(initialFormState);
+    setIsEditing(false);
+    setEditingId(null);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.studentName || !form.forClass || !form.dob || !form.address) {
-      toast.error("Please fill all required fields");
+    if (!form.studentName || !form.fatherPhone || !form.address) {
+      toast.error("Please fill all required fields (Student Name, Father Mobile, Address)");
       return;
     }
 
     try {
+      const payload = {
+        ...form,
+        phone: form.fatherPhone,
+        guardianName: form.fatherName || form.studentName,
+      };
+
       if (isEditing) {
-        await updateEnquiryById(editingId, form);
+        await updateEnquiryById(editingId, payload);
         toast.success("Enquiry updated successfully");
       } else {
-        await createEnquiry(form);
-        toast.success("Enquiry added successfully");
+        await createEnquiry(payload);
+        toast.success("Admission enquiry added successfully");
       }
       fetchEnquiries();
-      setForm(initialFormState);
-      setIsEditing(false);
-      setEditingId(null);
+      handleCloseModal();
     } catch (error) {
       console.error(error);
       toast.error("Something went wrong");
@@ -145,17 +174,14 @@ export default function AdminEnquiry() {
       ...initialFormState,
       ...enquiry,
       dob: enquiry.dob ? enquiry.dob.slice(0, 10) : "",
+      enquiryDate: enquiry.enquiryDate ? enquiry.enquiryDate.slice(0, 10) : todayStr,
       forClass: enquiry.forClass?._id || enquiry.forClass || "",
+      fatherPhone: enquiry.fatherPhone || enquiry.phone || "",
+      fatherName: enquiry.fatherName || enquiry.guardianName || "",
     });
     setIsEditing(true);
     setEditingId(enquiry._id);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const handleReset = () => {
-    setForm(initialFormState);
-    setIsEditing(false);
-    setEditingId(null);
+    setIsModalOpen(true);
   };
 
   const handleDeleteClick = (enquiry) => {
@@ -177,374 +203,407 @@ export default function AdminEnquiry() {
     }
   };
 
+  const handleConvertToAdmission = (enquiry) => {
+    navigate("/school/frontdesk/admission", { state: { enquiryData: enquiry } });
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         <EnquiryHeader />
 
-        {/* Form Card */}
-        <Card className="shadow-sm">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                {isEditing ? (
-                  <>
-                    <Edit className="h-5 w-5 text-blue-600" />
-                    Edit Enquiry
-                  </>
-                ) : (
-                  <>
-                    <Plus className="h-5 w-5 text-green-600" />
-                    Add New Enquiry
-                  </>
-                )}
-              </h2>
-              {isEditing && (
+        {/* HEADER ACTIONS BAR */}
+        <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+          <div>
+            <h2 className="text-lg font-bold text-gray-900">Admission Enquiries</h2>
+            <p className="text-xs text-gray-500">Manage all student admission enquiries.</p>
+          </div>
+
+          <Button
+            onClick={handleOpenAddModal}
+            style={{ backgroundColor: primaryColor }}
+            className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
+          >
+            <Plus className="w-4 h-4 stroke-[3]" /> Add Admission Enquiry
+          </Button>
+
+        </div>
+
+        {/* TABLE CARD */}
+        <DataTable
+          title={`Enquiries Log (${filteredEnquiries.length})`}
+          headerActions={
+            <Select value={sessionFilter} onValueChange={setSessionFilter}>
+              <SelectTrigger className="w-[160px] h-9 text-xs bg-white border-gray-200">
+                <SelectValue placeholder="All Sessions" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All Sessions</SelectItem>
+                {sessions.map((session) => (
+                  <SelectItem key={session?._id} value={session?.session}>
+                    {session?.session}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          }
+          columns={[
+            {
+              key: "index",
+              label: "#",
+              headerClassName: "w-12 text-center",
+              render: (_, index) => (
+                <span className="font-semibold text-xs text-gray-400 text-center block">
+                  {index + 1}
+                </span>
+              ),
+            },
+            {
+              key: "studentName",
+              label: "Student Name",
+              className: "font-semibold text-sm text-gray-900",
+            },
+            {
+              key: "forClass",
+              label: "Class Seeking",
+              render: (row) => row.forClass?.className || row.forClass || "-",
+            },
+            {
+              key: "dob",
+              label: "DOB",
+              className: "text-xs text-gray-600 font-medium",
+              render: (row) =>
+                row.dob ? new Date(row.dob).toLocaleDateString("en-IN") : "-",
+            },
+            {
+              key: "fatherName",
+              label: "Father Name",
+              className: "text-xs text-gray-700",
+              render: (row) => row.fatherName || row.guardianName || "-",
+            },
+            {
+              key: "fatherPhone",
+              label: "Father Mobile",
+              className: "text-xs text-gray-700 font-mono",
+              render: (row) => row.fatherPhone || row.phone || "-",
+            },
+            {
+              key: "session",
+              label: "Session",
+              className: "text-xs text-gray-600 font-medium",
+              render: (row) => row.session || "-",
+            },
+            {
+              key: "pipelineAction",
+              label: "Pipeline",
+              headerClassName: "text-center",
+              className: "text-center",
+              render: (row) => (
                 <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={handleReset}
-                  className="text-gray-600"
+                  size="sm"
+                  onClick={() => handleConvertToAdmission(row)}
+                  className="h-7 text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 font-semibold shadow-xs"
+                  title="Auto-fill and create Student Admission from this Enquiry"
                 >
-                  Clear Form
+                  <UserPlus className="h-3.5 w-3.5" />
+                  Add Admission
                 </Button>
-              )}
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Grid Form Fields */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {/* Student Name */}
-                <div className="space-y-2">
-                  <Label htmlFor="studentName">
-                    Student Name <span className="text-red-600">*</span>
-                  </Label>
-                  <Input
-                    id="studentName"
-                    value={form.studentName}
-                    onChange={(e) =>
-                      handleFormChange("studentName", e.target.value)
-                    }
-                    placeholder="Enter student name"
-                  />
-                </div>
-
-                {/* Class For */}
-                <div className="space-y-2">
-                  <Label htmlFor="forClass">
-                    Class For <span className="text-red-600">*</span>
-                  </Label>
-                  <Select
-                    value={form.forClass}
-                    onValueChange={(v) => handleFormChange("forClass", v)}
-                  >
-                    <SelectTrigger id="forClass">
-                      <SelectValue placeholder="Select class" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {classes.map((cls) => (
-                        <SelectItem key={cls._id} value={cls._id}>
-                          {cls.className}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Date of Birth */}
-                <div className="space-y-2">
-                  <Label htmlFor="dob">
-                    Date of Birth <span className="text-red-600">*</span>
-                  </Label>
-                  <Input
-                    id="dob"
-                    type="date"
-                    value={form.dob}
-                    onChange={(e) => handleFormChange("dob", e.target.value)}
-                  />
-                </div>
-
-                {/* Gender */}
-                <div className="space-y-2">
-                  <Label htmlFor="gender">Gender</Label>
-                  <Select
-                    value={form.gender}
-                    onValueChange={(v) => handleFormChange("gender", v)}
-                  >
-                    <SelectTrigger id="gender">
-                      <SelectValue placeholder="Select gender" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="male">Male</SelectItem>
-                      <SelectItem value="female">Female</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Status */}
-                <div className="space-y-2">
-                  <Label htmlFor="status">Status</Label>
-                  <Select
-                    value={form.status}
-                    onValueChange={(v) => handleFormChange("status", v)}
-                  >
-                    <SelectTrigger id="status">
-                      <SelectValue placeholder="Select status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="live">Live</SelectItem>
-                      <SelectItem value="closed">Closed</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Religion */}
-                <div className="space-y-2">
-                  <Label htmlFor="religion">Religion</Label>
-                  <Input
-                    id="religion"
-                    value={form.religion}
-                    onChange={(e) =>
-                      handleFormChange("religion", e.target.value)
-                    }
-                    placeholder="Enter religion"
-                  />
-                </div>
-
-                {/* Category */}
-                <div className="space-y-2">
-                  <Label htmlFor="category">Category</Label>
-                  <Input
-                    id="category"
-                    value={form.category}
-                    onChange={(e) =>
-                      handleFormChange("category", e.target.value)
-                    }
-                    placeholder="Enter category"
-                  />
-                </div>
-
-                {/* Guardian Name */}
-                <div className="space-y-2">
-                  <Label htmlFor="guardianName">Guardian Name</Label>
-                  <Input
-                    id="guardianName"
-                    value={form.guardianName}
-                    onChange={(e) =>
-                      handleFormChange("guardianName", e.target.value)
-                    }
-                    placeholder="Enter guardian name"
-                  />
-                </div>
-
-                {/* Relation */}
-                <div className="space-y-2">
-                  <Label htmlFor="relationToGuardian">Relation</Label>
-                  <Input
-                    id="relationToGuardian"
-                    value={form.relationToGuardian}
-                    onChange={(e) =>
-                      handleFormChange("relationToGuardian", e.target.value)
-                    }
-                    placeholder="Father, Mother, etc."
-                  />
-                </div>
-
-                {/* Phone */}
-                <div className="space-y-2">
-                  <Label htmlFor="phone">Phone</Label>
-                  <Input
-                    id="phone"
-                    type="tel"
-                    value={form.phone}
-                    onChange={(e) => handleFormChange("phone", e.target.value)}
-                    placeholder="Enter phone number"
-                  />
-                </div>
-
-                {/* Address - Full Width */}
-                <div className="space-y-2 md:col-span-2 lg:col-span-3">
-                  <Label htmlFor="address">
-                    Address <span className="text-red-600">*</span>
-                  </Label>
-                  <Input
-                    id="address"
-                    value={form.address}
-                    onChange={(e) =>
-                      handleFormChange("address", e.target.value)
-                    }
-                    placeholder="Enter full address"
-                  />
-                </div>
-              </div>
-
-              {/* Action Buttons - Fixed Layout */}
-              <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t">
-                <Button
-                  type="submit"
-                  className="bg-red-700 hover:bg-red-800 flex items-center justify-center gap-2"
-                  disabled={loading}
-                >
-                  {isEditing ? (
-                    <>
-                      <Edit className="h-4 w-4" />
-                      Update Enquiry
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="h-4 w-4" />
-                      Add Enquiry
-                    </>
-                  )}
-                </Button>
-                {isEditing && (
+              ),
+            },
+            {
+              key: "actions",
+              label: "Actions",
+              headerClassName: "w-24 text-right",
+              className: "text-right space-x-1",
+              render: (row) => (
+                <>
                   <Button
-                    type="button"
+                    size="sm"
                     variant="outline"
-                    onClick={handleReset}
-                    disabled={loading}
+                    onClick={() => handleEdit(row)}
+                    className="h-8 w-8 p-0 border-blue-200 text-blue-600 hover:bg-blue-50"
+                    title="Edit"
                   >
-                    Cancel
+                    <Edit className="h-3.5 w-3.5" />
                   </Button>
-                )}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleDeleteClick(row)}
+                    className="h-8 w-8 p-0 border-red-200 text-red-600 hover:bg-red-50"
+                    title="Delete"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </>
+              ),
+            },
+          ]}
+          data={filteredEnquiries}
+          isLoading={loading}
+          itemsPerPage={10}
+          emptyMessage="No admission enquiries found"
+          cardWrapper={true}
+        />
+
+        {/* MODAL POPUP FOR ADD / EDIT ADMISSION ENQUIRY */}
+        <Modal
+          isOpen={isModalOpen}
+          onClose={handleCloseModal}
+          title={isEditing ? "Edit Admission Enquiry" : "Admission Enquiry"}
+          maxWidth="max-w-4xl"
+        >
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Student Name */}
+              <div className="space-y-1">
+                <Label htmlFor="studentName" className="text-xs font-bold text-gray-800">
+                  Student Name <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="studentName"
+                  value={form.studentName}
+                  onChange={(e) => handleFormChange("studentName", e.target.value)}
+                  placeholder="Student Name"
+                  className="h-9 text-xs border-gray-300"
+                />
               </div>
-            </form>
-          </CardContent>
-        </Card>
 
-        {/* Table Card */}
-        <Card className="shadow-sm">
-          <CardContent className="p-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-              <h2 className="text-lg font-semibold text-gray-900">
-                Enquiries Log ({filteredEnquiries.length})
-              </h2>
-              <Select value={sessionFilter} onValueChange={setSessionFilter}>
-                <SelectTrigger className="w-full sm:w-[200px]">
-                  <SelectValue placeholder="All Sessions" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">All Sessions</SelectItem>
-                  {sessions.map((session) => (
-                    <SelectItem key={session?._id} value={session?.session}>
-                      {session?.session}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {/* D.O.B */}
+              <div className="space-y-1">
+                <Label htmlFor="dob" className="text-xs font-bold text-gray-800">
+                  D.O.B <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="dob"
+                  type="date"
+                  value={form.dob}
+                  onChange={(e) => handleFormChange("dob", e.target.value)}
+                  className="h-9 text-xs border-gray-300"
+                />
+              </div>
+
+              {/* Date */}
+              <div className="space-y-1">
+                <Label htmlFor="enquiryDate" className="text-xs font-bold text-gray-800">
+                  Date <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="enquiryDate"
+                  type="date"
+                  value={form.enquiryDate}
+                  onChange={(e) => handleFormChange("enquiryDate", e.target.value)}
+                  className="h-9 text-xs border-gray-300"
+                />
+              </div>
+
+              {/* Admission Seeking */}
+              <div className="space-y-1">
+                <Label htmlFor="forClass" className="text-xs font-bold text-gray-800">
+                  Admission Seeking <span className="text-red-500">*</span>
+                </Label>
+                <Select
+                  value={form.forClass}
+                  onValueChange={(v) => handleFormChange("forClass", v)}
+                >
+                  <SelectTrigger id="forClass" className="h-9 text-xs border-gray-300">
+                    <SelectValue placeholder="Select Class" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {classes.map((cls) => (
+                      <SelectItem key={cls._id} value={cls._id}>
+                        {cls.className}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Admission Session */}
+              <div className="space-y-1">
+                <Label htmlFor="session" className="text-xs font-bold text-gray-800">
+                  Admission Session <span className="text-red-500">*</span>
+                </Label>
+                <Select
+                  value={form.session}
+                  onValueChange={(v) => handleFormChange("session", v)}
+                >
+                  <SelectTrigger id="session" className="h-9 text-xs border-gray-300">
+                    <SelectValue placeholder="Select Year" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {sessions.map((sess) => (
+                      <SelectItem key={sess._id} value={sess.session}>
+                        {sess.session}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Father Name */}
+              <div className="space-y-1">
+                <Label htmlFor="fatherName" className="text-xs font-bold text-gray-800">
+                  Father Name <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="fatherName"
+                  value={form.fatherName}
+                  onChange={(e) => handleFormChange("fatherName", e.target.value)}
+                  placeholder="Father Name"
+                  className="h-9 text-xs border-gray-300"
+                />
+              </div>
+
+              {/* Father Mobile No */}
+              <div className="space-y-1">
+                <Label htmlFor="fatherPhone" className="text-xs font-bold text-gray-800">
+                  Father Mobile No. <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="fatherPhone"
+                  type="tel"
+                  value={form.fatherPhone}
+                  onChange={(e) => handleFormChange("fatherPhone", e.target.value)}
+                  placeholder="Father Mobile No."
+                  className="h-9 text-xs border-gray-300"
+                />
+              </div>
+
+              {/* Mother Name */}
+              <div className="space-y-1">
+                <Label htmlFor="motherName" className="text-xs font-bold text-gray-800">
+                  Mother Name
+                </Label>
+                <Input
+                  id="motherName"
+                  value={form.motherName}
+                  onChange={(e) => handleFormChange("motherName", e.target.value)}
+                  placeholder="Mother Name"
+                  className="h-9 text-xs border-gray-300"
+                />
+              </div>
+
+              {/* Mother Mobile No */}
+              <div className="space-y-1">
+                <Label htmlFor="motherPhone" className="text-xs font-bold text-gray-800">
+                  Mother Mobile No.
+                </Label>
+                <Input
+                  id="motherPhone"
+                  type="tel"
+                  value={form.motherPhone}
+                  onChange={(e) => handleFormChange("motherPhone", e.target.value)}
+                  placeholder="Mother Mobile No."
+                  className="h-9 text-xs border-gray-300"
+                />
+              </div>
+
+              {/* Previous School */}
+              <div className="space-y-1 md:col-span-2">
+                <Label htmlFor="previousSchool" className="text-xs font-bold text-gray-800">
+                  Previous School
+                </Label>
+                <Input
+                  id="previousSchool"
+                  value={form.previousSchool}
+                  onChange={(e) => handleFormChange("previousSchool", e.target.value)}
+                  placeholder="Previous School"
+                  className="h-9 text-xs border-gray-300"
+                />
+              </div>
+
+              {/* Previous Class */}
+              <div className="space-y-1">
+                <Label htmlFor="previousClass" className="text-xs font-bold text-gray-800">
+                  Previous Class
+                </Label>
+                <Input
+                  id="previousClass"
+                  value={form.previousClass}
+                  onChange={(e) => handleFormChange("previousClass", e.target.value)}
+                  placeholder="Previous Class"
+                  className="h-9 text-xs border-gray-300"
+                />
+              </div>
+
+              {/* Address */}
+              <div className="space-y-1 md:col-span-3">
+                <Label htmlFor="address" className="text-xs font-bold text-gray-800">
+                  Address <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="address"
+                  value={form.address}
+                  onChange={(e) => handleFormChange("address", e.target.value)}
+                  placeholder="Address"
+                  className="h-9 text-xs border-gray-300"
+                />
+              </div>
+
+              {/* Referred By */}
+              <div className="space-y-1 md:col-span-2">
+                <Label htmlFor="referredBy" className="text-xs font-bold text-gray-800">
+                  Referred By
+                </Label>
+                <Input
+                  id="referredBy"
+                  value={form.referredBy}
+                  onChange={(e) => handleFormChange("referredBy", e.target.value)}
+                  placeholder="Referred BY"
+                  className="h-9 text-xs border-gray-300"
+                />
+              </div>
+
+              {/* Remark */}
+              <div className="space-y-1">
+                <Label htmlFor="remark" className="text-xs font-bold text-gray-800">
+                  Remark
+                </Label>
+                <Input
+                  id="remark"
+                  value={form.remark}
+                  onChange={(e) => handleFormChange("remark", e.target.value)}
+                  placeholder="Remark"
+                  className="h-9 text-xs border-gray-300"
+                />
+              </div>
             </div>
 
-            <div className="overflow-x-auto rounded-lg border">
-              {loading ? (
-                <div className="p-12 flex justify-center">
-                  <LoadingComponent />
-                </div>
-              ) : (
-                <Table>
-                  <TableHeader className="bg-gray-50">
-                    <TableRow>
-                      <TableHead className="w-12">#</TableHead>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Class</TableHead>
-                      <TableHead>DOB</TableHead>
-                      <TableHead>Gender</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Guardian</TableHead>
-                      <TableHead>Phone</TableHead>
-                      <TableHead>Address</TableHead>
-                      <TableHead>Session</TableHead>
-                      <TableHead className="text-right w-32">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredEnquiries.length === 0 ? (
-                      <TableRow>
-                        <TableCell
-                          colSpan={11}
-                          className="h-32 text-center text-gray-400"
-                        >
-                          No enquiries found for this session.
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      filteredEnquiries.map((e, idx) => (
-                        <TableRow key={e._id} className="hover:bg-gray-50/50">
-                          <TableCell className="font-mono text-sm">
-                            {idx + 1}
-                          </TableCell>
-                          <TableCell className="font-medium">
-                            {e.studentName}
-                          </TableCell>
-                          <TableCell>{e.forClass?.className || "-"}</TableCell>
-                          <TableCell className="text-sm">
-                            {e.dob
-                              ? new Date(e.dob).toLocaleDateString("en-IN")
-                              : "-"}
-                          </TableCell>
-                          <TableCell className="capitalize">
-                            {e.gender || "-"}
-                          </TableCell>
-                          <TableCell>
-                            <span
-                              className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                                e.status === "live"
-                                  ? "bg-green-100 text-green-700"
-                                  : e.status === "closed"
-                                  ? "bg-red-100 text-red-700"
-                                  : "bg-gray-100 text-gray-700"
-                              }`}
-                            >
-                              {e.status || "-"}
-                            </span>
-                          </TableCell>
-                          <TableCell>{e.guardianName || "-"}</TableCell>
-                          <TableCell>{e.phone || "-"}</TableCell>
-                          <TableCell className="max-w-[200px] truncate">
-                            {e.address || "-"}
-                          </TableCell>
-                          <TableCell>{e.session || "-"}</TableCell>
-                          <TableCell className="text-right space-x-1">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleEdit(e)}
-                              className="h-8 w-8 p-0 border-blue-200 text-blue-600 hover:bg-blue-50"
-                              title="Edit"
-                            >
-                              <Edit className="h-3.5 w-3.5" />
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleDeleteClick(e)}
-                              className="h-8 w-8 p-0 border-red-200 text-red-600 hover:bg-red-50"
-                              title="Delete"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
-              )}
+            {/* MODAL FOOTER BUTTONS */}
+            <div className="flex flex-col sm:flex-row items-center gap-3 pt-4 border-t border-gray-100">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleCloseModal}
+                className="w-full sm:w-1/2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold h-10 text-xs"
+              >
+                Close
+              </Button>
+              <Button
+                type="submit"
+                disabled={loading}
+                style={{ backgroundColor: primaryColor }}
+                className="w-full sm:w-1/2 text-white font-bold h-10 text-xs shadow-md opacity-95 hover:opacity-100 transition-opacity"
+              >
+                {isEditing ? "Update Admission Enquiry" : "Add Admission Enquiry"}
+              </Button>
             </div>
-          </CardContent>
-        </Card>
+          </form>
+        </Modal>
 
-        {/* Delete Dialog */}
+
+        {/* DELETE DIALOG */}
         <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete Enquiry?</AlertDialogTitle>
+              <AlertDialogTitle>Delete Admission Enquiry?</AlertDialogTitle>
               <AlertDialogDescription>
-                This will permanently delete the enquiry for{" "}
+                This will permanently delete the admission enquiry for{" "}
                 <span className="font-semibold text-gray-900">
                   "{deletingEnquiry?.studentName}"
                 </span>
-                . This action cannot be undone.
+                .
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

@@ -1,9 +1,7 @@
 import { useState, useEffect } from "react";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -11,14 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,7 +20,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Edit, Trash2, Calendar, User, ListTodo } from "lucide-react";
+import { Edit, Trash2, Calendar, User, ListTodo, Plus } from "lucide-react";
 import { toast } from "sonner";
 import {
   getAllTeacherTasks,
@@ -39,10 +29,13 @@ import {
   deleteTeacherTaskById,
 } from "@/services/teacherTask.service";
 import { getTeachersWithQuery } from "@/services/teacher.service";
-import LoadingComponent from "@/components/common/LoadingComponent";
+import DataTable from "@/components/common/DataTable";
 import { Textarea } from "@/components/ui/textarea";
 import AdminTaskViewModal from "@/components/admin/tasks/AdminViewTaskModal";
 import AdminTeacherTaskHeader from "@/components/admin/hr/teachertask/AdminTeacherTaskHeader";
+import { usePermissions } from "@/hooks/usePermissions";
+import { useTheme } from "@/context/ThemeProvider";
+import Modal from "@/components/common/Modal";
 
 const initialFormState = {
   teacher: "",
@@ -51,12 +44,20 @@ const initialFormState = {
 };
 
 export default function AdminTeacherTasks() {
+  const { theme } = useTheme();
+  const primaryColor = theme?.primaryColor || "#b91c1c";
+
   const [teachers, setTeachers] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [form, setForm] = useState(initialFormState);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  // Form Modal state
+  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+
+  const { canAdd, canEdit, canDelete } = usePermissions("hr");
 
   useEffect(() => {
     fetchTeachers();
@@ -89,6 +90,20 @@ export default function AdminTeacherTasks() {
     }));
   };
 
+  const handleOpenAddModal = () => {
+    setForm(initialFormState);
+    setIsEditing(false);
+    setEditingId(null);
+    setIsFormModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsFormModalOpen(false);
+    setForm(initialFormState);
+    setIsEditing(false);
+    setEditingId(null);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.teacher || !form.description || !form.dueDate) {
@@ -110,9 +125,7 @@ export default function AdminTeacherTasks() {
         });
       }
       fetchTasks();
-      setForm(initialFormState);
-      setIsEditing(false);
-      setEditingId(null);
+      handleCloseModal();
     } catch {
       // service error already handled
     }
@@ -126,6 +139,7 @@ export default function AdminTeacherTasks() {
     });
     setIsEditing(true);
     setEditingId(task._id);
+    setIsFormModalOpen(true);
   };
 
   const handleDelete = async (task) => {
@@ -133,19 +147,11 @@ export default function AdminTeacherTasks() {
       await deleteTeacherTaskById(task._id);
       fetchTasks();
       if (isEditing && editingId === task._id) {
-        setForm(initialFormState);
-        setIsEditing(false);
-        setEditingId(null);
+        handleCloseModal();
       }
     } catch (error) {
       console.log(error);
     }
-  };
-
-  const handleReset = () => {
-    setForm(initialFormState);
-    setIsEditing(false);
-    setEditingId(null);
   };
 
   const displayTeacherName = (teacherIdOrObj) => {
@@ -173,242 +179,224 @@ export default function AdminTeacherTasks() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 space-y-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <AdminTeacherTaskHeader />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Form */}
-          <div className="lg:col-span-1">
-            <Card className="shadow-sm sticky top-6 p-0 overflow-hidden">
-              <div className="bg-gray-50 border-b border-gray-200 px-4 py-3">
-                <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                  <ListTodo className="h-5 w-5 text-red-700" />
-                  {isEditing ? "Edit Task" : "Create New Task"}
-                </h2>
-              </div>
-              <CardContent className="p-6">
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium">
-                      Assign To (Teacher){" "}
-                      <span className="text-red-700">*</span>
-                    </Label>
-                    <Select
-                      value={form.teacher}
-                      onValueChange={(value) =>
-                        handleFormChange("teacher", value)
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a teacher" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {teachers.length > 0 ? (
-                          teachers.map((t) => (
-                            <SelectItem key={t._id} value={t._id}>
-                              {t.name}
-                            </SelectItem>
-                          ))
-                        ) : (
-                          <div className="px-3 py-2 text-sm text-muted-foreground">
-                            No teachers available
-                          </div>
-                        )}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium">
-                      Task Description <span className="text-red-700">*</span>
-                    </Label>
-                    <Textarea
-                      className="h-40 resize-none"
-                      placeholder="Enter task description..."
-                      value={form.description}
-                      onChange={(e) =>
-                        handleFormChange("description", e.target.value)
-                      }
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium">
-                      Due Date <span className="text-red-700">*</span>
-                    </Label>
-                    <Input
-                      type="date"
-                      value={form.dueDate}
-                      onChange={(e) =>
-                        handleFormChange("dueDate", e.target.value)
-                      }
-                      min={new Date().toISOString().split("T")[0]}
-                    />
-                  </div>
-                  <div className="flex gap-3 pt-3">
-                    <Button
-                      type="submit"
-                      className="bg-red-700 flex-1 hover:bg-red-800 w-full"
-                    >
-                      {isEditing ? "Update Task" : "Create Task"}
-                    </Button>
-                    {isEditing && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={handleReset}
-                        className="w-full flex-1"
-                      >
-                        Cancel
-                      </Button>
-                    )}
-                  </div>
-                </form>
-              </CardContent>
-            </Card>
+        {/* TOP ACTION BAR */}
+        <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+          <div>
+            <h2 className="text-lg font-bold text-gray-900">Teacher Tasks</h2>
+            <p className="text-xs text-gray-500">Assign, manage, and track teacher assignments.</p>
           </div>
 
-          {/* Table */}
-          <div className="lg:col-span-2">
-            <Card className="shadow-sm p-0 overflow-hidden">
-              <div className="bg-gray-50 border-b border-gray-200 px-6 py-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                    <ListTodo className="h-5 w-5 text-red-700" />
-                    All Tasks
-                  </h2>
-                  <Badge variant="secondary" className="px-3 py-1">
-                    {tasks.length} Total
-                  </Badge>
-                </div>
-              </div>
-              <CardContent className="p-0">
-                {loading ? (
-                  <div className="py-12">
-                    <LoadingComponent />
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <Table>
-                      <TableHeader className="bg-gray-50">
-                        <TableRow>
-                          <TableHead className="w-[5%]">#</TableHead>
-                          <TableHead className="w-[20%]">Teacher</TableHead>
-                          <TableHead className="w-[40%]">Description</TableHead>
-                          <TableHead className="w-[15%]">Due Date</TableHead>
-                          <TableHead className="w-[20%] text-center">
-                            Actions
-                          </TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {tasks.length === 0 ? (
-                          <TableRow>
-                            <TableCell
-                              colSpan={5}
-                              className="text-center py-12"
-                            >
-                              <div className="flex flex-col items-center gap-2">
-                                <ListTodo className="h-12 w-12 text-gray-300" />
-                                <p className="text-gray-500 font-medium">
-                                  No tasks found
-                                </p>
-                                <p className="text-sm text-gray-400">
-                                  Create your first task using the form
-                                </p>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ) : (
-                          tasks.map((task, idx) => (
-                            <TableRow
-                              key={task._id}
-                              className="hover:bg-gray-50"
-                            >
-                              <TableCell className="font-medium text-gray-500">
-                                {idx + 1}
-                              </TableCell>
-                              <TableCell>
-                                <div className="flex items-center gap-2">
-                                  <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center">
-                                    <User className="h-4 w-4 text-purple-600" />
-                                  </div>
-                                  <span className="font-medium text-gray-900">
-                                    {displayTeacherName(task.to)}
-                                  </span>
-                                </div>
-                              </TableCell>
-                              <TableCell>
-                                <p className="text-sm text-gray-700 line-clamp-2">
-                                  {truncateText(task.description, 40)}
-                                </p>
-                              </TableCell>
-                              <TableCell>
-                                <div className="flex items-center gap-2 text-sm text-gray-600">
-                                  <Calendar className="h-4 w-4 text-amber-600" />
-                                  {formatDate(task.dueDate)}
-                                </div>
-                              </TableCell>
-                              <TableCell>
-                                <div className="flex items-center justify-center gap-2">
-                                  <AdminTaskViewModal
-                                    task={task}
-                                    displayTeacherName={displayTeacherName}
-                                  />
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => handleEdit(task)}
-                                    className="border-blue-300 text-blue-600 hover:bg-blue-50"
-                                  >
-                                    <Edit className="h-4 w-4" />
-                                  </Button>
-                                  <AlertDialog>
-                                    <AlertDialogTrigger asChild>
-                                      <Button
-                                        size="sm"
-                                        variant="outline"
-                                        className="border-red-300 text-red-600 hover:bg-red-50"
-                                      >
-                                        <Trash2 className="h-4 w-4" />
-                                      </Button>
-                                    </AlertDialogTrigger>
-                                    <AlertDialogContent>
-                                      <AlertDialogHeader>
-                                        <AlertDialogTitle>
-                                          Delete Task
-                                        </AlertDialogTitle>
-                                        <AlertDialogDescription>
-                                          Are you sure you want to delete this
-                                          task? This action cannot be undone.
-                                        </AlertDialogDescription>
-                                      </AlertDialogHeader>
-                                      <AlertDialogFooter>
-                                        <AlertDialogCancel>
-                                          Cancel
-                                        </AlertDialogCancel>
-                                        <AlertDialogAction
-                                          onClick={() => handleDelete(task)}
-                                          className="bg-red-700 hover:bg-red-800"
-                                        >
-                                          Delete
-                                        </AlertDialogAction>
-                                      </AlertDialogFooter>
-                                    </AlertDialogContent>
-                                  </AlertDialog>
-                                </div>
-                              </TableCell>
-                            </TableRow>
-                          ))
-                        )}
-                      </TableBody>
-                    </Table>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+          {canAdd && (
+            <Button
+              onClick={handleOpenAddModal}
+              style={{ backgroundColor: primaryColor }}
+              className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
+            >
+              <Plus className="w-4 h-4 stroke-[3]" /> Assign Task
+            </Button>
+          )}
         </div>
+
+        {/* FULL WIDTH TASK TABLE */}
+        <DataTable
+          title="All Tasks"
+          titleIcon={<ListTodo className="h-4 w-4" />}
+          headerBadge={`${tasks.length} Total`}
+          columns={[
+            {
+              key: "index",
+              label: "#",
+              headerClassName: "w-12 text-center",
+              render: (_, index) => (
+                <span className="font-semibold text-xs text-gray-400 text-center block">
+                  {index + 1}
+                </span>
+              ),
+            },
+            {
+              key: "teacher",
+              label: "Teacher",
+              render: (row) => (
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center">
+                    <User className="h-4 w-4 text-purple-600" />
+                  </div>
+                  <span className="font-medium text-sm text-gray-900">
+                    {displayTeacherName(row.to)}
+                  </span>
+                </div>
+              ),
+            },
+            {
+              key: "description",
+              label: "Description",
+              render: (row) => (
+                <p className="text-xs text-gray-700 line-clamp-2">
+                  {truncateText(row.description, 50)}
+                </p>
+              ),
+            },
+            {
+              key: "dueDate",
+              label: "Due Date",
+              render: (row) => (
+                <div className="flex items-center gap-1.5 text-xs text-gray-600 font-medium">
+                  <Calendar className="h-3.5 w-3.5 text-amber-600" />
+                  {formatDate(row.dueDate)}
+                </div>
+              ),
+            },
+            {
+              key: "actions",
+              label: "Actions",
+              headerClassName: "w-32 text-center",
+              className: "text-center",
+              render: (row) => (
+                <div className="flex items-center justify-center gap-1.5">
+                  <AdminTaskViewModal
+                    task={row}
+                    displayTeacherName={displayTeacherName}
+                  />
+                  {canEdit && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleEdit(row)}
+                      className="h-8 w-8 p-0 border-blue-300 text-blue-600 hover:bg-blue-50"
+                      title="Edit"
+                    >
+                      <Edit className="h-3.5 w-3.5" />
+                    </Button>
+                  )}
+                  {canDelete && (
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8 w-8 p-0 border-red-300 text-red-600 hover:bg-red-50"
+                          title="Delete"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete Task</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Are you sure you want to delete this task? This action cannot be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => handleDelete(row)}
+                            className="bg-red-700 hover:bg-red-800"
+                          >
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  )}
+                </div>
+              ),
+            },
+          ]}
+          data={tasks}
+          isLoading={loading}
+          itemsPerPage={8}
+          emptyMessage="No tasks found. Click 'Assign Task' to assign your first task."
+          emptyIcon={<ListTodo className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          cardWrapper={true}
+        />
+
+        {/* TASK FORM MODAL */}
+        <Modal
+          isOpen={isFormModalOpen}
+          onClose={handleCloseModal}
+          title={isEditing ? "Edit Task" : "Assign New Task"}
+          maxWidth="max-w-2xl"
+        >
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold text-gray-800">
+                Assign To (Teacher) <span className="text-red-500">*</span>
+              </Label>
+              <Select
+                value={form.teacher}
+                onValueChange={(value) => handleFormChange("teacher", value)}
+              >
+                <SelectTrigger className="h-9 text-xs border-gray-300">
+                  <SelectValue placeholder="Select a teacher" />
+                </SelectTrigger>
+                <SelectContent>
+                  {teachers.length > 0 ? (
+                    teachers.map((t) => (
+                      <SelectItem key={t._id} value={t._id}>
+                        {t.name}
+                      </SelectItem>
+                    ))
+                  ) : (
+                    <div className="px-3 py-2 text-xs text-muted-foreground">
+                      No teachers available
+                    </div>
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold text-gray-800">
+                Task Description <span className="text-red-500">*</span>
+              </Label>
+              <Textarea
+                className="h-32 resize-none text-xs border-gray-300"
+                placeholder="Enter detailed task description..."
+                value={form.description}
+                onChange={(e) => handleFormChange("description", e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold text-gray-800">
+                Due Date <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                type="date"
+                value={form.dueDate}
+                onChange={(e) => handleFormChange("dueDate", e.target.value)}
+                min={new Date().toISOString().split("T")[0]}
+                className="h-9 text-xs border-gray-300"
+              />
+            </div>
+
+            {/* MODAL FOOTER BUTTONS */}
+            <div className="flex flex-col sm:flex-row items-center gap-3 pt-4 border-t border-gray-100">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleCloseModal}
+                className="w-full sm:w-1/2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold h-10 text-xs"
+              >
+                Close
+              </Button>
+              <Button
+                type="submit"
+                disabled={loading}
+                style={{ backgroundColor: primaryColor }}
+                className="w-full sm:w-1/2 text-white font-bold h-10 text-xs shadow-md opacity-95 hover:opacity-100 transition-opacity"
+              >
+                {isEditing ? "Update Task" : "Assign Task"}
+              </Button>
+            </div>
+          </form>
+        </Modal>
       </div>
     </div>
   );

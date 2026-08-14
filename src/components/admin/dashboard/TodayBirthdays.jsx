@@ -16,7 +16,7 @@ const TodayBirthdays = ({ school, loading }) => {
     <Card className="border-gray-200 col-span-2 lg:col-span-2">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Cake className="h-5 w-5 text-pink-500" />
+          <Cake className="h-5 w-5 text-red-500" />
           Today's Birthdays 🎉
         </CardTitle>
         <CardDescription>

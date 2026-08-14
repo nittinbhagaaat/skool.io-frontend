@@ -17,14 +17,19 @@ import StudentLayout from "./layouts/student/StudentLayout";
 import StudentAttendance from "./pages/student/StudentAttendance";
 import StudentExaminations from "./pages/student/StudentExaminations";
 import StudentNotices from "./pages/student/StudentNotices";
-import { AddSchool } from "./pages/super_admin/AddSchool";
-import SuperAdminDashboard from "./pages/super_admin/SuperAdminDashboard";
+import { AddSchool } from "./pages/superadmin/AddSchool";
+import SuperAdminDashboard from "./pages/superadmin/SuperAdminDashboard";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import AdminStudentAdmission from "./pages/admin/frontdesk/AdminStudentAdmission";
 import AdminFrontDesk from "./pages/admin/AdminFrontDesk";
+import AdminWebsiteContacts from "./pages/admin/frontdesk/AdminWebsiteContacts";
+
 import AdminHR from "./pages/admin/AdminHR";
 import AdminHRDashboard from "./pages/admin/hr/AdminHRDashboard";
 import AdminHRRecruit from "./pages/admin/hr/AdminHRRecruit";
+import AdminLeaveManagement from "./pages/admin/hr/AdminLeaveManagement";
+import TeacherLeaveManagement from "./pages/teacher/TeacherLeaveManagement";
+import StudentLeaveManagement from "./pages/student/StudentLeaveManagement";
 import { AdminTeacherProfile } from "./pages/admin/teachers/AdminTeacherProfile";
 import AttendanceDetails from "./pages/admin/attendance/AttendanceDetails";
 import AdminStudentAttendance from "./pages/admin/attendance/AdminStudentAttendance";
@@ -35,6 +40,7 @@ import AdminSalary from "./pages/admin/accounts/payroll/AdminSalary";
 import AdminOperators from "./pages/admin/user-management/AdminOperators";
 import AdminSchoolProfilePage from "./pages/admin/settings/profile/AdminSchoolProfilePage";
 import AdminSchoolQuery from "./pages/admin/settings/query/AdminSchoolQuery";
+import ThemeSettings from "./components/admin/settings/ThemeSettings";
 import TeacherProfile from "./pages/teacher/TeacherProfile";
 import TeacherExaminationDetails from "./components/teacher/examination/TeacherExaminationDetails";
 import TeacherMarkAttendance from "./components/teacher/attendance/TeacherMarkAttendance";
@@ -50,6 +56,8 @@ import AdminSchedules from "./pages/admin/timetable/AdminSchedules";
 import AdminViewSchedules from "./pages/admin/timetable/AdminViewSchedules";
 import AdminCalendar from "./pages/admin/timetable/AdminCalendar";
 import AdminTransport from "./pages/admin/AdminTransport";
+import AdminManageVehicles from "./pages/admin/transport/AdminManageVehicles";
+import AdminManageRoutes from "./pages/admin/transport/AdminManageRoutes";
 import AdminAccounts from "./pages/admin/AdminAccounts";
 import AdminCreateDatesheet from "./components/admin/academics/examinations/AdminCreateDatesheet";
 import AdminViewDatesheet from "./components/admin/academics/examinations/AdminViewDatesheet";
@@ -82,6 +90,7 @@ import { FeatureDetailPage } from "./pages/public/FeatureDetailPage";
 import { DemoPage } from "./pages/public/DemoPage";
 import { AdminTeacherIds } from "./pages/admin/ids/AdminTeacherIds";
 import { AdminStudentIds } from "./pages/admin/ids/AdminStudentIds";
+import AdminIdCardDesigner from "./pages/admin/ids/AdminIdCardDesigner";
 import TeacherMyTasks from "./pages/teacher/TeacherMyTasks";
 import TeacherPayroll from "./pages/teacher/TeacherPayroll";
 import TeacherCalendar from "./pages/teacher/TeacherCalendar";
@@ -114,7 +123,15 @@ import FeeStructurePage from "./pages/admin/accounts/fees/FeeStructurePage";
 import { LoginPage } from "./components/public/auth/LoginPage";
 import AdminSchoolPayments from "./pages/admin/settings/payments/AdminSchoolPayments";
 import RazorpayCallback from "./pages/admin/settings/payments/razorpay/RazorpayCallback";
+import AdminSchoolPageEditor from "./pages/admin/settings/school-page/AdminSchoolPageEditor";
+import { PublicSchoolProfilePage } from "./pages/public/PublicSchoolProfilePage";
 import NotFound from "./pages/public/NotFound";
+import SuperAdminLayout from "./layouts/admin/SuperAdminLayout";
+import SuperAdminLogin from "./pages/superadmin/SuperAdminLogin";
+import SchoolDetailsPage from "./pages/superadmin/SchoolDetailsPage";
+import EditSchoolPage from "./pages/superadmin/EditSchoolPage";
+import StudentDashboard from "./pages/student/StudentDashboard";
+
 
 const App = () => (
   <>
@@ -131,15 +148,18 @@ const App = () => (
         </Route>
         <Route path="demo" element={<DemoPage />} />
         <Route path="/verify/:type/:id" element={<VerifyProfile />} />
+        <Route path="/school-profile/:slug" element={<PublicSchoolProfilePage />} />
       </Route>
 
-      {/* Admin Routes */}
+
+      {/* School Admin Routes */}
       <Route
         path="/school"
         element={
-          <ProtectedRoute roles={["SCHOOL"]}>
+          <ProtectedRoute roles={["SCHOOL", "OPERATOR"]}>
             <AdminLayout />
           </ProtectedRoute>
+
         }
       >
         <Route index element={<AdminDashboard />} />
@@ -152,7 +172,9 @@ const App = () => (
           <Route path="add-bulk-students" element={<AddBulkStudents />} />
           <Route path="visitors" element={<AdminVisitors />} />
           <Route path="enquiry" element={<AdminEnquiry />} />
+          <Route path="website-contacts" element={<AdminWebsiteContacts />} />
           <Route
+
             path="edit-student/:studentId"
             element={<AdminStudentAdmission edit={true} />}
           />
@@ -162,6 +184,7 @@ const App = () => (
           <Route path="recruit" element={<AdminHRRecruit />} />
           <Route path="add-bulk-teachers" element={<AddBulkTeachers />} />
           <Route path="tasks" element={<AdminTeacherTasks />} />
+          <Route path="leave" element={<AdminLeaveManagement />} />
           <Route
             path="edit-teacher/:teacherId"
             element={<AdminHRRecruit edit={true} />}
@@ -198,6 +221,8 @@ const App = () => (
               element={<AdminStudentProfile />}
             />
           </Route>
+          <Route path="students-status" element={<AdminStudentsWithStatus />} />
+          <Route path="students-status/:status" element={<AdminStudentsWithStatus />} />
           <Route path="teachers">
             <Route index element={<AdminTeachers />} />
             <Route path=":status" element={<AdminTeachersWithStatus />} />
@@ -206,6 +231,8 @@ const App = () => (
               element={<AdminTeacherProfile />}
             />
           </Route>
+          <Route path="teachers-status" element={<AdminTeachersWithStatus />} />
+          <Route path="teachers-status/:status" element={<AdminTeachersWithStatus />} />
           <Route path="operators" element={<AdminOperators />} />
         </Route>
         <Route path="academics" element={<AdminAcademics />}>
@@ -222,10 +249,14 @@ const App = () => (
           <Route path="notices" element={<AdminNotices />} />
         </Route>
         <Route path="students">
+          <Route index element={<AdminStudentsWithStatus />} />
+          <Route path="status" element={<AdminStudentsWithStatus />} />
           <Route path=":status" element={<AdminStudentsWithStatus />} />
           <Route path="profile/:studentId" element={<AdminStudentProfile />} />
         </Route>
         <Route path="teachers">
+          <Route index element={<AdminTeachersWithStatus />} />
+          <Route path="status" element={<AdminTeachersWithStatus />} />
           <Route path=":status" element={<AdminTeachersWithStatus />} />
           <Route path="profile/:teacherId" element={<AdminTeacherProfile />} />
         </Route>
@@ -242,7 +273,11 @@ const App = () => (
           <Route path="view-result" element={<AdminViewResult />} />
           <Route path="performance" element={<AdminStudentPerformance />} />
         </Route>
-        <Route path="transport" element={<AdminTransport />} />
+        <Route path="transport" element={<AdminTransport />}>
+          <Route index element={<AdminManageRoutes />} />
+          <Route path="vehicles" element={<AdminManageVehicles />} />
+          <Route path="routes" element={<AdminManageRoutes />} />
+        </Route>
         <Route path="certificates">
           <Route index element={<AdminCertificates />} />
           <Route
@@ -256,6 +291,7 @@ const App = () => (
         </Route>
         <Route path="id-cards">
           <Route index element={<AdminIdCards />} />
+          <Route path="designer" element={<AdminIdCardDesigner />} />
           <Route path="students" element={<AdminStudentIds />} />
           <Route path="teachers" element={<AdminTeacherIds />} />
         </Route>
@@ -270,7 +306,10 @@ const App = () => (
           <Route path="transport" element={<AdminTransportsReport />} />
         </Route>
         <Route path="settings" element={<AdminSettings />}>
+          <Route path="school-page" element={<AdminSchoolPageEditor />} />
+          <Route path="theme" element={<ThemeSettings />} />
           <Route path="profile" element={<AdminSchoolProfilePage />} />
+
           <Route path="query" element={<AdminSchoolQuery />} />
           {/* <Route path="payments">
             <Route index element={<AdminSchoolPayments />} />
@@ -311,6 +350,7 @@ const App = () => (
         <Route path="calendar" element={<TeacherCalendar />} />
         <Route path="payroll" element={<TeacherPayroll />} />
         <Route path="notices" element={<TeacherNotices />} />
+        <Route path="leave" element={<TeacherLeaveManagement />} />
       </Route>
 
       {/* Student Routes */}
@@ -322,9 +362,10 @@ const App = () => (
           </ProtectedRoute>
         }
       >
-        {/* <Route index element={<StudentDashboard />} /> */}
-        <Route index element={<StudentProfile />} />
+        <Route index element={<StudentDashboard />} />
+        <Route path="profile" element={<StudentProfile />} />
         <Route path="attendance" element={<StudentAttendance />} />
+        <Route path="leave" element={<StudentLeaveManagement />} />
         <Route path="tasks">
           <Route index element={<StudentTasks />} />
         </Route>
@@ -341,10 +382,21 @@ const App = () => (
         <Route path="notices" element={<StudentNotices />} />
       </Route>
 
+      {/* Super Admin Login */}
+      <Route path="/super-admin-login" element={<SuperAdminLogin />} />
+
       {/* Super Admin Routes */}
-      <Route path="/admin" element={<SuperAdminDashboard />}>
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute roles={["SUPER_ADMIN"]}>
+            <SuperAdminLayout />
+          </ProtectedRoute>
+        }
+      >
         <Route index element={<SuperAdminDashboard />} />
-        <Route path="add" element={<AddSchool />} />
+        <Route path="schools/:id" element={<SchoolDetailsPage />} />
+        <Route path="schools/:id/edit" element={<EditSchoolPage />} />
       </Route>
 
       <Route path="*" element={<NotFound />}></Route>

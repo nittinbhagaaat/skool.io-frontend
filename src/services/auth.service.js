@@ -110,7 +110,32 @@ export const loginStudent = async (studentData) => {
   } catch (error) {
     toast.error(error.response?.data?.message || "Failed to log in");
     console.error(
-      "Error logging in school:",
+      "Error logging in student:",
+      error.response?.data || error.message
+    );
+    throw error;
+  }
+};
+
+// ✅ Login Operator
+export const loginOperator = async (operatorData) => {
+  try {
+    const response = await axios.post(
+      `${API_URL}/auth/login-operator`,
+      operatorData
+    );
+    console.log(response);
+    const token = response.headers.get("Authorization");
+    if (response.data?.success) {
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(response.data.data));
+      toast.success(response.data?.message || "Operator logged in successfully!");
+      return response.data;
+    }
+  } catch (error) {
+    toast.error(error.response?.data?.message || "Failed to log in");
+    console.error(
+      "Error logging in operator:",
       error.response?.data || error.message
     );
     throw error;

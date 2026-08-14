@@ -11,14 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import DataTable from "@/components/common/DataTable";
 import {
   Sheet,
   SheetContent,
@@ -295,83 +288,100 @@ export default function AdminViewPeriods() {
 
         {/* Periods Table */}
         {selectedClass && (
-          <Card className="shadow-sm p-0">
-            <CardContent className="p-6">
-              {fetchingPeriods ? (
-                <LoadingComponent />
-              ) : periods.length === 0 ? (
-                <div className="text-center py-12">
-                  <Clock className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-600 font-medium">No periods found</p>
-                  <p className="text-sm text-gray-500 mt-1">
-                    No periods have been added for this class yet.
-                  </p>
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="font-semibold">#</TableHead>
-                        <TableHead className="font-semibold">Subject</TableHead>
-                        <TableHead className="font-semibold">Teacher</TableHead>
-                        <TableHead className="font-semibold">Day</TableHead>
-                        <TableHead className="font-semibold">
-                          Start Time
-                        </TableHead>
-                        <TableHead className="font-semibold">
-                          End Time
-                        </TableHead>
-                        <TableHead className="font-semibold text-right">
-                          Actions
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {periods.map((period, index) => (
-                        <TableRow key={period._id}>
-                          <TableCell className="font-medium">
-                            {index + 1}
-                          </TableCell>
-                          <TableCell>
-                            {getSubjectName(period.subject)}
-                          </TableCell>
-                          <TableCell>
-                            {getTeacherName(period.teacher)}
-                          </TableCell>
-                          <TableCell>{period.day}</TableCell>
-                          <TableCell>{period.startTime}</TableCell>
-                          <TableCell>{period.endTime}</TableCell>
-                          <TableCell className="text-right">
-                            <div className="flex justify-end gap-2">
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleEditClick(period)}
-                                className="border-blue-600 text-blue-600 hover:bg-blue-50"
-                              >
-                                <Edit className="h-4 w-4 mr-1" />
-                                Edit
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleDeleteClick(period)}
-                                className="border-red-600 text-red-600 hover:bg-red-50"
-                              >
-                                <Trash2 className="h-4 w-4 mr-1" />
-                                Delete
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <DataTable
+            title="Class Periods"
+            titleIcon={<Clock className="h-4 w-4 text-red-700" />}
+            headerBadge={`${periods.length} Periods`}
+            columns={[
+              {
+                key: "index",
+                label: "#",
+                headerClassName: "w-12 text-center",
+                render: (_, index) => (
+                  <span className="font-semibold text-xs text-gray-400 text-center block">
+                    {index + 1}
+                  </span>
+                ),
+              },
+              {
+                key: "subject",
+                label: "Subject",
+                render: (period) => (
+                  <div className="flex items-center gap-2">
+                    <BookOpen className="h-3.5 w-3.5 text-gray-400" />
+                    <span className="font-bold text-sm text-gray-900">
+                      {getSubjectName(period.subject)}
+                    </span>
+                  </div>
+                ),
+              },
+              {
+                key: "teacher",
+                label: "Teacher",
+                render: (period) => (
+                  <div className="flex items-center gap-2 text-xs text-gray-700 font-medium">
+                    <Users className="h-3.5 w-3.5 text-gray-400" />
+                    {getTeacherName(period.teacher)}
+                  </div>
+                ),
+              },
+              {
+                key: "day",
+                label: "Day",
+                render: (period) => (
+                  <Badge variant="outline" className="text-xs bg-gray-50 text-gray-700 font-medium">
+                    {period.day}
+                  </Badge>
+                ),
+              },
+              {
+                key: "startTime",
+                label: "Start Time",
+                className: "text-xs text-gray-600 font-medium",
+                render: (period) => period.startTime,
+              },
+              {
+                key: "endTime",
+                label: "End Time",
+                className: "text-xs text-gray-600 font-medium",
+                render: (period) => period.endTime,
+              },
+              {
+                key: "actions",
+                label: "Actions",
+                headerClassName: "text-right",
+                className: "text-right",
+                render: (period) => (
+                  <div className="flex justify-end gap-1.5">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleEditClick(period)}
+                      className="h-8 text-xs border-blue-200 text-blue-600 hover:bg-blue-50"
+                    >
+                      <Edit className="h-3.5 w-3.5 mr-1" />
+                      Edit
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleDeleteClick(period)}
+                      className="h-8 text-xs border-red-200 text-red-600 hover:bg-red-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5 mr-1" />
+                      Delete
+                    </Button>
+                  </div>
+                ),
+              },
+            ]}
+            data={periods}
+            isLoading={fetchingPeriods}
+            itemsPerPage={10}
+            emptyMessage="No periods have been added for this class yet."
+            emptyIcon={<Clock className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+            cardWrapper={true}
+          />
         )}
 
         {/* Edit Sheet */}

@@ -78,7 +78,6 @@ export const getAllClasses = async () => {
       return response.data.data;
     }
   } catch (error) {
-    toast.error(error.response.data.message || "Failed to fetch classes");
     console.error("Error fetching all classes:", error);
     throw error;
   }

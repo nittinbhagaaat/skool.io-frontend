@@ -1,12 +1,4 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import {
-  Dialog,
-  DialogTrigger,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -18,6 +10,7 @@ import {
 import { Pencil } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import Modal from "@/components/common/Modal";
 
 export default function AdminEditSession({
   session,
@@ -46,9 +39,9 @@ export default function AdminEditSession({
   const getSessions = async () => {
     setLoading(true);
     try {
-      const sessions = await fetchSessions();
-      if (sessions && sessions?.length > 0) {
-        setSessions(sessions);
+      const sessList = await fetchSessions();
+      if (sessList && sessList?.length > 0) {
+        setSessions(sessList);
       } else {
         setSessions([]);
       }
@@ -64,18 +57,24 @@ export default function AdminEditSession({
   }, []);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      {/* Trigger Button with Icon */}
-      <DialogTrigger asChild>
-        <Button variant="ghost" size="icon" className="hover:bg-red-50">
-          <Pencil className="h-4 w-4 text-red-700" />
-        </Button>
-      </DialogTrigger>
+    <>
+      {/* Trigger Button */}
+      <Button
+        variant="ghost"
+        size="icon"
+        className="hover:bg-red-50"
+        onClick={() => setOpen(true)}
+      >
+        <Pencil className="h-4 w-4 text-red-700" />
+      </Button>
 
-      <DialogContent className="sm:max-w-[380px]">
-        <DialogHeader>
-          <DialogTitle>Edit Session</DialogTitle>
-        </DialogHeader>
+      {/* Shared Modal Component */}
+      <Modal
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        title="Edit Session"
+        maxWidth="max-w-md"
+      >
         {!loading ? (
           <form onSubmit={handleUpdate} className="space-y-6">
             {/* Session dropdown */}
@@ -88,27 +87,21 @@ export default function AdminEditSession({
                 onValueChange={setSelectedSession}
                 required
               >
-                <SelectTrigger className="w-full border-gray-300 focus:ring-red-700 focus:border-red-700">
+                <SelectTrigger className="w-full border-gray-300">
                   <SelectValue placeholder="Select session" />
                 </SelectTrigger>
                 <SelectContent>
-                  {sessions.map((session) => (
-                    <SelectItem key={session?._id} value={session?.session}>
-                      {session?.session}
+                  {sessions.map((sess) => (
+                    <SelectItem key={sess?._id} value={sess?.session}>
+                      {sess?.session}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            {/* Footer */}
-            <DialogFooter className="gap-2 flex flex-row-reverse">
-              <Button
-                type="submit"
-                className="bg-red-700 hover:bg-red-800"
-                disabled={submitting || !selectedSession}
-              >
-                {submitting ? "Updating..." : "Update"}
-              </Button>
+
+            {/* Footer Buttons */}
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
               <Button
                 type="button"
                 variant="outline"
@@ -117,12 +110,19 @@ export default function AdminEditSession({
               >
                 Cancel
               </Button>
-            </DialogFooter>
+              <Button
+                type="submit"
+                className="bg-red-700 hover:bg-red-800 text-white font-medium"
+                disabled={submitting || !selectedSession}
+              >
+                {submitting ? "Updating..." : "Update"}
+              </Button>
+            </div>
           </form>
         ) : (
           <LoadingComponent />
         )}
-      </DialogContent>
-    </Dialog>
+      </Modal>
+    </>
   );
 }

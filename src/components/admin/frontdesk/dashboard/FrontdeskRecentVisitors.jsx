@@ -1,77 +1,87 @@
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { DoorOpen } from 'lucide-react';
-import React from 'react'
+import React from "react";
+import { Badge } from "@/components/ui/badge";
+import DataTable from "@/components/common/DataTable";
+import { Clock, DoorOpen } from "lucide-react";
 
-const FrontdeskRecentVisitors = ({dashboardData}) => {
+const FrontdeskRecentVisitors = ({ dashboardData }) => {
   const recentVisitors = dashboardData?.recentVisitors || [];
-  return (
-    <Card className="p-0 lg:col-span-2 hover:shadow-xl transition-all duration-300 overflow-hidden">
-      <CardHeader className="bg-gray-50 border-b pt-6">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <DoorOpen className="h-5 w-5 text-red-700" />
-            Recent Visitors
-          </CardTitle>
-          <Badge variant="outline">{recentVisitors.length} Total</Badge>
-        </div>
-      </CardHeader>
-      <CardContent className="p-4 pt-0">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader className="bg-gray-50">
-              <TableRow className="bg-gray-50">
-                <TableHead className="font-semibold w-8">#</TableHead>
-                <TableHead className="font-semibold">Name</TableHead>
-                <TableHead className="font-semibold">Date</TableHead>
-                <TableHead className="font-semibold">Purpose</TableHead>
-                <TableHead className="font-semibold">Check-In</TableHead>
-                <TableHead className="font-semibold">Check-Out</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {recentVisitors.length === 0 ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={5}
-                    className="text-center py-12 text-gray-500"
-                  >
-                    <DoorOpen className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                    <p>No recent visitors</p>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                recentVisitors.map(
-                  ({ name, date, purpose, checkin, checkout }, index) => (
-                    <TableRow
-                      key={index}
-                      className="hover:bg-gray-50 transition-colors"
-                    >
-                      <TableCell className="font-medium">{index}</TableCell>
-                      <TableCell className="font-medium">{name}</TableCell>
-                      <TableCell>{date}</TableCell>
-                      <TableCell>
-                        {purpose?.length > 10
-                          ? `${String(purpose).slice(0, 20)}...`
-                          : purpose}
-                      </TableCell>
-                      <TableCell className="text-green-600 font-medium">
-                        {checkin || "-"}
-                      </TableCell>
-                      <TableCell className="text-red-600 font-medium">
-                        {checkout || "Active"}
-                      </TableCell>
-                    </TableRow>
-                  )
-                )
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
 
-export default FrontdeskRecentVisitors
+  const columns = [
+    {
+      key: "index",
+      label: "#",
+      headerClassName: "w-12 text-center",
+      render: (_, index) => (
+        <span className="font-semibold text-xs text-gray-400 text-center block">
+          {index + 1}
+        </span>
+      ),
+    },
+    {
+      key: "name",
+      label: "Visitor Name",
+      className: "font-semibold text-sm text-gray-900",
+    },
+    {
+      key: "date",
+      label: "Date",
+      className: "text-xs text-gray-600 font-medium",
+    },
+    {
+      key: "purpose",
+      label: "Purpose",
+      render: (row) => (
+        <Badge variant="outline" className="bg-gray-50 font-normal text-xs max-w-[140px] truncate block">
+          {row.purpose}
+        </Badge>
+      ),
+    },
+    {
+      key: "checkin",
+      label: "Check-In",
+      render: (row) => (
+        <span className="text-xs text-emerald-700 font-semibold inline-flex items-center gap-1">
+          <Clock className="h-3 w-3 text-emerald-500" />
+          {row.checkin || "-"}
+        </span>
+      ),
+    },
+    {
+      key: "checkout",
+      label: "Status / Out",
+      headerClassName: "text-center",
+      className: "text-center",
+      render: (row) => (
+        !row.checkout || row.checkout === "Active" ? (
+          <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 text-xs font-semibold px-2 py-0.5">
+            Checked In
+          </Badge>
+        ) : (
+          <Badge variant="outline" className="bg-gray-100 text-gray-700 text-xs font-medium px-2 py-0.5">
+            Out: {row.checkout}
+          </Badge>
+        )
+      ),
+    },
+  ];
+
+  return (
+    <DataTable
+      title="Recent Visitors"
+      titleIcon={<DoorOpen className="h-4 w-4" />}
+      headerBadge={`${recentVisitors.length} Today`}
+      showViewMore={true}
+      viewMoreLink="/school/frontdesk/visitors"
+      viewMoreLabel="View All"
+      columns={columns}
+      data={recentVisitors}
+      itemsPerPage={5}
+      emptyMessage="No recent visitors logged"
+      emptyIcon={<DoorOpen className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+      cardWrapper={true}
+      className="lg:col-span-2"
+    />
+  );
+};
+
+export default FrontdeskRecentVisitors;

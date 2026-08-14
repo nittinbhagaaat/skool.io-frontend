@@ -1,5 +1,6 @@
 // pages/public/ContactPage.jsx
 import { useEffect, useState } from "react";
+import { submitQuery } from "@/services/query.service";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -38,8 +39,11 @@ export function ContactPage() {
     e.preventDefault();
     setIsSubmitting(true);
 
-    // Simulate API call
-    setTimeout(() => {
+    try {
+      await submitQuery({
+        ...formData,
+        category: formData.school || "General Inquiry",
+      });
       toast.success("Message sent successfully! We'll get back to you soon.");
       setFormData({
         name: "",
@@ -49,8 +53,12 @@ export function ContactPage() {
         subject: "",
         message: "",
       });
+    } catch (error) {
+      console.error("Error submitting contact form:", error);
+      toast.error("Failed to send message. Please try again.");
+    } finally {
       setIsSubmitting(false);
-    }, 1500);
+    }
   };
 
   const contactInfo = [

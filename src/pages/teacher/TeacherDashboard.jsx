@@ -24,8 +24,9 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getTeacherProfile } from "@/services/teacher.service";
-import { TEACHER_PATH } from "../../utils/constants";
+import { TEACHER_PATH, getImageUrl } from "../../utils/constants";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import PortalDashboardHeader from "@/components/common/PortalDashboardHeader";
 
 const quickActions = [
   {
@@ -104,43 +105,8 @@ export default function TeacherDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Top Navigation Bar */}
-      <div className="max-w-7xl mx-auto px-6 mt-6">
-        <div className="bg-white rounded-lg shadow-sm p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-semibold">
-                {teacher.name?.charAt(0)?.toUpperCase()}
-              </div>
-              <div>
-                <h2 className="text-xl font-bold text-gray-900">
-                  {teacher.name}
-                </h2>
-                <p className="text-sm text-gray-600">{teacher.username}</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="relative border-gray-300"
-                onClick={() => navigate("/teacher/notices")}
-              >
-                <Bell className="h-4 w-4" />
-                <span className="absolute top-1 right-1 w-2 h-2 bg-red-600 rounded-full"></span>
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate("/teacher/profile")}
-                className="border-gray-300"
-              >
-                <CircleUserRound className="h-5 w-5"/> 
-              </Button>
-            </div>
-          </div>
-        </div>
+      <div className="max-w-7xl mx-auto px-6 pt-6">
+        <PortalDashboardHeader role="teacher" user={teacher} />
       </div>
 
       <div className="max-w-7xl mx-auto p-6 space-y-6">
@@ -159,7 +125,7 @@ export default function TeacherDashboard() {
               {teacher.teacherImage && (
                 <div className="w-28 h-28 rounded-full border-4 border-white/30 overflow-hidden">
                   <img
-                    src={`${TEACHER_PATH}/${teacher.teacherImage}`}
+                    src={getImageUrl(teacher.teacherImage, TEACHER_PATH)}
                     alt={teacher.name}
                     className="w-full h-full object-cover object-center"
                   />

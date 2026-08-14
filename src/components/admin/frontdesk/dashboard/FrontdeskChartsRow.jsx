@@ -61,7 +61,7 @@ const FrontdeskChartsRow = ({ dashboardData }) => {
                   borderRadius: "8px",
                 }}
               />
-              <Bar dataKey="count" fill="#C11A07" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="count" fill="var(--color-primary, #b91c1c)" radius={[2, 2, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </CardContent>

@@ -6,13 +6,13 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import DataTable from "@/components/common/DataTable";
 import {
   Dialog,
   DialogContent,
@@ -25,7 +25,6 @@ import {
 import {
   ArrowLeft,
   Users,
-  RefreshCw,
   Save,
   UserCheck,
   UserX,
@@ -33,6 +32,7 @@ import {
   Mail,
   Phone,
   Briefcase,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -41,6 +41,8 @@ import {
 } from "@/services/teacher.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import AdminTeachersHeader from "@/components/admin/teachers/AdminTeachersHeader";
+import { Card, CardContent } from "@/components/ui/card";
+import { useTheme } from "@/context/ThemeProvider";
 
 const STATUS_CONFIG = {
   active: {
@@ -58,29 +60,39 @@ const STATUS_CONFIG = {
 };
 
 export default function AdminTeachersWithStatus() {
-  const { status } = useParams();
+  const { status: paramStatus } = useParams();
   const navigate = useNavigate();
+  const { theme } = useTheme();
+  const primaryColor = theme?.primaryColor || "#b91c1c";
+
+  const validStatus = STATUS_CONFIG[paramStatus] ? paramStatus : "active";
+  const [currentStatus, setCurrentStatus] = useState(validStatus);
+
   const [teachers, setTeachers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedTeachers, setSelectedTeachers] = useState([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [updating, setUpdating] = useState(false);
 
-  const config = STATUS_CONFIG[status] || STATUS_CONFIG.active;
+  useEffect(() => {
+    if (paramStatus && STATUS_CONFIG[paramStatus]) {
+      setCurrentStatus(paramStatus);
+    }
+  }, [paramStatus]);
+
+  const config = STATUS_CONFIG[currentStatus] || STATUS_CONFIG.active;
   const Icon = config.icon;
+  const newStatus = currentStatus === "active" ? "inactive" : "active";
 
-  // Determine the opposite status
-  const newStatus = status === "active" ? "inactive" : "active";
-
-  // Fetch teachers
   useEffect(() => {
     fetchData();
-  }, [status]);
+  }, [currentStatus]);
 
   const fetchData = async () => {
     setLoading(true);
+    setSelectedTeachers([]);
     try {
-      const teachersData = await getTeachersByStatus(status);
+      const teachersData = await getTeachersByStatus(currentStatus);
       setTeachers(teachersData || []);
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -89,7 +101,11 @@ export default function AdminTeachersWithStatus() {
     }
   };
 
-  // Handle checkbox selection
+  const handleStatusChange = (newStatusVal) => {
+    setCurrentStatus(newStatusVal);
+    navigate(`/school/user-management/teachers-status/${newStatusVal}`, { replace: true });
+  };
+
   const handleSelectTeacher = (teacherId) => {
     setSelectedTeachers((prev) =>
       prev.includes(teacherId)
@@ -98,7 +114,6 @@ export default function AdminTeachersWithStatus() {
     );
   };
 
-  // Select all teachers
   const handleSelectAll = () => {
     if (selectedTeachers.length === teachers.length) {
       setSelectedTeachers([]);
@@ -107,7 +122,6 @@ export default function AdminTeachersWithStatus() {
     }
   };
 
-  // Handle bulk status update
   const handleBulkUpdate = async () => {
     if (selectedTeachers.length === 0) {
       toast.error("Please select at least one teacher");
@@ -136,7 +150,6 @@ export default function AdminTeachersWithStatus() {
     }
   };
 
-  // Format currency
   const formatCurrency = (amount) => {
     if (!amount) return "₹0";
     return new Intl.NumberFormat("en-IN", {
@@ -146,11 +159,10 @@ export default function AdminTeachersWithStatus() {
     }).format(amount);
   };
 
-  // Get status badge
   const getStatusBadge = (teacherStatus) => {
-    const config = STATUS_CONFIG[teacherStatus] || STATUS_CONFIG.active;
+    const statusConfig = STATUS_CONFIG[teacherStatus] || STATUS_CONFIG.active;
     return (
-      <Badge variant="secondary" className={config.color}>
+      <Badge variant="secondary" className={statusConfig.color}>
         {teacherStatus}
       </Badge>
     );
@@ -160,35 +172,21 @@ export default function AdminTeachersWithStatus() {
     return <LoadingComponent />;
   }
 
-  // Check if status is valid
-  if (!STATUS_CONFIG[status]) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">
-            Invalid Status
-          </h2>
-          <Button onClick={() => navigate("/school/teachers")}>
-            Go Back to Teachers
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-6 space-y-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <AdminTeachersHeader
+          currentStatus={currentStatus}
           elements={[
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
               <DialogTrigger asChild>
                 <Button
-                  className="bg-red-700 hover:bg-red-800 disabled:bg-gray-400"
-                  disabled={selectedTeachers?.length == 0}
+                  style={{ backgroundColor: primaryColor }}
+                  className="text-white hover:opacity-90 disabled:bg-gray-400 font-bold text-xs"
+                  disabled={selectedTeachers?.length === 0}
                 >
-                  <Save className="h-4 w-4" />
+                  <Save className="h-4 w-4 mr-1" />
                   Change Status ({selectedTeachers.length})
                 </Button>
               </DialogTrigger>
@@ -196,17 +194,16 @@ export default function AdminTeachersWithStatus() {
                 <DialogHeader>
                   <DialogTitle>Update Teacher Status</DialogTitle>
                   <DialogDescription>
-                    Change status for {selectedTeachers.length} selected
-                    teacher(s)
+                    Change status for {selectedTeachers.length} selected teacher(s)
                   </DialogDescription>
                 </DialogHeader>
 
                 <div className="py-6">
-                  <div className="p-4 bg-linear-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
+                  <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-2">
                         <div
-                          className={`w-10 h-10 rounded-full ${STATUS_CONFIG[status].color} flex items-center justify-center`}
+                          className={`w-10 h-10 rounded-full ${STATUS_CONFIG[currentStatus].color} flex items-center justify-center`}
                         >
                           <Icon className="h-5 w-5" />
                         </div>
@@ -214,8 +211,8 @@ export default function AdminTeachersWithStatus() {
                           <p className="text-sm font-medium text-gray-900">
                             Current Status
                           </p>
-                          <Badge className={STATUS_CONFIG[status].color}>
-                            {status}
+                          <Badge className={STATUS_CONFIG[currentStatus].color}>
+                            {currentStatus}
                           </Badge>
                         </div>
                       </div>
@@ -261,7 +258,8 @@ export default function AdminTeachersWithStatus() {
                   <Button
                     onClick={handleBulkUpdate}
                     disabled={updating}
-                    className="bg-red-700 hover:bg-red-800"
+                    style={{ backgroundColor: primaryColor }}
+                    className="text-white font-bold text-xs"
                   >
                     {updating
                       ? "Updating..."
@@ -272,6 +270,32 @@ export default function AdminTeachersWithStatus() {
             </Dialog>,
           ]}
         />
+
+        {/* STATUS FILTER DROPDOWN BAR */}
+        <Card className="shadow-sm border border-gray-200">
+          <CardContent className="p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-red-700" />
+              <div>
+                <h3 className="text-sm font-bold text-gray-900">Manage Teachers by Status</h3>
+                <p className="text-xs text-gray-500">Filter teacher records dynamically by active/inactive employment status.</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <Label className="text-xs font-bold text-gray-700 whitespace-nowrap">Filter Status:</Label>
+              <Select value={currentStatus} onValueChange={handleStatusChange}>
+                <SelectTrigger className="h-9 w-full sm:w-[220px] text-xs bg-white border-gray-300 font-semibold">
+                  <SelectValue placeholder="Select status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="active">Active Teachers</SelectItem>
+                  <SelectItem value="inactive">Inactive Teachers</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -308,9 +332,9 @@ export default function AdminTeachersWithStatus() {
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600 mb-1">Status</p>
+                <p className="text-sm text-gray-600 mb-1">Current Status</p>
                 <Badge className={`${config.color} text-base px-3 py-1`}>
-                  {status}
+                  {currentStatus}
                 </Badge>
               </div>
               <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
@@ -321,136 +345,107 @@ export default function AdminTeachersWithStatus() {
         </div>
 
         {/* Teachers Table */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          {teachers.length > 0 ? (
-            <div className="overflow-x-auto">
-              <Table className="w-full">
-                <TableHeader className="bg-gray-50 border-b border-gray-200">
-                  <TableRow>
-                    <TableHead className="text-left py-4 px-6 w-12">
-                      <Checkbox
-                        checked={
-                          selectedTeachers.length === teachers.length &&
-                          teachers.length > 0
-                        }
-                        onCheckedChange={handleSelectAll}
-                      />
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Teacher Details
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Contact
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Qualification
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Experience
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Salary
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Status
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="divide-y divide-gray-100">
-                  {teachers.map((teacher) => (
-                    <TableRow
-                      key={teacher._id}
-                      className="hover:bg-gray-50 transition-colors"
-                    >
-                      {/* Checkbox */}
-                      <TableCell className="py-4 px-6">
-                        <Checkbox
-                          checked={selectedTeachers.includes(teacher._id)}
-                          onCheckedChange={() =>
-                            handleSelectTeacher(teacher._id)
-                          }
-                        />
-                      </TableCell>
-
-                      {/* Teacher Details */}
-                      <TableCell className="py-4 px-6">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-red-700 font-semibold">
-                            {teacher.name?.charAt(0).toUpperCase()}
-                          </div>
-                          <div>
-                            <div className="font-medium text-gray-900">
-                              {teacher.name}
-                            </div>
-                            <div className="text-sm text-gray-500">
-                              {teacher.username}
-                            </div>
-                          </div>
-                        </div>
-                      </TableCell>
-
-                      {/* Contact */}
-                      <TableCell className="py-4 px-6">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2 text-sm text-gray-900">
-                            <Mail className="h-3 w-3 text-gray-400" />
-                            {teacher.email}
-                          </div>
-                          <div className="flex items-center gap-2 text-sm text-gray-600">
-                            <Phone className="h-3 w-3 text-gray-400" />
-                            {teacher.phone || "N/A"}
-                          </div>
-                        </div>
-                      </TableCell>
-
-                      {/* Qualification */}
-                      <TableCell className="py-4 px-6">
-                        <div className="flex items-center gap-2">
-                          <GraduationCap className="h-4 w-4 text-gray-400" />
-                          <span className="text-sm text-gray-900">
-                            {teacher.qualification || "N/A"}
-                          </span>
-                        </div>
-                      </TableCell>
-
-                      {/* Experience */}
-                      <TableCell className="py-4 px-6">
-                        <div className="flex items-center gap-2">
-                          <Briefcase className="h-4 w-4 text-gray-400" />
-                          <span className="text-sm text-gray-900">
-                            {teacher.experience || 0} years
-                          </span>
-                        </div>
-                      </TableCell>
-
-                      {/* Salary */}
-                      <TableCell className="py-4 px-6">
-                        <span className="text-sm font-semibold text-green-700">
-                          {formatCurrency(teacher.salary)}
-                        </span>
-                      </TableCell>
-
-                      {/* Status */}
-                      <TableCell className="py-4 px-6">
-                        {getStatusBadge(teacher.status)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          ) : (
-            <div className="text-center py-12">
-              <Icon className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                No {status} Teachers Found
-              </h3>
-              <p className="text-gray-600">
-                There are no teachers with {status} status at the moment.
-              </p>
-            </div>
-          )}
-        </div>
+        <DataTable
+          title={`${config.title}`}
+          titleIcon={<Icon className="h-4 w-4 text-red-700" />}
+          headerBadge={`${teachers.length} Teachers`}
+          columns={[
+            {
+              key: "select",
+              label: (
+                <Checkbox
+                  checked={
+                    selectedTeachers.length === teachers.length &&
+                    teachers.length > 0
+                  }
+                  onCheckedChange={handleSelectAll}
+                  className="border-gray-300"
+                />
+              ),
+              headerClassName: "w-12 text-center",
+              className: "text-center",
+              render: (teacher) => (
+                <Checkbox
+                  checked={selectedTeachers.includes(teacher._id)}
+                  onCheckedChange={() => handleSelectTeacher(teacher._id)}
+                  className="border-gray-300"
+                />
+              ),
+            },
+            {
+              key: "teacherDetails",
+              label: "Teacher Details",
+              render: (teacher) => (
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-red-100 flex items-center justify-center text-red-700 font-bold text-xs">
+                    {teacher.name?.charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <div className="font-semibold text-sm text-gray-900">
+                      {teacher.name}
+                    </div>
+                    <div className="text-xs text-gray-500">
+                      {teacher.username || "-"}
+                    </div>
+                  </div>
+                </div>
+              ),
+            },
+            {
+              key: "contact",
+              label: "Contact",
+              render: (teacher) => (
+                <div className="space-y-0.5 text-xs text-gray-600">
+                  <div className="flex items-center gap-1.5 font-medium text-gray-900">
+                    <Mail className="h-3 w-3 text-gray-400" />
+                    {teacher.email || "-"}
+                  </div>
+                  <div className="flex items-center gap-1.5 text-gray-500">
+                    <Phone className="h-3 w-3 text-gray-400" />
+                    {teacher.phone || "N/A"}
+                  </div>
+                </div>
+              ),
+            },
+            {
+              key: "qualification",
+              label: "Qualification",
+              render: (teacher) => (
+                <div className="flex items-center gap-1.5 text-xs text-gray-900 font-medium">
+                  <GraduationCap className="h-3.5 w-3.5 text-gray-400" />
+                  {teacher.qualification || "N/A"}
+                </div>
+              ),
+            },
+            {
+              key: "experience",
+              label: "Experience",
+              render: (teacher) => (
+                <div className="flex items-center gap-1.5 text-xs text-gray-900 font-medium">
+                  <Briefcase className="h-3.5 w-3.5 text-gray-400" />
+                  {teacher.experience || 0} years
+                </div>
+              ),
+            },
+            {
+              key: "salary",
+              label: "Salary",
+              className: "font-semibold text-xs text-emerald-700",
+              render: (teacher) => formatCurrency(teacher.salary),
+            },
+            {
+              key: "status",
+              label: "Status",
+              render: (teacher) => getStatusBadge(teacher.status),
+            },
+          ]}
+          data={teachers}
+          isLoading={loading}
+          itemsPerPage={10}
+          emptyMessage={`There are no teachers with ${currentStatus} status at the moment.`}
+          emptyIcon={<Icon className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          cardWrapper={true}
+        />
       </div>
     </div>
   );

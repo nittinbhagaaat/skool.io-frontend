@@ -3,14 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import DataTable from "@/components/common/DataTable";
 import {
   ArrowLeft,
   Search,
@@ -119,117 +112,78 @@ const TeacherMyTasks = () => {
           </div>
         </div>
 
-        {/* Search and Filter */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-          <div className="flex flex-col md:flex-row gap-4">
-            {/* Search */}
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search by description or session..."
-                  className="pl-10 focus:border-red-400"
-                />
-              </div>
-            </div>
-
-            {/* Results Badge */}
-            <Badge variant="secondary" className="px-3 py-2 flex items-center gap-1">
-              <ListTodo className="h-3 w-3" />
-              {filteredTasks.length} task(s)
-            </Badge>
-          </div>
-        </div>
-
         {/* Tasks Table */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          {filteredTasks.length > 0 ? (
-            <div className="overflow-x-auto">
-              <Table className="w-full">
-                <TableHeader className="bg-gray-50 border-b border-gray-200">
-                  <TableRow>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm w-[40%]">
-                      Task Description
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm w-[20%]">
-                      Due Date
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm w-[20%]">
-                      Session
-                    </TableHead>
-                    <TableHead className="text-center py-4 px-6 font-semibold text-gray-700 text-sm w-[20%]">
-                      Actions
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="divide-y divide-gray-100">
-                  {filteredTasks.map((task) => (
-                    <TableRow
-                      key={task._id}
-                      className="hover:bg-gray-50 transition-colors"
-                    >
-                      {/* Task Description */}
-                      <TableCell className="py-4 px-6">
-                        <div className="flex items-start gap-2">
-                          <ListTodo className="h-4 w-4 text-gray-400 mt-1 shrink-0" />
-                          <div className="space-y-1">
-                            <div className="text-sm text-gray-900 line-clamp-2">
-                              {truncateText(task.description, 40)}
-                            </div>
-                          </div>
-                        </div>
-                      </TableCell>
-
-                      {/* Due Date */}
-                      <TableCell className="py-4 px-6">
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <Calendar className="h-4 w-4 text-amber-600" />
-                          <span className="font-medium">
-                            {formatDate(task.dueDate)}
-                          </span>
-                        </div>
-                      </TableCell>
-
-                      {/* Session */}
-                      <TableCell className="py-4 px-6">
-                        <Badge
-                          variant="outline"
-                          className="bg-blue-50 text-blue-700 border-blue-200"
-                        >
-                          <BookOpen className="h-3 w-3 mr-1" />
-                          {task.session || "N/A"}
-                        </Badge>
-                      </TableCell>
-
-                      {/* Actions */}
-                      <TableCell className="py-4 px-6">
-                        <div className="flex items-center justify-center">
-                          <TeacherTaskViewModal task={task} />
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+        <DataTable
+          title="Assigned Tasks"
+          titleIcon={<ListTodo className="h-4 w-4 text-red-700" />}
+          headerBadge={`${filteredTasks.length} Tasks`}
+          headerActions={
+            <div className="relative flex-1 min-w-[200px] max-w-xs">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search description, session..."
+                className="pl-9 h-8 text-xs bg-white border-gray-200"
+              />
             </div>
-          ) : (
-            <div className="text-center py-16">
-              <div className="bg-gray-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <ListTodo className="h-10 w-10 text-gray-400" />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                No Tasks Found
-              </h3>
-              <p className="text-gray-600 max-w-md mx-auto">
-                {searchQuery
-                  ? "No tasks match your search criteria. Try adjusting your filters."
-                  : "You don't have any tasks assigned yet. Check back later for new assignments."}
-              </p>
-            </div>
-          )}
-        </div>
+          }
+          columns={[
+            {
+              key: "description",
+              label: "Task Description",
+              render: (task) => (
+                <div className="flex items-start gap-2">
+                  <ListTodo className="h-4 w-4 text-gray-400 mt-0.5 shrink-0" />
+                  <div className="text-sm font-medium text-gray-900 line-clamp-2">
+                    {task.description || "N/A"}
+                  </div>
+                </div>
+              ),
+            },
+            {
+              key: "dueDate",
+              label: "Due Date",
+              render: (task) => (
+                <div className="flex items-center gap-1.5 text-xs text-amber-700 font-semibold">
+                  <Calendar className="h-3.5 w-3.5" />
+                  <span>{formatDate(task.dueDate)}</span>
+                </div>
+              ),
+            },
+            {
+              key: "session",
+              label: "Session",
+              render: (task) => (
+                <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 text-xs">
+                  <BookOpen className="h-3 w-3 mr-1" />
+                  {task.session || "N/A"}
+                </Badge>
+              ),
+            },
+            {
+              key: "actions",
+              label: "Actions",
+              headerClassName: "text-center",
+              className: "text-center",
+              render: (task) => (
+                <div className="flex items-center justify-center">
+                  <TeacherTaskViewModal task={task} />
+                </div>
+              ),
+            },
+          ]}
+          data={filteredTasks}
+          isLoading={loading}
+          emptyMessage={
+            searchQuery
+              ? "No tasks match your search criteria."
+              : "You don't have any tasks assigned yet."
+          }
+          emptyIcon={<ListTodo className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          itemsPerPage={10}
+          cardWrapper={true}
+        />
       </div>
     </div>
   );

@@ -12,14 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import DataTable from "@/components/common/DataTable";
 import {
   Sheet,
   SheetContent,
@@ -240,102 +233,112 @@ export default function AdminViewSchedules() {
         <AdminViewScheduleHeader />
 
         {/* Schedules Table */}
-        <Card className="shadow-sm p-0">
-          <CardContent className="p-6">
-            {schedules.length === 0 ? (
-              <div className="text-center py-12">
-                <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-600 font-medium">No schedules found</p>
-                <p className="text-sm text-gray-500 mt-1">
-                  No schedules have been added yet.
-                </p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="font-semibold">#</TableHead>
-                      <TableHead className="font-semibold">Title</TableHead>
-                      <TableHead className="font-semibold">Type</TableHead>
-                      <TableHead className="font-semibold">Date</TableHead>
-                      <TableHead className="font-semibold">Time</TableHead>
-                      <TableHead className="font-semibold">All Day</TableHead>
-                      <TableHead className="font-semibold text-right">
-                        Actions
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {schedules.map((schedule, index) => {
-                      const typeInfo = getTypeInfo(schedule.type);
-                      const TypeIcon = typeInfo.icon;
-
-                      return (
-                        <TableRow key={schedule._id}>
-                          <TableCell className="font-medium">
-                            {index + 1}
-                          </TableCell>
-                          <TableCell className="font-medium">
-                            {schedule.title}
-                          </TableCell>
-                          <TableCell>
-                            <Badge
-                              variant="secondary"
-                              className={`${typeInfo.color} text-white`}
-                            >
-                              <TypeIcon className="h-3 w-3 mr-1" />
-                              {typeInfo.label}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>{formatDate(schedule.date)}</TableCell>
-                          <TableCell>
-                            {schedule.allDay
-                              ? "All Day"
-                              : schedule.startTime && schedule.endTime
-                              ? `${schedule.startTime} - ${schedule.endTime}`
-                              : "N/A"}
-                          </TableCell>
-                          <TableCell>
-                            {schedule.allDay ? (
-                              <Badge variant="outline" className="bg-blue-50">
-                                Yes
-                              </Badge>
-                            ) : (
-                              <Badge variant="outline">No</Badge>
-                            )}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <div className="flex justify-end gap-2">
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleEditClick(schedule)}
-                                className="border-blue-600 text-blue-600 hover:bg-blue-50"
-                              >
-                                <Edit className="h-4 w-4 mr-1" />
-                                Edit
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleDeleteClick(schedule)}
-                                className="border-red-600 text-red-600 hover:bg-red-50"
-                              >
-                                <Trash2 className="h-4 w-4 mr-1" />
-                                Delete
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <DataTable
+          title="All Schedules"
+          titleIcon={<Calendar className="h-4 w-4 text-red-700" />}
+          headerBadge={`${schedules.length} Schedules`}
+          columns={[
+            {
+              key: "index",
+              label: "#",
+              headerClassName: "w-12 text-center",
+              render: (_, index) => (
+                <span className="font-semibold text-xs text-gray-400 text-center block">
+                  {index + 1}
+                </span>
+              ),
+            },
+            {
+              key: "title",
+              label: "Title",
+              render: (schedule) => (
+                <span className="font-bold text-sm text-gray-900">{schedule.title}</span>
+              ),
+            },
+            {
+              key: "type",
+              label: "Type",
+              render: (schedule) => {
+                const typeInfo = getTypeInfo(schedule.type);
+                const TypeIcon = typeInfo.icon;
+                return (
+                  <Badge
+                    variant="secondary"
+                    className={`${typeInfo.color} text-white text-xs px-2 py-0.5`}
+                  >
+                    <TypeIcon className="h-3 w-3 mr-1" />
+                    {typeInfo.label}
+                  </Badge>
+                );
+              },
+            },
+            {
+              key: "date",
+              label: "Date",
+              className: "text-xs text-gray-700 font-medium",
+              render: (schedule) => formatDate(schedule.date),
+            },
+            {
+              key: "time",
+              label: "Time",
+              className: "text-xs text-gray-600 font-medium",
+              render: (schedule) =>
+                schedule.allDay
+                  ? "All Day"
+                  : schedule.startTime && schedule.endTime
+                  ? `${schedule.startTime} - ${schedule.endTime}`
+                  : "N/A",
+            },
+            {
+              key: "allDay",
+              label: "All Day",
+              render: (schedule) =>
+                schedule.allDay ? (
+                  <Badge variant="outline" className="bg-blue-50 text-blue-700 text-xs">
+                    Yes
+                  </Badge>
+                ) : (
+                  <Badge variant="outline" className="text-xs text-gray-600">
+                    No
+                  </Badge>
+                ),
+            },
+            {
+              key: "actions",
+              label: "Actions",
+              headerClassName: "text-right",
+              className: "text-right",
+              render: (schedule) => (
+                <div className="flex justify-end gap-1.5">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleEditClick(schedule)}
+                    className="h-8 text-xs border-blue-200 text-blue-600 hover:bg-blue-50"
+                  >
+                    <Edit className="h-3.5 w-3.5 mr-1" />
+                    Edit
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleDeleteClick(schedule)}
+                    className="h-8 text-xs border-red-200 text-red-600 hover:bg-red-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5 mr-1" />
+                    Delete
+                  </Button>
+                </div>
+              ),
+            },
+          ]}
+          data={schedules}
+          isLoading={loading}
+          itemsPerPage={10}
+          emptyMessage="No schedules have been added yet."
+          emptyIcon={<Calendar className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          cardWrapper={true}
+        />
 
         {/* Edit Sheet */}
         <Sheet open={isEditOpen} onOpenChange={setIsEditOpen}>

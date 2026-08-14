@@ -12,14 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import DataTable from "@/components/common/DataTable";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   CheckCircle,
@@ -30,7 +23,7 @@ import {
   Search,
   X,
   AlertCircle,
-  RefreshCw,
+  Clock,
 } from "lucide-react";
 import { toast } from "sonner";
 import { getAttendeeClasses } from "@/services/class.service";
@@ -39,13 +32,13 @@ import {
   bulkUpdateAttendance,
 } from "@/services/attendance.service";
 import { useNavigate } from "react-router-dom";
-import LoadingComponent from "@/components/common/LoadingComponent";
 
 export default function TeacherEditAttendance() {
   const [classes, setClasses] = useState([]);
   const [selectedClass, setSelectedClass] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
   const [attendanceRecords, setAttendanceRecords] = useState([]);
+  const [approvedLeaves, setApprovedLeaves] = useState([]);
   const [originalRecords, setOriginalRecords] = useState([]);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -72,15 +65,19 @@ export default function TeacherEditAttendance() {
 
     setLoading(true);
     try {
-      const records = await getAttendanceByClassAndDate(
+      const res = await getAttendanceByClassAndDate(
         selectedClass,
         selectedDate
       );
+
+      const records = res?.data || res || [];
+      const leaveList = res?.approvedLeaves || [];
 
       if (records.length === 0) {
         toast.info("No attendance records found for this date");
       }
 
+      setApprovedLeaves(leaveList);
       setAttendanceRecords(records);
       setOriginalRecords(JSON.parse(JSON.stringify(records)));
       setHasChanges(false);
@@ -106,7 +103,6 @@ export default function TeacherEditAttendance() {
     }
   }, [selectedClass, selectedDate]);
 
-  // Handle status change
   const handleStatusChange = (attendanceId, newStatus) => {
     setAttendanceRecords((prev) =>
       prev.map((record) =>
@@ -114,7 +110,6 @@ export default function TeacherEditAttendance() {
       )
     );
 
-    // Check if there are changes
     const hasModifications = attendanceRecords.some((record, index) => {
       if (record._id === attendanceId) {
         return newStatus !== originalRecords[index].status;
@@ -125,14 +120,12 @@ export default function TeacherEditAttendance() {
     setHasChanges(hasModifications);
   };
 
-  // Submit updated attendance
   const handleSubmit = async () => {
     if (!hasChanges) {
       toast.info("No changes to save");
       return;
     }
 
-    // Get only changed records
     const changedRecords = attendanceRecords
       .filter((record, index) => {
         return record.status !== originalRecords[index].status;
@@ -150,8 +143,6 @@ export default function TeacherEditAttendance() {
     setSubmitting(true);
     try {
       await bulkUpdateAttendance(changedRecords);
-
-      // Refresh the records
       await fetchAttendanceRecords();
       toast.success(`${changedRecords.length} attendance record(s) updated`);
     } catch (error) {
@@ -161,19 +152,16 @@ export default function TeacherEditAttendance() {
     }
   };
 
-  // Reset changes
   const handleReset = () => {
     setAttendanceRecords(JSON.parse(JSON.stringify(originalRecords)));
     setHasChanges(false);
     toast.info("Changes reset");
   };
 
-  // Get today's date in YYYY-MM-DD format
   const getTodayDate = () => {
     return new Date().toISOString().split("T")[0];
   };
 
-  // Get max date (today)
   const maxDate = getTodayDate();
 
   const currentDate = selectedDate
@@ -186,8 +174,8 @@ export default function TeacherEditAttendance() {
     : "Select a date";
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gray-50 p-4 md:p-6">
+      <div className="max-w-7xl mx-auto space-y-4 md:space-y-6">
         {/* Header */}
         <Card className="shadow-sm p-0 overflow-hidden">
           <CardHeader className="border-b border-gray-200 pt-6">
@@ -209,7 +197,7 @@ export default function TeacherEditAttendance() {
                 </div>
               </div>
               <div className="flex items-center justify-between gap-2 text-xs text-gray-600">
-                <Calendar className="h-4 w-4" />
+                <Calendar className="h-4 w-4 text-red-700" />
                 {currentDate}
               </div>
             </div>
@@ -220,7 +208,6 @@ export default function TeacherEditAttendance() {
         <Card className="shadow-sm p-0 pb-4">
           <CardContent className="pt-6">
             <div className="grid grid-cols-1 md:grid-cols-3 justify-between items-end gap-6">
-              {/* Class Selection */}
               <div>
                 <Label className="text-sm font-medium text-gray-700 mb-2 block">
                   Select Class <span className="text-red-700">*</span>
@@ -239,7 +226,6 @@ export default function TeacherEditAttendance() {
                 </Select>
               </div>
 
-              {/* Date Selection */}
               <div>
                 <Label className="text-sm font-medium text-gray-700 mb-2 block">
                   Select Date <span className="text-red-700">*</span>
@@ -253,25 +239,24 @@ export default function TeacherEditAttendance() {
                 />
               </div>
 
-              {/* Search Button */}
               {selectedClass && selectedDate && (
-                  <Button
-                    onClick={fetchAttendanceRecords}
-                    className="bg-red-700 hover:bg-red-800"
-                    disabled={loading}
-                  >
-                    {loading ? (
-                      <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
-                        Loading...
-                      </>
-                    ) : (
-                      <>
-                        <Search className="h-4 w-4" />
-                        Fetch Attendance
-                      </>
-                    )}
-                  </Button>
+                <Button
+                  onClick={fetchAttendanceRecords}
+                  className="bg-red-700 hover:bg-red-800"
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <>
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+                      Loading...
+                    </>
+                  ) : (
+                    <>
+                      <Search className="h-4 w-4" />
+                      Fetch Attendance
+                    </>
+                  )}
+                </Button>
               )}
             </div>
           </CardContent>
@@ -288,173 +273,193 @@ export default function TeacherEditAttendance() {
 
         {/* Attendance Table */}
         {selectedClass && selectedDate && (
-          <Card className="shadow-sm p-0 pb-6 overflow-hidden">
-            <CardHeader className="border-b border-gray-200 bg-gray-50 pt-6">
-              <div className="flex items-center justify-between">
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="h-5 w-5 text-red-700" />
-                  Attendance Records ({attendanceRecords.length})
-                </CardTitle>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <LoadingComponent />
-              ) : attendanceRecords.length > 0 ? (
-                <>
-                  <div className="overflow-x-auto">
-                    <Table>
-                      <TableHeader>
-                        <TableRow className="bg-gray-50">
-                          <TableHead className="font-semibold">
-                            Student Name
-                          </TableHead>
-                          <TableHead className="font-semibold sm:table-cell hidden">
-                            Username
-                          </TableHead>
-                          <TableHead className="font-semibold text-center">
-                            Current Status
-                          </TableHead>
-                          <TableHead className="font-semibold text-center">
-                            Update Status
-                          </TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {attendanceRecords.map((record) => (
-                          <TableRow
-                            key={record._id}
-                            className="hover:bg-gray-50"
-                          >
-                            <TableCell className="font-medium">
-                              {record.student?.name || "N/A"}
-                            </TableCell>
-                            <TableCell className="hidden sm:table-cell">
-                              {record.student?.username || "N/A"}
-                            </TableCell>
-                            <TableCell className="text-center">
-                              <span
-                                className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
-                                  record.status === "present"
-                                    ? "bg-green-100 text-green-700"
-                                    : "bg-red-100 text-red-700"
-                                }`}
-                              >
-                                {record.status === "present"
-                                  ? "Present"
-                                  : "Absent"}
-                              </span>
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex items-center justify-center gap-3">
-                                {/* Present Button */}
-                                <label
-                                  className={`flex items-center gap-2 px-4 py-2 rounded-lg border-2 cursor-pointer transition-all ${
-                                    record.status === "present"
-                                      ? "bg-green-50 border-green-500 text-green-700"
-                                      : "border-gray-300 text-gray-600 hover:border-green-300"
-                                  }`}
-                                >
-                                  <input
-                                    type="radio"
-                                    name={`attendance-${record._id}`}
-                                    value="present"
-                                    checked={record.status === "present"}
-                                    onChange={() =>
-                                      handleStatusChange(record._id, "present")
-                                    }
-                                    className="hidden"
-                                  />
-                                  <CheckCircle
-                                    className={`h-4 w-4 ${
-                                      record.status === "present"
-                                        ? "text-green-600"
-                                        : "text-gray-400"
-                                    }`}
-                                  />
-                                  <span className="font-medium hidden md:inline-block text-sm">
-                                    Present
-                                  </span>
-                                </label>
-
-                                {/* Absent Button */}
-                                <label
-                                  className={`flex items-center gap-2 px-4 py-2 rounded-lg border-2 cursor-pointer transition-all ${
-                                    record.status === "absent"
-                                      ? "bg-red-50 border-red-500 text-red-700"
-                                      : "border-gray-300 text-gray-600 hover:border-red-300"
-                                  }`}
-                                >
-                                  <input
-                                    type="radio"
-                                    name={`attendance-${record._id}`}
-                                    value="absent"
-                                    checked={record.status === "absent"}
-                                    onChange={() =>
-                                      handleStatusChange(record._id, "absent")
-                                    }
-                                    className="hidden"
-                                  />
-                                  <X
-                                    className={`h-4 w-4 ${
-                                      record.status === "absent"
-                                        ? "text-red-600"
-                                        : "text-gray-400"
-                                    }`}
-                                  />
-                                  <span className="font-medium hidden md:inline-block text-sm">
-                                    Absent
-                                  </span>
-                                </label>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-
-                  {/* Action Buttons */}
-                  <div className="mt-6 flex justify-end gap-3">
+          <div className="space-y-4">
+            <DataTable
+              title="Attendance Records"
+              titleIcon={<Users className="h-4 w-4 text-red-700" />}
+              headerBadge={`${attendanceRecords.length} Students`}
+              headerActions={
+                attendanceRecords.length > 0 ? (
+                  <div className="flex items-center gap-2">
                     <Button
                       onClick={handleReset}
                       variant="outline"
+                      size="sm"
                       disabled={!hasChanges || submitting}
+                      className="h-8 text-xs border-gray-200"
                     >
-                      Reset Changes
+                      Reset
                     </Button>
                     <Button
                       onClick={handleSubmit}
                       disabled={!hasChanges || submitting}
-                      className="bg-red-700 hover:bg-red-800"
+                      size="sm"
+                      className="bg-red-700 hover:bg-red-800 text-xs h-8 font-semibold"
                     >
                       {submitting ? (
                         <>
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
-                          Updating...
+                          <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white mr-1" />
+                          Saving...
                         </>
                       ) : (
                         <>
-                          <Save className="h-4 w-4 mr-2" />
+                          <Save className="h-3.5 w-3.5 mr-1" />
                           Save Changes
                         </>
                       )}
                     </Button>
                   </div>
-                </>
-              ) : (
-                <div className="text-center py-12">
-                  <AlertCircle className="h-12 w-12 text-gray-400 mx-auto mb-3" />
-                  <p className="text-gray-500 text-lg font-medium">
-                    No attendance records found
-                  </p>
-                  <p className="text-gray-400 text-sm mt-1">
-                    Please select a different class or date
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                ) : null
+              }
+              columns={[
+                {
+                  key: "studentName",
+                  label: "Student Name",
+                  render: (record) => {
+                    const studentId = record.student?._id || record.student;
+                    const studentLeave = approvedLeaves.find(
+                      (l) => (l.applicantStudent?._id || l.applicantStudent)?.toString() === studentId?.toString()
+                    );
+                    return (
+                      <div className="space-y-1">
+                        <span className="font-bold text-sm text-gray-900">
+                          {record.student?.name || "N/A"}
+                        </span>
+                        {studentLeave && (
+                          <div className="block">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                              <Calendar className="w-3 h-3 text-amber-700" />
+                              {studentLeave.leaveCategory === "half_day"
+                                ? `Half Day (${studentLeave.halfDayTiming?.from} - ${studentLeave.halfDayTiming?.to})`
+                                : `Approved Leave ("${studentLeave.subject}")`}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  },
+                },
+                {
+                  key: "username",
+                  label: "Username",
+                  headerClassName: "hidden sm:table-cell",
+                  className: "hidden sm:table-cell font-mono text-xs text-gray-600 font-medium",
+                  render: (record) => record.student?.username || "N/A",
+                },
+                {
+                  key: "updateStatus",
+                  label: "Attendance Status",
+                  headerClassName: "text-center",
+                  className: "text-center",
+                  render: (record) => (
+                    <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                      {/* Present */}
+                      <label
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border cursor-pointer transition-all text-xs ${
+                          record.status === "present"
+                            ? "bg-emerald-50 border-emerald-500 text-emerald-800 font-bold"
+                            : "border-gray-200 text-gray-600 hover:border-emerald-300"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name={`attendance-${record._id}`}
+                          value="present"
+                          checked={record.status === "present"}
+                          onChange={() => handleStatusChange(record._id, "present")}
+                          className="hidden"
+                        />
+                        <CheckCircle
+                          className={`h-3.5 w-3.5 ${
+                            record.status === "present" ? "text-emerald-600" : "text-gray-400"
+                          }`}
+                        />
+                        <span>Present</span>
+                      </label>
+
+                      {/* Absent */}
+                      <label
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border cursor-pointer transition-all text-xs ${
+                          record.status === "absent"
+                            ? "bg-red-50 border-red-500 text-red-800 font-bold"
+                            : "border-gray-200 text-gray-600 hover:border-red-300"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name={`attendance-${record._id}`}
+                          value="absent"
+                          checked={record.status === "absent"}
+                          onChange={() => handleStatusChange(record._id, "absent")}
+                          className="hidden"
+                        />
+                        <X
+                          className={`h-3.5 w-3.5 ${
+                            record.status === "absent" ? "text-red-600" : "text-gray-400"
+                          }`}
+                        />
+                        <span>Absent</span>
+                      </label>
+
+                      {/* On Leave */}
+                      <label
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border cursor-pointer transition-all text-xs ${
+                          record.status === "leave"
+                            ? "bg-amber-50 border-amber-500 text-amber-900 font-bold"
+                            : "border-gray-200 text-gray-600 hover:border-amber-300"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name={`attendance-${record._id}`}
+                          value="leave"
+                          checked={record.status === "leave"}
+                          onChange={() => handleStatusChange(record._id, "leave")}
+                          className="hidden"
+                        />
+                        <Calendar
+                          className={`h-3.5 w-3.5 ${
+                            record.status === "leave" ? "text-amber-600" : "text-gray-400"
+                          }`}
+                        />
+                        <span>On Leave</span>
+                      </label>
+
+                      {/* Half Day */}
+                      <label
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border cursor-pointer transition-all text-xs ${
+                          record.status === "half_day"
+                            ? "bg-purple-50 border-purple-500 text-purple-900 font-bold"
+                            : "border-gray-200 text-gray-600 hover:border-purple-300"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name={`attendance-${record._id}`}
+                          value="half_day"
+                          checked={record.status === "half_day"}
+                          onChange={() => handleStatusChange(record._id, "half_day")}
+                          className="hidden"
+                        />
+                        <Clock
+                          className={`h-3.5 w-3.5 ${
+                            record.status === "half_day" ? "text-purple-600" : "text-gray-400"
+                          }`}
+                        />
+                        <span>Half Day</span>
+                      </label>
+                    </div>
+                  ),
+                },
+              ]}
+              data={attendanceRecords}
+              isLoading={loading}
+              emptyMessage="No attendance records found for this date. Please select a different class or date."
+              emptyIcon={<Users className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+              itemsPerPage={15}
+              cardWrapper={true}
+            />
+          </div>
         )}
       </div>
     </div>

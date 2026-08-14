@@ -11,13 +11,17 @@ import DeleteModal from "@/components/admin/subjects/DeleteModal";
 import { formatDate } from "@/utils/formatDate";
 import { getAllSubjects } from "@/services/subject.service";
 import { useEffect, useState } from "react";
+import DataTable from "@/components/common/DataTable";
 import { SubjectInfoModal } from "@/components/admin/subjects/SubjectInfoModal";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import AdminSubjectsHeader from "@/components/admin/academics/AdminSubjectsHeader";
+import { usePermissions } from "@/hooks/usePermissions";
 
 export default function AdminSubjects() {
   const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  const { canAdd, canEdit, canDelete } = usePermissions("academics");
 
   // API CALL
   const fetchSubjects = async () => {
@@ -49,68 +53,84 @@ export default function AdminSubjects() {
           fetchSubjects={fetchSubjects}
         />
 
-        {/* Content */}
-        {subjects.length === 0 ? (
-          <div className="text-center py-16">
-            <Book className="mx-auto h-16 w-16 text-gray-300 mb-4" />
-            <h3 className="text-xl font-medium text-gray-900 mb-2">
-              No subjects found
-            </h3>
-            <p className="text-gray-500 mb-6">
-              Get started by adding your first subject
-            </p>
-            <SubjectForm edit={false} fetchSubjects={fetchSubjects} />
-          </div>
-        ) : (
-          <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {subjects.map((subject) => (
-              <Card
-                key={subject._id}
-                className="border-gray-200 group hover:shadow-lg transition-all flex flex-col justify-between"
-              >
-                <CardHeader className="flex items-center justify-between pb-2">
-                  <CardTitle className="text-lg font-semibold text-red-800 flex items-center gap-2">
-                    <Book className="h-5 w-5" />
-                    {subject.subjectName}
-                  </CardTitle>
-                </CardHeader>
-
-                <CardContent>
-                  <p className="text-sm text-gray-700 line-clamp-3">
-                    {subject.description}
-                  </p>
-                  <div className="space-y-2 mt-2">
-                    <div className="flex flex-col items-start gap-2 text-gray-700 text-sm">
-                      <span className="inline-block rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-500">
-                        Code: {subject.subjectCode || "N/A"}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 text-gray-700 text-sm">
-                      <span className="inline-block rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-500">
-                        Created: {formatDate(subject?.createdAt) || "N/A"}
-                      </span>
-                    </div>
-                  </div>
-                </CardContent>
-
-                <CardFooter className="pt-4 flex gap-2 justify-between">
-                  <div className="flex gap-2">
-                    <SubjectInfoModal subject={subject} />
+        {/* SUBJECTS TABLE */}
+        <DataTable
+          title="All Subjects"
+          titleIcon={<Book className="h-4 w-4 text-red-700" />}
+          headerBadge={`${subjects.length} Subjects`}
+          columns={[
+            {
+              key: "index",
+              label: "#",
+              headerClassName: "w-12 text-center",
+              render: (_, index) => (
+                <span className="font-semibold text-xs text-gray-400 text-center block">
+                  {index + 1}
+                </span>
+              ),
+            },
+            {
+              key: "subjectName",
+              label: "Subject Name",
+              render: (subject) => (
+                <div className="flex items-center gap-2">
+                  <Book className="h-4 w-4 text-red-700" />
+                  <span className="font-bold text-sm text-gray-900">{subject.subjectName}</span>
+                </div>
+              ),
+            },
+            {
+              key: "subjectCode",
+              label: "Subject Code",
+              render: (subject) => (
+                <span className="font-mono text-xs font-semibold text-gray-700 bg-gray-100 px-2 py-0.5 rounded">
+                  {subject.subjectCode || "N/A"}
+                </span>
+              ),
+            },
+            {
+              key: "description",
+              label: "Description",
+              className: "text-xs text-gray-600 font-medium max-w-xs truncate",
+              render: (subject) => subject.description || "-",
+            },
+            {
+              key: "createdAt",
+              label: "Created Date",
+              className: "text-xs text-gray-500 font-medium",
+              render: (subject) => formatDate(subject?.createdAt) || "N/A",
+            },
+            {
+              key: "actions",
+              label: "Actions",
+              headerClassName: "text-right",
+              className: "text-right",
+              render: (subject) => (
+                <div className="flex items-center justify-end gap-1.5">
+                  <SubjectInfoModal subject={subject} />
+                  {canEdit && (
                     <SubjectForm
                       edit={true}
                       subject={subject}
                       fetchSubjects={fetchSubjects}
                     />
+                  )}
+                  {canDelete && (
                     <DeleteModal
                       subject={subject}
                       fetchSubjects={fetchSubjects}
                     />
-                  </div>
-                </CardFooter>
-              </Card>
-            ))}
-          </div>
-        )}
+                  )}
+                </div>
+              ),
+            },
+          ]}
+          data={subjects}
+          itemsPerPage={10}
+          emptyMessage="No subjects found. Create a subject to get started."
+          emptyIcon={<Book className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          cardWrapper={true}
+        />
       </div>
     </div>
   );

@@ -1,16 +1,9 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import DataTable from "@/components/common/DataTable";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import {
   CheckCircle,
@@ -267,95 +260,81 @@ export default function AdminPayrollDetails() {
 
           {/* RIGHT: Payroll Table */}
           <div className="lg:col-span-2">
-            <div className="bg-white rounded-lg shadow-sm">
-              <div className="border-b border-gray-200 px-6 py-4">
-                <div className="flex items-center justify-between mb-3">
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900">
-                      Salary Payments
-                    </h3>
-                    <p className="text-xs text-gray-600 mt-1">
-                      History of salary payments for the academic session
-                    </p>
-                  </div>
-                  <div className="text-sm text-gray-600">
-                    {filteredPayrolls.length} of {payrolls.length} records
-                  </div>
-                </div>
-                {/* Search Bar */}
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <DataTable
+              title="Payroll History"
+              headerBadge={`${filteredPayrolls.length} of ${payrolls.length} Records`}
+              headerActions={
+                <div className="relative flex-1 min-w-[200px] max-w-xs">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4 pointer-events-none" />
                   <Input
                     type="text"
-                    placeholder="Search by date, month, or year..."
+                    placeholder="Search date, month, or year..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10"
+                    className="pl-9 h-9 text-xs bg-white border-gray-200"
                   />
                 </div>
-              </div>
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Month</TableHead>
-                      <TableHead>Amount</TableHead>
-                      <TableHead>Due Date</TableHead>
-                      <TableHead>Paid Date</TableHead>
-                      <TableHead>Payment Mode</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredPayrolls.length > 0 ? (
-                      filteredPayrolls.map((payroll) => (
-                        <TableRow key={payroll._id}>
-                          <TableCell>
-                            <div className="flex items-center gap-2">
-                              <Calendar className="h-4 w-4 text-gray-400" />
-                              {payroll.month || "N/A"}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            {formatCurrency(payroll.amount || 0)}
-                          </TableCell>
-                          <TableCell>{formatDate(payroll.dueDate)}</TableCell>
-                          <TableCell>
-                            {formatDate(payroll.paymentDate)}
-                          </TableCell>
-                          <TableCell>
-                            {payroll.paymentMode
-                              ? payroll.paymentMode[0].toUpperCase() +
-                                payroll.paymentMode.slice(1)
-                              : "-"}
-                          </TableCell>
-                          <TableCell>
-                            {getStatusBadge(
-                              payroll.isPaid ? "paid" : payroll.status
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            <TeacherPayrollUpdate
-                              payroll={payroll}
-                              fetchData={fetchData}
-                            />
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    ) : (
-                      <TableRow>
-                        <TableCell colSpan={7} className="text-center py-8">
-                          <p className="text-gray-500">
-                            No payrolls found matching "{searchQuery}"
-                          </p>
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-            </div>
+              }
+              columns={[
+                {
+                  key: "month",
+                  label: "Month",
+                  render: (payroll) => (
+                    <div className="flex items-center gap-1.5 text-xs text-gray-900 font-semibold">
+                      <Calendar className="h-3.5 w-3.5 text-gray-400" />
+                      {payroll.month || "N/A"}
+                    </div>
+                  ),
+                },
+                {
+                  key: "amount",
+                  label: "Amount",
+                  className: "font-semibold text-xs text-gray-900",
+                  render: (payroll) => formatCurrency(payroll.amount || 0),
+                },
+                {
+                  key: "dueDate",
+                  label: "Due Date",
+                  className: "text-xs text-gray-600 font-medium",
+                  render: (payroll) => formatDate(payroll.dueDate),
+                },
+                {
+                  key: "paidDate",
+                  label: "Paid Date",
+                  className: "text-xs text-gray-600 font-medium",
+                  render: (payroll) => formatDate(payroll.paymentDate),
+                },
+                {
+                  key: "paymentMode",
+                  label: "Payment Mode",
+                  className: "text-xs text-gray-700",
+                  render: (payroll) =>
+                    payroll.paymentMode
+                      ? payroll.paymentMode[0].toUpperCase() + payroll.paymentMode.slice(1)
+                      : "-",
+                },
+                {
+                  key: "status",
+                  label: "Status",
+                  render: (payroll) =>
+                    getStatusBadge(payroll.isPaid ? "paid" : payroll.status),
+                },
+                {
+                  key: "actions",
+                  label: "Actions",
+                  headerClassName: "text-right",
+                  className: "text-right",
+                  render: (payroll) => (
+                    <TeacherPayrollUpdate payroll={payroll} fetchData={fetchData} />
+                  ),
+                },
+              ]}
+              data={filteredPayrolls}
+              isLoading={loading}
+              itemsPerPage={10}
+              emptyMessage={searchQuery ? `No payrolls found matching "${searchQuery}"` : "No payroll records found"}
+              cardWrapper={true}
+            />
           </div>
         </div>
       </div>

@@ -1,16 +1,9 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import DataTable from "@/components/common/DataTable";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import {
   CheckCircle,
@@ -293,98 +286,90 @@ const totalAmount = Object.values(amount).reduce((sum, val) => sum + val, 0);
 
           {/* RIGHT: Fees Table */}
           <div className="lg:col-span-2">
-            <div className="bg-white rounded-lg shadow-sm">
-              <div className="border-b border-gray-200 px-6 py-4">
-                <div className="flex items-center justify-between mb-3">
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900">
-                      Fee Payments
-                    </h3>
-                    <p className="text-xs text-gray-600 mt-1">
-                      History of payments for the academic session
-                    </p>
-                  </div>
-                  <div className="text-sm text-gray-600">
-                    {filteredFees.length} of {fees.length} records
-                  </div>
-                </div>
-                {/* Search Bar */}
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <DataTable
+              title="Fee Payments"
+              headerBadge={`${filteredFees.length} of ${fees.length} Records`}
+              headerActions={
+                <div className="relative flex-1 min-w-[200px] max-w-xs">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4 pointer-events-none" />
                   <Input
                     type="text"
-                    placeholder="Search by month, date, or year..."
+                    placeholder="Search month, date, or year..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10"
+                    className="pl-9 h-9 text-xs bg-white border-gray-200"
                   />
                 </div>
-              </div>
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Month</TableHead>
-                      <TableHead>Amount</TableHead>
-                      <TableHead>Due Date</TableHead>
-                      <TableHead>Paid Date</TableHead>
-                      <TableHead>Payment Mode</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredFees.length > 0 ? (
-                      filteredFees.map((fee) => (
-                        <TableRow key={fee._id}>
-                          <TableCell>
-                            <div className="flex items-center gap-2">
-                              <Calendar className="h-4 w-4 text-gray-400" />
-                              {fee.month || "N/A"}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div>
-                              <div className="font-semibold">
-                                {formatCurrency(fee.amount || 0)}
-                              </div>
-                              {fee.status !== "paid" && (
-                                <div className="text-xs text-yellow-600">
-                                  Pending: {formatCurrency(fee.dueAmount || 0)}
-                                </div>
-                              )}
-                            </div>
-                          </TableCell>
-                          <TableCell>{formatDate(fee.dueDate)}</TableCell>
-                          <TableCell>{formatDate(fee.paymentDate)}</TableCell>
-                          <TableCell>
-                            {fee.paymentMode
-                              ? fee.paymentMode[0].toUpperCase() +
-                                fee.paymentMode.slice(1)
-                              : "-"}
-                          </TableCell>
-                          <TableCell>{getStatusBadge(fee.status)}</TableCell>
-                          <TableCell>
-                            <AdminFeesUpdate
-                              fees={fee}
-                              fetchData={fetchData}
-                            />
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    ) : (
-                      <TableRow>
-                        <TableCell colSpan={7} className="text-center py-8">
-                          <p className="text-gray-500">
-                            No fees found matching "{searchQuery}"
-                          </p>
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-            </div>
+              }
+              columns={[
+                {
+                  key: "month",
+                  label: "Month",
+                  render: (fee) => (
+                    <div className="flex items-center gap-1.5 text-xs text-gray-900 font-semibold">
+                      <Calendar className="h-3.5 w-3.5 text-gray-400" />
+                      {fee.month || "N/A"}
+                    </div>
+                  ),
+                },
+                {
+                  key: "amount",
+                  label: "Amount",
+                  render: (fee) => (
+                    <div>
+                      <div className="font-semibold text-xs text-gray-900">
+                        {formatCurrency(fee.amount || 0)}
+                      </div>
+                      {fee.status !== "paid" && (
+                        <div className="text-[11px] text-amber-600 font-medium">
+                          Pending: {formatCurrency(fee.dueAmount || 0)}
+                        </div>
+                      )}
+                    </div>
+                  ),
+                },
+                {
+                  key: "dueDate",
+                  label: "Due Date",
+                  className: "text-xs text-gray-600 font-medium",
+                  render: (fee) => formatDate(fee.dueDate),
+                },
+                {
+                  key: "paidDate",
+                  label: "Paid Date",
+                  className: "text-xs text-gray-600 font-medium",
+                  render: (fee) => formatDate(fee.paymentDate),
+                },
+                {
+                  key: "paymentMode",
+                  label: "Payment Mode",
+                  className: "text-xs text-gray-700",
+                  render: (fee) =>
+                    fee.paymentMode
+                      ? fee.paymentMode[0].toUpperCase() + fee.paymentMode.slice(1)
+                      : "-",
+                },
+                {
+                  key: "status",
+                  label: "Status",
+                  render: (fee) => getStatusBadge(fee.status),
+                },
+                {
+                  key: "actions",
+                  label: "Actions",
+                  headerClassName: "text-right",
+                  className: "text-right",
+                  render: (fee) => (
+                    <AdminFeesUpdate fees={fee} fetchData={fetchData} />
+                  ),
+                },
+              ]}
+              data={filteredFees}
+              isLoading={loading}
+              itemsPerPage={10}
+              emptyMessage={searchQuery ? `No fees found matching "${searchQuery}"` : "No fee records found"}
+              cardWrapper={true}
+            />
           </div>
         </div>
       </div>

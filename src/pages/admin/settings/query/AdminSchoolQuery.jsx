@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,17 +20,24 @@ import {
   FileText,
   Send,
   CheckCircle,
+  Inbox,
+  Loader2,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import AdminContactForQueryHeader from "@/components/admin/settings/AdminContactForQueryHeader";
-import emailjs, { EmailJSResponseStatus } from "@emailjs/browser";
-// import { submitQuery } from "@/services/query.service";
+import { submitQuery } from "@/services/query.service";
+import { getSchoolContacts } from "@/services/school_page.service";
+import DataTable from "@/components/common/DataTable";
 
 export default function AdminSchoolQuery() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  // Contacts state
+  const [publicContacts, setPublicContacts] = useState([]);
+  const [loadingContacts, setLoadingContacts] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -39,9 +46,26 @@ export default function AdminSchoolQuery() {
     subject: "",
     category: "",
     message: "",
+    year: new Date().getFullYear(),
   });
 
   const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    fetchContacts();
+  }, []);
+
+  const fetchContacts = async () => {
+    try {
+      setLoadingContacts(true);
+      const data = await getSchoolContacts();
+      setPublicContacts(data || []);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoadingContacts(false);
+    }
+  };
 
   const categories = [
     "Website Issue",
@@ -56,7 +80,6 @@ export default function AdminSchoolQuery() {
 
   const handleChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    // Clear error when user starts typing
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: "" }));
     }
@@ -65,35 +88,18 @@ export default function AdminSchoolQuery() {
   const validateForm = () => {
     const newErrors = {};
 
-    if (!formData.name.trim()) {
-      newErrors.name = "Name is required";
-    }
-
+    if (!formData.name.trim()) newErrors.name = "Name is required";
     if (!formData.email.trim()) {
       newErrors.email = "Email is required";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = "Invalid email address";
     }
-
     if (!formData.phone.trim()) {
       newErrors.phone = "Phone number is required";
-    } else if (!/^\d{10}$/.test(formData.phone.replace(/\D/g, ""))) {
-      newErrors.phone = "Invalid phone number";
     }
-
-    if (!formData.subject.trim()) {
-      newErrors.subject = "Subject is required";
-    }
-
-    if (!formData.category) {
-      newErrors.category = "Please select a category";
-    }
-
-    if (!formData.message.trim()) {
-      newErrors.message = "Message is required";
-    } else if (formData.message.trim().length < 10) {
-      newErrors.message = "Message must be at least 10 characters";
-    }
+    if (!formData.subject.trim()) newErrors.subject = "Subject is required";
+    if (!formData.category) newErrors.category = "Please select a category";
+    if (!formData.message.trim()) newErrors.message = "Message is required";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -106,36 +112,12 @@ export default function AdminSchoolQuery() {
       toast.error("Please fix the errors in the form");
       return;
     }
-    console.log(formData);
 
     try {
       setLoading(true);
-
-      // TODO: Call your API to submit the query
-      try {
-        await emailjs.send(
-          import.meta.env.VITE_EMAILJS_SERVICE_ID,
-          import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-          formData,
-          {
-            publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
-          },
-        );
-        alert("Thank you for your message! We'll get back to you soon.");
-      } catch (err) {
-        if (err instanceof EmailJSResponseStatus) {
-          alert("Something went wrong while sending query.");
-          return;
-        }
-
-        console.log("ERROR", err);
-      } finally {
-        setLoading(false);
-      }
-
+      await submitQuery(formData);
       setSubmitted(true);
       toast.success("Query submitted successfully!");
-
       setFormData({
         name: "",
         email: "",
@@ -160,19 +142,12 @@ export default function AdminSchoolQuery() {
             <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <CheckCircle className="h-8 w-8 text-green-600" />
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">
-              Query Submitted!
-            </h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">Query Submitted!</h2>
             <p className="text-gray-600 mb-6">
-              Thank you for contacting us. We'll get back to you within 24-48
-              hours.
+              Thank you for contacting us. We'll get back to you within 24-48 hours.
             </p>
-            <Button
-              onClick={() => navigate("/school")}
-              className="bg-red-700 hover:bg-red-800"
-            >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Dashboard
+            <Button onClick={() => setSubmitted(false)} className="bg-amber-600 hover:bg-amber-700">
+              Submit Another Query
             </Button>
           </CardContent>
         </Card>
@@ -181,43 +156,85 @@ export default function AdminSchoolQuery() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-6 space-y-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <AdminContactForQueryHeader />
 
-        {/* Info Card */}
-        <Card className="bg-linear-to-r from-red-50 to-orange-50 border-red-200 p-0">
-          <CardContent className="p-6">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center shrink-0">
-                <MessageCircle className="h-6 w-6 text-red-700" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-gray-900 mb-1">
-                  We're Here to Help
-                </h3>
-                <p className="text-sm text-gray-700">
-                  Fill out the form below and our support team will get back to
-                  you within 24-48 hours. For urgent matters, please call our
-                  support line.
-                </p>
-              </div>
+        {/* PUBLIC WEBSITE CONTACT MESSAGES TABLE */}
+        <Card className="shadow-sm border-amber-200">
+          <CardContent className="p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                <Inbox className="h-5 w-5 text-amber-600" />
+                Public Website Contact Messages ({publicContacts.length})
+              </h3>
+              <Button size="sm" variant="outline" onClick={fetchContacts} disabled={loadingContacts}>
+                {loadingContacts ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Refresh"}
+              </Button>
             </div>
+
+            <DataTable
+              columns={[
+                {
+                  key: "index",
+                  label: "#",
+                  render: (_, idx) => <span className="text-xs text-gray-400 font-semibold">{idx + 1}</span>,
+                },
+                {
+                  key: "createdAt",
+                  label: "Date",
+                  render: (row) =>
+                    row.createdAt ? new Date(row.createdAt).toLocaleDateString("en-IN") : "-",
+                },
+                {
+                  key: "name",
+                  label: "Name",
+                  className: "font-semibold text-gray-900 text-sm",
+                },
+                {
+                  key: "phone",
+                  label: "Phone",
+                  className: "font-mono text-xs text-gray-700",
+                },
+                {
+                  key: "email",
+                  label: "Email",
+                  className: "text-xs text-gray-600",
+                  render: (row) => row.email || "-",
+                },
+                {
+                  key: "subject",
+                  label: "Subject",
+                  className: "text-xs text-gray-800 font-medium",
+                  render: (row) => row.subject || "-",
+                },
+                {
+                  key: "message",
+                  label: "Message",
+                  className: "text-xs text-gray-600 max-w-[250px] truncate",
+                  render: (row) => row.message || "-",
+                },
+              ]}
+              data={publicContacts}
+              isLoading={loadingContacts}
+              itemsPerPage={5}
+              emptyMessage="No public website contact messages received yet."
+            />
           </CardContent>
         </Card>
 
-        {/* Query Form */}
+        {/* QUERY FORM TO PLATFORM SUPPORT */}
         <Card className="shadow-sm">
           <CardContent className="p-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+              <MessageCircle className="h-5 w-5 text-red-700" />
+              Contact Platform Support
+            </h3>
+
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Personal Information */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                  <User className="h-5 w-5 text-red-700" />
-                  Personal Information
-                </h3>
-
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Name */}
                   <div className="space-y-2">
@@ -229,13 +246,8 @@ export default function AdminSchoolQuery() {
                       placeholder="Enter your full name"
                       value={formData.name}
                       onChange={(e) => handleChange("name", e.target.value)}
-                      className={`border-gray-300 ${
-                        errors.name ? "border-red-500" : ""
-                      }`}
+                      className={`border-gray-300 ${errors.name ? "border-red-500" : ""}`}
                     />
-                    {errors.name && (
-                      <p className="text-xs text-red-600">{errors.name}</p>
-                    )}
                   </div>
 
                   {/* Email */}
@@ -243,22 +255,14 @@ export default function AdminSchoolQuery() {
                     <Label htmlFor="email" className="text-gray-700">
                       Email Address <span className="text-red-600">*</span>
                     </Label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                      <Input
-                        id="email"
-                        type="email"
-                        placeholder="your.email@example.com"
-                        value={formData.email}
-                        onChange={(e) => handleChange("email", e.target.value)}
-                        className={`pl-10 border-gray-300 ${
-                          errors.email ? "border-red-500" : ""
-                        }`}
-                      />
-                    </div>
-                    {errors.email && (
-                      <p className="text-xs text-red-600">{errors.email}</p>
-                    )}
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="your.email@example.com"
+                      value={formData.email}
+                      onChange={(e) => handleChange("email", e.target.value)}
+                      className={`border-gray-300 ${errors.email ? "border-red-500" : ""}`}
+                    />
                   </div>
                 </div>
 
@@ -267,32 +271,19 @@ export default function AdminSchoolQuery() {
                   <Label htmlFor="phone" className="text-gray-700">
                     Phone Number <span className="text-red-600">*</span>
                   </Label>
-                  <div className="relative">
-                    <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                    <Input
-                      id="phone"
-                      type="tel"
-                      placeholder="Enter your phone number"
-                      value={formData.phone}
-                      onChange={(e) => handleChange("phone", e.target.value)}
-                      className={`pl-10 border-gray-300 ${
-                        errors.phone ? "border-red-500" : ""
-                      }`}
-                    />
-                  </div>
-                  {errors.phone && (
-                    <p className="text-xs text-red-600">{errors.phone}</p>
-                  )}
+                  <Input
+                    id="phone"
+                    type="tel"
+                    placeholder="Enter your phone number"
+                    value={formData.phone}
+                    onChange={(e) => handleChange("phone", e.target.value)}
+                    className={`border-gray-300 ${errors.phone ? "border-red-500" : ""}`}
+                  />
                 </div>
               </div>
 
               {/* Query Details */}
               <div className="space-y-4 pt-4 border-t">
-                <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                  <FileText className="h-5 w-5 text-red-700" />
-                  Query Details
-                </h3>
-
                 {/* Category */}
                 <div className="space-y-2">
                   <Label htmlFor="category" className="text-gray-700">
@@ -302,24 +293,17 @@ export default function AdminSchoolQuery() {
                     value={formData.category}
                     onValueChange={(value) => handleChange("category", value)}
                   >
-                    <SelectTrigger
-                      className={`border-gray-300 ${
-                        errors.category ? "border-red-500" : ""
-                      }`}
-                    >
+                    <SelectTrigger className="border-gray-300">
                       <SelectValue placeholder="Select a category" />
                     </SelectTrigger>
                     <SelectContent>
-                      {categories.map((category) => (
-                        <SelectItem key={category} value={category}>
-                          {category}
+                      {categories.map((cat) => (
+                        <SelectItem key={cat} value={cat}>
+                          {cat}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                  {errors.category && (
-                    <p className="text-xs text-red-600">{errors.category}</p>
-                  )}
                 </div>
 
                 {/* Subject */}
@@ -332,13 +316,8 @@ export default function AdminSchoolQuery() {
                     placeholder="Brief description of your query"
                     value={formData.subject}
                     onChange={(e) => handleChange("subject", e.target.value)}
-                    className={`border-gray-300 ${
-                      errors.subject ? "border-red-500" : ""
-                    }`}
+                    className="border-gray-300"
                   />
-                  {errors.subject && (
-                    <p className="text-xs text-red-600">{errors.subject}</p>
-                  )}
                 </div>
 
                 {/* Message */}
@@ -351,49 +330,26 @@ export default function AdminSchoolQuery() {
                     placeholder="Describe your query in detail..."
                     value={formData.message}
                     onChange={(e) => handleChange("message", e.target.value)}
-                    rows={6}
-                    className={`border-gray-300 resize-none ${
-                      errors.message ? "border-red-500" : ""
-                    }`}
+                    rows={5}
+                    className="border-gray-300"
                   />
-                  <div className="flex justify-between items-center">
-                    <div>
-                      {errors.message && (
-                        <p className="text-xs text-red-600">{errors.message}</p>
-                      )}
-                    </div>
-                    <p className="text-xs text-gray-500">
-                      {formData.message.length} / 1000 characters
-                    </p>
-                  </div>
                 </div>
               </div>
 
               {/* Submit Button */}
               <div className="flex gap-3 pt-4">
                 <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => navigate(-1)}
-                  className="flex-1 border-gray-300"
-                  disabled={loading}
-                >
-                  Cancel
-                </Button>
-                <Button
                   type="submit"
-                  className="flex-1 bg-red-700 hover:bg-red-800"
+                  className="bg-red-700 hover:bg-red-800 text-white"
                   disabled={loading}
                 >
                   {loading ? (
                     <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                      Submitting...
+                      <Loader2 className="w-4 h-4 animate-spin mr-2" /> Submitting...
                     </>
                   ) : (
                     <>
-                      <Send className="h-4 w-4 mr-2" />
-                      Submit Query
+                      <Send className="h-4 w-4 mr-2" /> Submit Support Query
                     </>
                   )}
                 </Button>
@@ -401,27 +357,6 @@ export default function AdminSchoolQuery() {
             </form>
           </CardContent>
         </Card>
-
-        {/* Help Info */}
-        {/* <Card className="bg-red-50 border-red-700 p-0">
-          <CardContent className="p-6">
-            <h3 className="font-semibold text-gray-900 mb-3">
-              Need Immediate Help?
-            </h3>
-            <div className="space-y-2 text-sm text-gray-700">
-              <p>
-                📞 <strong>Support Hotline:</strong> +91 9999-999-999
-              </p>
-              <p>
-                📧 <strong>Email:</strong> support@school.com
-              </p>
-              <p>
-                🕐 <strong>Working Hours:</strong> Monday - Friday, 9:00 AM -
-                6:00 PM
-              </p>
-            </div>
-          </CardContent>
-        </Card> */}
       </div>
     </div>
   );

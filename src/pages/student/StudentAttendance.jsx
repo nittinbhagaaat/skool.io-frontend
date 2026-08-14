@@ -11,26 +11,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import DataTable from "@/components/common/DataTable";
 import {
   ArrowLeft,
   Calendar,
   Phone,
   TrendingUp,
   TrendingDown,
-  Download,
   UserCheck,
   UserX,
   CalendarDays,
-  Loader2,
   AlertCircle,
+  Clock,
+  PlusCircle,
+  FileText,
 } from "lucide-react";
 import {
   PieChart,
@@ -44,10 +38,12 @@ import { toast } from "sonner";
 import { getStudentOwnAttendance } from "../../services/attendance.service";
 import { getStudentProfile } from "../../services/student.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import moment from "moment";
 
 // Colors for pie chart
 const COLORS = {
   present: "#22c55e", // green-500
+  half_day: "#a855f7", // purple-500
   absent: "#ef4444", // red-500
 };
 
@@ -58,10 +54,13 @@ export default function StudentAttendance() {
   const [error, setError] = useState(null);
   const [student, setStudent] = useState(null);
   const [attendanceRecords, setAttendanceRecords] = useState([]);
+  const [approvedLeaves, setApprovedLeaves] = useState([]);
   const [stats, setStats] = useState({
     totalDays: 0,
     presentDays: 0,
+    halfDays: 0,
     absentDays: 0,
+    leaveCount: 0,
   });
   const [sessionFilter, setSessionFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -71,46 +70,27 @@ export default function StudentAttendance() {
     setLoading(true);
     setError(null);
     try {
-      // Fetch student profile and attendance in parallel
       const [studentData, attendanceResponse] = await Promise.all([
         getStudentProfile(),
         getStudentOwnAttendance(),
       ]);
 
-      console.log("Student Data:", studentData);
-      console.log("Attendance Response:", attendanceResponse);
-
       setStudent(studentData);
 
-      // Handle the response structure: { attendance: Array, stats: Object }
-      if (attendanceResponse?.attendance) {
-        const { attendance, stats: serverStats } = attendanceResponse;
+      const respData = attendanceResponse?.data || attendanceResponse || {};
+      const records = Array.isArray(respData.attendance) ? respData.attendance : [];
+      const leaves = Array.isArray(respData.approvedLeaves) ? respData.approvedLeaves : [];
+      const serverStats = respData.stats || {
+        totalDays: 0,
+        presentDays: 0,
+        halfDays: 0,
+        absentDays: 0,
+        leaveCount: 0,
+      };
 
-        // Ensure it's an array
-        const records = Array.isArray(attendance) ? attendance : [];
-
-        console.log("Processed Attendance Records:", records);
-        setAttendanceRecords(records);
-        setStats(
-          serverStats || { totalDays: 0, presentDays: 0, absentDays: 0 }
-        );
-      } else if (attendanceResponse?.data) {
-        // Fallback for nested data structure
-        const { attendance, stats: serverStats } = attendanceResponse.data;
-        const records = Array.isArray(attendance) ? attendance : [];
-
-        console.log("Processed Attendance Records:", records);
-        setAttendanceRecords(records);
-        setStats(
-          serverStats || { totalDays: 0, presentDays: 0, absentDays: 0 }
-        );
-      } else {
-        // Fallback for other response structures
-        const records = Array.isArray(attendanceResponse)
-          ? attendanceResponse
-          : [];
-        setAttendanceRecords(records);
-      }
+      setAttendanceRecords(records);
+      setApprovedLeaves(leaves);
+      setStats(serverStats);
     } catch (error) {
       console.error("Error fetching attendance:", error);
       setError("Failed to load attendance data");
@@ -124,20 +104,34 @@ export default function StudentAttendance() {
     fetchStudentAttendanceData();
   }, []);
 
+  // Helper to match approved leave for a specific date
+  const getLeaveForDate = (dateStr) => {
+    const target = moment(dateStr).startOf("day");
+    return approvedLeaves.find((leave) => {
+      const start = moment(leave.startDate).startOf("day");
+      const end = moment(leave.endDate).endOf("day");
+      return target.isSameOrAfter(start) && target.isSameOrBefore(end);
+    });
+  };
+
   const filteredRecords = useMemo(() => {
     let filtered = [...attendanceRecords];
 
-    // Filter by session
     if (sessionFilter !== "all") {
       filtered = filtered.filter((record) => record.session === sessionFilter);
     }
 
-    // Filter by status
     if (statusFilter !== "all") {
-      filtered = filtered.filter((record) => record.status === statusFilter);
+      if (statusFilter === "leave") {
+        filtered = filtered.filter((record) => {
+          const leave = getLeaveForDate(record.date);
+          return record.status === "half_day" || !!leave;
+        });
+      } else {
+        filtered = filtered.filter((record) => record.status === statusFilter);
+      }
     }
 
-    // Filter by month
     if (monthFilter !== "all") {
       const targetMonth = parseInt(monthFilter);
       filtered = filtered.filter((record) => {
@@ -147,61 +141,31 @@ export default function StudentAttendance() {
     }
 
     return filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
-  }, [attendanceRecords, sessionFilter, statusFilter, monthFilter]);
+  }, [attendanceRecords, approvedLeaves, sessionFilter, statusFilter, monthFilter]);
 
-  // Calculate statistics - use server stats if available, otherwise calculate locally
   const statistics = useMemo(() => {
-    // If we have stats from server and no filters applied, use those
-    if (
-      stats.totalDays > 0 &&
-      sessionFilter === "all" &&
-      statusFilter === "all" &&
-      monthFilter === "all"
-    ) {
-      const percentage =
-        stats.totalDays > 0
-          ? ((stats.presentDays / stats.totalDays) * 100).toFixed(1)
-          : 0;
-
-      return {
-        total: stats.totalDays,
-        present: stats.presentDays,
-        absent: stats.absentDays,
-        percentage: parseFloat(percentage),
-      };
-    }
-
-    // Otherwise calculate from filtered records
     const total = filteredRecords.length;
-    const present = filteredRecords.filter(
-      (r) => r.status === "present"
-    ).length;
+    const present = filteredRecords.filter((r) => r.status === "present").length;
+    const halfDay = filteredRecords.filter((r) => r.status === "half_day").length;
     const absent = filteredRecords.filter((r) => r.status === "absent").length;
-    const percentage = total > 0 ? ((present / total) * 100).toFixed(1) : 0;
+    const percentage = total > 0 ? (((present + halfDay * 0.5) / total) * 100).toFixed(1) : 0;
 
     return {
       total,
       present,
+      halfDay,
       absent,
       percentage: parseFloat(percentage),
     };
-  }, [filteredRecords, stats, sessionFilter, statusFilter, monthFilter]);
+  }, [filteredRecords]);
 
-  // Pie chart data
   const pieData = [
     { name: "Present", value: statistics.present, color: COLORS.present },
+    { name: "Half Day", value: statistics.halfDay, color: COLORS.half_day },
     { name: "Absent", value: statistics.absent, color: COLORS.absent },
-  ];
+  ].filter((d) => d.value > 0);
 
-  // Custom pie chart label
-  const renderCustomLabel = ({
-    cx,
-    cy,
-    midAngle,
-    innerRadius,
-    outerRadius,
-    percent,
-  }) => {
+  const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
     const RADIAN = Math.PI / 180;
     const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
     const x = cx + radius * Math.cos(-midAngle * RADIAN);
@@ -214,20 +178,12 @@ export default function StudentAttendance() {
         fill="white"
         textAnchor={x > cx ? "start" : "end"}
         dominantBaseline="central"
-        fontSize="14"
+        fontSize="12"
         fontWeight="600"
       >
         {`${(percent * 100).toFixed(0)}%`}
       </text>
     );
-  };
-
-  const handleBack = () => {
-    navigate(-1);
-  };
-
-  const handleExport = () => {
-    toast.info("Export functionality coming soon!");
   };
 
   const handlePhoneCall = (phoneNumber) => {
@@ -236,17 +192,10 @@ export default function StudentAttendance() {
     }
   };
 
-  // Format date for display
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
-      weekday: "short",
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
+    return moment(dateString).format("ddd, MMM DD, YYYY");
   };
 
-  // Get available sessions for filter
   const availableSessions = useMemo(() => {
     const sessions = new Set();
     attendanceRecords.forEach((record) => {
@@ -257,7 +206,6 @@ export default function StudentAttendance() {
     return Array.from(sessions).sort();
   }, [attendanceRecords]);
 
-  // Get months for filter
   const availableMonths = useMemo(() => {
     const months = new Set();
     attendanceRecords.forEach((record) => {
@@ -267,31 +215,22 @@ export default function StudentAttendance() {
     return Array.from(months).sort((a, b) => a - b);
   }, [attendanceRecords]);
 
-  // Loading State
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
-  // Error State
   if (error || !student) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
         <Card className="max-w-md w-full">
           <CardContent className="p-6 text-center">
             <AlertCircle className="h-12 w-12 text-red-700 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">
-              Unable to Load Data
-            </h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-2">Unable to Load Data</h2>
             <p className="text-sm text-gray-600 mb-4">
               {error || "Attendance data could not be loaded"}
             </p>
             <div className="flex gap-3 justify-center">
-              <Button
-                onClick={fetchStudentAttendanceData}
-                className="bg-red-700 hover:bg-red-800"
-              >
+              <Button onClick={fetchStudentAttendanceData} className="bg-red-700 hover:bg-red-800">
                 Retry
               </Button>
               <Button variant="outline" onClick={() => navigate(-1)}>
@@ -306,141 +245,144 @@ export default function StudentAttendance() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gray-50 p-4 md:p-6">
+      <div className="max-w-7xl mx-auto space-y-4 md:space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={handleBack}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    My Attendance
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    {student?.name} - {student?.studentClass?.className}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <Button
-                  onClick={handleExport}
-                  className="bg-red-700 hover:bg-red-800 text-white"
-                >
-                  <Download className="h-4 w-4" />
-                  Export
-                </Button>
+        <Card className="shadow-sm p-0 overflow-hidden">
+          <CardContent className="p-4 md:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <Button
+                variant="ghost"
+                onClick={() => navigate(-1)}
+                className="bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </Button>
+              <div>
+                <h1 className="text-xl md:text-2xl font-bold text-gray-900">
+                  My Attendance & Leave Record
+                </h1>
+                <p className="text-xs md:text-sm text-gray-600 mt-1">
+                  {student?.name} • Class: {student?.studentClass?.className || "N/A"}
+                </p>
               </div>
             </div>
-          </div>
-        </div>
+            <Button
+              onClick={() => navigate("/student/leave")}
+              className="bg-red-700 hover:bg-red-800 text-white font-semibold flex items-center gap-2 text-xs h-9"
+            >
+              <PlusCircle className="h-4 w-4" /> Apply / View Leaves
+            </Button>
+          </CardContent>
+        </Card>
 
-        {/* Content */}
+        {/* Approved Leave Notice Bar if any active */}
+        {approvedLeaves.length > 0 && (
+          <div className="bg-purple-50 border border-purple-200 p-4 rounded-xl flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center font-bold">
+                <Clock className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-purple-900">
+                  {approvedLeaves.length} Approved Leave / Half-Day Application(s)
+                </p>
+                <p className="text-xs text-purple-700">
+                  Latest: {approvedLeaves[0].subject} ({moment(approvedLeaves[0].startDate).format("MMM DD")} - {moment(approvedLeaves[0].endDate).format("MMM DD")})
+                </p>
+              </div>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => navigate("/student/leave")}
+              className="border-purple-300 text-purple-800 hover:bg-purple-100 text-xs h-8"
+            >
+              <FileText className="w-3.5 h-3.5 mr-1" /> View Leave Details
+            </Button>
+          </div>
+        )}
+
+        {/* Main Content Layout */}
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Left Sidebar */}
           <div className="lg:w-1/3">
             <div className="sticky top-6 space-y-6">
-              {/* Student Info Card */}
-              <Card className="shadow-lg border-0">
-                <CardHeader className="pb-4">
+              {/* Student Profile Summary Card */}
+              <Card className="shadow-xs border border-gray-200">
+                <CardHeader className="pb-3">
                   <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center text-white text-2xl font-bold">
+                    <div className="w-14 h-14 rounded-full bg-red-700 flex items-center justify-center text-white text-xl font-bold">
                       {student?.name?.charAt(0)}
                     </div>
                     <div>
-                      <CardTitle className="text-xl">{student.name}</CardTitle>
-                      <p className="text-gray-600">{student?.username}</p>
+                      <CardTitle className="text-lg font-bold">{student.name}</CardTitle>
+                      <p className="text-xs text-gray-500">@{student?.username}</p>
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <Label className="text-gray-600">Admission No.</Label>
-                      <p className="font-medium">{student?.admissionNumber}</p>
+                <CardContent className="space-y-3 pt-0">
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="p-2.5 bg-gray-50 rounded-lg">
+                      <Label className="text-gray-500 text-[11px]">Admission No.</Label>
+                      <p className="font-bold text-gray-900">{student?.admissionNumber || "N/A"}</p>
                     </div>
-                    <div>
-                      <Label className="text-gray-600">Class</Label>
-                      <p className="font-medium">
-                        {student.studentClass?.className}
-                      </p>
-                    </div>
-                    <div className="col-span-2">
-                      <Label className="text-gray-600">Email</Label>
-                      <p className="font-medium text-red-700 truncate">
-                        {student?.email}
-                      </p>
+                    <div className="p-2.5 bg-gray-50 rounded-lg">
+                      <Label className="text-gray-500 text-[11px]">Class</Label>
+                      <p className="font-bold text-gray-900">{student.studentClass?.className || "N/A"}</p>
                     </div>
                   </div>
 
-                  {/* Guardian Info */}
                   {student?.guardian && (
-                    <div className="pt-4 border-t">
-                      <Label className="text-gray-600 mb-2 block">
-                        Guardian Contact
-                      </Label>
-                      <div className="space-y-2">
-                        <p className="font-medium">{student?.guardian?.name}</p>
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() =>
-                              handlePhoneCall(student?.guardian?.phone)
-                            }
-                            className="flex-1 border-red-700 hover:bg-red-50"
-                          >
-                            <Phone className="h-3 w-3 mr-1" />
-                            {student?.guardian?.phone}
-                          </Button>
-                        </div>
+                    <div className="pt-3 border-t text-xs space-y-1.5">
+                      <Label className="text-gray-500 text-[11px] block">Guardian Contact</Label>
+                      <div className="flex items-center justify-between">
+                        <p className="font-semibold text-gray-800">{student?.guardian?.name}</p>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handlePhoneCall(student?.guardian?.phone)}
+                          className="h-7 text-xs border-gray-300 text-gray-700"
+                        >
+                          <Phone className="h-3 w-3 mr-1 text-red-700" />
+                          {student?.guardian?.phone}
+                        </Button>
                       </div>
                     </div>
                   )}
                 </CardContent>
               </Card>
 
-              {/* Pie Chart Card */}
-              <Card className="shadow-lg border-0">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <CalendarDays className="h-5 w-5 text-red-700" />
-                    Attendance Overview
+              {/* Attendance Overview Card */}
+              <Card className="shadow-xs border border-gray-200">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-base font-bold flex items-center gap-2">
+                    <CalendarDays className="h-4 w-4 text-red-700" />
+                    Attendance Statistics
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {/* Statistics */}
-                  <div className="grid grid-cols-3 gap-4 mb-6">
-                    <div className="text-center">
-                      <p className="text-2xl font-bold text-gray-900">
-                        {statistics.total}
-                      </p>
-                      <p className="text-xs text-gray-600">Total Days</p>
+                  <div className="grid grid-cols-4 gap-2 mb-4 text-center">
+                    <div className="p-2 bg-gray-50 rounded-lg">
+                      <p className="text-lg font-bold text-gray-900">{statistics.total}</p>
+                      <p className="text-[10px] text-gray-500 uppercase font-semibold">Total</p>
                     </div>
-                    <div className="text-center">
-                      <p className="text-2xl font-bold text-green-600">
-                        {statistics.present}
-                      </p>
-                      <p className="text-xs text-gray-600">Present</p>
+                    <div className="p-2 bg-emerald-50 rounded-lg">
+                      <p className="text-lg font-bold text-emerald-600">{statistics.present}</p>
+                      <p className="text-[10px] text-emerald-700 uppercase font-semibold">Present</p>
                     </div>
-                    <div className="text-center">
-                      <p className="text-2xl font-bold text-red-600">
-                        {statistics.absent}
-                      </p>
-                      <p className="text-xs text-gray-600">Absent</p>
+                    <div className="p-2 bg-purple-50 rounded-lg">
+                      <p className="text-lg font-bold text-purple-600">{statistics.halfDay}</p>
+                      <p className="text-[10px] text-purple-700 uppercase font-semibold">Half Day</p>
+                    </div>
+                    <div className="p-2 bg-red-50 rounded-lg">
+                      <p className="text-lg font-bold text-red-600">{statistics.absent}</p>
+                      <p className="text-[10px] text-red-700 uppercase font-semibold">Absent</p>
                     </div>
                   </div>
 
-                  {/* Pie Chart */}
                   {statistics.total > 0 ? (
-                    <div className="h-64">
+                    <div className="h-52">
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                           <Pie
@@ -449,7 +391,7 @@ export default function StudentAttendance() {
                             cy="50%"
                             labelLine={false}
                             label={renderCustomLabel}
-                            outerRadius={80}
+                            outerRadius={70}
                             fill="#8884d8"
                             dataKey="value"
                           >
@@ -457,73 +399,51 @@ export default function StudentAttendance() {
                               <Cell key={`cell-${index}`} fill={entry.color} />
                             ))}
                           </Pie>
-                          <Tooltip
-                            formatter={(value, name) => [`${value} days`, name]}
-                          />
-                          <Legend />
+                          <Tooltip formatter={(value, name) => [`${value} days`, name]} />
+                          <Legend wrapperStyle={{ fontSize: "12px" }} />
                         </PieChart>
                       </ResponsiveContainer>
                     </div>
                   ) : (
-                    <div className="h-64 flex items-center justify-center text-gray-400">
-                      <p>No attendance data available</p>
+                    <div className="h-48 flex items-center justify-center text-gray-400 text-xs">
+                      No attendance data recorded yet
                     </div>
                   )}
 
-                  {/* Attendance Percentage */}
-                  <div className="mt-6 text-center">
+                  <div className="mt-4 text-center">
                     <div
-                      className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-lg font-bold ${
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-base font-bold ${
                         statistics.percentage >= 90
-                          ? "bg-green-100 text-green-800"
+                          ? "bg-emerald-100 text-emerald-800"
                           : statistics.percentage >= 80
                           ? "bg-yellow-100 text-yellow-800"
-                          : statistics.percentage >= 75
-                          ? "bg-orange-100 text-orange-800"
                           : "bg-red-100 text-red-800"
                       }`}
                     >
                       {statistics.percentage >= 75 ? (
-                        <TrendingUp className="h-5 w-5" />
+                        <TrendingUp className="h-4 w-4" />
                       ) : (
-                        <TrendingDown className="h-5 w-5" />
+                        <TrendingDown className="h-4 w-4" />
                       )}
-                      {statistics.percentage}%
+                      {statistics.percentage}% Attendance Rate
                     </div>
-                    <p className="text-sm text-gray-600 mt-2">
-                      Overall Attendance
-                    </p>
                   </div>
                 </CardContent>
               </Card>
             </div>
           </div>
 
-          {/* Right Content - Attendance Table */}
+          {/* Right Content - Records Table */}
           <div className="lg:w-2/3">
-            <Card className="shadow-lg border-0 px-2">
-              <CardHeader>
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  <CardTitle className="flex items-center gap-2">
-                    <Calendar className="h-5 w-5 text-red-700" />
-                    Attendance Records
-                  </CardTitle>
-                  <div className="flex gap-2 text-sm">
-                    <Badge variant="secondary">
-                      {filteredRecords.length} records
-                    </Badge>
-                  </div>
-                </div>
-
-                {/* Filters */}
-                <div className="flex flex-col sm:flex-row gap-3 mt-4">
-                  {/* Session Filter */}
-                  <Select
-                    value={sessionFilter}
-                    onValueChange={setSessionFilter}
-                  >
-                    <SelectTrigger className="w-full sm:w-40">
-                      <SelectValue />
+            <DataTable
+              title="Daily Attendance Records"
+              titleIcon={<Calendar className="h-4 w-4 text-red-700" />}
+              headerBadge={`${filteredRecords.length} Days`}
+              headerActions={
+                <div className="flex flex-wrap items-center gap-2">
+                  <Select value={sessionFilter} onValueChange={setSessionFilter}>
+                    <SelectTrigger className="w-32 h-8 text-xs bg-white border-gray-200">
+                      <SelectValue placeholder="All Sessions" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Sessions</SelectItem>
@@ -535,113 +455,114 @@ export default function StudentAttendance() {
                     </SelectContent>
                   </Select>
 
-                  {/* Status Filter */}
                   <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger className="w-full sm:w-32">
-                      <SelectValue />
+                    <SelectTrigger className="w-36 h-8 text-xs bg-white border-gray-200">
+                      <SelectValue placeholder="All Status" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Status</SelectItem>
                       <SelectItem value="present">Present</SelectItem>
+                      <SelectItem value="half_day">Half Day</SelectItem>
                       <SelectItem value="absent">Absent</SelectItem>
+                      <SelectItem value="leave">On Leave / Half-Day</SelectItem>
                     </SelectContent>
                   </Select>
 
-                  {/* Month Filter */}
                   <Select value={monthFilter} onValueChange={setMonthFilter}>
-                    <SelectTrigger className="w-full sm:w-32">
-                      <SelectValue />
+                    <SelectTrigger className="w-28 h-8 text-xs bg-white border-gray-200">
+                      <SelectValue placeholder="All Months" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Months</SelectItem>
                       {availableMonths.map((month) => (
                         <SelectItem key={month} value={month.toString()}>
-                          {new Date(2025, month - 1).toLocaleDateString(
-                            "en-US",
-                            { month: "long" }
-                          )}
+                          {new Date(2025, month - 1).toLocaleDateString("en-US", { month: "short" })}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-              </CardHeader>
+              }
+              columns={[
+                {
+                  key: "date",
+                  label: "Date",
+                  render: (record) => {
+                    const leave = getLeaveForDate(record.date);
+                    return (
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-2 font-semibold text-xs text-gray-900">
+                          <Calendar className="h-3.5 w-3.5 text-gray-400" />
+                          <span>{formatDate(record.date)}</span>
+                        </div>
+                        {leave && (
+                          <p className="text-[11px] text-purple-700 font-medium truncate max-w-xs">
+                            📝 Approved Leave: "{leave.subject}"
+                          </p>
+                        )}
+                      </div>
+                    );
+                  },
+                },
+                {
+                  key: "session",
+                  label: "Session",
+                  headerClassName: "hidden sm:table-cell",
+                  className: "hidden sm:table-cell font-mono text-xs text-gray-600 font-medium",
+                  render: (record) => record.session || "-",
+                },
+                {
+                  key: "status",
+                  label: "Attendance / Leave Status",
+                  headerClassName: "text-center",
+                  className: "text-center",
+                  render: (record) => {
+                    const leave = getLeaveForDate(record.date);
 
-              <CardContent className="p-0">
-                {filteredRecords.length === 0 ? (
-                  <div className="text-center py-12">
-                    <Calendar className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                      No Records Found
-                    </h3>
-                    <p className="text-gray-600">
-                      {sessionFilter !== "all" ||
-                      statusFilter !== "all" ||
-                      monthFilter !== "all"
-                        ? "No attendance records match your filters."
-                        : "No attendance records available."}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="overflow-hidden">
-                    <Table>
-                      <TableHeader>
-                        <TableRow className="bg-gray-50">
-                          <TableHead className="font-semibold">Date</TableHead>
-                          <TableHead className="font-semibold hidden sm:table-cell">
-                            Session
-                          </TableHead>
-                          <TableHead className="font-semibold text-center">
-                            Status
-                          </TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {filteredRecords.map((record, index) => (
-                          <TableRow
-                            key={record._id || index}
-                            className="hover:bg-gray-50 transition-colors"
-                          >
-                            <TableCell className="py-4">
-                              <div className="flex items-center gap-2">
-                                <Calendar className="h-4 w-4 text-gray-400" />
-                                <span className="font-medium">
-                                  {formatDate(record.date)}
-                                </span>
-                              </div>
-                            </TableCell>
-                            <TableCell className="py-4 hidden sm:table-cell">
-                              <span className="text-sm text-gray-600">
-                                {record.session || "-"}
-                              </span>
-                            </TableCell>
-                            <TableCell className="py-4 text-center">
-                              <Badge
-                                className={`${
-                                  record.status === "present"
-                                    ? "bg-green-100 text-green-800 border-green-200"
-                                    : "bg-red-100 text-red-800 border-red-200"
-                                }`}
-                              >
-                                <div className="flex items-center gap-1">
-                                  {record.status === "present" ? (
-                                    <UserCheck className="h-3 w-3" />
-                                  ) : (
-                                    <UserX className="h-3 w-3" />
-                                  )}
-                                  {record.status.charAt(0).toUpperCase() +
-                                    record.status.slice(1)}
-                                </div>
-                              </Badge>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+                    if (record.status === "present") {
+                      return (
+                        <Badge className="text-xs px-2.5 py-0.5 bg-emerald-100 text-emerald-800 border-emerald-200">
+                          <UserCheck className="h-3 w-3 mr-1" /> Present
+                        </Badge>
+                      );
+                    }
+
+                    if (record.status === "half_day" || (leave && leave.leaveCategory === "half_day")) {
+                      return (
+                        <Badge className="text-xs px-2.5 py-0.5 bg-purple-100 text-purple-800 border-purple-200">
+                          <Clock className="h-3 w-3 mr-1" />
+                          Half Day {leave?.halfDayTiming ? `(${leave.halfDayTiming.from} - ${leave.halfDayTiming.to})` : ""}
+                        </Badge>
+                      );
+                    }
+
+                    if (leave && leave.leaveCategory === "full_day") {
+                      return (
+                        <Badge className="text-xs px-2.5 py-0.5 bg-amber-100 text-amber-800 border-amber-200">
+                          <Calendar className="h-3 w-3 mr-1" /> On Approved Leave
+                        </Badge>
+                      );
+                    }
+
+                    return (
+                      <Badge className="text-xs px-2.5 py-0.5 bg-red-100 text-red-800 border-red-200">
+                        <UserX className="h-3 w-3 mr-1" /> Absent
+                      </Badge>
+                    );
+                  },
+                },
+              ]}
+              data={filteredRecords}
+              isLoading={loading}
+              emptyMessage={
+                sessionFilter !== "all" || statusFilter !== "all" || monthFilter !== "all"
+                  ? "No attendance records match your filters."
+                  : "No attendance records available."
+              }
+              emptyIcon={<Calendar className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+              itemsPerPage={15}
+              cardWrapper={true}
+            />
           </div>
         </div>
       </div>

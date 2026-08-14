@@ -30,7 +30,7 @@ import { getTeacherExaminations } from "@/services/examination.service";
 import { getAllClasses } from "@/services/class.service";
 import { getDatesheetByExamAndClass } from "@/services/datesheet.service";
 import { useReactToPrint } from "react-to-print";
-import { SCHOOL_PATH } from "@/utils/constants";
+import { SCHOOL_PATH, getImageUrl } from "@/utils/constants";
 import { useNavigate } from "react-router-dom";
 import { Separator } from "@/components/ui/separator";
 import LoadingComponent from "@/components/common/LoadingComponent";
@@ -283,7 +283,7 @@ export default function TeacherExaminationDetails() {
                     <div className="flex items-center flex-col md:flex-row justify-between">
                       <div>
                         <img
-                          src={`${SCHOOL_PATH}/${schoolData?.schoolLogo}`}
+                          src={getImageUrl(schoolData?.schoolLogo, SCHOOL_PATH)}
                           alt="School Logo"
                           height={130}
                           width={130}

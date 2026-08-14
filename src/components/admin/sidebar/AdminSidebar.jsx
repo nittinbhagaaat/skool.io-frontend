@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, LogOut } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useTheme } from "@/context/ThemeProvider";
 
 import {
   Sidebar,
@@ -24,11 +25,101 @@ import {
 import { Button } from "@/components/ui/button";
 import { schoolMenuItems } from "@/utils/schoolNavigation";
 
+const getFilteredMenuItems = () => {
+  const userString = localStorage.getItem("user");
+  const user = userString ? JSON.parse(userString) : null;
+
+  if (!user) return [];
+
+  // School Admin has full access to all items
+  if (user.role === "SCHOOL") return schoolMenuItems;
+
+  // For Operators, filter items based on permissions
+  if (user.role === "OPERATOR") {
+    const permissions = user.permissions || {};
+
+    return schoolMenuItems
+      .map((item) => {
+        // Clone the item to avoid mutating global array
+        const newItem = { ...item };
+
+        // Handle subItems filtering
+        if (newItem.subItems && newItem.subItems.length > 0) {
+          newItem.subItems = newItem.subItems.filter((subItem) => {
+            const path = subItem.url.toLowerCase();
+
+            // Ignore operators management for operators
+            if (path.includes("/user-management/operators")) return false;
+
+            if (path.includes("/user-management/students")) return permissions.students?.read;
+            if (path.includes("/user-management/teachers")) return permissions.teachers?.read;
+
+            if (path.includes("/frontdesk")) return permissions.frontdesk?.read;
+            if (path.includes("/hr")) return permissions.hr?.read;
+            
+            if (path.includes("/accounts/income")) return permissions.accounts?.read;
+            if (path.includes("/accounts/expense")) return permissions.accounts?.read;
+            if (path.includes("/accounts/fees")) return permissions.accounts?.read;
+            if (path.includes("/accounts/payroll")) return permissions.accounts?.read;
+            if (path.includes("/accounts")) return permissions.accounts?.read;
+
+            if (path.includes("/academics")) return permissions.academics?.read;
+            
+            if (path.includes("/students/active")) return permissions.students?.read;
+            if (path.includes("/students/inactive")) return permissions.students?.read;
+            if (path.includes("/students/withdrawn")) return permissions.students?.read;
+            if (path.includes("/students/passout")) return permissions.students?.read;
+            if (path.includes("/students/transferred")) return permissions.students?.read;
+
+            if (path.includes("/teachers/active")) return permissions.teachers?.read;
+            if (path.includes("/teachers/inactive")) return permissions.teachers?.read;
+
+            if (path.includes("/attendance")) return permissions.attendance?.read;
+            if (path.includes("/timetable")) return permissions.timetable?.read;
+            if (path.includes("/results")) return permissions.results?.read;
+            if (path.includes("/transport")) return permissions.transport?.read;
+            if (path.includes("/certificates")) return permissions.certificates?.read;
+            if (path.includes("/id-cards")) return permissions.idCards?.read;
+            if (path.includes("/reports")) return permissions.reports?.read;
+
+            // Settings is reserved for School Admin
+            if (path.includes("/settings")) return false;
+
+            return true;
+          });
+        }
+
+        // If the menu item has sub-items but none are permitted, hide the parent item!
+        if (item.subItems && item.subItems.length > 0 && newItem.subItems.length === 0) {
+          return null;
+        }
+
+        // Hide main dashboard or specific menus
+        if (item.title === "Settings") {
+          return null; // Hide Settings completely from Operator
+        }
+
+        return newItem;
+      })
+      .filter(Boolean);
+  }
+
+  return [];
+};
+
 export function AdminSidebar() {
   const [openItem, setOpenItem] = useState(null);
   const location = useLocation();
   const navigate = useNavigate();
   const { isMobile, setOpenMobile } = useSidebar();
+  const { theme, logoUrl } = useTheme();
+
+  const primaryBg = theme?.primaryColor || "#b91c1c";
+
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const displayName = user.role === "OPERATOR" ? user.name : "Admin";
+  const filteredMenuItems = getFilteredMenuItems();
+
   const handleMenuClick = (url) => {
     navigate(url);
     if (isMobile) setOpenMobile(false);
@@ -58,15 +149,21 @@ export function AdminSidebar() {
 
   return (
     <Sidebar className="w-64 h-screen bg-white border-r border-gray-200">
-      <SidebarHeader className="py-8 px-6 bg-red-700 border-b border-red-800">
-        <h1 className="text-2xl font-bold text-white text-center">
-          Hello, Admin
+      <SidebarHeader 
+        className="py-6 px-6 border-b border-black/10 flex flex-col items-center justify-center gap-2"
+        style={{ backgroundColor: primaryBg }}
+      >
+        {logoUrl ? (
+          <img src={logoUrl} alt="School Logo" className="h-10 max-w-[140px] object-contain rounded bg-white/10 p-1" />
+        ) : null}
+        <h1 className="text-xl font-bold text-white text-center">
+          Hello, {displayName}
         </h1>
       </SidebarHeader>
 
       <SidebarContent className="p-3 bg-white">
         <SidebarMenu className="space-y-1">
-          {schoolMenuItems.map((item, index) => {
+          {filteredMenuItems.map((item, index) => {
             const hasSubItems = item.subItems && item.subItems.length > 0;
 
             // Fixed active state logic

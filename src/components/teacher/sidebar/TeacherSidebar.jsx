@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, LogOut } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useTheme } from "@/context/ThemeProvider";
 
 import {
   Sidebar,
@@ -28,6 +29,10 @@ export function TeacherSidebar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { isMobile, setOpenMobile } = useSidebar();
+  const { theme, logoUrl } = useTheme();
+
+  const primaryBg = theme?.primaryColor || "#b91c1c";
+
   const handleMenuClick = (url) => {
     navigate(url);
     if (isMobile) setOpenMobile(false);
@@ -59,8 +64,14 @@ export function TeacherSidebar() {
 
   return (
     <Sidebar className="w-64 h-screen bg-white border-r border-gray-200">
-      <SidebarHeader className="py-8 px-6 bg-red-700 border-b border-red-800">
-        <h1 className="text-2xl font-bold text-white text-center">
+      <SidebarHeader 
+        className="py-6 px-6 border-b border-black/10 flex flex-col items-center justify-center gap-2"
+        style={{ backgroundColor: primaryBg }}
+      >
+        {logoUrl ? (
+          <img src={logoUrl} alt="School Logo" className="h-10 max-w-[140px] object-contain rounded bg-white/10 p-1" />
+        ) : null}
+        <h1 className="text-xl font-bold text-white text-center">
           Hello, Teacher
         </h1>
       </SidebarHeader>

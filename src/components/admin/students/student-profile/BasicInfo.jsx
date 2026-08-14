@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/card";
-import { STUDENT_PATH } from "@/utils/constants";
+import { STUDENT_PATH, getImageUrl } from "@/utils/constants";
 import {
   AtSign,
   Bookmark,
@@ -26,7 +26,7 @@ const BasicInfo = ({ student }) => {
               <img
                 src={
                   student.studentImage
-                    ? `${STUDENT_PATH}/${student.studentImage}`
+                    ? getImageUrl(student.studentImage, STUDENT_PATH)
                     : `https://ui-avatars.com/api/?name=${encodeURIComponent(
                         student.name
                       )}&background=ef4444&color=fff&size=200`

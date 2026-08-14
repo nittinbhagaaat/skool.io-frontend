@@ -3,7 +3,6 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
   Select,
   SelectContent,
@@ -30,26 +29,33 @@ import {
   FileText,
 } from "lucide-react";
 import NoticeForm from "@/components/admin/notice/NoticeForm";
-import NoticeCard from "@/components/admin/notice/NoticeCard";
+import DataTable from "@/components/common/DataTable";
 import {
   createNewNotice,
   deleteNoticeById,
   getNotices,
   updateNoticeById,
 } from "@/services/notice.service";
-import NoNotices from "@/components/admin/notice/NoNotices";
 import NoticeStats from "@/components/admin/notice/NoticeStats";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import AdminNoticesHeader from "@/components/admin/academics/AdminNoticesHeader";
+import { usePermissions } from "@/hooks/usePermissions";
+import { useTheme } from "@/context/ThemeProvider";
+import Modal from "@/components/common/Modal";
 
 export default function AdminNotices() {
+  const { theme } = useTheme();
+  const primaryColor = theme?.primaryColor || "#b91c1c";
+
   const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingNotice, setEditingNotice] = useState(null);
   const [audienceFilter, setAudienceFilter] = useState("all");
   const [viewingNotice, setViewingNotice] = useState(null);
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
+
+  const { canAdd, canEdit, canDelete } = usePermissions("academics");
 
   // API functions
   const getAllNotices = async () => {
@@ -131,12 +137,12 @@ export default function AdminNotices() {
 
   const handleCreateNotice = () => {
     setEditingNotice(null);
-    setIsSheetOpen(true);
+    setIsFormModalOpen(true);
   };
 
   const handleEditNotice = (notice) => {
     setEditingNotice(notice);
-    setIsSheetOpen(true);
+    setIsFormModalOpen(true);
   };
 
   const handleViewNotice = (notice) => {
@@ -157,8 +163,8 @@ export default function AdminNotices() {
     fetchNotices();
   };
 
-  const handleCloseSheet = () => {
-    setIsSheetOpen(false);
+  const handleCloseModal = () => {
+    setIsFormModalOpen(false);
     setEditingNotice(null);
   };
 
@@ -200,7 +206,7 @@ export default function AdminNotices() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 space-y-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <AdminNoticesHeader
@@ -231,30 +237,17 @@ export default function AdminNotices() {
                 </SelectItem>
               </SelectContent>
             </Select>,
-            <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-              <SheetTrigger asChild>
-                <Button
-                  className="bg-red-700 hover:bg-red-800 text-white flex-1"
-                  onClick={handleCreateNotice}
-                >
-                  <Plus className="h-4 w-4" />
-                  Create Notice
-                </Button>
-              </SheetTrigger>
-              <SheetContent
-                side="right"
-                className="w-full! md:w-[500px]! max-w-none! p-0 border-gray-200 [&>button.absolute]:hidden"
+            canAdd && (
+              <Button
+                key="create-notice-btn"
+                onClick={handleCreateNotice}
+                style={{ backgroundColor: primaryColor }}
+                className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
               >
-                <NoticeForm
-                  notice={editingNotice}
-                  onClose={handleCloseSheet}
-                  onSuccess={handleFormSuccess}
-                  createNotice={createNotice}
-                  updateNotice={updateNotice}
-                />
-              </SheetContent>
-            </Sheet>,
-          ]}
+                <Plus className="h-4 w-4 stroke-[3]" /> Create Notice
+              </Button>
+            ),
+          ].filter(Boolean)}
         />
 
         {/* Statistics Cards */}
@@ -298,40 +291,132 @@ export default function AdminNotices() {
           </Card>
         )}
 
-        {/* Notices Grid */}
-        {filteredNotices.length > 0 ? (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-gray-900">
-                {audienceFilter === "all"
-                  ? "All Notices"
-                  : `${getFilterLabel(audienceFilter)} Notices`}
-              </h2>
-              <Badge variant="outline" className="text-gray-600">
-                {filteredNotices.length} total
-              </Badge>
-            </div>
+        {/* Notices Table */}
+        <DataTable
+          title={
+            audienceFilter === "all"
+              ? "All Notices"
+              : `${getFilterLabel(audienceFilter)} Notices`
+          }
+          titleIcon={<Bell className="h-4 w-4 text-red-700" />}
+          headerBadge={`${filteredNotices.length} Total`}
+          columns={[
+            {
+              key: "index",
+              label: "#",
+              headerClassName: "w-12 text-center",
+              render: (_, index) => (
+                <span className="font-semibold text-xs text-gray-400 text-center block">
+                  {index + 1}
+                </span>
+              ),
+            },
+            {
+              key: "title",
+              label: "Title",
+              render: (notice) => (
+                <div>
+                  <div className="font-bold text-sm text-gray-900 line-clamp-1">{notice.title}</div>
+                  <div className="text-xs text-gray-500 line-clamp-1 mt-0.5">
+                    {notice.description || notice.message}
+                  </div>
+                </div>
+              ),
+            },
+            {
+              key: "audience",
+              label: "Audience",
+              render: (notice) => (
+                <Badge
+                  className={`${
+                    notice.audience === "teacher"
+                      ? "bg-blue-100 text-blue-800 border-blue-200 text-xs"
+                      : notice.audience === "student"
+                        ? "bg-green-100 text-green-800 border-green-200 text-xs"
+                        : "bg-red-100 text-red-800 border-red-200 text-xs"
+                  }`}
+                >
+                  {notice.audience === "teacher"
+                    ? "Teachers"
+                    : notice.audience === "student"
+                      ? "Students"
+                      : "All"}
+                </Badge>
+              ),
+            },
+            {
+              key: "createdBy",
+              label: "Created By",
+              className: "text-xs text-gray-600 font-medium",
+              render: (notice) => notice.createdBy?.name || "Admin",
+            },
+            {
+              key: "createdAt",
+              label: "Date Posted",
+              className: "text-xs text-gray-500 font-medium",
+              render: (notice) => formatDate(notice.createdAt),
+            },
+            {
+              key: "actions",
+              label: "Actions",
+              headerClassName: "text-right",
+              className: "text-right space-x-1",
+              render: (notice) => (
+                <div className="flex justify-end gap-1.5">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleViewNotice(notice)}
+                    className="h-8 text-xs border-gray-200 text-gray-700 hover:bg-gray-50"
+                  >
+                    View
+                  </Button>
+                  {canEdit && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleEditNotice(notice)}
+                      className="h-8 text-xs border-blue-200 text-blue-600 hover:bg-blue-50"
+                    >
+                      Edit
+                    </Button>
+                  )}
+                  {canDelete && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleDeleteNotice(notice._id)}
+                      className="h-8 text-xs border-red-200 text-red-600 hover:bg-red-50"
+                    >
+                      Delete
+                    </Button>
+                  )}
+                </div>
+              ),
+            },
+          ]}
+          data={filteredNotices}
+          itemsPerPage={10}
+          emptyMessage="No notices available for the selected filter."
+          emptyIcon={<Bell className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          cardWrapper={true}
+        />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filteredNotices.map((notice) => (
-                <NoticeCard
-                  key={notice._id}
-                  notice={notice}
-                  onEdit={handleEditNotice}
-                  onDelete={handleDeleteNotice}
-                  onView={handleViewNotice}
-                />
-              ))}
-            </div>
-          </div>
-        ) : (
-          <NoNotices
-            handleCreateNotice={handleCreateNotice}
-            audienceFilter={audienceFilter}
-            getFilterLabel={getFilterLabel}
-            setAudienceFilter={setAudienceFilter}
+        {/* NOTICE FORM MODAL */}
+        <Modal
+          isOpen={isFormModalOpen}
+          onClose={handleCloseModal}
+          title={editingNotice ? "Edit Notice" : "Add New Notice"}
+          maxWidth="max-w-2xl"
+        >
+          <NoticeForm
+            notice={editingNotice}
+            onClose={handleCloseModal}
+            onSuccess={handleFormSuccess}
+            createNotice={createNotice}
+            updateNotice={updateNotice}
           />
-        )}
+        </Modal>
 
         {/* View Notice Dialog */}
         <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
@@ -437,15 +522,17 @@ export default function AdminNotices() {
                   >
                     Close
                   </Button>
-                  <Button
-                    className="bg-red-700 hover:bg-red-800"
-                    onClick={() => {
-                      setIsViewDialogOpen(false);
-                      handleEditNotice(viewingNotice);
-                    }}
-                  >
-                    Edit Notice
-                  </Button>
+                  {canEdit && (
+                    <Button
+                      className="bg-red-700 hover:bg-red-800"
+                      onClick={() => {
+                        setIsViewDialogOpen(false);
+                        handleEditNotice(viewingNotice);
+                      }}
+                    >
+                      Edit Notice
+                    </Button>
+                  )}
                 </div>
               </div>
             )}

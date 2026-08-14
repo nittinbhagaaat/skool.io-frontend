@@ -5,6 +5,7 @@ import { Eye, Hash, Loader2, Phone, School, TrendingDown, TrendingUp, User, User
 import React, { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import DataTable from "@/components/common/DataTable";
 
 // Helper function to get attendance color
 const getAttendanceColor = (percentage) => {
@@ -311,7 +312,7 @@ const AttendanceStudentsCard = ({
   const handleViewDetails = useCallback(
     (studentId) => {
       console.log(`📋 Viewing attendance details for student: ${studentId}`);
-      navigate(`/admin/attendance/details/${studentId}`);
+      navigate(`/school/attendance/student/details/${studentId}`);
     },
     [navigate]
   );
@@ -365,45 +366,148 @@ const AttendanceStudentsCard = ({
           <>
             {/* Desktop Table View (hidden on mobile) */}
             <div className="hidden lg:block">
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-linear-to-r from-gray-50 to-gray-100 border-b-2 border-gray-200">
-                    <tr>
-                      <th className="text-left py-4 px-6 font-semibold text-gray-700 text-sm uppercase tracking-wide">
-                        Student Information
-                      </th>
-                      <th className="text-left py-4 px-6 font-semibold text-gray-700 text-sm uppercase tracking-wide">
-                        Gender
-                      </th>
-                      <th className="text-left py-4 px-6 font-semibold text-gray-700 text-sm uppercase tracking-wide">
-                        Guardian Phone
-                      </th>
-                      <th className="text-left py-4 px-6 font-semibold text-gray-700 text-sm uppercase tracking-wide">
-                        Class
-                      </th>
-                      <th className="text-center py-4 px-6 font-semibold text-gray-700 text-sm uppercase tracking-wide">
-                        Attendance
-                      </th>
-                      <th className="text-center py-4 px-6 font-semibold text-gray-700 text-sm uppercase tracking-wide">
-                        Actions
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {filteredStudents.map((student) => (
-                      <TableRow
-                        key={student._id}
-                        student={student}
-                        onViewDetails={handleViewDetails}
-                        onPhoneCall={handlePhoneCall}
-                        getStudentClass={getStudentClass}
-                        attendanceData={attendanceData}
-                        state={state}
-                      />
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <DataTable
+                title="Class Students Attendance"
+                titleIcon={<Users className="h-4 w-4 text-red-700" />}
+                headerBadge={`${filteredStudents.length} Students`}
+                columns={[
+                  {
+                    key: "studentInfo",
+                    label: "Student Information",
+                    render: (student) => (
+                      <div className="flex items-center space-x-3">
+                        <div className="w-9 h-9 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-bold text-xs">
+                          {student.name?.charAt(0)?.toUpperCase() || "?"}
+                        </div>
+                        <div>
+                          <div className="font-semibold text-gray-900 text-sm">
+                            {student.name || "Unknown Name"}
+                          </div>
+                          <div className="text-xs text-gray-500 flex items-center gap-1">
+                            <Hash className="h-3 w-3" />
+                            {student.username || "N/A"}
+                          </div>
+                        </div>
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "gender",
+                    label: "Gender",
+                    render: (student) => (
+                      <Badge
+                        variant="secondary"
+                        className={`text-xs ${
+                          student.gender === "Male"
+                            ? "bg-blue-100 text-blue-800"
+                            : student.gender === "Female"
+                            ? "bg-pink-100 text-pink-800"
+                            : "bg-gray-100 text-gray-800"
+                        }`}
+                      >
+                        {student.gender || "N/A"}
+                      </Badge>
+                    ),
+                  },
+                  {
+                    key: "guardianPhone",
+                    label: "Guardian Phone",
+                    render: (student) =>
+                      student.guardian?.phone ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handlePhoneCall(student.guardian?.phone)}
+                          className="text-red-700 hover:text-red-800 hover:bg-red-50 p-1.5 h-auto text-xs"
+                        >
+                          <Phone className="h-3.5 w-3.5 mr-1.5" />
+                          <span>{student.guardian?.phone}</span>
+                        </Button>
+                      ) : (
+                        <span className="text-gray-400 text-xs">Not Available</span>
+                      ),
+                  },
+                  {
+                    key: "class",
+                    label: "Class",
+                    render: (student) => (
+                      <Badge variant="outline" className="font-medium text-xs">
+                        {getStudentClass(student)}
+                      </Badge>
+                    ),
+                  },
+                  {
+                    key: "attendance",
+                    label: "Attendance",
+                    headerClassName: "text-center",
+                    className: "text-center",
+                    render: (student) => {
+                      const studentAttendance = attendanceData[student._id];
+                      const attendancePercentage = studentAttendance?.percentage || 0;
+                      return (
+                        <div className="text-center space-y-1">
+                          <div
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${getAttendanceColor(
+                              attendancePercentage
+                            )}`}
+                          >
+                            {state.attendanceLoading ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              getAttendanceIcon(attendancePercentage)
+                            )}
+                            {state.attendanceLoading
+                              ? "Loading..."
+                              : `${Math.round(attendancePercentage)}%`}
+                          </div>
+                          <div className="text-[11px] text-gray-500 font-medium">
+                            {state.attendanceLoading
+                              ? "Fetching..."
+                              : `${studentAttendance?.presentDays || 0}/${
+                                  studentAttendance?.totalDays || 0
+                                } days`}
+                          </div>
+                          <div className="w-20 h-1.5 bg-gray-200 rounded-full overflow-hidden mx-auto">
+                            <div
+                              className={`h-full transition-all duration-300 ${
+                                attendancePercentage >= 90
+                                  ? "bg-green-500"
+                                  : attendancePercentage >= 80
+                                  ? "bg-yellow-500"
+                                  : attendancePercentage >= 75
+                                  ? "bg-orange-500"
+                                  : "bg-red-500"
+                              }`}
+                              style={{ width: `${attendancePercentage}%` }}
+                            ></div>
+                          </div>
+                        </div>
+                      );
+                    },
+                  },
+                  {
+                    key: "actions",
+                    label: "Actions",
+                    headerClassName: "text-center",
+                    className: "text-center",
+                    render: (student) => (
+                      <Button
+                        onClick={() => handleViewDetails(student._id)}
+                        size="sm"
+                        className="bg-red-700 hover:bg-red-800 text-white text-xs px-3 py-1.5 h-8"
+                      >
+                        <Eye className="h-3.5 w-3.5 mr-1" />
+                        Details
+                      </Button>
+                    ),
+                  },
+                ]}
+                data={filteredStudents}
+                isLoading={state.attendanceLoading}
+                itemsPerPage={10}
+                emptyMessage="No students found."
+                cardWrapper={false}
+              />
             </div>
 
             {/* Mobile Card View (hidden on desktop) */}

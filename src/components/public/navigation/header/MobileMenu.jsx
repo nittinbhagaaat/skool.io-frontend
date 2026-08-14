@@ -15,6 +15,26 @@ const MobileMenu = () => {
   const [open, setOpen] = useState(false);
   const location = useLocation();
 
+  const user = JSON.parse(localStorage.getItem("user"));
+  const isLoggedIn = !!user;
+
+  const getDashboardPath = () => {
+    if (!user) return "/login";
+    switch (user.role) {
+      case "SUPER_ADMIN":
+        return "/admin";
+      case "SCHOOL":
+      case "OPERATOR":
+        return "/school";
+      case "TEACHER":
+        return "/teacher";
+      case "STUDENT":
+        return "/student";
+      default:
+        return "/school";
+    }
+  };
+
   const toggleMenu = () => {
     setOpen(!open);
   };
@@ -154,13 +174,13 @@ const MobileMenu = () => {
                 </Button>
               </Link>
 
-              <Link to="/login" onClick={() => setOpen(false)}>
+              <Link to={isLoggedIn ? getDashboardPath() : "/login"} onClick={() => setOpen(false)}>
                 <Button
                   className={
                     "w-full bg-red-700 hover:bg-red-800 text-white font-semibold py-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
                   }
                 >
-                  <span className=" md:text-base text-sm">Login</span>
+                  <span className=" md:text-base text-sm">{isLoggedIn ? "Dashboard" : "Login"}</span>
                   <span>
                     <ChevronRight />
                   </span>

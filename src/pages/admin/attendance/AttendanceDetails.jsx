@@ -11,14 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import DataTable from "@/components/common/DataTable";
 import {
   ArrowLeft,
   Calendar,
@@ -437,30 +430,20 @@ export default function AttendanceDetails() {
 
           {/* Right Content - Attendance Table */}
           <div className="lg:w-2/3">
-            <Card className="shadow-lg border-0 px-2">
-              <CardHeader>
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  <CardTitle className="flex items-center gap-2">
-                    <Calendar className="h-5 w-5 text-red-700" />
-                    Attendance Records
-                  </CardTitle>
-                  <div className="flex gap-2 text-sm">
-                    <Badge variant="secondary">
-                      {filteredRecords.length} records
-                    </Badge>
-                  </div>
-                </div>
-
-                {/* Filters */}
-                <div className="flex flex-col sm:flex-row gap-3 mt-4">
+            <DataTable
+              title="Attendance Records"
+              titleIcon={<Calendar className="h-4 w-4 text-red-700" />}
+              headerBadge={`${filteredRecords.length} Records`}
+              headerActions={
+                <div className="flex items-center gap-2">
                   <Select
                     value={state.statusFilter}
                     onValueChange={(value) =>
                       updateState({ statusFilter: value })
                     }
                   >
-                    <SelectTrigger className="w-full sm:w-32">
-                      <SelectValue />
+                    <SelectTrigger className="w-28 h-8 text-xs bg-white border-gray-200">
+                      <SelectValue placeholder="All Status" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Status</SelectItem>
@@ -474,8 +457,8 @@ export default function AttendanceDetails() {
                       updateState({ monthFilter: value })
                     }
                   >
-                    <SelectTrigger className="w-full sm:w-32">
-                      <SelectValue />
+                    <SelectTrigger className="w-28 h-8 text-xs bg-white border-gray-200">
+                      <SelectValue placeholder="All Months" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Months</SelectItem>
@@ -483,81 +466,62 @@ export default function AttendanceDetails() {
                         <SelectItem key={month} value={month.toString()}>
                           {new Date(2024, month - 1).toLocaleDateString(
                             "en-US",
-                            { month: "long" }
+                            { month: "short" }
                           )}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-              </CardHeader>
-
-              <CardContent className="p-0">
-                {filteredRecords.length === 0 ? (
-                  <div className="text-center py-12">
-                    <Calendar className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                      No Records Found
-                    </h3>
-                    <p className="text-gray-600">
-                      {state.statusFilter !== "all" ||
-                      state.monthFilter !== "all"
-                        ? "No attendance records match your filters."
-                        : "No attendance records available."}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="overflow-hidden">
-                    <Table>
-                      <TableHeader>
-                        <TableRow className="bg-gray-50">
-                          <TableHead className="font-semibold">Date</TableHead>
-                          <TableHead className="font-semibold text-center">
-                            Status
-                          </TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {filteredRecords.map((record, index) => (
-                          <TableRow
-                            key={index}
-                            className="hover:bg-gray-50 transition-colors"
-                          >
-                            <TableCell className="py-4">
-                              <div className="flex items-center gap-2">
-                                <Calendar className="h-4 w-4 text-gray-400" />
-                                <span className="font-medium">
-                                  {formatDate(record.date)}
-                                </span>
-                              </div>
-                            </TableCell>
-                            <TableCell className="py-4 text-center">
-                              <Badge
-                                className={`${
-                                  record.status === "present"
-                                    ? "bg-green-100 text-green-800 border-green-200"
-                                    : "bg-red-100 text-red-800 border-red-200"
-                                }`}
-                              >
-                                <div className="flex items-center gap-1">
-                                  {record.status === "present" ? (
-                                    <UserCheck className="h-3 w-3" />
-                                  ) : (
-                                    <UserX className="h-3 w-3" />
-                                  )}
-                                  {record.status.charAt(0).toUpperCase() +
-                                    record.status.slice(1)}
-                                </div>
-                              </Badge>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+              }
+              columns={[
+                {
+                  key: "date",
+                  label: "Date",
+                  render: (record) => (
+                    <div className="flex items-center gap-2 text-xs font-semibold text-gray-900">
+                      <Calendar className="h-3.5 w-3.5 text-gray-400" />
+                      {formatDate(record.date)}
+                    </div>
+                  ),
+                },
+                {
+                  key: "status",
+                  label: "Status",
+                  headerClassName: "text-center",
+                  className: "text-center",
+                  render: (record) => (
+                    <Badge
+                      className={`text-xs px-2.5 py-0.5 ${
+                        record.status === "present"
+                          ? "bg-green-100 text-green-800 border-green-200"
+                          : "bg-red-100 text-red-800 border-red-200"
+                      }`}
+                    >
+                      <div className="flex items-center gap-1">
+                        {record.status === "present" ? (
+                          <UserCheck className="h-3 w-3" />
+                        ) : (
+                          <UserX className="h-3 w-3" />
+                        )}
+                        {record.status.charAt(0).toUpperCase() +
+                          record.status.slice(1)}
+                      </div>
+                    </Badge>
+                  ),
+                },
+              ]}
+              data={filteredRecords}
+              isLoading={state.isLoading}
+              itemsPerPage={10}
+              emptyMessage={
+                state.statusFilter !== "all" || state.monthFilter !== "all"
+                  ? "No attendance records match your filters."
+                  : "No attendance records available."
+              }
+              emptyIcon={<Calendar className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+              cardWrapper={true}
+            />
           </div>
         </div>
       </div>

@@ -5,7 +5,7 @@ import { Outlet } from "react-router-dom";
 export default function StudentLayout() {
   document.title = "Student | KarVidya";
   return (
-    <SidebarProvider>
+    <SidebarProvider className="school-portal">
       <StudentSidebar />
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <SidebarTrigger

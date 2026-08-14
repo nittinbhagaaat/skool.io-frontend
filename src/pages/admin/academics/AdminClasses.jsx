@@ -12,6 +12,7 @@ import { ClassForm } from "@/components/admin/class/ClassForm";
 import { formatDate } from "@/utils/formatDate";
 import DeleteModal from "@/components/admin/class/DeleteModal";
 import { useEffect, useState } from "react";
+import DataTable from "@/components/common/DataTable";
 import { getAllClasses } from "@/services/class.service";
 import {
   BarChart,
@@ -25,10 +26,13 @@ import {
 import ClassInfoModal from "@/components/admin/class/ClassInfoModal";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import AdminClassesHeader from "@/components/admin/academics/AdminClassesHeader";
+import { usePermissions } from "@/hooks/usePermissions";
 
 export default function AdminClasses() {
   const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(false);
+  
+  const { canAdd, canEdit, canDelete } = usePermissions("academics");
 
   // API CALL
   async function fetchClasses() {
@@ -86,15 +90,17 @@ export default function AdminClasses() {
                 </p>
 
                 {/* Action Button */}
-                <ClassForm edit={false} id={null} fetchClasses={fetchClasses}>
-                  <Button
-                    size="lg"
-                    className="bg-red-700 hover:bg-red-800 text-white px-8 py-6 text-base"
-                  >
-                    <Plus className="h-5 w-5 mr-2" />
-                    Create Your First Class
-                  </Button>
-                </ClassForm>
+                {canAdd && (
+                  <ClassForm edit={false} id={null} fetchClasses={fetchClasses}>
+                    <Button
+                      size="lg"
+                      className="bg-red-700 hover:bg-red-800 text-white px-8 py-6 text-base"
+                    >
+                      <Plus className="h-5 w-5 mr-2" />
+                      Create Your First Class
+                    </Button>
+                  </ClassForm>
+                )}
 
                 {/* Additional Info */}
                 <div className="mt-8 pt-8 border-t border-gray-200">
@@ -135,55 +141,94 @@ export default function AdminClasses() {
         {/* Content */}
         <div className="flex flex-col-reverse lg:flex-row gap-6">
 
-          {/* CLASS CARDS */}
+          {/* CLASSES TABLE */}
           <div className="flex-1">
-            <div className="grid gap-6 grid-cols-1 sm:grid-cols-2">
-              {classes.map((cls) => (
-                <Card
-                  key={cls._id}
-                  className="border-gray-200 group hover:shadow-lg transition-all flex flex-col justify-between"
-                >
-                  <CardHeader className="pb-2 flex flex-row items-center justify-between">
-                    <CardTitle className="text-lg text-red-700 font-semibold flex items-center gap-2">
-                      <GraduationCap className="h-5 w-5" />
-                      {cls.className}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex flex-row items-center gap-2 mb-2">
-                      <span className="text-xs text-gray-500">
-                        Created: {formatDate(cls.createdAt)}
+            <DataTable
+              title="All Classes"
+              titleIcon={<GraduationCap className="h-4 w-4 text-red-700" />}
+              headerBadge={`${classes.length} Classes`}
+              columns={[
+                {
+                  key: "index",
+                  label: "#",
+                  headerClassName: "w-12 text-center",
+                  render: (_, index) => (
+                    <span className="font-semibold text-xs text-gray-400 text-center block">
+                      {index + 1}
+                    </span>
+                  ),
+                },
+                {
+                  key: "className",
+                  label: "Class Name",
+                  render: (cls) => (
+                    <div className="flex items-center gap-2">
+                      <GraduationCap className="h-4 w-4 text-red-700" />
+                      <span className="font-bold text-sm text-gray-900">
+                        {cls.className} {cls.section?.name ? `(${cls.section.name})` : ""}
                       </span>
                     </div>
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2 text-gray-700 text-sm">
-                        <Users className="h-4 w-4 text-gray-400" />
-                        Strength:&nbsp;
-                        <span className="font-semibold">
-                          {cls.studentsCount > 0 ? cls.studentsCount : 0}
-                        </span>
-                      </div>
-                      <div className="flex flex-col items-start gap-2 text-gray-700 text-sm">
-                        <span className="inline-block rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-500">
-                          Incharge: {cls?.attendee?.name || "N/A"}
-                        </span>
-                      </div>
+                  ),
+                },
+                {
+                  key: "section",
+                  label: "Section",
+                  render: (cls) => (
+                    <Badge variant="outline" className="bg-purple-50 text-purple-800 border-purple-200 text-xs font-semibold">
+                      {cls?.section?.name || "No Section"}
+                    </Badge>
+                  ),
+                },
+                {
+                  key: "studentsCount",
+                  label: "Strength",
+                  render: (cls) => (
+                    <div className="flex items-center gap-1.5 text-xs text-gray-700 font-semibold">
+                      <Users className="h-3.5 w-3.5 text-gray-400" />
+                      {cls.studentsCount > 0 ? cls.studentsCount : 0}
                     </div>
-                  </CardContent>
-                  <CardFooter className="pt-4 flex gap-2 justify-between">
-                    <div className="flex gap-2">
+                  ),
+                },
+                {
+                  key: "incharge",
+                  label: "Incharge",
+                  render: (cls) => (
+                    <Badge variant="outline" className="bg-gray-50 text-xs font-normal text-gray-600">
+                      {cls?.attendee?.name || "N/A"}
+                    </Badge>
+                  ),
+                },
+                {
+                  key: "createdAt",
+                  label: "Created Date",
+                  className: "text-xs text-gray-500 font-medium",
+                  render: (cls) => formatDate(cls.createdAt),
+                },
+                {
+                  key: "actions",
+                  label: "Actions",
+                  headerClassName: "text-right",
+                  className: "text-right",
+                  render: (cls) => (
+                    <div className="flex items-center justify-end gap-1.5">
                       <ClassInfoModal classData={cls} />
-                      <ClassForm
-                        edit={true}
-                        cls={cls}
-                        fetchClasses={fetchClasses}
-                      />
-                      <DeleteModal cls={cls} fetchClasses={fetchClasses} />
+                      {canEdit && (
+                        <ClassForm
+                          edit={true}
+                          cls={cls}
+                          fetchClasses={fetchClasses}
+                        />
+                      )}
+                      {canDelete && <DeleteModal cls={cls} fetchClasses={fetchClasses} />}
                     </div>
-                  </CardFooter>
-                </Card>
-              ))}
-            </div>
+                  ),
+                },
+              ]}
+              data={classes}
+              itemsPerPage={8}
+              emptyMessage="No classes found."
+              cardWrapper={true}
+            />
           </div>
 
           {/* BAR CHART */}
@@ -216,7 +261,7 @@ export default function AdminClasses() {
                       <Tooltip />
                       <Bar
                         dataKey="students"
-                        fill="#b91c1c"
+                        fill="var(--color-primary, #b91c1c)"
                         radius={[6, 6, 0, 0]}
                       />
                     </BarChart>

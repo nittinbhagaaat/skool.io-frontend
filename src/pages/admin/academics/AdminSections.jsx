@@ -3,13 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardFooter,
-} from "@/components/ui/card";
+import DataTable from "@/components/common/DataTable";
 import {
   Dialog,
   DialogContent,
@@ -23,7 +17,6 @@ import {
   Edit2,
   Trash2,
   Save,
-  X,
   Layers,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -35,14 +28,25 @@ import {
 } from "@/services/section.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import AdminSectionsHeader from "@/components/admin/academics/AdminSectionsHeader";
+import { usePermissions } from "@/hooks/usePermissions";
+import { useTheme } from "@/context/ThemeProvider";
+import Modal from "@/components/common/Modal";
 
 export default function AdminSections() {
+  const { theme } = useTheme();
+  const primaryColor = theme?.primaryColor || "#b91c1c";
+
   const [sections, setSections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [editingSection, setEditingSection] = useState(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [sectionToDelete, setSectionToDelete] = useState(null);
+
+  // Form Modal state
+  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+
+  const { canAdd, canEdit, canDelete } = usePermissions("academics");
 
   // Form state
   const [formData, setFormData] = useState({
@@ -73,11 +77,22 @@ export default function AdminSections() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handleOpenAddModal = () => {
+    setFormData({ name: "", description: "" });
+    setEditingSection(null);
+    setIsFormModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsFormModalOpen(false);
+    setFormData({ name: "", description: "" });
+    setEditingSection(null);
+  };
+
   // Handle create/update section
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Validation
     if (!formData.name.trim()) {
       toast.error("Section name is required");
       return;
@@ -86,15 +101,12 @@ export default function AdminSections() {
     setSubmitting(true);
     try {
       if (editingSection) {
-        // Update section
         await updateSection(editingSection._id, formData);
       } else {
-        // Create section
         await createSection(formData);
       }
 
-      // Reset form and fetch updated list
-      resetForm();
+      handleCloseModal();
       fetchSections();
     } catch (error) {
       console.error("Error saving section:", error);
@@ -110,6 +122,7 @@ export default function AdminSections() {
       name: section.name,
       description: section.description || "",
     });
+    setIsFormModalOpen(true);
   };
 
   // Handle delete section
@@ -124,12 +137,6 @@ export default function AdminSections() {
     } catch (error) {
       console.error("Error deleting section:", error);
     }
-  };
-
-  // Reset form
-  const resetForm = () => {
-    setFormData({ name: "", description: "" });
-    setEditingSection(null);
   };
 
   // Format date
@@ -147,169 +154,185 @@ export default function AdminSections() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 space-y-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <AdminSectionsHeader sectionsLength={sections?.length} />
 
-        {/* Main Content - Form on Left, Sections on Right */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left: Create/Edit Form */}
-          <div className="lg:col-span-1 p-0">
-            <Card className="shadow-md border-0 sticky top-6 p-0 overflow-hidden pb-6">
-              <CardHeader className="border-b bg-linear-to-r from-red-50 to-orange-50 pt-6">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Plus className="h-5 w-5 text-red-700" />
-                  {editingSection ? "Edit Section" : "Create New Section"}
-                </CardTitle>
-              </CardHeader>
-              <form onSubmit={handleSubmit}>
-                <CardContent className="space-y-4">
-                  {/* Section Name */}
-                  <div className="space-y-2">
-                    <Label htmlFor="name">
-                      Section Name <span className="text-red-700">*</span>
-                    </Label>
-                    <Input
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      placeholder="e.g., A, B, C"
-                      required
-                      className="focus:border-red-400"
-                    />
+        {/* TOP ACTION BAR */}
+        <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+          <div>
+            <h2 className="text-lg font-bold text-gray-900">Academic Sections</h2>
+            <p className="text-xs text-gray-500">Define and manage class division sections.</p>
+          </div>
+
+          {canAdd && (
+            <Button
+              onClick={handleOpenAddModal}
+              style={{ backgroundColor: primaryColor }}
+              className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
+            >
+              <Plus className="w-4 h-4 stroke-[3]" /> Add Section
+            </Button>
+          )}
+        </div>
+
+        {/* FULL WIDTH SECTIONS TABLE */}
+        <DataTable
+          title="All Sections"
+          titleIcon={<Layers className="h-4 w-4 text-red-700" />}
+          headerBadge={`${sections.length} Sections`}
+          columns={[
+            {
+              key: "index",
+              label: "#",
+              headerClassName: "w-12 text-center",
+              render: (_, index) => (
+                <span className="font-semibold text-xs text-gray-400 text-center block">
+                  {index + 1}
+                </span>
+              ),
+            },
+            {
+              key: "name",
+              label: "Section Name",
+              render: (section) => (
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-full bg-red-100 flex items-center justify-center">
+                    <Layers className="h-3.5 w-3.5 text-red-700" />
                   </div>
-
-                  {/* Description */}
-                  <div className="space-y-2">
-                    <Label htmlFor="description">Description (Optional)</Label>
-                    <Input
-                      id="description"
-                      name="description"
-                      value={formData.description}
-                      onChange={handleInputChange}
-                      placeholder="Brief description"
-                      className="focus:border-red-400"
-                    />
-                  </div>
-
-                  {editingSection && (
-                    <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                      <p className="text-xs text-blue-900">
-                        <span className="font-semibold">Editing:</span>{" "}
-                        {editingSection.name}
-                      </p>
-                    </div>
-                  )}
-                </CardContent>
-
-                <CardFooter className="flex gap-2 justify-end border-t mt-4">
-                  {editingSection && (
+                  <span className="font-bold text-sm text-gray-900">Section {section.name}</span>
+                </div>
+              ),
+            },
+            {
+              key: "description",
+              label: "Description",
+              className: "text-xs text-gray-600 font-medium",
+              render: (section) => section.description || "-",
+            },
+            {
+              key: "status",
+              label: "Status",
+              render: () => (
+                <Badge variant="secondary" className="bg-blue-100 text-blue-800 text-xs">
+                  Active
+                </Badge>
+              ),
+            },
+            {
+              key: "createdAt",
+              label: "Created Date",
+              className: "text-xs text-gray-500 font-medium",
+              render: (section) => formatDate(section.createdAt),
+            },
+            {
+              key: "actions",
+              label: "Actions",
+              headerClassName: "text-right",
+              className: "text-right space-x-1",
+              render: (section) => (
+                <div className="flex items-center justify-end gap-1.5">
+                  {canEdit && (
                     <Button
-                      type="button"
                       variant="outline"
-                      onClick={resetForm}
-                      disabled={submitting}
+                      size="sm"
+                      onClick={() => handleEdit(section)}
+                      className="h-8 text-xs border-blue-200 text-blue-600 hover:bg-blue-50"
                     >
-                      <X className="h-4 w-4" />
-                      Cancel
+                      <Edit2 className="h-3.5 w-3.5 mr-1" />
+                      Edit
                     </Button>
                   )}
-                  <Button
-                    type="submit"
-                    disabled={submitting}
-                    className="bg-red-700 hover:bg-red-800"
-                  >
-                    <Save className="h-4 w-4" />
-                    {submitting
-                      ? "Saving..."
-                      : editingSection
-                        ? "Update Section"
-                        : "Create Section"}
-                  </Button>
-                </CardFooter>
-              </form>
-            </Card>
-          </div>
+                  {canDelete && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setSectionToDelete(section);
+                        setDeleteDialogOpen(true);
+                      }}
+                      className="h-8 text-xs border-red-200 text-red-600 hover:bg-red-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5 mr-1" />
+                      Delete
+                    </Button>
+                  )}
+                </div>
+              ),
+            },
+          ]}
+          data={sections}
+          isLoading={loading}
+          itemsPerPage={10}
+          emptyMessage="No sections found."
+          emptyIcon={<Layers className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          cardWrapper={true}
+        />
 
-          {/* Right: Sections List */}
-          <div className="lg:col-span-2">
-            {sections.length > 0 ? (
-              <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
-                {sections?.map((section) => (
-                  <Card
-                    key={section._id}
-                    className="border-gray-200 hover:shadow-lg transition-all p-0"
-                  >
-                    <CardHeader className="pt-6">
-                      <div className="flex items-center justify-between">
-                        <CardTitle className="text-lg text-red-700 font-semibold flex items-center gap-2">
-                          <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
-                            <Layers className="h-5 w-5 text-red-700" />
-                          </div>
-                          Section {section.name}
-                        </CardTitle>
-                        <Badge
-                          variant="secondary"
-                          className="bg-blue-100 text-blue-800"
-                        >
-                          Active
-                        </Badge>
-                      </div>
-                    </CardHeader>
+        {/* SECTION FORM MODAL */}
+        <Modal
+          isOpen={isFormModalOpen}
+          onClose={handleCloseModal}
+          title={editingSection ? "Edit Section" : "Add New Section"}
+          maxWidth="max-w-md"
+        >
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="name" className="text-xs font-bold text-gray-800">
+                Section Name <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="name"
+                name="name"
+                value={formData.name}
+                onChange={handleInputChange}
+                placeholder="e.g., A, B, C"
+                required
+                className="h-9 text-xs border-gray-300"
+              />
+            </div>
 
-                    <CardContent className="pb-3">
-                      {section.description && (
-                        <p className="text-sm text-gray-600 mb-3">
-                          {section.description}
-                        </p>
-                      )}
-                      <div className="flex items-center gap-2 text-xs text-gray-500">
-                        <span>Created: {formatDate(section.createdAt)}</span>
-                      </div>
-                    </CardContent>
+            <div className="space-y-1.5">
+              <Label htmlFor="description" className="text-xs font-bold text-gray-800">
+                Description (Optional)
+              </Label>
+              <Input
+                id="description"
+                name="description"
+                value={formData.description}
+                onChange={handleInputChange}
+                placeholder="Brief description"
+                className="h-9 text-xs border-gray-300"
+              />
+            </div>
 
-                    <CardFooter className="p-3 border-t flex gap-2 justify-end">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleEdit(section)}
-                        className="border-blue-300 text-blue-700 hover:bg-blue-50"
-                      >
-                        <Edit2 className="h-4 w-4" />
-                        Edit
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setSectionToDelete(section);
-                          setDeleteDialogOpen(true);
-                        }}
-                        className="border-red-300 text-red-700 hover:bg-red-50"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                        Delete
-                      </Button>
-                    </CardFooter>
-                  </Card>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-16 bg-white rounded-xl border border-gray-200">
-                <Layers className="h-20 w-20 text-gray-300 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  No Sections Created
-                </h3>
-                <p className="text-gray-600 max-w-md mx-auto mb-6">
-                  Get started by creating your first section using the form on
-                  the left.
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
+            {/* MODAL FOOTER BUTTONS */}
+            <div className="flex flex-col sm:flex-row items-center gap-3 pt-4 border-t border-gray-100">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleCloseModal}
+                className="w-full sm:w-1/2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold h-10 text-xs"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={submitting || !formData.name.trim()}
+                style={{ backgroundColor: primaryColor }}
+                className="w-full sm:w-1/2 text-white font-bold h-10 text-xs shadow-md opacity-95 hover:opacity-100 transition-opacity"
+              >
+                <Save className="h-4 w-4 mr-1.5" />
+                {submitting
+                  ? "Saving..."
+                  : editingSection
+                  ? "Update Section"
+                  : "Create Section"}
+              </Button>
+            </div>
+          </form>
+        </Modal>
 
         {/* Delete Confirmation Dialog */}
         <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>

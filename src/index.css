@@ -188,3 +188,225 @@
 .animation-delay-4000 {
   animation-delay: 4s;
 }
+
+/* Dynamic School Theme CSS Overrides - Scoped strictly to school portals */
+:root {
+  --color-primary: #b91c1c;
+  --color-primary-light: #fef2f2;
+  --color-primary-hover: #991b1b;
+  --color-background: #f9fafb;
+  --color-sidebar: #ffffff;
+  --color-text: #111827;
+  --color-text-secondary: #4b5563;
+}
+
+/* Background overrides */
+.school-portal .bg-red-950,
+.school-portal .bg-red-900,
+.school-portal .bg-red-850,
+.school-portal .bg-red-800,
+.school-portal .bg-red-750,
+.school-portal .bg-red-700,
+.school-portal .bg-red-650,
+.school-portal .bg-red-600,
+.school-portal .bg-red-550,
+.school-portal .bg-red-500,
+.school-portal .bg-red-400 {
+  background-color: var(--color-primary) !important;
+}
+
+.school-portal .bg-red-300,
+.school-portal .bg-red-200,
+.school-portal .bg-red-100,
+.school-portal .bg-red-50 {
+  background-color: var(--color-primary-light) !important;
+}
+
+/* Gradient overrides */
+.school-portal .from-red-950,
+.school-portal .from-red-900,
+.school-portal .from-red-850,
+.school-portal .from-red-800,
+.school-portal .from-red-750,
+.school-portal .from-red-700,
+.school-portal .from-red-650,
+.school-portal .from-red-600,
+.school-portal .from-red-550,
+.school-portal .from-red-500,
+.school-portal .from-red-400 {
+  --tw-gradient-from: var(--color-primary) !important;
+  --tw-gradient-to: var(--color-primary-hover) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+.school-portal .to-red-950,
+.school-portal .to-red-900,
+.school-portal .to-red-850,
+.school-portal .to-red-800,
+.school-portal .to-red-750,
+.school-portal .to-red-700,
+.school-portal .to-red-650,
+.school-portal .to-red-600,
+.school-portal .to-red-550,
+.school-portal .to-red-500,
+.school-portal .to-red-400 {
+  --tw-gradient-to: var(--color-primary-hover) !important;
+}
+
+.school-portal .from-red-300,
+.school-portal .from-red-200,
+.school-portal .from-red-100,
+.school-portal .from-red-50 {
+  --tw-gradient-from: var(--color-primary-light) !important;
+  --tw-gradient-to: var(--color-primary-light) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+.school-portal .to-red-300,
+.school-portal .to-red-200,
+.school-portal .to-red-100,
+.school-portal .to-red-50 {
+  --tw-gradient-to: var(--color-primary-light) !important;
+}
+
+/* Hover & Focus Background overrides */
+.school-portal .hover\:bg-red-950:hover,
+.school-portal .hover\:bg-red-900:hover,
+.school-portal .hover\:bg-red-850:hover,
+.school-portal .hover\:bg-red-800:hover,
+.school-portal .hover\:bg-red-750:hover,
+.school-portal .hover\:bg-red-700:hover,
+.school-portal .hover\:bg-red-650:hover,
+.school-portal .hover\:bg-red-600:hover,
+.school-portal .hover\:bg-red-550:hover,
+.school-portal .hover\:bg-red-500:hover,
+.school-portal .focus\:bg-red-700:focus,
+.school-portal .focus\:bg-red-800:focus {
+  background-color: var(--color-primary-hover) !important;
+}
+
+.school-portal .hover\:bg-red-200:hover,
+.school-portal .hover\:bg-red-100:hover,
+.school-portal .hover\:bg-red-50:hover {
+  background-color: var(--color-primary-light) !important;
+}
+
+/* Group Hover Text & Background */
+.school-portal .group:hover .group-hover\:text-red-800,
+.school-portal .group:hover .group-hover\:text-red-700,
+.school-portal .group:hover .group-hover\:text-red-600,
+.school-portal .group:hover .group-hover\:text-red-500 {
+  color: var(--color-primary) !important;
+}
+
+.school-portal .group:hover .group-hover\:bg-red-800,
+.school-portal .group:hover .group-hover\:bg-red-700,
+.school-portal .group:hover .group-hover\:bg-red-600 {
+  background-color: var(--color-primary) !important;
+}
+
+/* Text overrides */
+.school-portal .text-red-950,
+.school-portal .text-red-900,
+.school-portal .text-red-850,
+.school-portal .text-red-800,
+.school-portal .text-red-750,
+.school-portal .text-red-700,
+.school-portal .text-red-650,
+.school-portal .text-red-600,
+.school-portal .text-red-550,
+.school-portal .text-red-500,
+.school-portal .text-red-400 {
+  color: var(--color-primary) !important;
+}
+
+.school-portal .text-red-300,
+.school-portal .text-red-200,
+.school-portal .text-red-100,
+.school-portal .text-red-50 {
+  color: var(--color-primary-light) !important;
+}
+
+/* Border overrides */
+.school-portal .border-red-950,
+.school-portal .border-red-900,
+.school-portal .border-red-850,
+.school-portal .border-red-800,
+.school-portal .border-red-750,
+.school-portal .border-red-700,
+.school-portal .border-red-650,
+.school-portal .border-red-600,
+.school-portal .border-red-550,
+.school-portal .border-red-500,
+.school-portal .border-red-400 {
+  border-color: var(--color-primary) !important;
+}
+
+.school-portal .border-red-300,
+.school-portal .border-red-200,
+.school-portal .border-red-100,
+.school-portal .border-red-50 {
+  border-color: var(--color-primary-light) !important;
+}
+
+.school-portal .hover\:border-red-800:hover,
+.school-portal .hover\:border-red-700:hover,
+.school-portal .hover\:border-red-600:hover,
+.school-portal .hover\:border-red-500:hover {
+  border-color: var(--color-primary-hover) !important;
+}
+
+.school-portal .hover\:border-red-200:hover,
+.school-portal .hover\:border-red-100:hover {
+  border-color: var(--color-primary-light) !important;
+}
+
+/* Outline & Ring overrides */
+.school-portal .outline-red-950,
+.school-portal .outline-red-900,
+.school-portal .outline-red-850,
+.school-portal .outline-red-800,
+.school-portal .outline-red-750,
+.school-portal .outline-red-700,
+.school-portal .outline-red-650,
+.school-portal .outline-red-600,
+.school-portal .outline-red-550,
+.school-portal .outline-red-500,
+.school-portal .outline-red-400,
+.school-portal .outline-red-200,
+.school-portal .outline-red-100 {
+  outline-color: var(--color-primary) !important;
+}
+
+.school-portal .focus-visible\:border-red-800:focus-visible,
+.school-portal .focus-visible\:border-red-700:focus-visible,
+.school-portal .focus-visible\:border-red-600:focus-visible {
+  border-color: var(--color-primary) !important;
+}
+
+.school-portal .focus\:ring-red-800:focus,
+.school-portal .focus\:ring-red-700:focus,
+.school-portal .focus\:ring-red-600:focus,
+.school-portal .focus\:ring-red-500:focus,
+.school-portal .focus-visible\:ring-red-700:focus-visible,
+.school-portal .focus-visible\:ring-red-600:focus-visible {
+  --tw-ring-color: var(--color-primary) !important;
+}
+
+/* Fill & Stroke overrides for icons/charts */
+.school-portal .fill-red-900,
+.school-portal .fill-red-800,
+.school-portal .fill-red-700,
+.school-portal .fill-red-600,
+.school-portal .fill-red-500 {
+  fill: var(--color-primary) !important;
+}
+
+.school-portal .stroke-red-900,
+.school-portal .stroke-red-800,
+.school-portal .stroke-red-700,
+.school-portal .stroke-red-600,
+.school-portal .stroke-red-500 {
+  stroke: var(--color-primary) !important;
+}
+

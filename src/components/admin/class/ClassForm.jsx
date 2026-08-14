@@ -4,22 +4,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-  SheetFooter,
-} from "@/components/ui/sheet";
-import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   BookOpen,
   Plus,
@@ -29,14 +19,22 @@ import {
   Hash,
   Edit,
   IndianRupee,
+  Layers,
 } from "lucide-react";
 import { createClass, updateClassById } from "@/services/class.service";
 import { getTeachersWithQuery } from "@/services/teacher.service";
+import { getAllSections } from "@/services/section.service";
+import Modal from "@/components/common/Modal";
+import { useTheme } from "@/context/ThemeProvider";
 
 export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
+  const { theme } = useTheme();
+  const primaryColor = theme?.primaryColor || "#b91c1c";
+
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [attendeeList, setAttendeeList] = useState([]);
+  const [sectionList, setSectionList] = useState([]);
   const editClass = cls;
 
   const [formData, setFormData] = useState({
@@ -44,15 +42,22 @@ export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
     className: "",
     classCode: "",
     attendee: "",
+    section: "",
     fees: "",
   });
 
   useEffect(() => {
-    async function fetchAttendees() {
-      let attendees = await getTeachersWithQuery();
-      setAttendeeList(attendees || []);
+    async function fetchData() {
+      try {
+        let attendees = await getTeachersWithQuery();
+        setAttendeeList(attendees || []);
+        let sections = await getAllSections();
+        setSectionList(sections || []);
+      } catch (err) {
+        console.error("Error fetching form data:", err);
+      }
     }
-    fetchAttendees();
+    fetchData();
   }, []);
 
   useEffect(() => {
@@ -62,6 +67,7 @@ export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
         className: editClass.className || "",
         classCode: editClass.classCode || "",
         attendee: editClass.attendee?._id || "",
+        section: editClass.section?._id || "",
         fees: editClass.fees ? editClass.fees.toString() : "",
       });
     } else if (isOpen && !edit) {
@@ -70,6 +76,7 @@ export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
         className: "",
         classCode: "",
         attendee: "",
+        section: "",
         fees: "",
       });
     }
@@ -115,6 +122,7 @@ export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
       className: "",
       classCode: "",
       attendee: "",
+      section: "",
       fees: "",
     });
     setLoading(false);
@@ -163,333 +171,210 @@ export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
     return Math.round((completed / requiredFields.length) * 100);
   };
 
-  const getSelectedAttendee = () => {
-    return attendeeList.find((att) => att._id.toString() === formData.attendee);
-  };
-
   return (
-    <Sheet open={isOpen} onOpenChange={setIsOpen}>
-      <SheetTrigger asChild>
-        {edit ? (
-          <Button
-            size="sm"
-            variant="outline"
-            className="border-gray-300 text-gray-700 hover:border-green-700 hover:text-green-700 max-sm:flex-1"
-          >
-            <Edit className="h-4 w-4" />
-          </Button>
-        ) : (
-          <Button className="bg-red-700 hover:bg-red-800 text-white shadow max-sm:flex-1">
-            <Plus className="h-4 w-4" />
-            Add New Class
-          </Button>
-        )}
-      </SheetTrigger>
+    <>
+      {edit ? (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setIsOpen(true)}
+          className="border-gray-300 text-gray-700 hover:border-green-700 hover:text-green-700 max-sm:flex-1"
+        >
+          <Edit className="h-4 w-4" />
+        </Button>
+      ) : (
+        <Button
+          onClick={() => setIsOpen(true)}
+          style={{ backgroundColor: primaryColor }}
+          className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
+        >
+          <Plus className="h-4 w-4 stroke-[3]" /> Add New Class
+        </Button>
+      )}
 
-      {/* ✅ CRITICAL FIX: Remove nested form, proper structure */}
-
-      <SheetContent
-        side="right"
-        className="w-full! sm:w-[540px]! md:w-[700px]! lg:w-[800px]! max-w-none! p-0 border-gray-200 [&>button]:hidden"
+      <Modal
+        isOpen={isOpen}
+        onClose={handleReset}
+        title={edit ? "Edit Class" : "Add New Class"}
+        maxWidth="max-w-2xl"
       >
-        <div className="h-full flex flex-col">
-          {/* Header - Fixed */}
-          <div className="px-6 py-4 border-b border-gray-200 bg-red-50 shrink-0">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-start gap-3">
-                <div className="p-2 bg-red-700 rounded-lg shrink-0">
-                  <BookOpen className="h-5 w-5 text-white" />
-                </div>
-                <div className="min-w-0">
-                  <SheetTitle className="text-xl font-bold text-gray-900">
-                    {edit ? "Edit Class" : "Add New Class"}
-                  </SheetTitle>
-                  <SheetDescription className="text-gray-600 text-sm">
-                    {edit
-                      ? "Edit the class details"
-                      : "Create a new class for your institution"}
-                  </SheetDescription>
-                </div>
-              </div>
-
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="border-gray-300 text-gray-700 hover:bg-gray-50 shrink-0 rounded-full"
-                onClick={() => setIsOpen(false)}
-              >
-                Cancel
-              </Button>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2 mb-3">
+            <div className="flex items-center justify-between text-xs font-semibold text-gray-600">
+              <span>Form Completion</span>
+              <span>{calculateProgress()}%</span>
             </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-gray-700">
-                  Form Completion
-                </span>
-                <span className="text-sm text-gray-600">
-                  {calculateProgress()}%
-                </span>
-              </div>
-              <Progress value={calculateProgress()} className="h-2 bg-white" />
-            </div>
+            <Progress value={calculateProgress()} className="h-1.5 bg-gray-100" />
           </div>
 
-          {/* ✅ FIXED: Use div with overflow-auto instead of problematic ScrollArea */}
-          <div className="flex-1 overflow-auto">
-            <form onSubmit={handleSubmit} className="h-full flex flex-col">
-              <ScrollArea className="h-full">
-                <div className="flex-1 px-6 py-6 space-y-6">
-                  {/* Class Information */}
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-2">
-                      <BookOpen className="h-5 w-5 text-red-700" />
-                      <h3 className="text-lg font-semibold text-gray-900">
-                        Class Information
-                      </h3>
-                    </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Class Name */}
+            <div className="space-y-1.5">
+              <Label htmlFor="className" className="text-xs font-bold text-gray-800">
+                Class Name <span className="text-red-500">*</span>
+              </Label>
+              <div className="relative">
+                <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+                <Input
+                  id="className"
+                  value={formData.className}
+                  onChange={(e) => handleInputChange("className", e.target.value)}
+                  placeholder="e.g., Grade 1, Class 10"
+                  className="pl-9 h-9 text-xs border-gray-300"
+                  required
+                />
+              </div>
+            </div>
 
-                    <div className="space-y-6">
-                      <div className="flex flex-col sm:flex-row gap-4">
-                        {/* Class Name */}
-                        <div className="space-y-2 flex-1">
-                          <Label
-                            htmlFor="className"
-                            className="text-gray-700 font-medium"
-                          >
-                            Class Name <span className="text-red-700">*</span>
-                          </Label>
-                          <div className="relative">
-                            <BookOpen className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500 pointer-events-none" />
-                            <Input
-                              id="className"
-                              value={formData.className}
-                              onChange={(e) =>
-                                handleInputChange("className", e.target.value)
-                              }
-                              placeholder="e.g., Grade 1, Class 5A"
-                              className="border-gray-200 focus:border-red-700 focus:ring-red-700 pl-10"
-                              required
-                            />
-                          </div>
-                          <p className="text-xs text-gray-500">
-                            Example: Grade 1, Class 5A, Mathematics Advanced
-                          </p>
-                        </div>
+            {/* Section Selection */}
+            <div className="space-y-1.5">
+              <Label htmlFor="section" className="text-xs font-bold text-gray-800">
+                Section (Optional)
+              </Label>
+              <div className="relative">
+                <Layers className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none z-10" />
+                <Select
+                  value={formData.section || "none"}
+                  onValueChange={(value) => handleInputChange("section", value === "none" ? "" : value)}
+                >
+                  <SelectTrigger className="pl-9 h-9 text-xs border-gray-300">
+                    <SelectValue placeholder="Select section (Optional)" />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-60">
+                    <SelectItem value="none">No Section</SelectItem>
+                    {sectionList.map((sec) => (
+                      <SelectItem key={sec._id} value={sec._id}>
+                        <span className="font-medium text-xs">{sec.name}</span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
 
-                        {/* Class Code */}
-                        <div className="space-y-2 flex-1">
-                          <Label
-                            htmlFor="classCode"
-                            className="text-gray-700 font-medium"
-                          >
-                            Class Code <span className="text-red-700">*</span>
-                          </Label>
-                          <div className="relative">
-                            <Hash className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500 pointer-events-none" />
-                            <Input
-                              id="classCode"
-                              value={formData.classCode}
-                              onChange={(e) =>
-                                handleInputChange(
-                                  "classCode",
-                                  e.target.value.toUpperCase()
-                                )
-                              }
-                              placeholder="e.g., G1A, CLS5A"
-                              className="border-gray-200 focus:border-red-700 focus:ring-red-700 pl-10"
-                              required
-                            />
-                          </div>
-                          <p className="text-xs text-gray-500">
-                            Unique identifier (letters and numbers only)
-                          </p>
-                        </div>
-                      </div>
+            {/* Class Code */}
+            <div className="space-y-1.5">
+              <Label htmlFor="classCode" className="text-xs font-bold text-gray-800">
+                Class Code <span className="text-red-500">*</span>
+              </Label>
+              <div className="relative">
+                <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+                <Input
+                  id="classCode"
+                  value={formData.classCode}
+                  onChange={(e) => handleInputChange("classCode", e.target.value.toUpperCase())}
+                  placeholder="e.g., G1A, CLS10A"
+                  className="pl-9 h-9 text-xs border-gray-300"
+                  required
+                />
+              </div>
+            </div>
 
-                      <div className="flex flex-col sm:flex-row gap-4">
-                        {/* Fees Field */}
-                        <div className="space-y-2 flex-1">
-                          <Label
-                            htmlFor="fees"
-                            className="text-gray-700 font-medium"
-                          >
-                            Class Fees <span className="text-red-700">*</span>
-                          </Label>
-                          <div className="relative">
-                            <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500 pointer-events-none" />
-                            <Input
-                              id="fees"
-                              type="text"
-                              value={formData.fees}
-                              onChange={handleFeesChange}
-                              placeholder="Enter fees amount"
-                              className="border-gray-200 focus:border-red-700 focus:ring-red-700 pl-10"
-                              required
-                            />
-                          </div>
-                          <p className="text-xs text-gray-500">
-                            Monthly fees for this class (e.g., 1500, 2500.50)
-                          </p>
-                          {formData.fees && (
-                            <div className="p-2 bg-green-50 border border-green-200 rounded-md">
-                              <p className="text-xs text-green-800 font-medium">
-                                Formatted: ₹{formatFeesDisplay(formData.fees)}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Attendee Dropdown */}
-                        <div className="space-y-2 flex-1">
-                          <Label
-                            htmlFor="attendee"
-                            className="text-gray-700 font-medium"
-                          >
-                            Class Attendee/Teacher
-                          </Label>
-                          <div className="relative">
-                            <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500 z-10 pointer-events-none" />
-                            <Select
-                              value={formData.attendee}
-                              onValueChange={(value) =>
-                                handleInputChange("attendee", value)
-                              }
-                            >
-                              <SelectTrigger className="border-gray-200 focus:border-red-700 focus:ring-red-700 pl-10">
-                                <SelectValue placeholder="Select a teacher/attendee" />
-                              </SelectTrigger>
-                              <SelectContent className="max-h-60">
-                                {attendeeList.length === 0 ? (
-                                  <div className="p-4 text-sm text-gray-500 text-center">
-                                    No teachers available
-                                  </div>
-                                ) : (
-                                  attendeeList.map((attendee) => (
-                                    <SelectItem
-                                      key={attendee._id}
-                                      value={attendee._id}
-                                    >
-                                      <div className="flex flex-col py-1">
-                                        <span className="font-medium">
-                                          {attendee.name}
-                                        </span>
-                                        <span className="text-xs text-gray-500">
-                                          {attendee?.username}
-                                        </span>
-                                      </div>
-                                    </SelectItem>
-                                  ))
-                                )}
-                              </SelectContent>
-                            </Select>
-                          </div>
-                          <p className="text-xs text-gray-500">
-                            Select the teacher responsible for this class
-                          </p>
-
-                          {formData.attendee && getSelectedAttendee() && (
-                            <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg">
-                              <div className="flex items-center gap-2">
-                                <User className="h-4 w-4 text-red-700 shrink-0" />
-                                <div className="flex-1 min-w-0">
-                                  <p className="text-sm font-medium text-gray-900 truncate">
-                                    {getSelectedAttendee()?.name}
-                                  </p>
-                                  <p className="text-xs text-gray-600 truncate">
-                                    {getSelectedAttendee()?.username} •{" "}
-                                    {getSelectedAttendee()?.email}
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Form Guidelines */}
-                    <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                      <div className="flex items-start gap-2">
-                        <AlertCircle className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" />
-                        <div className="text-sm text-blue-800">
-                          <p className="font-medium mb-1">
-                            Required Information:
-                          </p>
-                          <ul className="text-xs space-y-1 list-disc list-inside">
-                            <li>
-                              Class Name: A descriptive name for the class
-                            </li>
-                            <li>
-                              Class Code: Unique identifier (auto-uppercase)
-                            </li>
-                            <li>
-                              Class Fees: Monthly fees (numeric, decimals
-                              allowed)
-                            </li>
-                            <li>Attendee: Optional teacher assignment</li>
-                          </ul>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Fees Summary */}
-                    {formData.fees && (
-                      <div className="p-4 bg-linear-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg">
-                        <div className="flex items-start gap-2">
-                          <IndianRupee className="h-4 w-4 text-purple-600 mt-0.5 shrink-0" />
-                          <div className="text-sm text-purple-800">
-                            <p className="font-medium mb-1">Fees Summary</p>
-                            <p className="text-xs">
-                              Total monthly fees:{" "}
-                              <span className="font-bold">
-                                ₹{formatFeesDisplay(formData.fees)}
-                              </span>
-                            </p>
-                            <p className="text-xs mt-1">
-                              This amount will be charged to students enrolled
-                              in this class.
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
+            {/* Fees Field */}
+            <div className="space-y-1.5">
+              <Label htmlFor="fees" className="text-xs font-bold text-gray-800">
+                Class Fees (₹) <span className="text-red-500">*</span>
+              </Label>
+              <div className="relative">
+                <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+                <Input
+                  id="fees"
+                  type="text"
+                  value={formData.fees}
+                  onChange={handleFeesChange}
+                  placeholder="Enter fees amount"
+                  className="pl-9 h-9 text-xs border-gray-300"
+                  required
+                />
+              </div>
+              {formData.fees && (
+                <div className="p-2 bg-green-50 border border-green-200 rounded-md">
+                  <p className="text-xs text-green-800 font-medium">
+                    Formatted: ₹{formatFeesDisplay(formData.fees)}
+                  </p>
                 </div>
-              </ScrollArea>
+              )}
+            </div>
 
-              {/* Footer - Fixed at bottom */}
-              <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 shrink-0">
-                <div className="flex justify-end">
-                  <Button
-                    type="submit"
-                    disabled={
-                      loading ||
-                      !formData.className ||
-                      !formData.classCode ||
-                      !formData.fees
-                    }
-                    className="bg-red-700 hover:bg-red-800 text-white"
-                  >
-                    {loading ? (
-                      <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
-                        {edit ? "Updating..." : "Creating..."}
-                      </>
+            {/* Attendee Dropdown */}
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="attendee" className="text-xs font-bold text-gray-800">
+                Class Teacher / Attendee
+              </Label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none z-10" />
+                <Select
+                  value={formData.attendee}
+                  onValueChange={(value) => handleInputChange("attendee", value)}
+                >
+                  <SelectTrigger className="pl-9 h-9 text-xs border-gray-300">
+                    <SelectValue placeholder="Select a teacher/attendee" />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-60">
+                    {attendeeList.length === 0 ? (
+                      <div className="p-3 text-xs text-gray-500 text-center">
+                        No teachers available
+                      </div>
                     ) : (
-                      <>
-                        <Save className="h-4 w-4 mr-2" />
-                        {edit ? "Update Class" : "Create Class"}
-                      </>
+                      attendeeList.map((attendee) => (
+                        <SelectItem key={attendee._id} value={attendee._id}>
+                          <span className="font-medium text-xs">{attendee.name}</span>
+                        </SelectItem>
+                      ))
                     )}
-                  </Button>
-                </div>
+                  </SelectContent>
+                </Select>
               </div>
-            </form>
+            </div>
           </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+
+          {/* Form Guidelines */}
+          <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-800">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" />
+              <div>
+                <p className="font-bold">Guidelines:</p>
+                <p className="mt-0.5">Assign a Class Teacher and optional Section to each class to scope student attendance and leave management.</p>
+              </div>
+            </div>
+          </div>
+
+          {/* MODAL FOOTER BUTTONS */}
+          <div className="flex flex-col sm:flex-row items-center gap-3 pt-4 border-t border-gray-100">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleReset}
+              className="w-full sm:w-1/2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold h-10 text-xs"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              disabled={
+                loading ||
+                !formData.className ||
+                !formData.classCode ||
+                !formData.fees
+              }
+              style={{ backgroundColor: primaryColor }}
+              className="w-full sm:w-1/2 text-white font-bold h-10 text-xs shadow-md opacity-95 hover:opacity-100 transition-opacity"
+            >
+              {loading ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+                  {edit ? "Updating..." : "Creating..."}
+                </>
+              ) : (
+                <>
+                  <Save className="h-4 w-4 mr-1.5" />
+                  {edit ? "Update Class" : "Create Class"}
+                </>
+              )}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </>
   );
 }

@@ -198,21 +198,18 @@ export default function AdminCreateResult() {
     entries.forEach((entry, idx) => {
       const subjectName = entry.subjectName || `Subject ${idx + 1}`;
 
-      // Check if all required fields are filled
-      if (!entry.minMarks || entry.minMarks === "") {
+      if (entry.minMarks === "" || entry.minMarks === undefined) {
         errors.push(`${subjectName}: Min Marks is required`);
       }
-      if (!entry.maxMarks || entry.maxMarks === "") {
+      if (entry.maxMarks === "" || entry.maxMarks === undefined) {
         errors.push(`${subjectName}: Max Marks is required`);
       }
-      if (!entry.obtainedMarks || entry.obtainedMarks === "") {
+      if (entry.obtainedMarks === "" || entry.obtainedMarks === undefined) {
         errors.push(`${subjectName}: Obtained Marks is required`);
       }
-      if (!entry.grade || entry.grade.trim() === "") {
-        errors.push(`${subjectName}: Grade is required`);
-      }
 
-      // Validate marks logic
+      // Grade is optional, no required check!
+
       const min = parseFloat(entry.minMarks);
       const max = parseFloat(entry.maxMarks);
       const obtained = parseFloat(entry.obtainedMarks);
@@ -241,7 +238,6 @@ export default function AdminCreateResult() {
       return;
     }
 
-    // Validate entries
     const validationErrors = validateEntries();
 
     if (validationErrors.length > 0) {
@@ -255,14 +251,16 @@ export default function AdminCreateResult() {
     try {
       setSubmitting(true);
 
-      // Send as an array of promises for individual entries
-      const createPromises = entries.map(({ subjectName, ...entry }) =>
-        createResult(entry)
-      );
+      const payload = {
+        classId: form.classId,
+        studentId: form.studentId,
+        examId: form.examId,
+        subjects: entries,
+      };
 
-      await Promise.all(createPromises);
+      await createResult(payload);
 
-      toast.success("All subject entries submitted!");
+      toast.success("Student result card saved successfully!");
       setEntries([]);
       setSubjects([]);
       setForm(initialForm);
@@ -271,7 +269,7 @@ export default function AdminCreateResult() {
       setSelectedSubjectToAdd("");
     } catch (error) {
       console.error("Submit error:", error);
-      toast.error("Failed to submit entries");
+      toast.error("Failed to submit student result card");
     } finally {
       setSubmitting(false);
     }

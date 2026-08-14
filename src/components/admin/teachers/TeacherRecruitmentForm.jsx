@@ -36,7 +36,7 @@ import {
 import createFormDataTeacherEdit from "./fns/createFormDataTeacherEdit";
 import { getAllSalaries } from "@/services/salary.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
-import { TEACHER_PATH } from "@/utils/constants";
+import { TEACHER_PATH, getImageUrl } from "@/utils/constants";
 import HRRecruitmentHeader from "../hr/HRRecruitmentHeader";
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
@@ -171,7 +171,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
         await registerTeacher(fd);
       }
       setFormData(initialFormState);
-      navigate("/school/teachers");
+      navigate("/school/user-management/teachers");
     } catch (error) {
       console.error("Submission error:", error);
     } finally {
@@ -213,7 +213,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                 </Label>
                 <Input
                   id="name"
-                  value={formData.name}
+                  value={formData?.name}
                   onChange={(e) => updateFormField("name", e.target.value)}
                   placeholder="Enter teacher name"
                 />
@@ -226,7 +226,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                 <Input
                   id="password"
                   type="password"
-                  value={formData.password}
+                  value={formData?.password}
                   onChange={(e) => updateFormField("password", e.target.value)}
                   placeholder="Enter password"
                 />
@@ -237,7 +237,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                   Gender <span className="text-red-700">*</span>
                 </Label>
                 <Select
-                  value={formData.gender}
+                  value={formData?.gender}
                   onValueChange={(value) => updateFormField("gender", value)}
                 >
                   <SelectTrigger>
@@ -261,9 +261,9 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                   id="dob"
                   type="date"
                   value={
-                    edit && formData.dob
-                      ? new Date(formData.dob).toISOString().split("T")[0]
-                      : formData.dob || ""
+                    edit && formData?.dob
+                      ? new Date(formData?.dob).toISOString().split("T")[0]
+                      : formData?.dob || ""
                   }
                   onChange={(e) => updateFormField("dob", e.target.value)}
                 />
@@ -272,7 +272,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
               <div className="space-y-2">
                 <Label htmlFor="bloodGroup">Blood Group</Label>
                 <Select
-                  value={formData.bloodGroup}
+                  value={formData?.bloodGroup}
                   onValueChange={(value) =>
                     updateFormField("bloodGroup", value)
                   }
@@ -295,7 +295,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                   Category
                 </Label>
                 <Select
-                  value={formData.category}
+                  value={formData?.category}
                   onValueChange={(value) => updateFormField("category", value)}
                 >
                   <SelectTrigger>
@@ -315,7 +315,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                 <Label htmlFor="aadharNumber">Aadhaar Number</Label>
                 <Input
                   id="aadharNumber"
-                  value={formData.aadharNumber}
+                  value={formData?.aadharNumber}
                   onChange={(e) =>
                     updateFormField(
                       "aadharNumber",
@@ -357,9 +357,9 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                   <div className="relative">
                     <img
                       src={
-                        typeof formData.teacherImage === "string"
-                          ? `${TEACHER_PATH}/${formData.teacherImage}`
-                          : URL.createObjectURL(formData.teacherImage)
+                        typeof formData?.teacherImage === "string"
+                          ? getImageUrl(formData?.teacherImage, TEACHER_PATH)
+                          : URL.createObjectURL(formData?.teacherImage)
                       }
                       alt="Teacher"
                       className="w-32 h-40 object-cover border-2 border-gray-200 rounded-lg"
@@ -393,7 +393,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                 <Input
                   id="email"
                   type="email"
-                  value={formData.email}
+                  value={formData?.email}
                   onChange={(e) => updateFormField("email", e.target.value)}
                   placeholder="Enter email address"
                 />
@@ -405,7 +405,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                 </Label>
                 <Input
                   id="phone"
-                  value={formData.phone}
+                  value={formData?.phone}
                   onChange={(e) =>
                     updateFormField("phone", e.target.value.replace(/\D/g, ""))
                   }
@@ -429,7 +429,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                 <Label htmlFor="street">Street Address</Label>
                 <Input
                   id="street"
-                  value={formData.address.street}
+                  value={formData?.address?.street}
                   onChange={(e) =>
                     updateFormField("street", e.target.value, "address")
                   }
@@ -443,7 +443,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                 </Label>
                 <Input
                   id="city"
-                  value={formData.address.city}
+                  value={formData?.address?.city}
                   onChange={(e) =>
                     updateFormField("city", e.target.value, "address")
                   }
@@ -457,7 +457,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                 </Label>
                 <Input
                   id="state"
-                  value={formData.address.state}
+                  value={formData?.address?.state}
                   onChange={(e) =>
                     updateFormField("state", e.target.value, "address")
                   }
@@ -471,7 +471,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                 </Label>
                 <Input
                   id="pincode"
-                  value={formData.address.pincode}
+                  value={formData?.address?.pincode}
                   onChange={(e) =>
                     updateFormField(
                       "pincode",
@@ -501,7 +501,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                 </Label>
                 <Input
                   id="qualification"
-                  value={formData.qualification}
+                  value={formData?.qualification}
                   onChange={(e) =>
                     updateFormField("qualification", e.target.value)
                   }
@@ -518,7 +518,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                   type="number"
                   min="0"
                   max="50"
-                  value={formData.experience}
+                  value={formData?.experience}
                   onChange={(e) =>
                     updateFormField("experience", parseInt(e.target.value) || 0)
                   }
@@ -531,7 +531,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                 <div className="relative">
                   <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500 z-10 pointer-events-none" />
                   <Select
-                    value={formData.salary?.toString() || ""}
+                    value={formData?.salary?.toString() || ""}
                     onValueChange={(value) =>
                       updateFormField("salary", parseInt(value))
                     }
@@ -558,15 +558,15 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                       ) : (
                         salaries.map((salary) => (
                           <SelectItem
-                            key={salary._id}
-                            value={salary.amount.toString()}
+                            key={salary?._id}
+                            value={salary?.amount.toString()}
                           >
                             <div className="flex flex-col py-1">
                               <span className="font-semibold text-gray-900">
-                                {salary.name}
+                                {salary?.name}
                               </span>
                               <span className="text-xs text-gray-600">
-                                {formatCurrency(salary.amount)} per month
+                                {formatCurrency(salary?.amount)} per month
                               </span>
                             </div>
                           </SelectItem>
@@ -601,7 +601,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                   </Label>
                   <Input
                     id="documentName"
-                    value={formData.document?.name || ""}
+                    value={formData?.document?.name || ""}
                     onChange={(e) => updateDocument("name", e.target.value)}
                     placeholder="e.g., Degree Certificate, ID Proof"
                     className="text-sm"
@@ -614,7 +614,7 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                     Upload Document
                   </Label>
                   
-                  {!formData.document?.file ? (
+                  {!formData?.document?.file ? (
                     <div className="flex items-center gap-3">
                       <Input
                         id="documentFile"
@@ -645,14 +645,14 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                           </div>
                           <div>
                             <p className="text-sm font-semibold text-gray-900">
-                              {typeof formData.document.file === "string"
-                                ? formData.document.name || "Document"
-                                : formData.document.file.name}
+                              {typeof formData?.document?.file === "string"
+                                ? formData?.document?.name || "Document"
+                                : formData?.document?.file?.name}
                             </p>
                             <p className="text-xs text-gray-500">
-                              {typeof formData.document.file === "string"
+                              {typeof formData?.document?.file === "string"
                                 ? "Existing document"
-                                : `${(formData.document.file.size / 1024).toFixed(
+                                : `${(formData?.document?.file?.size / 1024).toFixed(
                                     2
                                   )} KB`}
                             </p>
@@ -673,8 +673,8 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
 
                 {/* Existing Document Preview (for Edit mode) */}
                 {edit &&
-                  formData.document?.file &&
-                  typeof formData.document.file === "string" && (
+                  formData?.document?.file &&
+                  typeof formData?.document?.file === "string" && (
                     <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
                       <p className="text-xs text-amber-800">
                         <strong>Note:</strong> Upload a new document to replace

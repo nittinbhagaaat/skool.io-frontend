@@ -12,14 +12,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -35,6 +27,9 @@ import {
   Trash2,
   Eye,
   Search,
+  Plus,
+  X,
+  UserPlus,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -44,16 +39,21 @@ import {
   getAllVisitors,
 } from "@/services/visitor.service";
 import { getAllSessions } from "@/services/session.service";
-import LoadingComponent from "@/components/common/LoadingComponent";
 import VisitorInfoModal from "@/components/admin/frontdesk/visitors/VisitorInfoModal";
-import { Pagination } from "@/components/common/Pagination";
+import DataTable from "@/components/common/DataTable";
 import VisitorHeader from "@/components/admin/frontdesk/visitors/VisitorHeader";
+import { usePermissions } from "@/hooks/usePermissions";
+import { useTheme } from "@/context/ThemeProvider";
+import Modal from "@/components/common/Modal";
+
+
+const todayStr = new Date().toISOString().slice(0, 10);
 
 const initialFormState = {
   name: "",
   occupation: "",
   contact: "",
-  date: "",
+  date: todayStr,
   inTime: "",
   outTime: "",
   purpose: "",
@@ -61,6 +61,9 @@ const initialFormState = {
 };
 
 export default function AdminVisitors() {
+  const { theme } = useTheme();
+  const primaryColor = theme?.primaryColor || "#b91c1c";
+
   const [sessions, setSessions] = useState([]);
   const [sessionFilter, setSessionFilter] = useState("ALL");
   const [visitors, setVisitors] = useState([]);
@@ -69,11 +72,16 @@ export default function AdminVisitors() {
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // Form modal state
+  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+
+  const { canAdd, canEdit, canDelete } = usePermissions("frontdesk");
+
   // Delete dialog state
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [deletingVisitor, setDeletingVisitor] = useState(null);
 
-  // Modal state
+  // Visitor Info Modal state
   const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
   const [selectedVisitor, setSelectedVisitor] = useState(null);
 
@@ -127,7 +135,6 @@ export default function AdminVisitors() {
     }
   };
 
-  // Fetch visitors when pagination/filter/search changes
   useEffect(() => {
     fetchVisitors();
   }, [currentPage, sessionFilter, debouncedSearch]);
@@ -153,6 +160,20 @@ export default function AdminVisitors() {
     }));
   };
 
+  const handleOpenAddModal = () => {
+    setForm({ ...initialFormState, date: new Date().toISOString().slice(0, 10) });
+    setIsEditing(false);
+    setEditingId(null);
+    setIsFormModalOpen(true);
+  };
+
+  const handleCloseFormModal = () => {
+    setIsFormModalOpen(false);
+    setForm(initialFormState);
+    setIsEditing(false);
+    setEditingId(null);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (
@@ -173,13 +194,11 @@ export default function AdminVisitors() {
       } else {
         const success = await createVisitor(form);
         if (success) {
-          setCurrentPage(1); // Go to first page after adding
+          setCurrentPage(1);
         }
       }
       fetchVisitors();
-      setForm(initialFormState);
-      setIsEditing(false);
-      setEditingId(null);
+      handleCloseFormModal();
     } catch (error) {
       console.error("Submit error:", error);
     }
@@ -190,7 +209,7 @@ export default function AdminVisitors() {
       name: visitor.name || "",
       occupation: visitor.occupation || "",
       contact: visitor.contact || "",
-      date: visitor.date ? visitor.date.slice(0, 10) : "",
+      date: visitor.date ? visitor.date.slice(0, 10) : todayStr,
       inTime: visitor.inTime || "",
       outTime: visitor.outTime || "",
       purpose: visitor.purpose || "",
@@ -198,12 +217,7 @@ export default function AdminVisitors() {
     });
     setIsEditing(true);
     setEditingId(visitor._id);
-  };
-
-  const handleReset = () => {
-    setForm(initialFormState);
-    setIsEditing(false);
-    setEditingId(null);
+    setIsFormModalOpen(true);
   };
 
   const handleDeleteClick = (visitor) => {
@@ -220,7 +234,6 @@ export default function AdminVisitors() {
         toast.success("Visitor deleted successfully");
         setIsDeleteOpen(false);
         setDeletingVisitor(null);
-        // Stay on same page or go to previous if last item deleted
         if (visitors.length === 1 && currentPage > 1) {
           setCurrentPage(currentPage - 1);
         } else {
@@ -247,295 +260,318 @@ export default function AdminVisitors() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 space-y-6">
       <div className="max-w-7xl mx-auto space-y-6">
         <VisitorHeader totalItems={totalItems} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Form */}
-          <div className="lg:col-span-1">
-            <Card className="shadow-sm sticky top-6 p-0">
-              <CardContent className="p-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4">
-                  {isEditing ? "Edit Visitor" : "Add Visitor"}
-                </h2>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label>Visitor Name *</Label>
-                    <Input
-                      type="text"
-                      value={form.name}
-                      onChange={(e) => handleFormChange("name", e.target.value)}
-                      placeholder="Enter visitor name"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Occupation *</Label>
-                    <Input
-                      type="text"
-                      value={form.occupation}
-                      onChange={(e) =>
-                        handleFormChange("occupation", e.target.value)
-                      }
-                      placeholder="Enter occupation"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Contact *</Label>
-                    <Input
-                      type="tel"
-                      value={form.contact}
-                      onChange={(e) =>
-                        handleFormChange("contact", e.target.value)
-                      }
-                      placeholder="Enter phone number"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Date *</Label>
-                    <Input
-                      type="date"
-                      value={form.date}
-                      onChange={(e) => handleFormChange("date", e.target.value)}
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-2">
-                      <Label>In Time *</Label>
-                      <Input
-                        type="time"
-                        value={form.inTime}
-                        onChange={(e) =>
-                          handleFormChange("inTime", e.target.value)
-                        }
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Out Time</Label>
-                      <Input
-                        type="time"
-                        value={form.outTime}
-                        onChange={(e) =>
-                          handleFormChange("outTime", e.target.value)
-                        }
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Purpose *</Label>
-                    <Input
-                      type="text"
-                      value={form.purpose}
-                      onChange={(e) =>
-                        handleFormChange("purpose", e.target.value)
-                      }
-                      placeholder="Enter purpose of visit"
-                    />
-                  </div>
-                  <div className="flex gap-3 pt-3">
-                    <Button
-                      type="submit"
-                      className="bg-red-700 flex-1 hover:bg-red-800 w-full"
-                      disabled={loading}
-                    >
-                      {isEditing ? "Update Visitor" : "Add Visitor"}
-                    </Button>
-                    {isEditing && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={handleReset}
-                        className="w-full flex-1"
-                        disabled={loading}
-                      >
-                        Cancel
-                      </Button>
-                    )}
-                  </div>
-                </form>
-              </CardContent>
-            </Card>
+        {/* TOP ACTION BAR */}
+        <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+          <div>
+            <h2 className="text-lg font-bold text-gray-900">Visitor Records</h2>
+            <p className="text-xs text-gray-500">Track and manage campus visitor check-ins.</p>
           </div>
 
-          {/* Table */}
-          <div className="lg:col-span-2">
-            <Card className="shadow-sm p-0">
-              <CardContent className="p-6">
-                <div className="flex flex-col lg:flex-row items-center justify-between gap-4 mb-6">
-                  <h2 className="text-lg font-semibold text-gray-900">
-                    Visitor Log ({totalItems.toLocaleString()})
-                  </h2>
-
-                  <div className="flex gap-3 w-full lg:w-auto">
-                    <div className="relative flex-1 min-w-0">
-                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
-                      <Input
-                        placeholder="Search visitors by name, occupation, contact..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-10 w-full"
-                      />
-                    </div>
-
-                    <Select
-                      value={sessionFilter}
-                      onValueChange={handleSessionFilterChange}
-                    >
-                      <SelectTrigger className="w-[180px]">
-                        <SelectValue placeholder="All Sessions" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="ALL">All Sessions</SelectItem>
-                        {sessions.map((session) => (
-                          <SelectItem
-                            key={session?._id || session.id}
-                            value={session?.session || ""}
-                          >
-                            {session?.session || "Unknown"}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                <div className="overflow-x-auto rounded-lg border">
-                  {loading ? (
-                    <div className="p-8 text-center">
-                      <LoadingComponent />
-                    </div>
-                  ) : visitors.length === 0 ? (
-                    <div className="p-12 text-center text-gray-500">
-                      <p className="text-lg mb-2">No visitors found</p>
-                      <p className="text-sm">
-                        {debouncedSearch && "Try adjusting your search terms"}
-                        {!debouncedSearch &&
-                          sessionFilter !== "ALL" &&
-                          "No visitors for this session"}
-                        {!debouncedSearch &&
-                          sessionFilter === "ALL" &&
-                          "No visitors recorded yet"}
-                      </p>
-                    </div>
-                  ) : (
-                    <>
-                      <Table>
-                        <TableHeader className="bg-gray-50">
-                          <TableRow>
-                            <TableHead className="w-8">#</TableHead>
-                            <TableHead>Name</TableHead>
-                            <TableHead>Contact</TableHead>
-                            <TableHead>Date</TableHead>
-                            <TableHead className="w-20">In Time</TableHead>
-                            <TableHead className="w-20">Out Time</TableHead>
-                            <TableHead className="w-32 text-right">
-                              Actions
-                            </TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {visitors.map((visitor, idx) => (
-                            <TableRow
-                              key={visitor._id}
-                              className="hover:bg-gray-50/50"
-                            >
-                              <TableCell className="font-mono text-sm">
-                                {(currentPage - 1) * itemsPerPage + idx + 1}
-                              </TableCell>
-                              <TableCell className="font-medium">
-                                {visitor.name}
-                              </TableCell>
-                              <TableCell>
-                                {visitor?.contact ? (
-                                  <button
-                                    onClick={() => handleCall(visitor.contact)}
-                                    className="flex gap-1 items-center text-sm bg-red-100 hover:bg-red-200 px-3 py-1 rounded-full transition-all duration-200 text-red-800 hover:text-red-900 font-medium"
-                                  >
-                                    <Phone className="h-3 w-3" />
-                                    {visitor.contact}
-                                  </button>
-                                ) : (
-                                  <span className="text-sm text-gray-500">
-                                    No Contact
-                                  </span>
-                                )}
-                              </TableCell>
-                              <TableCell className="text-sm">
-                                {visitor.date
-                                  ? new Date(visitor.date).toLocaleDateString(
-                                      "en-IN"
-                                    )
-                                  : "-"}
-                              </TableCell>
-                              <TableCell
-                                className={`text-sm font-mono ${
-                                  visitor.inTime
-                                    ? ""
-                                    : "text-red-600 font-semibold"
-                                }`}
-                              >
-                                {visitor.inTime || "Pending"}
-                              </TableCell>
-                              <TableCell
-                                className={`text-sm font-mono ${
-                                  visitor.outTime
-                                    ? ""
-                                    : "text-red-600 font-semibold"
-                                }`}
-                              >
-                                {visitor.outTime || "Pending"}
-                              </TableCell>
-                              <TableCell className="text-right space-x-1">
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => handleViewInfo(visitor)}
-                                  className="h-8 w-8 p-0 border-green-200 text-green-700 hover:bg-green-50"
-                                  title="View Details"
-                                >
-                                  <Eye className="h-3 w-3" />
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => handleEdit(visitor)}
-                                  className="h-8 w-8 p-0 border-blue-200 text-blue-700 hover:bg-blue-50"
-                                  title="Edit"
-                                >
-                                  <Edit className="h-3 w-3" />
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => handleDeleteClick(visitor)}
-                                  className="h-8 w-8 p-0 border-red-200 text-red-700 hover:bg-red-50"
-                                  title="Delete"
-                                >
-                                  <Trash2 className="h-3 w-3" />
-                                </Button>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-
-                      {/* Pagination */}
-                      <div className="px-3 pb-3 mt-3">
-                        <Pagination
-                          currentPage={currentPage}
-                          totalPages={totalPages}
-                          totalItems={totalItems}
-                          itemsPerPage={itemsPerPage}
-                          onPageChange={handlePageChange}
-                        />
-                      </div>
-                    </>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          {canAdd && (
+            <Button
+              onClick={handleOpenAddModal}
+              style={{ backgroundColor: primaryColor }}
+              className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
+            >
+              <Plus className="w-4 h-4 stroke-[3]" /> Add Visitor
+            </Button>
+          )}
         </div>
+
+        {/* FULL WIDTH VISITOR TABLE */}
+        <DataTable
+          title={`Visitor Log (${totalItems.toLocaleString()})`}
+          headerActions={
+            <div className="flex items-center gap-3 w-full sm:w-auto">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+                <Input
+                  placeholder="Search visitors..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9 h-9 text-xs bg-white border-gray-200"
+                />
+              </div>
+
+              <Select
+                value={sessionFilter}
+                onValueChange={handleSessionFilterChange}
+              >
+                <SelectTrigger className="w-[150px] h-9 text-xs bg-white border-gray-200">
+                  <SelectValue placeholder="All Sessions" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">All Sessions</SelectItem>
+                  {sessions.map((session) => (
+                    <SelectItem
+                      key={session?._id || session.id}
+                      value={session?.session || ""}
+                    >
+                      {session?.session || "Unknown"}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          }
+          columns={[
+            {
+              key: "index",
+              label: "#",
+              headerClassName: "w-12 text-center",
+              render: (_, index) => (
+                <span className="font-semibold text-xs text-gray-400 text-center block">
+                  {(currentPage - 1) * itemsPerPage + index + 1}
+                </span>
+              ),
+            },
+            {
+              key: "name",
+              label: "Name",
+              className: "font-semibold text-sm text-gray-900",
+            },
+            {
+              key: "occupation",
+              label: "Occupation",
+              className: "text-xs text-gray-700 font-medium",
+              render: (row) => row.occupation || "-",
+            },
+            {
+              key: "contact",
+              label: "Contact",
+              render: (row) =>
+                row?.contact ? (
+                  <button
+                    type="button"
+                    onClick={() => handleCall(row.contact)}
+                    className="flex gap-1 items-center text-xs bg-red-100 hover:bg-red-200 px-3 py-1 rounded-full transition-all duration-200 text-red-800 hover:text-red-900 font-medium"
+                  >
+                    <Phone className="h-3 w-3" />
+                    {row.contact}
+                  </button>
+                ) : (
+                  <span className="text-xs text-gray-500">No Contact</span>
+                ),
+            },
+            {
+              key: "date",
+              label: "Date",
+              className: "text-xs text-gray-600 font-medium",
+              render: (row) =>
+                row.date ? new Date(row.date).toLocaleDateString("en-IN") : "-",
+            },
+            {
+              key: "inTime",
+              label: "In Time",
+              className: "text-xs font-mono",
+              render: (row) => (
+                <span className={row.inTime ? "" : "text-red-600 font-semibold"}>
+                  {row.inTime || "Pending"}
+                </span>
+              ),
+            },
+            {
+              key: "outTime",
+              label: "Out Time",
+              className: "text-xs font-mono",
+              render: (row) => (
+                <span className={row.outTime ? "" : "text-red-600 font-semibold"}>
+                  {row.outTime || "Pending"}
+                </span>
+              ),
+            },
+            {
+              key: "actions",
+              label: "Actions",
+              headerClassName: "w-32 text-right",
+              className: "text-right space-x-1",
+              render: (row) => (
+                <>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleViewInfo(row)}
+                    className="h-8 w-8 p-0 border-green-200 text-green-700 hover:bg-green-50"
+                    title="View Details"
+                  >
+                    <Eye className="h-3 w-3" />
+                  </Button>
+                  {canEdit && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleEdit(row)}
+                      className="h-8 w-8 p-0 border-blue-200 text-blue-700 hover:bg-blue-50"
+                      title="Edit"
+                    >
+                      <Edit className="h-3 w-3" />
+                    </Button>
+                  )}
+                  {canDelete && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleDeleteClick(row)}
+                      className="h-8 w-8 p-0 border-red-200 text-red-700 hover:bg-red-50"
+                      title="Delete"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  )}
+                </>
+              ),
+            },
+          ]}
+          data={visitors}
+          isLoading={loading}
+          emptyMessage={
+            debouncedSearch
+              ? "No visitors match your search criteria"
+              : sessionFilter !== "ALL"
+              ? "No visitors for this session"
+              : "No visitors recorded yet"
+          }
+          pagination={{
+            currentPage,
+            totalPages,
+            totalRecords: totalItems,
+            limit: itemsPerPage,
+            onPageChange: handlePageChange,
+          }}
+          cardWrapper={true}
+        />
+
+        {/* ADD / EDIT VISITOR FORM MODAL */}
+        <Modal
+          isOpen={isFormModalOpen}
+          onClose={handleCloseFormModal}
+          title={isEditing ? "Edit Visitor" : "Add Visitor"}
+          maxWidth="max-w-2xl"
+        >
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <Label htmlFor="visitorName" className="text-xs font-bold text-gray-800">
+                  Visitor Name <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="visitorName"
+                  type="text"
+                  value={form.name}
+                  onChange={(e) => handleFormChange("name", e.target.value)}
+                  placeholder="Enter visitor name"
+                  className="h-9 text-xs border-gray-300"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label htmlFor="occupation" className="text-xs font-bold text-gray-800">
+                  Occupation <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="occupation"
+                  type="text"
+                  value={form.occupation}
+                  onChange={(e) => handleFormChange("occupation", e.target.value)}
+                  placeholder="Enter occupation"
+                  className="h-9 text-xs border-gray-300"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label htmlFor="contact" className="text-xs font-bold text-gray-800">
+                  Contact <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="contact"
+                  type="tel"
+                  value={form.contact}
+                  onChange={(e) => handleFormChange("contact", e.target.value)}
+                  placeholder="Enter phone number"
+                  className="h-9 text-xs border-gray-300"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label htmlFor="visitorDate" className="text-xs font-bold text-gray-800">
+                  Date <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="visitorDate"
+                  type="date"
+                  value={form.date}
+                  onChange={(e) => handleFormChange("date", e.target.value)}
+                  className="h-9 text-xs border-gray-300"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label htmlFor="inTime" className="text-xs font-bold text-gray-800">
+                  In Time <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="inTime"
+                  type="time"
+                  value={form.inTime}
+                  onChange={(e) => handleFormChange("inTime", e.target.value)}
+                  className="h-9 text-xs border-gray-300"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label htmlFor="outTime" className="text-xs font-bold text-gray-800">
+                  Out Time
+                </Label>
+                <Input
+                  id="outTime"
+                  type="time"
+                  value={form.outTime}
+                  onChange={(e) => handleFormChange("outTime", e.target.value)}
+                  className="h-9 text-xs border-gray-300"
+                />
+              </div>
+
+              <div className="space-y-1 sm:col-span-2">
+                <Label htmlFor="purpose" className="text-xs font-bold text-gray-800">
+                  Purpose of Visit <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="purpose"
+                  type="text"
+                  value={form.purpose}
+                  onChange={(e) => handleFormChange("purpose", e.target.value)}
+                  placeholder="Enter purpose of visit"
+                  className="h-9 text-xs border-gray-300"
+                />
+              </div>
+            </div>
+
+            {/* MODAL FOOTER BUTTONS */}
+            <div className="flex flex-col sm:flex-row items-center gap-3 pt-4 border-t border-gray-100">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleCloseFormModal}
+                className="w-full sm:w-1/2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold h-10 text-xs"
+              >
+                Close
+              </Button>
+              <Button
+                type="submit"
+                disabled={loading}
+                style={{ backgroundColor: primaryColor }}
+                className="w-full sm:w-1/2 text-white font-bold h-10 text-xs shadow-md opacity-95 hover:opacity-100 transition-opacity"
+              >
+                {isEditing ? "Update Visitor" : "Add Visitor"}
+              </Button>
+            </div>
+          </form>
+        </Modal>
+
 
         {/* Delete Confirmation Dialog */}
         <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>

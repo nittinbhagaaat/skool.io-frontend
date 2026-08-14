@@ -3,20 +3,19 @@ import {
   CheckCheck,
   CreditCard,
   Dock,
-  GraduationCap,
   HandCoins,
   Home,
-  IdCardLanyardIcon,
+  Contact,
   LampDesk,
   List,
   PersonStanding,
   School2,
   Settings,
-  TicketPercentIcon,
   User,
-  UsersRound,
+  TicketPercentIcon,
 } from "lucide-react";
 
+// Navigation menu items for School Admin portal
 export const schoolMenuItems = [
   // DASHBOARD
   {
@@ -37,8 +36,10 @@ export const schoolMenuItems = [
       },
       { title: "Visitors", url: "/school/frontdesk/visitors" },
       { title: "Enquiry", url: "/school/frontdesk/enquiry" },
+      { title: "Website Contacts", url: "/school/frontdesk/website-contacts" },
     ],
   },
+
   // HUMAN RESOURCE
   {
     title: "Human Resource",
@@ -47,6 +48,7 @@ export const schoolMenuItems = [
       { title: "Recruit Teacher", url: "/school/hr/recruit" },
       { title: "Add Bulk Teachers", url: "/school/hr/add-bulk-teachers" },
       { title: "Assign Task", url: "/school/hr/tasks" },
+      { title: "Leave & Half-Day", url: "/school/hr/leave" },
     ],
   },
   // ACCOUNTS
@@ -69,6 +71,8 @@ export const schoolMenuItems = [
       { title: "Student", url: "/school/user-management/students" },
       { title: "Teacher", url: "/school/user-management/teachers" },
       { title: "Operator", url: "/school/user-management/operators" },
+      { title: "Manage Students by Status", url: "/school/user-management/students-status" },
+      { title: "Manage Teachers by Status", url: "/school/user-management/teachers-status" },
     ],
   },
   // ACADEMICS
@@ -85,34 +89,12 @@ export const schoolMenuItems = [
       { title: "Notices", url: "/school/academics/notices" },
     ],
   },
-  // STUDENTS
-  {
-    title: "Students",
-    icon: GraduationCap,
-    subItems: [
-      { title: "Active Students", url: "/school/students/active" },
-      { title: "Inactive Students", url: "/school/students/inactive" },
-      { title: "Withdrawn Students", url: "/school/students/withdrawn" },
-      { title: "Passout Students", url: "/school/students/passout" },
-      { title: "Transferred Students", url: "/school/students/transferred" },
-    ],
-  },
-  // TEACHERS
-  {
-    title: "Teachers",
-    icon: UsersRound,
-    subItems: [
-      { title: "Active Teachers", url: "/school/teachers/active" },
-      { title: "Inactive Teachers", url: "/school/teachers/inactive" },
-    ],
-  },
   // ATTENDANCE
   {
     title: "Attendance",
     icon: CheckCheck,
     subItems: [
       { title: "Student Attendance", url: "/school/attendance/student" },
-      // { title: "Teacher Attendance", url: "/school/attendance/teacher" },
     ],
   },
   // TIME TABLE
@@ -139,7 +121,10 @@ export const schoolMenuItems = [
   {
     title: "Transport",
     icon: Car,
-    subItems: [{ title: "List Transports", url: "/school/transport" }],
+    subItems: [
+      { title: "Manage Vehicles", url: "/school/transport/vehicles" },
+      { title: "Manage Routes", url: "/school/transport/routes" },
+    ],
   },
   // CERTIFICATES
   {
@@ -159,8 +144,12 @@ export const schoolMenuItems = [
   // ID CARDS
   {
     title: "Id Cards",
-    icon: IdCardLanyardIcon,
+    icon: Contact,
     subItems: [
+      {
+        title: "ID Card Designer",
+        url: "/school/id-cards/designer",
+      },
       {
         title: "Generate Student Ids",
         url: "/school/id-cards/students",
@@ -176,7 +165,6 @@ export const schoolMenuItems = [
     title: "Reports",
     icon: Dock,
     subItems: [
-      // { title: "Coming soon", url: "/school/reports" },
       { title: "Students Report", url: "/school/reports/students" },
       { title: "Teachers Report", url: "/school/reports/teachers" },
       { title: "Accounts Report", url: "/school/reports/accounts" },
@@ -191,6 +179,8 @@ export const schoolMenuItems = [
     title: "Settings",
     icon: Settings,
     subItems: [
+      { title: "Public School Page", url: "/school/settings/school-page" },
+      { title: "Theme & Branding", url: "/school/settings/theme" },
       // { title: "Payments", url: "/school/settings/payments" },
       { title: "Profile", url: "/school/settings/profile" },
       { title: "Contact for Query", url: "/school/settings/query" },

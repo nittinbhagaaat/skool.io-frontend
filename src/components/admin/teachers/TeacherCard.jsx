@@ -20,10 +20,12 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import DeleteModal from "./DeleteModal";
-import { TEACHER_PATH } from "@/utils/constants";
+import { TEACHER_PATH, getImageUrl } from "@/utils/constants";
+import { usePermissions } from "@/hooks/usePermissions";
 
 const TeacherCard = ({ teacher, refresh }) => {
   const navigate = useNavigate();
+  const { canEdit, canDelete } = usePermissions("teachers");
 
   const handleEditNavigate = () => {
     navigate(`/school/hr/edit-teacher/${teacher._id}`);
@@ -37,25 +39,25 @@ const TeacherCard = ({ teacher, refresh }) => {
   return (
     <div>
       <Card
-        key={teacher._id}
+        key={teacher?._id}
         className="group hover:shadow-2xl bg-red-100/20 transition-all duration-300 p-0 overflow-hidden"
       >
         {/* Teacher Image & Status */}
         <div className="relative bg-red-700">
           {/* Active/Inactive Status Badge */}
-          {teacher.status !== undefined && (
+          {teacher?.status !== undefined && (
             <div className="w-full absolute -top-1">
               <Badge
                 variant={
-                  teacher.status === "active" ? "default" : "destructive"
+                  teacher?.status === "active" ? "default" : "destructive"
                 }
                 className={`text-[10px] px-4 py-0.5 m-0 w-full rounded-none ${
-                  teacher.status === "active"
+                  teacher?.status === "active"
                     ? "bg-green-600"
                     : "bg-gray-600"
                 }`}
               >
-                {teacher.status === "active" ? "Active" : "Inactive"}
+                {teacher?.status === "active" ? "Active" : "Inactive"}
               </Badge>
             </div>
           )}
@@ -63,17 +65,17 @@ const TeacherCard = ({ teacher, refresh }) => {
             <div className="relative mb-3">
               <img
                 src={
-                  teacher.teacherImage
-                    ? `${TEACHER_PATH}/${teacher.teacherImage}`
+                  teacher?.teacherImage
+                    ? getImageUrl(teacher?.teacherImage, TEACHER_PATH)
                     : `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                        teacher.name
+                        teacher?.name
                       )}&background=ef4444&color=fff&size=200`
                 }
-                alt={teacher.name}
+                alt={teacher?.name}
                 className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border-4 border-white shadow-lg"
                 onError={(e) => {
                   e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                    teacher.name
+                    teacher?.name
                   )}&background=ef4444&color=fff&size=150`;
                 }}
               />
@@ -83,7 +85,7 @@ const TeacherCard = ({ teacher, refresh }) => {
             </div>
 
             <h3 className="font-bold text-lg tracking-wide text-white text-center mb-1">
-              {teacher.name || "N/A"}
+              {teacher?.name || "N/A"}
             </h3>
           </div>
         </div>
@@ -95,7 +97,7 @@ const TeacherCard = ({ teacher, refresh }) => {
               <Hash className="h-3 w-3 text-gray-400" />
               {/* <span className="text-gray-600">Adm:</span> */}
               <span className="font-medium text-gray-900 truncate">
-                {teacher.username}
+                {teacher?.username}
               </span>
             </div>
           </div>
@@ -104,26 +106,26 @@ const TeacherCard = ({ teacher, refresh }) => {
             <div className="flex items-center gap-2">
               <Mail className="h-3 w-3 text-gray-400 shrink-0" />
               <span className="text-gray-900 truncate font-medium">
-                {teacher.email || "N/A"}
+                {teacher?.email || "N/A"}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <Phone className="h-3 w-3 text-gray-400 shrink-0" />
               <span className="text-gray-900 font-medium">
-                {teacher.phone || "N/A"}
+                {teacher?.phone || "N/A"}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <MapPin className="h-3 w-3 text-gray-400 shrink-0" />
               <span className="text-gray-600 truncate">
-                {teacher.address.city || "N/A"},{" "}
-                {teacher.address.state || "N/A"}
+                {teacher?.address?.city || "N/A"},{" "}
+                {teacher?.address?.state || "N/A"}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <Calendar className="h-3 w-3 text-gray-400 shrink-0" />
               <span className="text-gray-600">
-                DOB: {new Date(teacher.dob || "N/A").toLocaleDateString()}
+                DOB: {new Date(teacher?.dob || "N/A").toLocaleDateString()}
               </span>
             </div>
           </div>
@@ -152,15 +154,17 @@ const TeacherCard = ({ teacher, refresh }) => {
               <Eye className="h-3 w-3 mr-1" />
               View
             </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={handleEditNavigate}
-              className="flex-1 border-gray-200 text-gray-700 hover:border-green-500 hover:text-green-700 hover:bg-green-50"
-            >
-              <Edit className="h-3 w-3 mr-1" />
-              Edit
-            </Button>
+            {canEdit && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleEditNavigate}
+                className="flex-1 border-gray-200 text-gray-700 hover:border-green-500 hover:text-green-700 hover:bg-green-50"
+              >
+                <Edit className="h-3 w-3 mr-1" />
+                Edit
+              </Button>
+            )}
           </div>
 
           <DropdownMenu>
@@ -178,11 +182,13 @@ const TeacherCard = ({ teacher, refresh }) => {
                 <Eye className="h-4 w-4 mr-2" />
                 View Profile
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleEditNavigate}>
-                <Edit className="h-4 w-4 mr-2" />
-                Edit Teacher
-              </DropdownMenuItem>
-              <DeleteModal teacher={teacher} refresh={refresh} />
+              {canEdit && (
+                <DropdownMenuItem onClick={handleEditNavigate}>
+                  <Edit className="h-4 w-4 mr-2" />
+                  Edit Teacher
+                </DropdownMenuItem>
+              )}
+              {canDelete && <DeleteModal teacher={teacher} refresh={refresh} />}
             </DropdownMenuContent>
           </DropdownMenu>
         </CardFooter>

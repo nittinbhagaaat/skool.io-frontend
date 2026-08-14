@@ -32,7 +32,8 @@ const RazorpayCallback = () => {
 
   const verifyConnection = async (authCode) => {
     try {
-      const response = await handleCallback(authCode)
+      const redirectUri = `${window.location.origin}/school/settings/payments/razorpay_callback`;
+      const response = await handleCallback(authCode, redirectUri);
       if (response.data.success) {
         toast.success("Razorpay connected successfully!");
         navigate("/school/settings/payments");

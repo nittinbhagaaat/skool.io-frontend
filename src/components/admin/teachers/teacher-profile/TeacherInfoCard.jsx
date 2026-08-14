@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/card";
-import { TEACHER_PATH } from "@/utils/constants";
+import { TEACHER_PATH, getImageUrl } from "@/utils/constants";
 import {
   Award,
   BookOpen,
@@ -26,7 +26,7 @@ const TeacherInfoCard = ({ teacher }) => {
               <img
                 src={
                   teacher.teacherImage
-                    ? `${TEACHER_PATH}/${teacher.teacherImage}`
+                    ? getImageUrl(teacher.teacherImage, TEACHER_PATH)
                     : `https://ui-avatars.com/api/?name=${encodeURIComponent(
                         teacher.name
                       )}&background=ef4444&color=fff&size=200`

@@ -126,8 +126,8 @@ export default function AdminAttendancesReport() {
               <label
                 className="flex-1 flex items-center p-4 cursor-pointer group border-2 rounded-lg transition-all hover:border-red-700 hover:bg-red-50"
                 style={{
-                  borderColor: reportType === "class" ? "#b91c1c" : "#e5e7eb",
-                  backgroundColor: reportType === "class" ? "#fef2f2" : "white",
+                  borderColor: reportType === "class" ? "var(--color-primary, #b91c1c)" : "#e5e7eb",
+                  backgroundColor: reportType === "class" ? "var(--color-primary-light, #fef2f2)" : "white",
                 }}
               >
                 <input
@@ -158,9 +158,9 @@ export default function AdminAttendancesReport() {
               <label
                 className="flex-1 flex items-center p-4 cursor-pointer group border-2 rounded-lg transition-all hover:border-red-700 hover:bg-red-50"
                 style={{
-                  borderColor: reportType === "student" ? "#b91c1c" : "#e5e7eb",
+                  borderColor: reportType === "student" ? "var(--color-primary, #b91c1c)" : "#e5e7eb",
                   backgroundColor:
-                    reportType === "student" ? "#fef2f2" : "white",
+                    reportType === "student" ? "var(--color-primary-light, #fef2f2)" : "white",
                 }}
               >
                 <input

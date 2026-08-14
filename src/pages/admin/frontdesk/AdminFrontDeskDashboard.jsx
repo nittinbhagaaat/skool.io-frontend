@@ -1,49 +1,5 @@
 import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  PieChart,
-  Pie,
-  Cell,
-  LineChart,
-  Legend,
-  Line,
-} from "recharts";
-import {
-  FileText,
-  CalendarDays,
-  UserCheck,
-  DoorOpen,
-  IndianRupee,
-  UserPlus,
-  Plus,
-  Users,
-  PersonStanding,
-  ArrowLeft,
-  TrendingUp,
-  Clock,
-  Activity,
-  RefreshCw,
-  Download,
-  Bell,
-  Calendar,
-  BarChart2,
-} from "lucide-react";
 import { getDashboardData } from "@/services/frontdesk.service";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import FrontdeskDashboardHeader from "@/components/admin/frontdesk/dashboard/FrontdeskDashboardHeader";
 import FrontdeskQuickActions from "@/components/admin/frontdesk/dashboard/FrontdeskQuickActions";
@@ -101,13 +57,11 @@ export default function AdminFrontDeskDashboard() {
         <FrontdeskRecentAdmissions dashboardData={dashboardData} />
 
         {/* Recent Visitors & Duration */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Recent Visitors */}
-          <FrontdeskRecentVisitors dashboardData={dashboardData} />
+        {/* Recent Visitors */}
+        <FrontdeskRecentVisitors dashboardData={dashboardData} />
 
-          {/* Average Duration */}
-          <FrontdeskAverageDuration dashboardData={dashboardData} />
-        </div>
+        {/* Average Duration */}
+        <FrontdeskAverageDuration dashboardData={dashboardData} />
       </div>
     </div>
   );

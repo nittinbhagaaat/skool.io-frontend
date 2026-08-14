@@ -15,7 +15,7 @@ const BasicCalendar = ({ loading }) => {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4 h-full">
-        <div className="flex items-center justify-center p-2 bg-linear-to-br from-red-50 to-gray-50 rounded-lg border border-red-100 h-full">
+        <div className="flex items-center justify-center p-2 bg-linear-to-br bg-red-50 rounded-lg border border-red-100 h-full">
           <CalendarComponent
             mode="single"
             selected={date}

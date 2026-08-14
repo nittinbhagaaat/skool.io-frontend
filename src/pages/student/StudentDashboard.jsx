@@ -18,8 +18,15 @@ import {
   Mail,
   Phone,
 } from "lucide-react";
-import { STUDENT_PATH } from "../../utils/constants";
+import { STUDENT_PATH, getImageUrl } from "../../utils/constants";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import PortalDashboardHeader from "@/components/common/PortalDashboardHeader";
+import { getStudentProfile } from "@/services/student.service";
+import { getStudentOwnAttendance } from "@/services/attendance.service";
+import { getMyFees } from "@/services/fees.service";
+import { getStudentExaminations } from "@/services/examination.service";
+import { getStudentNotices } from "@/services/notice.service";
+import { getStudentTasks } from "@/services/task.service";
 
 // Mock student data based on your image
 const MOCK_STUDENT_DATA = {
@@ -59,39 +66,88 @@ const MOCK_ASSIGNMENTS = {
   pending: 2,
 };
 
-const MOCK_EXAMS = [
-  { name: "Mid Term", date: "2025-11-15", status: "upcoming" },
-  { name: "Unit Test 2", date: "2025-10-28", status: "completed" },
-];
-
-const MOCK_RECENT_NOTICES = [
-  {
-    _id: "1",
-    title: "Parent-Teacher Meeting",
-    date: "2025-10-25",
-    type: "important",
-  },
-  {
-    _id: "2",
-    title: "Sports Day Announcement",
-    date: "2025-11-05",
-    type: "general",
-  },
-];
-
 export default function StudentDashboard() {
-  const [student, setStudent] = useState(MOCK_STUDENT_DATA);
+  const [student, setStudent] = useState(null);
   const [attendance, setAttendance] = useState(MOCK_ATTENDANCE);
   const [fees, setFees] = useState(MOCK_FEES);
   const [assignments, setAssignments] = useState(MOCK_ASSIGNMENTS);
-  const [exams, setExams] = useState(MOCK_EXAMS);
-  const [notices, setNotices] = useState(MOCK_RECENT_NOTICES);
-  const [loading, setLoading] = useState(false);
-  console.log(STUDENT_PATH, student.studentImage);
+  const [exams, setExams] = useState([]);
+  const [notices, setNotices] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Fetch real data here when API is ready
-    setLoading(false);
+    async function fetchDashboardData() {
+      try {
+        setLoading(true);
+        const [studentRes, attendanceRes, feesRes, examsRes, noticesRes, tasksRes] = await Promise.allSettled([
+          getStudentProfile(),
+          getStudentOwnAttendance(),
+          getMyFees({ page: 1, limit: 100 }),
+          getStudentExaminations(),
+          getStudentNotices(),
+          getStudentTasks()
+        ]);
+
+        if (studentRes.status === "fulfilled" && studentRes.value) {
+          setStudent(studentRes.value);
+        }
+        if (attendanceRes.status === "fulfilled" && Array.isArray(attendanceRes.value)) {
+          const totalDays = attendanceRes.value.length;
+          const presentDays = attendanceRes.value.filter(r => r.status === "present").length;
+          const percentage = totalDays > 0 ? parseFloat(((presentDays / totalDays) * 100).toFixed(2)) : 0;
+          setAttendance({
+            present: presentDays,
+            absent: totalDays - presentDays,
+            total: totalDays,
+            percentage: percentage
+          });
+        }
+        if (feesRes.status === "fulfilled" && feesRes.value?.stats) {
+          const stats = feesRes.value.stats;
+          setFees({
+            totalFees: stats.totalAmount || 0,
+            paidFees: stats.amounts?.paid || 0,
+            pendingFees: stats.amounts?.pending || 0,
+            dueDate: feesRes.value.data?.[0]?.dueDate || "N/A"
+          });
+        }
+        if (examsRes.status === "fulfilled" && Array.isArray(examsRes.value)) {
+          const mappedExams = examsRes.value.map(exam => {
+            const endDate = new Date(exam.endDate);
+            endDate.setHours(23, 59, 59, 999);
+            const isUpcoming = endDate >= new Date();
+            return {
+              name: exam.examName,
+              date: exam.startDate,
+              status: isUpcoming ? "upcoming" : "completed"
+            };
+          });
+          setExams(mappedExams);
+        }
+        if (noticesRes.status === "fulfilled" && Array.isArray(noticesRes.value)) {
+          const mappedNotices = noticesRes.value.map(notice => ({
+            _id: notice._id,
+            title: notice.title,
+            date: notice.createdAt || notice.updatedAt,
+            type: notice.type || "general"
+          }));
+          setNotices(mappedNotices);
+        }
+        if (tasksRes.status === "fulfilled" && Array.isArray(tasksRes.value)) {
+          const totalTasks = tasksRes.value.length;
+          setAssignments({
+            total: totalTasks,
+            submitted: 0,
+            pending: totalTasks
+          });
+        }
+      } catch (error) {
+        console.error("Error fetching student dashboard data:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchDashboardData();
   }, []);
 
   const formatCurrency = (amount) =>
@@ -116,7 +172,7 @@ export default function StudentDashboard() {
       .toUpperCase()
       .slice(0, 2) || "ST";
 
-  if (loading) {
+  if (loading || !student) {
     return (
       <LoadingComponent />
     );
@@ -125,6 +181,8 @@ export default function StudentDashboard() {
   return (
     <div className="min-h-screen bg-gray-50 p-4 md:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
+        <PortalDashboardHeader role="student" user={student} />
+
         {/* Welcome Card */}
         <Card className="bg-linear-to-r p-0 from-red-700 to-red-800 text-white overflow-hidden">
           <CardContent className="p-6">
@@ -141,7 +199,7 @@ export default function StudentDashboard() {
                 <div className="w-28 h-28 rounded-full border-4 border-white/30 overflow-hidden">
                   {console.log(STUDENT_PATH, student?.studentImage)}
                   <img
-                    src={`${STUDENT_PATH}/${student?.studentImage}`}
+                    src={getImageUrl(student?.studentImage, STUDENT_PATH)}
                     alt={student?.name}
                     className="w-full h-full object-cover object-center"
                   />

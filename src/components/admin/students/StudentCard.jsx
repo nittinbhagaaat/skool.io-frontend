@@ -22,10 +22,12 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import DeleteModal from "./DeleteModal";
-import { STUDENT_PATH } from "@/utils/constants";
+import { STUDENT_PATH, getImageUrl } from "@/utils/constants";
+import { usePermissions } from "@/hooks/usePermissions";
 
 const StudentCard = ({ student, refresh }) => {
   const navigate = useNavigate();
+  const { canEdit, canDelete } = usePermissions("students");
 
   const handleEditNavigate = () => {
     navigate(`/school/frontdesk/edit-student/${student._id}`);
@@ -63,7 +65,7 @@ const StudentCard = ({ student, refresh }) => {
               <img
                 src={
                   student.studentImage
-                    ? `${STUDENT_PATH}/${student.studentImage}`
+                    ? getImageUrl(student.studentImage, STUDENT_PATH)
                     : `https://ui-avatars.com/api/?name=${encodeURIComponent(
                         student.name
                       )}&background=ef4444&color=fff&size=200`
@@ -168,15 +170,17 @@ const StudentCard = ({ student, refresh }) => {
               <Eye className="h-3 w-3 mr-1" />
               View
             </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={handleEditNavigate}
-              className="flex-1 border-gray-200 text-gray-700 hover:border-green-500 hover:text-green-700 hover:bg-green-50"
-            >
-              <Edit className="h-3 w-3 mr-1" />
-              Edit
-            </Button>
+            {canEdit && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleEditNavigate}
+                className="flex-1 border-gray-200 text-gray-700 hover:border-green-500 hover:text-green-700 hover:bg-green-50"
+              >
+                <Edit className="h-3 w-3 mr-1" />
+                Edit
+              </Button>
+            )}
           </div>
 
           <DropdownMenu>
@@ -194,12 +198,14 @@ const StudentCard = ({ student, refresh }) => {
                 <Eye className="h-4 w-4 mr-2" />
                 View Profile
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleEditNavigate}>
-                <Edit className="h-4 w-4 mr-2" />
-                Edit Student
-              </DropdownMenuItem>
+              {canEdit && (
+                <DropdownMenuItem onClick={handleEditNavigate}>
+                  <Edit className="h-4 w-4 mr-2" />
+                  Edit Student
+                </DropdownMenuItem>
+              )}
 
-              <DeleteModal student={student} refresh={refresh} />
+              {canDelete && <DeleteModal student={student} refresh={refresh} />}
             </DropdownMenuContent>
           </DropdownMenu>
         </CardFooter>

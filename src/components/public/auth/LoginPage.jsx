@@ -6,6 +6,7 @@ import {
   loginSchool,
   loginStudent,
   loginTeacher,
+  loginOperator,
 } from "@/services/auth.service";
 import {
   Building2,
@@ -15,6 +16,7 @@ import {
   ArrowRight,
   Loader2,
   LogIn,
+  UserCog,
 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -64,6 +66,10 @@ export function LoginPage() {
         case "teacher":
           response = await loginTeacher(credentials);
           redirectPath = "/teacher";
+          break;
+        case "operator":
+          response = await loginOperator(credentials);
+          redirectPath = "/school";
           break;
         case "school":
         default:
@@ -117,7 +123,7 @@ export function LoginPage() {
               <RadioGroup
                 value={user.userType}
                 onValueChange={handleUserTypeChange}
-                className="grid grid-cols-3 gap-3"
+                className="grid grid-cols-4 gap-2"
               >
                 {/* Student */}
                 <div>
@@ -128,17 +134,17 @@ export function LoginPage() {
                   />
                   <Label
                     htmlFor="student"
-                    className="flex flex-col items-center justify-center rounded-xl border-2 border-gray-100 bg-white p-4 hover:bg-gray-50 hover:border-red-200 peer-data-[state=checked]:border-red-600 peer-data-[state=checked]:bg-red-50 cursor-pointer transition-all duration-200"
+                    className="flex flex-col items-center justify-center rounded-xl border-2 border-gray-100 bg-white p-3 hover:bg-gray-50 hover:border-red-200 peer-data-[state=checked]:border-red-600 peer-data-[state=checked]:bg-red-50 cursor-pointer transition-all duration-200"
                   >
                     <GraduationCap
-                      className={`h-6 w-6 ${
+                      className={`h-5 w-5 ${
                         user.userType === "student"
                           ? "text-red-700"
                           : "text-gray-500"
                       }`}
                     />
                     <span
-                      className={`text-xs font-semibold ${
+                      className={`text-[10px] font-semibold ${
                         user.userType === "student"
                           ? "text-red-700"
                           : "text-gray-500"
@@ -158,17 +164,17 @@ export function LoginPage() {
                   />
                   <Label
                     htmlFor="teacher"
-                    className="flex flex-col items-center justify-center rounded-xl border-2 border-gray-100 bg-white p-4 hover:bg-gray-50 hover:border-red-200 peer-data-[state=checked]:border-red-600 peer-data-[state=checked]:bg-red-50 cursor-pointer transition-all duration-200"
+                    className="flex flex-col items-center justify-center rounded-xl border-2 border-gray-100 bg-white p-3 hover:bg-gray-50 hover:border-red-200 peer-data-[state=checked]:border-red-600 peer-data-[state=checked]:bg-red-50 cursor-pointer transition-all duration-200"
                   >
                     <Users
-                      className={`h-6 w-6 ${
+                      className={`h-5 w-5 ${
                         user.userType === "teacher"
                           ? "text-red-700"
                           : "text-gray-500"
                       }`}
                     />
                     <span
-                      className={`text-xs font-semibold ${
+                      className={`text-[10px] font-semibold ${
                         user.userType === "teacher"
                           ? "text-red-700"
                           : "text-gray-500"
@@ -188,23 +194,53 @@ export function LoginPage() {
                   />
                   <Label
                     htmlFor="school"
-                    className="flex flex-col items-center justify-center rounded-xl border-2 border-gray-100 bg-white p-4 hover:bg-gray-50 hover:border-red-200 peer-data-[state=checked]:border-red-700 peer-data-[state=checked]:bg-red-50 cursor-pointer transition-all duration-200"
+                    className="flex flex-col items-center justify-center rounded-xl border-2 border-gray-100 bg-white p-3 hover:bg-gray-50 hover:border-red-200 peer-data-[state=checked]:border-red-700 peer-data-[state=checked]:bg-red-50 cursor-pointer transition-all duration-200"
                   >
                     <Building2
-                      className={`h-6 w-6 ${
+                      className={`h-5 w-5 ${
                         user.userType === "school"
                           ? "text-red-700"
                           : "text-gray-500"
                       }`}
                     />
                     <span
-                      className={`text-xs font-semibold ${
+                      className={`text-[10px] font-semibold ${
                         user.userType === "school"
                           ? "text-red-700"
                           : "text-gray-500"
                       }`}
                     >
                       School
+                    </span>
+                  </Label>
+                </div>
+
+                {/* Operator */}
+                <div>
+                  <RadioGroupItem
+                    value="operator"
+                    id="operator"
+                    className="peer sr-only"
+                  />
+                  <Label
+                    htmlFor="operator"
+                    className="flex flex-col items-center justify-center rounded-xl border-2 border-gray-100 bg-white p-3 hover:bg-gray-50 hover:border-red-200 peer-data-[state=checked]:border-red-700 peer-data-[state=checked]:bg-red-50 cursor-pointer transition-all duration-200"
+                  >
+                    <UserCog
+                      className={`h-5 w-5 ${
+                        user.userType === "operator"
+                          ? "text-red-700"
+                          : "text-gray-500"
+                      }`}
+                    />
+                    <span
+                      className={`text-[10px] font-semibold ${
+                        user.userType === "operator"
+                          ? "text-red-700"
+                          : "text-gray-500"
+                      }`}
+                    >
+                      Operator
                     </span>
                   </Label>
                 </div>

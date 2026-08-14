@@ -6,7 +6,9 @@ const StudentAttendanceHeader = ({ state, getClassName }) => {
     <CommonHeader
       title={" Attendance Management"}
       description={
-        state.selectedClass === "all"
+        !state.selectedClass
+          ? "Select a class to manage student attendance"
+          : state.selectedClass === "all"
           ? "Monitor attendance across all classes"
           : `Track attendance for ${getClassName(state.selectedClass)}`
       }

@@ -7,6 +7,25 @@ import { Button } from "@/components/ui/button";
 
 const SmallHeader = () => {
   const navigate = useNavigate();
+  const user = JSON.parse(localStorage.getItem("user"));
+  const isLoggedIn = !!user;
+  const getDashboardPath = () => {
+    if (!user) return "/login";
+    switch (user.role) {
+      case "SUPER_ADMIN":
+        return "/admin";
+      case "SCHOOL":
+      case "OPERATOR":
+        return "/school";
+      case "TEACHER":
+        return "/teacher";
+      case "STUDENT":
+        return "/student";
+      default:
+        return "/school";
+    }
+  };
+
   return (
     <header
       className={`
@@ -36,9 +55,9 @@ const SmallHeader = () => {
               className={
                 "flex items-center space-x bg-red-700 hover:bg-red-800"
               }
-              onClick={() => navigate("/login")}
+              onClick={() => navigate(isLoggedIn ? getDashboardPath() : "/login")}
             >
-              <span className=" md:text-sm text-xs">Login</span>
+              <span className=" md:text-sm text-xs">{isLoggedIn ? "Dashboard" : "Login"}</span>
               <span>
                 <ChevronRight />
               </span>

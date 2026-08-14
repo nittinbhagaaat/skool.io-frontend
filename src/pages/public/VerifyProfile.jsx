@@ -26,7 +26,7 @@ import {
   verifyStudentProfile,
   verifyTeacherProfile,
 } from "@/services/verification.service";
-import { STUDENT_PATH, TEACHER_PATH, SCHOOL_PATH } from "@/utils/constants";
+import { STUDENT_PATH, TEACHER_PATH, SCHOOL_PATH, getImageUrl } from "@/utils/constants";
 
 export default function VerifyProfile() {
   const { type, id } = useParams();
@@ -225,9 +225,10 @@ export default function VerifyProfile() {
                 <div className="w-32 h-32 rounded-full bg-red-600 flex items-center justify-center text-white text-4xl font-bold shadow-lg overflow-hidden">
                   {profile[isStudent ? "studentImage" : "teacherImage"] ? (
                     <img
-                      src={`${isStudent ? STUDENT_PATH : TEACHER_PATH}/${
-                        profile[isStudent ? "studentImage" : "teacherImage"]
-                      }`}
+                      src={getImageUrl(
+                        profile[isStudent ? "studentImage" : "teacherImage"],
+                        isStudent ? STUDENT_PATH : TEACHER_PATH
+                      )}
                       alt={profile.name}
                       className="w-full h-full object-cover"
                     />
@@ -444,7 +445,7 @@ export default function VerifyProfile() {
                       <div className="w-16 h-16 bg-white shadow-md flex items-center justify-center overflow-hidden rounded-full">
                         {profile.school.logo ? (
                           <img
-                            src={`${SCHOOL_PATH}/${profile.school.logo}`}
+                            src={getImageUrl(profile.school.logo, SCHOOL_PATH)}
                             alt={profile.school.name}
                             className="w-full h-full object-contain rounded-full"
                           />

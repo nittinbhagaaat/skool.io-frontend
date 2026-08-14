@@ -6,6 +6,7 @@ const ConnectedPaymentState = ({
   razorpayAccountId,
   status,
   handleConnection,
+  handleDisconnect,
 }) => {
   return (
     <div className="h-full w-full flex items-center justify-center p-6">
@@ -92,6 +93,7 @@ const ConnectedPaymentState = ({
               <Button
                 variant="ghost"
                 className="text-red-600 hover:text-red-700 hover:bg-red-100 h-8 text-xs"
+                onClick={handleDisconnect}
               >
                 <Power className="h-3 w-3" />
                 Disconnect

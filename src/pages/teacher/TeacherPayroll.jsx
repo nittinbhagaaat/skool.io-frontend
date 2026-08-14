@@ -11,14 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import DataTable from "@/components/common/DataTable";
 import {
   ArrowLeft,
   Search,
@@ -266,149 +259,99 @@ const TeacherPayroll = () => {
           </Card>
         </div>
 
-        {/* Search and Filter */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-          <div className="flex flex-col md:flex-row gap-4">
-            {/* Session Filter */}
-            <Select value={sessionFilter} onValueChange={setSessionFilter}>
-              <SelectTrigger className="w-full md:w-64">
-                <SelectValue placeholder="All Sessions" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Sessions</SelectItem>
-                {sessions.map((session) => (
-                  <SelectItem key={session._id} value={session.session}>
-                    <div className="flex items-center gap-2">
-                      <GraduationCap className="h-4 w-4" />
-                      {session.session}
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            {/* Search */}
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+        {/* Payroll Table */}
+        <DataTable
+          title="Payroll Records"
+          titleIcon={<CreditCard className="h-4 w-4 text-red-700" />}
+          headerBadge={`${filteredPayrolls.length} Records`}
+          headerActions={
+            <div className="flex items-center gap-2">
+              <Select value={sessionFilter} onValueChange={setSessionFilter}>
+                <SelectTrigger className="w-36 h-8 text-xs bg-white border-gray-200">
+                  <SelectValue placeholder="All Sessions" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Sessions</SelectItem>
+                  {sessions.map((session) => (
+                    <SelectItem key={session._id} value={session.session}>
+                      <div className="flex items-center gap-1.5">
+                        <GraduationCap className="h-3.5 w-3.5" />
+                        {session.session}
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <div className="relative flex-1 min-w-[180px] max-w-xs">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
                 <Input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search by month, status, or payment mode..."
-                  className="pl-10 focus:border-red-400"
+                  placeholder="Search month, status, mode..."
+                  className="pl-9 h-8 text-xs bg-white border-gray-200"
                 />
               </div>
             </div>
-
-            {/* Results Badge */}
-            <Badge variant="secondary" className="px-3 py-2">
-              {filteredPayrolls.length} record(s)
-            </Badge>
-          </div>
-        </div>
-
-        {/* Payroll Table */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          {filteredPayrolls.length > 0 ? (
-            <div className="overflow-x-auto">
-              <Table className="w-full">
-                <TableHeader className="bg-gray-50 border-b border-gray-200">
-                  <TableRow>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Month/Session
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Amount
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Status
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Payment Mode
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Payment Date
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Due Date
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="divide-y divide-gray-100">
-                  {filteredPayrolls.map((payroll) => (
-                    <TableRow
-                      key={payroll._id}
-                      className="hover:bg-gray-50 transition-colors"
-                    >
-                      {/* Month/Session */}
-                      <TableCell className="py-4 px-6">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <Calendar className="h-4 w-4 text-gray-400" />
-                            <span className="font-semibold text-gray-900">
-                              {payroll.month}
-                            </span>
-                          </div>
-                          <div className="text-sm text-gray-500">
-                            {payroll.session}
-                          </div>
-                        </div>
-                      </TableCell>
-
-                      {/* Amount */}
-                      <TableCell className="py-4 px-6">
-                        <div className="font-semibold text-gray-900">
-                          {formatCurrency(payroll.amount)}
-                        </div>
-                      </TableCell>
-
-                      {/* Status */}
-                      <TableCell className="py-4 px-6">
-                        {getStatusBadge(payroll.status)}
-                      </TableCell>
-
-                      {/* Payment Mode */}
-                      <TableCell className="py-4 px-6">
-                        <div className="flex items-center gap-2">
-                          <CreditCard className="h-4 w-4 text-gray-400" />
-                          <span className="capitalize text-sm">
-                            {payroll.paymentMode || "N/A"}
-                          </span>
-                        </div>
-                      </TableCell>
-
-                      {/* Payment Date */}
-                      <TableCell className="py-4 px-6">
-                        <span className="text-sm text-gray-600">
-                          {formatDate(payroll.paymentDate)}
-                        </span>
-                      </TableCell>
-
-                      {/* Due Date */}
-                      <TableCell className="py-4 px-6">
-                        <span className="text-sm text-gray-600">
-                          {formatDate(payroll.dueDate)}
-                        </span>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          ) : (
-            <div className="text-center py-12">
-              <DollarSign className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                No Payroll Records Found
-              </h3>
-              <p className="text-gray-600">
-                {searchQuery || sessionFilter !== "all"
-                  ? "No payrolls match your search criteria."
-                  : "Your payroll records will appear here once processed."}
-              </p>
-            </div>
-          )}
-        </div>
+          }
+          columns={[
+            {
+              key: "month",
+              label: "Month / Session",
+              render: (payroll) => (
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-1.5 font-bold text-sm text-gray-900">
+                    <Calendar className="h-3.5 w-3.5 text-gray-400" />
+                    <span>{payroll.month}</span>
+                  </div>
+                  <div className="text-xs text-gray-500 font-mono">{payroll.session}</div>
+                </div>
+              ),
+            },
+            {
+              key: "amount",
+              label: "Amount",
+              render: (payroll) => (
+                <div className="font-semibold text-xs text-gray-900">{formatCurrency(payroll.amount)}</div>
+              ),
+            },
+            {
+              key: "status",
+              label: "Status",
+              render: (payroll) => getStatusBadge(payroll.status),
+            },
+            {
+              key: "paymentMode",
+              label: "Payment Mode",
+              render: (payroll) => (
+                <div className="flex items-center gap-1.5 text-xs text-gray-700 font-medium">
+                  <CreditCard className="h-3.5 w-3.5 text-gray-400" />
+                  <span className="capitalize">{payroll.paymentMode || "N/A"}</span>
+                </div>
+              ),
+            },
+            {
+              key: "paymentDate",
+              label: "Payment Date",
+              className: "text-xs text-gray-600 font-medium",
+              render: (payroll) => formatDate(payroll.paymentDate),
+            },
+            {
+              key: "dueDate",
+              label: "Due Date",
+              className: "text-xs text-gray-600 font-medium",
+              render: (payroll) => formatDate(payroll.dueDate),
+            },
+          ]}
+          data={filteredPayrolls}
+          emptyMessage={
+            searchQuery || sessionFilter !== "all"
+              ? "No payrolls match your search criteria."
+              : "Your payroll records will appear here once processed."
+          }
+          emptyIcon={<CreditCard className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          itemsPerPage={10}
+          cardWrapper={true}
+        />
       </div>
     </div>
   );

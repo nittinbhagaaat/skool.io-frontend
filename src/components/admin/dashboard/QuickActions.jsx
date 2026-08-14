@@ -1,58 +1,61 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  ArrowRight,
   Calendar,
+  CreditCard,
   FileText,
   IndianRupee,
   Plus,
-  SearchSlashIcon,
+  UserCheck,
   UserPlus,
+  Users,
 } from "lucide-react";
 import React from "react";
 import { useNavigate } from "react-router-dom";
 
-// Quick Actions Data
+// Enhanced Quick Actions Data
 const quickActions = [
   {
     title: "Add Student",
-    description: "Register new student",
+    description: "New admission",
     icon: UserPlus,
-    color: "bg-red-700 hover:bg-red-800",
+    badgeBg: "bg-red-50 text-red-700 border-red-200",
     action: "/school/frontdesk/admission",
   },
   {
     title: "Create Class",
-    description: "Setup new class",
+    description: "Setup classes & sections",
     icon: Plus,
-    color: "bg-gray-700 hover:bg-gray-800",
+    badgeBg: "bg-gray-100 text-gray-700 border-gray-200",
     action: "/school/academics/classes",
   },
   {
     title: "Schedule Event",
-    description: "Add to calendar",
+    description: "Timetable & Calendar",
     icon: Calendar,
-    color: "bg-red-700 hover:bg-red-800",
+    badgeBg: "bg-red-50 text-red-700 border-red-200",
     action: "/school/timetable/schedules",
   },
   {
     title: "Generate IDs",
-    description: "Create Student ID Cards",
+    description: "Student & Teacher cards",
     icon: FileText,
-    color: "bg-gray-700 hover:bg-gray-800",
+    badgeBg: "bg-gray-100 text-gray-700 border-gray-200",
     action: "/school/id-cards/students",
   },
   {
     title: "Manage Fees",
-    description: "Fees handling",
+    description: "Structures & dues",
     icon: IndianRupee,
-    color: "bg-red-700 hover:bg-red-800",
+    badgeBg: "bg-red-50 text-red-700 border-red-200",
     action: "/school/accounts/fees",
   },
   {
-    title: "Manage Payrolls",
-    description: "Payroll handling",
-    icon: SearchSlashIcon,
-    color: "bg-gray-700 hover:bg-gray-800",
+    title: "Staff Payroll",
+    description: "Salaries & payslips",
+    icon: CreditCard,
+    badgeBg: "bg-gray-100 text-gray-700 border-gray-200",
     action: "/school/accounts/payroll",
   },
 ];
@@ -63,28 +66,43 @@ const QuickActions = ({ loading }) => {
   const handleQuickAction = (action) => {
     navigate(action);
   };
+
   return (
     <div className="mb-8">
-      <h2 className="text-xl font-bold text-gray-900 mb-4">Quick Actions</h2>
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h2 className="text-xl font-bold text-gray-900 tracking-tight">Quick Actions</h2>
+          <p className="text-xs text-gray-500">Shortcuts to common administration tasks</p>
+        </div>
+      </div>
+
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         {quickActions.map((action, index) => {
           const Icon = action.icon;
           return !loading ? (
             <Card
               key={index}
-              className="cursor-pointer hover:shadow-xl transition-all duration-200 border-gray-200 hover:border-red-700 group"
+              className="cursor-pointer bg-white border border-gray-200/80 hover:border-red-300 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group rounded-xl overflow-hidden relative"
               onClick={() => handleQuickAction(action.action)}
             >
-              <CardContent className="p-4 text-center">
-                <div
-                  className={`inline-flex p-3 rounded-lg text-white mb-3 ${action.color} group-hover:scale-105 group-hover:rotate-25 transition-transform duration-200`}
-                >
-                  <Icon className="h-6 w-6" />
+              <CardContent className="p-4 flex flex-col justify-between h-full">
+                <div>
+                  <div
+                    className={`w-12 h-12 rounded-xl flex items-center justify-center mb-3 border ${action.badgeBg} group-hover:scale-110 transition-transform duration-300 shadow-2xs`}
+                  >
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <h3 className="font-semibold text-sm text-gray-900 mb-1 group-hover:text-red-700 transition-colors">
+                    {action.title}
+                  </h3>
+                  <p className="text-xs text-gray-500 leading-tight">
+                    {action.description}
+                  </p>
                 </div>
-                <h3 className="font-medium text-sm text-gray-900 mb-1">
-                  {action.title}
-                </h3>
-                <p className="text-xs text-gray-600">{action.description}</p>
+                <div className="mt-3 flex items-center gap-1 text-[11px] font-semibold text-gray-400 group-hover:text-red-700 transition-colors">
+                  <span>Open</span>
+                  <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
+                </div>
               </CardContent>
             </Card>
           ) : (
@@ -97,19 +115,11 @@ const QuickActions = ({ loading }) => {
 };
 
 const SkeletonShade = () => (
-  <Card>
-    <CardContent className="text-center">
-      <div
-        className={`inline-flex mb-3 rounded-lg group-hover:scale-105 group-hover:rotate-25 transition-transform duration-200`}
-      >
-        <Skeleton className={"h-12 w-12 bg-red-100"} />
-      </div>
-      <h3 className="font-medium text-sm text-gray-900 mb-1">
-        <Skeleton className={"h-7 w-full bg-red-100"} />
-      </h3>
-      <p className="text-xs text-gray-600 mt-3">
-        <Skeleton className={"h-4 w-full bg-red-100"} />
-      </p>
+  <Card className="rounded-xl border border-gray-200">
+    <CardContent className="p-4">
+      <Skeleton className="h-12 w-12 rounded-xl bg-gray-100 mb-3" />
+      <Skeleton className="h-5 w-24 bg-gray-100 mb-2 rounded" />
+      <Skeleton className="h-3 w-16 bg-gray-100 rounded" />
     </CardContent>
   </Card>
 );

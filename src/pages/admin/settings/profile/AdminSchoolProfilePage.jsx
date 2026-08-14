@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getSchool } from "@/services/school.service";
-import { SCHOOL_PATH } from "@/utils/constants";
+import { SCHOOL_PATH, getImageUrl } from "@/utils/constants";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import {
   viewDocument,
@@ -132,7 +132,7 @@ export default function AdminSchoolProfilePage() {
                   {schoolData.logo ? (
                     <div className="w-32 h-32 mx-auto mb-4 rounded-full overflow-hidden border-4 border-red-100 shadow-lg">
                       <img
-                        src={`${SCHOOL_PATH}/${schoolData.logo}`}
+                        src={getImageUrl(schoolData.logo, SCHOOL_PATH)}
                         alt={schoolData.name || "-"}
                         className="w-full h-full object-cover"
                       />
@@ -241,7 +241,7 @@ export default function AdminSchoolProfilePage() {
               <Card className="shadow-sm overflow-hidden p-0">
                 <div className="relative h-48 bg-linear-to-r from-red-700 to-red-800">
                   <img
-                    src={`${SCHOOL_PATH}/${schoolData.banner}`}
+                    src={getImageUrl(schoolData.banner, SCHOOL_PATH)}
                     alt="School Banner"
                     className="w-full h-full object-cover opacity-90"
                   />

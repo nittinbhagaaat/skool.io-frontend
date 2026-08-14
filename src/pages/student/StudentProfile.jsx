@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getStudentProfile } from "../../services/student.service";
-import { STUDENT_PATH } from "../../utils/constants";
+import { STUDENT_PATH, getImageUrl } from "../../utils/constants";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import { viewDocument, downloadDocument } from "@/utils/documentUtils";
 import { toast } from "sonner";
@@ -233,7 +233,7 @@ export default function StudentProfile() {
                     <div className="w-32 h-32 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-5xl font-bold border-4 border-white/30 shadow-xl">
                       {student?.studentImage ? (
                         <img
-                          src={`${STUDENT_PATH}/${student?.studentImage}`}
+                          src={getImageUrl(student?.studentImage, STUDENT_PATH)}
                           alt={student.name}
                           className="w-full h-full rounded-full object-cover"
                         />

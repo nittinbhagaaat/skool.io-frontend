@@ -10,14 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import DataTable from "@/components/common/DataTable";
 import {
   Calendar,
   Search,
@@ -160,151 +153,108 @@ const StudentNotices = () => {
           </div>
         </div>
 
-        {/* Search and Filter */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-          <div className="flex flex-col md:flex-row gap-4">
-            {/* Audience Filter */}
-            <Select value={audienceFilter} onValueChange={setAudienceFilter}>
-              <SelectTrigger className="w-full md:w-48">
-                <SelectValue placeholder="All Audiences" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">
-                  <div className="flex items-center gap-2">
-                    <Filter className="h-4 w-4" />
-                    All Audiences
-                  </div>
-                </SelectItem>
-                <SelectItem value="student">Students Only</SelectItem>
-                <SelectItem value="all">Everyone</SelectItem>
-              </SelectContent>
-            </Select>
-
-            {/* Search */}
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+        {/* Notices Table */}
+        <DataTable
+          title="All Notices"
+          titleIcon={<Bell className="h-4 w-4 text-red-700" />}
+          headerBadge={`${filteredNotices.length} Notices`}
+          headerActions={
+            <div className="flex items-center gap-2">
+              <Select value={audienceFilter} onValueChange={setAudienceFilter}>
+                <SelectTrigger className="w-32 h-8 text-xs bg-white border-gray-200">
+                  <SelectValue placeholder="All Audiences" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">
+                    <div className="flex items-center gap-1.5">
+                      <Filter className="h-3 w-3" />
+                      All Audiences
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="student">Students Only</SelectItem>
+                  <SelectItem value="all">Everyone</SelectItem>
+                </SelectContent>
+              </Select>
+              <div className="relative flex-1 min-w-[180px] max-w-xs">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
                 <Input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search by title, message, or author..."
-                  className="pl-10 focus:border-red-400"
+                  placeholder="Search title, message, author..."
+                  className="pl-9 h-8 text-xs bg-white border-gray-200"
                 />
               </div>
             </div>
-
-            {/* Results Badge */}
-            <Badge variant="secondary" className="px-3 py-2">
-              {filteredNotices.length} notice(s)
-            </Badge>
-          </div>
-        </div>
-
-        {/* Notices Table */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          {filteredNotices.length > 0 ? (
-            <div className="overflow-x-auto">
-              <Table className="w-full">
-                <TableHeader className="bg-gray-50 border-b border-gray-200">
-                  <TableRow>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Notice
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Audience
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Posted By
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Notice Date
-                    </TableHead>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Posted On
-                    </TableHead>
-                    <TableHead className="text-right py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Actions
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="divide-y divide-gray-100">
-                  {filteredNotices.map((notice) => (
-                    <TableRow
-                      key={notice._id}
-                      className="hover:bg-gray-50 transition-colors"
-                    >
-                      {/* Notice Title & Message */}
-                      <TableCell className="py-4 px-6">
-                        <div className="space-y-1 max-w-md">
-                          <div className="font-semibold text-gray-900">
-                            {notice.title || "Untitled Notice"}
-                          </div>
-                          <div className="text-sm text-gray-500 line-clamp-2">
-                            {notice.message || "No description"}
-                          </div>
-                        </div>
-                      </TableCell>
-
-                      {/* Audience */}
-                      <TableCell className="py-4 px-6">
-                        {getAudienceBadge(notice.audience)}
-                      </TableCell>
-
-                      {/* Posted By */}
-                      <TableCell className="py-4 px-6">
-                        <div className="flex items-center gap-2">
-                          <User className="h-4 w-4 text-gray-400" />
-                          <span className="text-sm text-gray-600">
-                            {notice.postedBy || "Admin"}
-                          </span>
-                        </div>
-                      </TableCell>
-
-                      {/* Notice Date */}
-                      <TableCell className="py-4 px-6">
-                        <div className="flex items-center gap-2">
-                          <Calendar className="h-4 w-4 text-gray-400" />
-                          <span className="text-sm text-gray-600">
-                            {formatDate(notice.date)}
-                          </span>
-                        </div>
-                      </TableCell>
-
-                      {/* Posted On (Created At) */}
-                      <TableCell className="py-4 px-6">
-                        <div className="flex items-center gap-2">
-                          <Clock className="h-4 w-4 text-gray-400" />
-                          <span className="text-sm text-gray-600">
-                            {formatDateTime(notice.createdAt)}
-                          </span>
-                        </div>
-                      </TableCell>
-
-                      {/* Actions */}
-                      <TableCell className="py-4 px-6">
-                        <div className="flex items-center justify-end gap-2">
-                          <StudentNoticeDetailsModal notice={notice} />
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          ) : (
-            <div className="text-center py-12">
-              <Bell className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                No Notices Found
-              </h3>
-              <p className="text-gray-600">
-                {searchQuery || audienceFilter !== "all"
-                  ? "No notices match your search criteria."
-                  : "There are no notices available at the moment."}
-              </p>
-            </div>
-          )}
-        </div>
+          }
+          columns={[
+            {
+              key: "notice",
+              label: "Notice",
+              render: (notice) => (
+                <div className="space-y-0.5 max-w-md">
+                  <div className="font-bold text-sm text-gray-900">{notice.title || "Untitled Notice"}</div>
+                  <div className="text-xs text-gray-500 line-clamp-2">{notice.message || "No description"}</div>
+                </div>
+              ),
+            },
+            {
+              key: "audience",
+              label: "Audience",
+              render: (notice) => getAudienceBadge(notice.audience),
+            },
+            {
+              key: "postedBy",
+              label: "Posted By",
+              render: (notice) => (
+                <div className="flex items-center gap-1.5 text-xs text-gray-700 font-medium">
+                  <User className="h-3.5 w-3.5 text-gray-400" />
+                  <span>{notice.postedBy || "Admin"}</span>
+                </div>
+              ),
+            },
+            {
+              key: "date",
+              label: "Notice Date",
+              render: (notice) => (
+                <div className="flex items-center gap-1.5 text-xs text-gray-600 font-medium">
+                  <Calendar className="h-3.5 w-3.5 text-gray-400" />
+                  <span>{formatDate(notice.date)}</span>
+                </div>
+              ),
+            },
+            {
+              key: "createdAt",
+              label: "Posted On",
+              render: (notice) => (
+                <div className="flex items-center gap-1.5 text-xs text-gray-600 font-medium">
+                  <Clock className="h-3.5 w-3.5 text-gray-400" />
+                  <span>{formatDateTime(notice.createdAt)}</span>
+                </div>
+              ),
+            },
+            {
+              key: "actions",
+              label: "Actions",
+              headerClassName: "text-right",
+              className: "text-right",
+              render: (notice) => (
+                <div className="flex items-center justify-end gap-2">
+                  <StudentNoticeDetailsModal notice={notice} />
+                </div>
+              ),
+            },
+          ]}
+          data={filteredNotices}
+          isLoading={loading}
+          emptyMessage={
+            searchQuery || audienceFilter !== "all"
+              ? "No notices match your search criteria."
+              : "There are no notices available at the moment."
+          }
+          emptyIcon={<Bell className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          itemsPerPage={10}
+          cardWrapper={true}
+        />
       </div>
     </div>
   );

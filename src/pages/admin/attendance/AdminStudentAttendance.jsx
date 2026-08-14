@@ -40,32 +40,31 @@ export default function AdminStudentAttendance() {
 
   // State management
   const [state, setState] = useState({
-    selectedClass: "all",
+    selectedClass: "",
     searchQuery: "",
     isLoading: true,
     attendanceLoading: false,
+    hasSearched: false,
   });
 
   const [attendanceData, setAttendanceData] = useState({});
 
-  // Fetch Classes and Students Data
+  // Fetch Classes Data on mount
   useEffect(() => {
-    async function fetchData() {
+    async function fetchClasses() {
       try {
         setState((prev) => ({ ...prev, isLoading: true }));
         let classes = await getAllClasses();
         if (classes) {
           setClasses(classes);
         }
-        let students = await getStudentsWithQuery();
-        if (students) {
-          setStudents(students);
-        }
+      } catch (err) {
+        console.error("Failed to fetch classes:", err);
       } finally {
         setState((prev) => ({ ...prev, isLoading: false }));
       }
     }
-    fetchData();
+    fetchClasses();
   }, []);
 
   const fetchStudentAttendance = useCallback(async (studentId) => {
@@ -177,33 +176,35 @@ export default function AdminStudentAttendance() {
     [fetchStudentAttendance],
   );
 
-  useEffect(() => {
-    const fetchClassAttendance = async () => {
-      if (state.selectedClass === "all") {
-        await fetchAttendanceForStudents(students);
-        return;
-      }
-
-      const studentsInClass = students.filter(
-        (student) =>
-          student.studentClass &&
-          (student.studentClass._id === state.selectedClass ||
-            student.studentClass === state.selectedClass),
-      );
-
-      if (studentsInClass.length === 0) {
-        setAttendanceData({});
-        return;
-      }
-
-      console.log(`🔄 Fetching attendance for class: ${state.selectedClass}`);
-      await fetchAttendanceForStudents(studentsInClass);
-    };
-
-    if (students.length > 0 && state.selectedClass) {
-      fetchClassAttendance();
+  const handleSearchSubmit = async () => {
+    if (!state.selectedClass) {
+      toast.error("Please select a class first.");
+      return;
     }
-  }, [state.selectedClass, students, fetchAttendanceForStudents]);
+
+    try {
+      setState((prev) => ({ ...prev, attendanceLoading: true }));
+      const query = {};
+      if (state.selectedClass !== "all") {
+        query.classId = state.selectedClass;
+      }
+      console.log(`🔍 Fetching students for class: ${state.selectedClass}`);
+      const fetchedStudents = await getStudentsWithQuery(query);
+      if (fetchedStudents && fetchedStudents.length > 0) {
+        setStudents(fetchedStudents);
+        await fetchAttendanceForStudents(fetchedStudents);
+      } else {
+        setStudents([]);
+        setAttendanceData({});
+        toast.info("No students found in the selected class.");
+      }
+      updateState({ hasSearched: true });
+    } catch (error) {
+      console.error("Error fetching class students and attendance:", error);
+    } finally {
+      setState((prev) => ({ ...prev, attendanceLoading: false }));
+    }
+  };
 
   const CLASSES_LIST = useMemo(
     () => [{ _id: "all", className: "All Classes" }, ...classes],
@@ -279,7 +280,9 @@ export default function AdminStudentAttendance() {
   const handleClassChange = useCallback(
     (value) => {
       console.log(`🎯 Class filter changed to: ${value}`);
-      updateState({ selectedClass: value });
+      updateState({ selectedClass: value, hasSearched: false });
+      setStudents([]);
+      setAttendanceData({});
     },
     [updateState],
   );
@@ -357,10 +360,10 @@ export default function AdminStudentAttendance() {
                 </Label>
               </div>
 
-              <div className="flex flex-col md:flex-row gap-3 flex-1">
+              <div className="flex flex-col md:flex-row gap-3 flex-1 items-end">
                 {/* Class Filter */}
                 <div className="flex-1 max-w-sm">
-                  <Label className="text-sm text-gray-600 mb-1 block">
+                  <Label className="text-sm text-gray-600 mb-1 block font-medium">
                     Class
                   </Label>
                   <Select
@@ -389,7 +392,7 @@ export default function AdminStudentAttendance() {
 
                 {/* Search Input */}
                 <div className="flex-1 max-w-md">
-                  <Label className="text-sm text-gray-600 mb-1 block">
+                  <Label className="text-sm text-gray-600 mb-1 block font-medium">
                     Search Student
                   </Label>
                   <div className="relative">
@@ -412,13 +415,29 @@ export default function AdminStudentAttendance() {
                     )}
                   </div>
                 </div>
+
+                {/* Search Button */}
+                <div className="w-full md:w-auto">
+                  <Button
+                    onClick={handleSearchSubmit}
+                    disabled={!state.selectedClass || state.attendanceLoading}
+                    className="w-full md:w-auto bg-red-700 hover:bg-red-800 text-white font-semibold flex items-center justify-center gap-2 h-10 px-6 rounded-md shadow-sm hover:shadow-md transition-all duration-200"
+                  >
+                    {state.attendanceLoading ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Search className="h-4 w-4" />
+                    )}
+                    Search
+                  </Button>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <Badge variant="secondary" className="bg-gray-100">
                   {filteredStudents.length} students
                 </Badge>
-                {state.selectedClass !== "all" && (
+                {state.selectedClass && state.selectedClass !== "all" && (
                   <Badge className="bg-red-100 text-red-800 border-red-200">
                     {getClassName(state.selectedClass)}
                   </Badge>
@@ -434,86 +453,102 @@ export default function AdminStudentAttendance() {
           </CardContent>
         </Card>
 
-        {/* Class Info Card */}
-        {state.selectedClass !== "all" && (
-          <Card className="shadow-sm border-l-4 border-l-red-700 bg-linear-to-r from-transparent to-red-50">
-            <CardContent className="p-4">
-              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center text-white">
-                    <BookOpen className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-900 text-lg">
-                      {getClassName(state.selectedClass)}
-                    </h3>
-                    <p className="text-sm text-gray-600">
-                      Attendance overview for this class
-                    </p>
-                  </div>
-                </div>
+        {state.hasSearched ? (
+          <>
+            {/* Class Info Card */}
+            {state.selectedClass !== "all" && (
+              <Card className="shadow-sm border-l-4 border-l-red-700 bg-linear-to-r from-transparent to-red-50">
+                <CardContent className="p-4">
+                  <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center text-white">
+                        <BookOpen className="h-6 w-6" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-gray-900 text-lg">
+                          {getClassName(state.selectedClass)}
+                        </h3>
+                        <p className="text-sm text-gray-600">
+                          Attendance overview for this class
+                        </p>
+                      </div>
+                    </div>
 
-                <div className="flex items-center gap-4">
-                  <div className="text-center">
-                    <p className="text-xl font-bold text-red-700">
-                      {filteredStudents.length}
-                    </p>
-                    <p className="text-xs text-gray-600">Students</p>
+                    <div className="flex items-center gap-4">
+                      <div className="text-center">
+                        <p className="text-xl font-bold text-red-700">
+                          {filteredStudents.length}
+                        </p>
+                        <p className="text-xs text-gray-600">Students</p>
+                      </div>
+                      <div className="text-center">
+                        <p className="text-xl font-bold text-green-600">
+                          {statistics.averageAttendance}%
+                        </p>
+                        <p className="text-xs text-gray-600">Avg Attendance</p>
+                      </div>
+                      {state.attendanceLoading && (
+                        <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">
+                          <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                          Loading...
+                        </Badge>
+                      )}
+                    </div>
                   </div>
-                  <div className="text-center">
-                    <p className="text-xl font-bold text-green-600">
-                      {statistics.averageAttendance}%
-                    </p>
-                    <p className="text-xs text-gray-600">Avg Attendance</p>
-                  </div>
-                  {state.attendanceLoading && (
-                    <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">
-                      <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                      Loading...
-                    </Badge>
-                  )}
-                </div>
-              </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Statistics Cards */}
+            <div className="flex flex-col sm:flex-row gap-4 flex-wrap">
+              {stats?.map((stat) => (
+                <Card
+                  key={stat.title}
+                  className="flex-1 shadow-md hover:shadow-lg transition-all duration-200 hover:-translate-y-1"
+                >
+                  <CardContent className="p-4 lg:p-6 h-full">
+                    <div className="flex items-center gap-3 h-full">
+                      <div
+                        className={`w-10 h-10 lg:w-12 lg:h-12 bg-linear-to-r ${stat.gradient} rounded-lg flex items-center justify-center shrink-0`}
+                      >
+                        <stat.icon className="h-5 w-5 lg:h-6 lg:w-6 text-white" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs lg:text-sm font-medium text-gray-500 uppercase tracking-wide truncate">
+                          {stat.title}
+                        </p>
+                        <p className="text-xl lg:text-2xl font-bold text-gray-900">
+                          {stat.value}
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            {/* Students Display */}
+            <AttendanceStudentsCard
+              attendanceData={attendanceData}
+              filteredStudents={filteredStudents}
+              state={state}
+              handleSearchClear={handleSearchClear}
+              getClassName={getClassName}
+            />
+          </>
+        ) : (
+          <Card className="shadow-sm border-l-4 border-l-red-700 bg-white">
+            <CardContent className="p-8 text-center flex flex-col items-center justify-center space-y-3">
+              <Users className="h-12 w-12 text-gray-400 animate-pulse" />
+              <h3 className="font-semibold text-gray-800 text-lg">
+                No Class Selected
+              </h3>
+              <p className="text-sm text-gray-500 max-w-sm">
+                Please select a class from the dropdown and click the **Search** button to retrieve the list of students and calculate their attendance records.
+              </p>
             </CardContent>
           </Card>
         )}
-
-        {/* Statistics Cards */}
-        <div className="flex flex-col sm:flex-row gap-4 flex-wrap">
-          {stats?.map((stat) => (
-            <Card
-              key={stat.title}
-              className="flex-1 shadow-md hover:shadow-lg transition-all duration-200 hover:-translate-y-1"
-            >
-              <CardContent className="p-4 lg:p-6 h-full">
-                <div className="flex items-center gap-3 h-full">
-                  <div
-                    className={`w-10 h-10 lg:w-12 lg:h-12 bg-linear-to-r ${stat.gradient} rounded-lg flex items-center justify-center shrink-0`}
-                  >
-                    <stat.icon className="h-5 w-5 lg:h-6 lg:w-6 text-white" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs lg:text-sm font-medium text-gray-500 uppercase tracking-wide truncate">
-                      {stat.title}
-                    </p>
-                    <p className="text-xl lg:text-2xl font-bold text-gray-900">
-                      {stat.value}
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        {/* Students Display */}
-        <AttendanceStudentsCard
-          attendanceData={attendanceData}
-          filteredStudents={filteredStudents}
-          state={state}
-          handleSearchClear={handleSearchClear}
-          getClassName={getClassName}
-        />
       </div>
     </div>
   );

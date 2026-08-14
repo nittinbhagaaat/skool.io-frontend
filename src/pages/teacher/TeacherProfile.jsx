@@ -28,7 +28,7 @@ import {
   Eye,
 } from "lucide-react";
 import { getTeacherProfile } from "../../services/teacher.service";
-import { TEACHER_PATH } from "../../utils/constants.js";
+import { TEACHER_PATH, getImageUrl } from "../../utils/constants.js";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import { viewDocument, downloadDocument } from "@/utils/documentUtils";
 import { toast } from "sonner";
@@ -228,7 +228,7 @@ export default function TeacherProfile() {
                   <div className="relative mb-4">
                     <Avatar className="h-32 w-32 border-4 border-white/30 shadow-xl">
                       <AvatarImage
-                        src={`${TEACHER_PATH}/${teacher?.teacherImage}`}
+                        src={getImageUrl(teacher?.teacherImage, TEACHER_PATH)}
                         alt={teacher?.name}
                         className="object-cover"
                       />

@@ -1,4 +1,3 @@
-// pages/AdminAccountsDashboard.tsx
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -27,25 +26,19 @@ import {
   MonitorCog,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import DataTable from "@/components/common/DataTable";
 import { getAccountsDashboard } from "@/services/account.service";
 import AccountsDashboardHeader from "@/components/admin/accounts/dashboard/AccountsDashboardHeader";
+import AccountsQuickActions from "@/components/admin/accounts/dashboard/AccountsQuickActions";
 
 const PIE_COLORS = [
-  "#3b82f6",
-  "#10b981",
-  "#f59e0b",
-  "#ef4444",
-  "#8b5cf6",
-  "#ec4899",
+  "#dc2626", // Red-600
+  "#059669", // Emerald-600
+  "#d97706", // Amber-600
+  "#2563eb", // Blue-600
+  "#9333ea", // Purple-600
+  "#db2777", // Pink-600
 ];
 
 export default function AdminAccountsDashboard() {
@@ -58,7 +51,7 @@ export default function AdminAccountsDashboard() {
       const data = await getAccountsDashboard();
       setDashboardData(data);
     } catch (error) {
-      console.error("Error fetching dashboard:", error);
+      console.error("Error fetching accounts dashboard:", error);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -86,327 +79,277 @@ export default function AdminAccountsDashboard() {
   const recentTransactions = dashboardData?.recentTransactions || [];
   const cashFlow = dashboardData?.cashFlow || {};
 
+  const formatCurrency = (val) =>
+    `₹${(val || 0).toLocaleString("en-IN")}`;
+
   return (
-    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100">
-      <div className="p-6 space-y-6 max-w-7xl mx-auto">
-        {/* Header */}
+    <div className="min-h-screen bg-gray-50/50 p-6 space-y-6">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Module Header */}
         <AccountsDashboardHeader
           handleRefresh={handleRefresh}
           refreshing={refreshing}
         />
 
-        {/* KPI Cards */}
+        {/* Quick Action Tiles */}
+        <AccountsQuickActions />
+
+        {/* Hero Net Profit & Primary KPI Metrics */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Total Collectable Fees */}
-          <Card className="hover:shadow-xl col-span-1 transition-all duration-300 border-l-4 border-l-black p-0">
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-gray-100 rounded-xl">
-                  <MonitorCog className="w-6 h-6 text-black" />
+          {/* Net Profit (Featured Hero Card) */}
+          <Card className="col-span-1 sm:col-span-2 border-0 shadow-md bg-linear-to-br from-red-800 via-red-700 to-red-900 text-white rounded-xl overflow-hidden relative">
+            <CardContent className="p-6 flex flex-col justify-between h-full relative z-10">
+              <div className="flex items-center justify-between mb-4">
+                <div className="p-3 bg-white/10 backdrop-blur-md rounded-xl">
+                  <IndianRupee className="h-6 w-6 text-white" />
                 </div>
-                <Badge className="bg-gray-100 text-gray-700 border-gray-200">
+                <Badge className="bg-white/15 text-white border-0 font-semibold px-3 py-1 text-xs">
+                  Net Profit (Month)
+                </Badge>
+              </div>
+
+              <div>
+                <p className="text-red-100 text-xs font-semibold uppercase tracking-wider mb-1">
+                  Monthly Financial Health
+                </p>
+                <h3 className="text-4xl sm:text-5xl font-black text-white tracking-tight">
+                  {formatCurrency(kpis?.netProfit)}
+                </h3>
+              </div>
+
+              <div className="flex items-center justify-between pt-4 mt-4 border-t border-white/15 text-xs text-red-100 font-medium">
+                <span>Profit Margin: <strong className="text-white font-bold">{cashFlow.profitMargin}%</strong></span>
+                <span>Active Financial Cycle</span>
+              </div>
+            </CardContent>
+
+            {/* Subtle background graphic */}
+            <Activity className="absolute -bottom-6 -right-6 h-40 w-40 text-white/5 pointer-events-none" />
+          </Card>
+
+          {/* Total Collectable Fees */}
+          <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white border-t-4 border-t-slate-800">
+            <CardContent className="p-5 flex flex-col justify-between h-full">
+              <div className="flex items-center justify-between mb-3">
+                <div className="p-2.5 bg-slate-50 text-slate-700 rounded-lg">
+                  <MonitorCog className="w-5 h-5" />
+                </div>
+                <Badge variant="outline" className="bg-slate-50 text-slate-700 font-semibold text-xs border-slate-200">
                   Collectable
                 </Badge>
               </div>
               <div>
-                <p className="text-sm text-gray-600 mb-1">
+                <p className="text-xs font-medium text-gray-500 mb-1">
                   Total Collectable Fees
                 </p>
-                <p className="text-3xl font-bold text-gray-900">
-                  ₹
-                  {(kpis?.totalCollectableFeesMonth || 0).toLocaleString(
-                    "en-IN"
-                  )}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Net Profit */}
-          <Card className="hover:shadow-xl col-span-2 transition-all duration-300 bg-linear-to-br from-red-700 to-red-800 text-white">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <IndianRupee className="h-12 w-12 opacity-80" />
-                <Activity className="h-6 w-6" />
-              </div>
-              <p className="text-emerald-100 text-sm font-medium mb-2">
-                NET PROFIT (MONTH)
-              </p>
-              <p className="text-5xl font-bold">
-                ₹{(kpis?.netProfit || 0).toLocaleString("en-IN")}
-              </p>
-              <p className="text-emerald-100 text-xs mt-4">
-                Margin: {cashFlow.profitMargin}%
-              </p>
-            </CardContent>
-          </Card>
-
-          {/* Partial Pending Fees */}
-          <Card className="hover:shadow-xl transition-all duration-300 border-l-4 border-l-pink-500 p-0">
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-pink-100 rounded-xl">
-                  <MonitorCog className="w-6 h-6 text-pink-500" />
-                </div>
-                <Badge className="bg-pink-100 text-pink-700 border-pink-200">
-                  Partial Pending
-                </Badge>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600 mb-1">
-                  Partial Pending Fees
-                </p>
-                <p className="text-3xl font-bold text-gray-900">
-                  ₹
-                  {(kpis?.partialPendingFeesMonth || 0).toLocaleString("en-IN")}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Total Fees Collected */}
-          <Card className="hover:shadow-xl transition-all duration-300 border-l-4 border-l-blue-500 p-0">
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-blue-100 rounded-xl">
-                  <IndianRupee className="w-6 h-6 text-blue-600" />
-                </div>
-                <Badge className="bg-green-100 text-green-700 border-green-200">
-                  <TrendingUp className="h-3 w-3 mr-1" />
-                  Collected
-                </Badge>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600 mb-1">
-                  Fees Collected (Month)
-                </p>
-                <p className="text-3xl font-bold text-gray-900">
-                  ₹{(kpis?.totalFeesMonth || 0).toLocaleString("en-IN")}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Pending Fees */}
-          <Card className="hover:shadow-xl transition-all duration-300 border-l-4 border-l-orange-500 p-0">
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-orange-100 rounded-xl">
-                  <CreditCard className="w-6 h-6 text-orange-600" />
-                </div>
-                <Badge variant="destructive">Pending</Badge>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600 mb-1">Pending Fees</p>
-                <p className="text-3xl font-bold text-gray-900">
-                  ₹{(kpis?.pendingFeesMonth || 0).toLocaleString("en-IN")}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Total Payroll */}
-          <Card className="hover:shadow-xl transition-all duration-300 border-l-4 border-l-purple-500 p-0">
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-purple-100 rounded-xl">
-                  <Wallet className="w-6 h-6 text-purple-600" />
-                </div>
-                <Badge className="bg-purple-100 text-purple-700 border-purple-200">
-                  Payroll
-                </Badge>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600 mb-1">
-                  Total Payroll (Month)
-                </p>
-                <p className="text-3xl font-bold text-gray-900">
-                  ₹{(kpis?.totalPayrollMonth || 0).toLocaleString("en-IN")}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Total Expenses */}
-          <Card className="hover:shadow-xl transition-all duration-300 border-l-4 border-l-red-500 p-0">
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-red-100 rounded-xl">
-                  <ArrowDownRight className="w-6 h-6 text-red-600" />
-                </div>
-                <Badge className="bg-red-100 text-red-700 border-red-200">
-                  <TrendingDown className="h-3 w-3 mr-1" />
-                  Expenses
-                </Badge>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600 mb-1">
-                  Total Expenses (Month)
-                </p>
-                <p className="text-3xl font-bold text-gray-900">
-                  ₹{(kpis?.totalExpensesMonth || 0).toLocaleString("en-IN")}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Total Income */}
-          <Card className="hover:shadow-xl transition-all duration-300 border-l-4 border-l-green-500 p-0">
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-green-100 rounded-xl">
-                  <ArrowUpRight className="w-6 h-6 text-green-600" />
-                </div>
-                <Badge className="bg-green-100 text-green-700 border-green-200">
-                  Income
-                </Badge>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600 mb-1">
-                  Other Income (Month)
-                </p>
-                <p className="text-3xl font-bold text-gray-900">
-                  ₹{(kpis?.totalIncomeMonth || 0).toLocaleString("en-IN")}
-                </p>
+                <h4 className="text-2xl font-bold text-gray-900">
+                  {formatCurrency(kpis?.totalCollectableFeesMonth)}
+                </h4>
+                <p className="text-xs text-gray-400 mt-1">Expected session revenue</p>
               </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* Charts Row 1 */}
+        {/* Secondary KPI Stat Cards Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          {/* Fees Collected */}
+          <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white border-t-4 border-t-emerald-600">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="p-2 bg-emerald-50 text-emerald-700 rounded-lg">
+                  <TrendingUp className="w-4 h-4" />
+                </div>
+                <Badge className="bg-emerald-50 text-emerald-700 border-emerald-100 text-[11px] px-2 py-0.5">
+                  Collected
+                </Badge>
+              </div>
+              <p className="text-xs font-medium text-gray-500 mb-0.5">Fees Collected</p>
+              <h4 className="text-xl font-bold text-gray-900">
+                {formatCurrency(kpis?.totalFeesMonth)}
+              </h4>
+            </CardContent>
+          </Card>
+
+          {/* Pending Fees */}
+          <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white border-t-4 border-t-amber-500">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="p-2 bg-amber-50 text-amber-700 rounded-lg">
+                  <CreditCard className="w-4 h-4" />
+                </div>
+                <Badge className="bg-amber-50 text-amber-700 border-amber-100 text-[11px] px-2 py-0.5">
+                  Pending
+                </Badge>
+              </div>
+              <p className="text-xs font-medium text-gray-500 mb-0.5">Pending Fees</p>
+              <h4 className="text-xl font-bold text-gray-900">
+                {formatCurrency(kpis?.pendingFeesMonth)}
+              </h4>
+            </CardContent>
+          </Card>
+
+          {/* Total Expenses */}
+          <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white border-t-4 border-t-red-600">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="p-2 bg-red-50 text-red-700 rounded-lg">
+                  <ArrowDownRight className="w-4 h-4" />
+                </div>
+                <Badge className="bg-red-50 text-red-700 border-red-100 text-[11px] px-2 py-0.5">
+                  Expenses
+                </Badge>
+              </div>
+              <p className="text-xs font-medium text-gray-500 mb-0.5">Total Expenses</p>
+              <h4 className="text-xl font-bold text-gray-900">
+                {formatCurrency(kpis?.totalExpensesMonth)}
+              </h4>
+            </CardContent>
+          </Card>
+
+          {/* Total Payroll */}
+          <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white border-t-4 border-t-purple-600">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="p-2 bg-purple-50 text-purple-700 rounded-lg">
+                  <Wallet className="w-4 h-4" />
+                </div>
+                <Badge className="bg-purple-50 text-purple-700 border-purple-100 text-[11px] px-2 py-0.5">
+                  Payroll
+                </Badge>
+              </div>
+              <p className="text-xs font-medium text-gray-500 mb-0.5">Staff Payroll</p>
+              <h4 className="text-xl font-bold text-gray-900">
+                {formatCurrency(kpis?.totalPayrollMonth)}
+              </h4>
+            </CardContent>
+          </Card>
+
+          {/* Other Income */}
+          <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white border-t-4 border-t-blue-600">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="p-2 bg-blue-50 text-blue-700 rounded-lg">
+                  <ArrowUpRight className="w-4 h-4" />
+                </div>
+                <Badge className="bg-blue-50 text-blue-700 border-blue-100 text-[11px] px-2 py-0.5">
+                  Income
+                </Badge>
+              </div>
+              <p className="text-xs font-medium text-gray-500 mb-0.5">Other Income</p>
+              <h4 className="text-xl font-bold text-gray-900">
+                {formatCurrency(kpis?.totalIncomeMonth)}
+              </h4>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Main Charts Row */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Monthly Trends */}
-          <Card className="hover:shadow-xl transition-all duration-300">
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Activity className="h-5 w-5 text-red-700" />
+          {/* Financial Trends Area Chart */}
+          <Card className="border border-gray-200/80 shadow-2xs rounded-xl bg-white overflow-hidden">
+            <CardHeader className="bg-gray-50/50 border-b border-gray-100 py-3.5 px-6">
+              <CardTitle className="text-sm font-bold text-gray-900 flex items-center gap-2">
+                <Activity className="h-4 w-4 text-red-700" />
                 Financial Trends (Last 6 Months)
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
+            <CardContent className="p-6">
+              <ResponsiveContainer width="100%" height={280}>
                 <AreaChart data={monthlyTrends}>
                   <defs>
                     <linearGradient id="colorFees" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.8} />
-                      <stop
-                        offset="95%"
-                        stopColor="#3b82f6"
-                        stopOpacity={0.1}
-                      />
+                      <stop offset="5%" stopColor="#2563eb" stopOpacity={0.7} />
+                      <stop offset="95%" stopColor="#2563eb" stopOpacity={0.05} />
                     </linearGradient>
-                    <linearGradient
-                      id="colorExpenses"
-                      x1="0"
-                      y1="0"
-                      x2="0"
-                      y2="1"
-                    >
-                      <stop offset="5%" stopColor="#ef4444" stopOpacity={0.8} />
-                      <stop
-                        offset="95%"
-                        stopColor="#ef4444"
-                        stopOpacity={0.1}
-                      />
+                    <linearGradient id="colorExpenses" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#dc2626" stopOpacity={0.7} />
+                      <stop offset="95%" stopColor="#dc2626" stopOpacity={0.05} />
                     </linearGradient>
                   </defs>
-                  <XAxis dataKey="month" tick={{ fontSize: 12 }} />
-                  <YAxis tick={{ fontSize: 12 }} />
+                  <XAxis dataKey="month" tick={{ fontSize: 11 }} stroke="#9ca3af" />
+                  <YAxis tick={{ fontSize: 11 }} stroke="#9ca3af" />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "#fff",
+                      backgroundColor: "#ffffff",
                       border: "1px solid #e5e7eb",
                       borderRadius: "8px",
+                      boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.05)",
+                      fontSize: "12px",
                     }}
-                    formatter={(value) => `₹${value.toLocaleString("en-IN")}`}
+                    formatter={(value) => formatCurrency(value)}
                   />
-                  <Legend />
+                  <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "10px" }} />
                   <Area
                     type="monotone"
                     dataKey="fees"
-                    stroke="#3b82f6"
+                    stroke="#2563eb"
+                    strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#colorFees)"
-                    name="Fees"
+                    name="Fees Collected"
                   />
                   <Area
                     type="monotone"
                     dataKey="expenses"
-                    stroke="#ef4444"
+                    stroke="#dc2626"
+                    strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#colorExpenses)"
-                    name="Expenses"
+                    name="Total Expenses"
                   />
                 </AreaChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
 
-          {/* Income vs Expense Comparison */}
-          <Card className="hover:shadow-xl transition-all duration-300">
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <TrendingUp className="h-5 w-5 text-red-700" />
+          {/* Income vs Expenses Bar Chart */}
+          <Card className="border border-gray-200/80 shadow-2xs rounded-xl bg-white overflow-hidden">
+            <CardHeader className="bg-gray-50/50 border-b border-gray-100 py-3.5 px-6">
+              <CardTitle className="text-sm font-bold text-gray-900 flex items-center gap-2">
+                <TrendingUp className="h-4 w-4 text-red-700" />
                 Income vs Expenses Comparison
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
+            <CardContent className="p-6">
+              <ResponsiveContainer width="100%" height={280}>
                 <BarChart data={monthlyTrends}>
-                  <XAxis dataKey="month" tick={{ fontSize: 12 }} />
-                  <YAxis tick={{ fontSize: 12 }} />
+                  <XAxis dataKey="month" tick={{ fontSize: 11 }} stroke="#9ca3af" />
+                  <YAxis tick={{ fontSize: 11 }} stroke="#9ca3af" />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "#fff",
+                      backgroundColor: "#ffffff",
                       border: "1px solid #e5e7eb",
                       borderRadius: "8px",
+                      boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.05)",
+                      fontSize: "12px",
                     }}
-                    formatter={(value) => `₹${value.toLocaleString("en-IN")}`}
+                    formatter={(value) => formatCurrency(value)}
                   />
-                  <Legend />
-                  <Bar
-                    dataKey="fees"
-                    fill="#3b82f6"
-                    name="Fees"
-                    radius={[8, 8, 0, 0]}
-                  />
-                  <Bar
-                    dataKey="income"
-                    fill="#10b981"
-                    name="Income"
-                    radius={[8, 8, 0, 0]}
-                  />
-                  <Bar
-                    dataKey="expenses"
-                    fill="#ef4444"
-                    name="Expenses"
-                    radius={[8, 8, 0, 0]}
-                  />
-                  <Bar
-                    dataKey="payroll"
-                    fill="#f59e0b"
-                    name="Payroll"
-                    radius={[8, 8, 0, 0]}
-                  />
+                  <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "10px" }} />
+                  <Bar dataKey="fees" fill="#2563eb" name="Fees" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="income" fill="#059669" name="Other Income" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="expenses" fill="#dc2626" name="Expenses" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="payroll" fill="#9333ea" name="Payroll" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
         </div>
 
-        {/* Charts Row 2 */}
+        {/* Secondary Breakdown Charts Row */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Expenses by Category */}
-          <Card className="hover:shadow-xl transition-all duration-300">
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <ArrowDownRight className="h-5 w-5 text-red-700" />
+          <Card className="border border-gray-200/80 shadow-2xs rounded-xl bg-white overflow-hidden">
+            <CardHeader className="bg-gray-50/50 border-b border-gray-100 py-3.5 px-6">
+              <CardTitle className="text-sm font-bold text-gray-900 flex items-center gap-2">
+                <ArrowDownRight className="h-4 w-4 text-red-700" />
                 Expenses by Category
               </CardTitle>
             </CardHeader>
-            <CardContent className={"h-full flex items-center justify-center"}>
-              {expensesByCategory && expensesByCategory?.length > 0 ? (
-                <ResponsiveContainer width="100%" height={250}>
+            <CardContent className="p-4 flex items-center justify-center min-h-[260px]">
+              {expensesByCategory && expensesByCategory.length > 0 ? (
+                <ResponsiveContainer width="100%" height={240}>
                   <PieChart>
                     <Pie
                       data={expensesByCategory}
@@ -414,191 +357,177 @@ export default function AdminAccountsDashboard() {
                       nameKey="name"
                       cx="50%"
                       cy="50%"
-                      outerRadius={80}
-                      label={(entry) =>
-                        `${entry.name}: ₹${entry.value.toLocaleString()}`
-                      }
-                      labelLine={false}
+                      outerRadius={75}
+                      label={(entry) => entry.name}
                     >
-                      {expensesByCategory.map((entry, index) => (
+                      {expensesByCategory.map((_, index) => (
                         <Cell
                           key={`cell-${index}`}
                           fill={PIE_COLORS[index % PIE_COLORS.length]}
                         />
                       ))}
                     </Pie>
-                    <Tooltip
-                      formatter={(value) => `₹${value.toLocaleString("en-IN")}`}
-                    />
+                    <Tooltip formatter={(value) => formatCurrency(value)} />
+                    <Legend wrapperStyle={{ fontSize: "11px" }} />
                   </PieChart>
                 </ResponsiveContainer>
               ) : (
-                <p className="flex items-center justify-center text-gray-500">
-                  {" "}
-                  No data to show
-                </p>
+                <p className="text-xs text-gray-400 font-medium">No category expense records</p>
               )}
             </CardContent>
           </Card>
 
-          {/* Income by Source */}
-          <Card className="hover:shadow-xl transition-all duration-300">
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <ArrowUpRight className="h-5 w-5 text-red-700" />
+          {/* Income Sources */}
+          <Card className="border border-gray-200/80 shadow-2xs rounded-xl bg-white overflow-hidden">
+            <CardHeader className="bg-gray-50/50 border-b border-gray-100 py-3.5 px-6">
+              <CardTitle className="text-sm font-bold text-gray-900 flex items-center gap-2">
+                <ArrowUpRight className="h-4 w-4 text-emerald-700" />
                 Income Sources
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={250}>
-                <PieChart>
-                  <Pie
-                    data={incomeBySource}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={80}
-                    label={(entry) => `${entry.name}`}
-                  >
-                    {incomeBySource.map((entry, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={PIE_COLORS[index % PIE_COLORS.length]}
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    formatter={(value) => `₹${value.toLocaleString("en-IN")}`}
-                  />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
+            <CardContent className="p-4 flex items-center justify-center min-h-[260px]">
+              {incomeBySource && incomeBySource.length > 0 ? (
+                <ResponsiveContainer width="100%" height={240}>
+                  <PieChart>
+                    <Pie
+                      data={incomeBySource}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      outerRadius={75}
+                      label={(entry) => entry.name}
+                    >
+                      {incomeBySource.map((_, index) => (
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={PIE_COLORS[(index + 1) % PIE_COLORS.length]}
+                        />
+                      ))}
+                    </Pie>
+                    <Tooltip formatter={(value) => formatCurrency(value)} />
+                    <Legend wrapperStyle={{ fontSize: "11px" }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              ) : (
+                <p className="text-xs text-gray-400 font-medium">No income source records</p>
+              )}
             </CardContent>
           </Card>
 
           {/* Fee Collection Status */}
-          <Card className="hover:shadow-xl transition-all duration-300">
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <CreditCard className="h-5 w-5 text-red-700" />
+          <Card className="border border-gray-200/80 shadow-2xs rounded-xl bg-white overflow-hidden">
+            <CardHeader className="bg-gray-50/50 border-b border-gray-100 py-3.5 px-6">
+              <CardTitle className="text-sm font-bold text-gray-900 flex items-center gap-2">
+                <CreditCard className="h-4 w-4 text-blue-700" />
                 Fee Collection Status
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={250}>
-                <PieChart>
-                  <Pie
-                    data={feeCollectionStatus}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={60}
-                    outerRadius={90}
-                    paddingAngle={3}
-                  >
-                    {feeCollectionStatus.map((entry, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={PIE_COLORS[index % PIE_COLORS.length]}
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
+            <CardContent className="p-4 flex items-center justify-center min-h-[260px]">
+              {feeCollectionStatus && feeCollectionStatus.length > 0 ? (
+                <ResponsiveContainer width="100%" height={240}>
+                  <PieChart>
+                    <Pie
+                      data={feeCollectionStatus}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={50}
+                      outerRadius={80}
+                      paddingAngle={3}
+                    >
+                      {feeCollectionStatus.map((_, index) => (
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={PIE_COLORS[(index + 2) % PIE_COLORS.length]}
+                        />
+                      ))}
+                    </Pie>
+                    <Tooltip formatter={(value) => `${value} Students`} />
+                    <Legend wrapperStyle={{ fontSize: "11px" }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              ) : (
+                <p className="text-xs text-gray-400 font-medium">No collection status data</p>
+              )}
             </CardContent>
           </Card>
         </div>
 
-        {/* Recent Transactions */}
-        <Card className="hover:shadow-xl transition-all duration-300 p-0 overflow-hidden">
-          <CardHeader className="bg-gray-50 border-b pt-6">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Activity className="h-5 w-5 text-red-700" />
-                Recent Transactions
-              </CardTitle>
-              <Badge variant="outline">{recentTransactions.length} Total</Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="pb-6">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-gray-50">
-                  <TableHead className="font-semibold">#</TableHead>
-                  <TableHead className="font-semibold">Type</TableHead>
-                  <TableHead className="font-semibold">Description</TableHead>
-                  <TableHead className="font-semibold">Date</TableHead>
-                  <TableHead className="font-semibold text-right">
-                    Amount
-                  </TableHead>
-                  <TableHead className="font-semibold text-center">
-                    Status
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {recentTransactions.length === 0 ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={6}
-                      className="text-center py-12 text-gray-500"
-                    >
-                      <Activity className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                      <p>No recent transactions</p>
-                    </TableCell>
-                  </TableRow>
+        {/* Recent Transactions Table */}
+        <DataTable
+          title="Recent Transactions"
+          titleIcon={<Activity className="h-4 w-4" />}
+          headerBadge={`${recentTransactions.length} Total`}
+          columns={[
+            {
+              key: "index",
+              label: "#",
+              headerClassName: "w-12 text-center",
+              render: (_, index) => (
+                <span className="font-semibold text-xs text-gray-400 text-center block">
+                  {index + 1}
+                </span>
+              ),
+            },
+            {
+              key: "type",
+              label: "Type",
+              render: (row) => (
+                <Badge variant="outline" className="text-xs font-semibold uppercase">
+                  {row.type}
+                </Badge>
+              ),
+            },
+            {
+              key: "description",
+              label: "Description",
+              className: "font-semibold text-sm text-gray-900",
+              render: (row) => row.description || "-",
+            },
+            {
+              key: "date",
+              label: "Date",
+              className: "text-xs text-gray-600 font-medium",
+              render: (row) => row.date || "-",
+            },
+            {
+              key: "amount",
+              label: "Amount",
+              headerClassName: "text-right",
+              className: "text-right font-bold text-xs",
+              render: (row) => (
+                <span className={row.status === "credit" ? "text-emerald-600" : "text-red-600"}>
+                  {row.status === "credit" ? "+" : "-"}₹{(row.amount || 0).toLocaleString("en-IN")}
+                </span>
+              ),
+            },
+            {
+              key: "status",
+              label: "Status",
+              headerClassName: "text-center",
+              className: "text-center",
+              render: (row) =>
+                row.status === "credit" ? (
+                  <Badge className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold px-2.5 py-0.5">
+                    <ArrowUpRight className="h-3 w-3 mr-1" />
+                    Credit
+                  </Badge>
                 ) : (
-                  recentTransactions.map((transaction, index) => (
-                    <TableRow
-                      key={index}
-                      className="hover:bg-gray-50 transition-colors"
-                    >
-                      <TableCell className="font-medium text-gray-500">
-                        {index + 1}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{transaction.type}</Badge>
-                      </TableCell>
-                      <TableCell className="font-medium">
-                        {transaction.description}
-                      </TableCell>
-                      <TableCell>{transaction.date}</TableCell>
-                      <TableCell className="text-right font-semibold">
-                        <span
-                          className={
-                            transaction.status === "credit"
-                              ? "text-green-600"
-                              : "text-red-600"
-                          }
-                        >
-                          {transaction.status === "credit" ? "+" : "-"}₹
-                          {transaction.amount?.toLocaleString("en-IN")}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-center">
-                        {transaction.status === "credit" ? (
-                          <Badge className="bg-green-100 text-green-700 border-green-200">
-                            <ArrowUpRight className="h-3 w-3 mr-1" />
-                            Credit
-                          </Badge>
-                        ) : (
-                          <Badge className="bg-red-100 text-red-700 border-red-200">
-                            <ArrowDownRight className="h-3 w-3 mr-1" />
-                            Debit
-                          </Badge>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+                  <Badge className="bg-red-100 text-red-800 border border-red-200 text-xs font-semibold px-2.5 py-0.5">
+                    <ArrowDownRight className="h-3 w-3 mr-1" />
+                    Debit
+                  </Badge>
+                ),
+            },
+          ]}
+          data={recentTransactions}
+          itemsPerPage={5}
+          emptyMessage="No recent transactions recorded"
+          emptyIcon={<Activity className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          cardWrapper={true}
+        />
       </div>
     </div>
   );

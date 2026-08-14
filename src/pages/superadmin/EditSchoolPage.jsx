@@ -1,18 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-  SheetFooter,
-} from "@/components/ui/sheet";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Separator } from "@/components/ui/separator";
 import {
   Select,
   SelectContent,
@@ -20,12 +13,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Separator } from "@/components/ui/separator";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   School,
   MapPin,
+  DollarSign,
   Phone,
   Upload,
   FileText,
@@ -40,10 +31,17 @@ import {
   Lock,
   EyeOff,
 } from "lucide-react";
-import { registerSchool } from "@/services/school.service";
+import { useParams, useNavigate } from "react-router-dom";
+import superAdminService from "@/services/superadmin.service";
+import { toast } from "sonner";
+import { ArrowLeft } from "lucide-react";
 
-export function AddSchool() {
-  const [isOpen, setIsOpen] = useState(false);
+export default function EditSchoolPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [initialLoading, setInitialLoading] = useState(true);
+
+
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -77,7 +75,55 @@ export function AddSchool() {
     banner: null,
     mediumOfInstruction: [],
     documents: [],
+    chargePerUser: 0,
+    isPaymentDue: false,
   });
+
+
+  useEffect(() => {
+    if (id) {
+      setInitialLoading(true);
+      superAdminService.getSchoolDetails(id)
+        .then((res) => {
+          if (res.success) {
+            const school = res.data;
+            setFormData({
+              name: school.name || "",
+              code: school.code || "",
+              ownerName: school.ownerName || "",
+              udiseCode: school.udiseCode || "",
+              board: school.board || "",
+              affiliationNumber: school.affiliationNumber || "",
+              recognition: school.recognition || "",
+              yearEstablished: school.yearEstablished || "",
+              username: school.username || "",
+              password: "",
+              address: {
+                line1: school.address?.line1 || "",
+                line2: school.address?.line2 || "",
+                city: school.address?.city || "",
+                state: school.address?.state || "",
+                country: school.address?.country || "India",
+                postalCode: school.address?.postalCode || "",
+              },
+              contact: {
+                landline: school.contact?.landline || "",
+                phone: school.contact?.phone || "",
+                email: school.contact?.email || "",
+                website: school.contact?.website || "",
+              },
+              logo: null,
+              banner: null,
+              mediumOfInstruction: school.mediumOfInstruction || [],
+              documents: [],
+              chargePerUser: school.chargePerUser || 0,
+              isPaymentDue: school.isPaymentDue || false,
+            });
+          }
+        })
+        .finally(() => setInitialLoading(false));
+    }
+  }, [id]);
 
   // Available options
   const boards = ["CBSE", "ICSE", "State Board", "IB", "Cambridge"];
@@ -122,6 +168,10 @@ export function AddSchool() {
 
   // Handle document management
   const addDocument = () => {
+    if (formData.documents.length >= 3) {
+      toast.error("Maximum 3 documents allowed");
+      return;
+    }
     setFormData((prev) => ({
       ...prev,
       documents: [...prev.documents, { name: "", file: null }],
@@ -174,6 +224,8 @@ export function AddSchool() {
       banner: null,
       mediumOfInstruction: [],
       documents: [],
+    chargePerUser: 0,
+    isPaymentDue: false,
     });
   };
 
@@ -181,152 +233,169 @@ export function AddSchool() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // Basic validation
+    if (
+      !formData.name ||
+      !formData.code ||
+      !formData.ownerName ||
+      !formData.address.line1 ||
+      !formData.address.city ||
+      !formData.address.state ||
+      !formData.address.postalCode ||
+      !formData.contact.phone ||
+      !formData.contact.email
+    ) {
+      toast.error("Please fill all required fields");
+      return;
+    }
+
     setLoading(true);
+
     try {
-      // Create FormData for file upload
+      // Create FormData object
       const submitData = new FormData();
 
-      Object.keys(formData).forEach((key) => {
-        if (key === "address" || key === "contact") {
-          submitData.append(key, JSON.stringify(formData[key]));
-        } else if (key === "mediumOfInstruction") {
-          formData[key].forEach((medium) => {
-            submitData.append("mediumOfInstruction[]", medium);
-          });
-        } else if (key === "logo" || key === "banner") {
-          if (formData[key]) {
-            submitData.append(key, formData[key]);
-          }
-        } else if (key === "documents") {
-          formData[key].forEach((doc) => {
-            if (doc.file) {
-              submitData.append("documents", doc.file);
-              submitData.append("documentNames", doc.name);
-            }
-          });
-        } else {
-          submitData.append(key, formData[key]);
+      // Append basic fields
+      const basicFields = [
+        "name",
+        "code",
+        "ownerName",
+        "udiseCode",
+        "board",
+        "affiliationNumber",
+        "recognition",
+        "yearEstablished",
+        "chargePerUser",
+        "isPaymentDue"
+      ];
+
+      basicFields.forEach((field) => {
+        if (formData[field] !== undefined && formData[field] !== null && formData[field] !== "") {
+          submitData.append(field, formData[field]);
         }
       });
-      // Simulate API call with file upload
-      try {
-        await registerSchool(submitData);
-      } catch (error) {
-        console.error("Error:", error);
-        return;
-      } finally {
-        setLoading(false);
+      
+      if (formData.username) submitData.append("username", formData.username);
+      if (formData.password) submitData.append("password", formData.password);
+
+      // Append nested objects as strings
+      submitData.append("address", JSON.stringify(formData.address));
+      submitData.append("contact", JSON.stringify(formData.contact));
+
+      // Append array fields
+      formData.mediumOfInstruction.forEach((medium) => {
+        submitData.append("mediumOfInstruction", medium);
+      });
+
+      // Append single files
+      if (formData.logo) {
+        submitData.append("logo", formData.logo);
       }
-      // Reset form and close sheet
-      handleClearForm();
-      setIsOpen(false);
-      setShowPassword(false);
+      if (formData.banner) {
+        submitData.append("banner", formData.banner);
+      }
+
+      // Append multiple documents and their names
+      const validDocuments = formData.documents.filter(
+        (doc) => doc.name && doc.file
+      );
+      validDocuments.forEach((doc) => {
+        submitData.append("documents", doc.file);
+        submitData.append("documentNames", doc.name);
+      });
+
+      const res = await superAdminService.updateSchool(id, submitData);
+
+      if (res.success) {
+        toast.success("School updated successfully!");
+        navigate(`/admin/schools/${id}`);
+      }
     } catch (error) {
-      console.error("Error creating school:", error);
-      alert("Error creating school. Please try again.");
+      toast.error(
+        error.response?.data?.message || "Failed to update school"
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  // Calculate form completion - Updated to include username and password
-  const calculateProgress = () => {
-    const requiredFields = [
-      formData.name,
-      formData.code,
-      formData.udiseCode,
-      formData.board,
-      formData.username,
-      formData.password,
-      formData.contact.email,
-      formData.contact.phone,
-      formData.address.city,
-    ];
-    const completed = requiredFields.filter(
-      (field) => field && field.toString().trim()
-    ).length;
-    return Math.round((completed / requiredFields.length) * 100);
-  };
-
-  // Format file size for display
   const formatFileSize = (bytes) => {
-    if (bytes === 0) return "0 Bytes";
+    if (!bytes) return "0 Bytes";
     const k = 1024;
     const sizes = ["Bytes", "KB", "MB", "GB"];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   };
 
-  // Reset form when opening
-  const handleOpenChange = (open) => {
-    if (!open) {
-      setShowPassword(false);
-    }
-    setIsOpen(open);
+  const calculateProgress = () => {
+    const requiredFields = [
+      formData.name,
+      formData.code,
+      formData.ownerName,
+      formData.address.line1,
+      formData.address.city,
+      formData.address.state,
+      formData.address.postalCode,
+      formData.contact.phone,
+      formData.contact.email,
+    ];
+    const filledFields = requiredFields.filter((field) => Boolean(field)).length;
+    return Math.round((filledFields / requiredFields.length) * 100);
   };
 
+    if (initialLoading) return <div className="p-8 text-center text-gray-500">Loading school data...</div>;
+
   return (
-    <Sheet open={isOpen} onOpenChange={handleOpenChange}>
-      <SheetTrigger asChild>
-        <Button className="bg-red-700 hover:bg-red-800 text-white">
-          <Plus className="h-4 w-4 mr-2" />
-          Add New School
-        </Button>
-      </SheetTrigger>
-      <SheetContent
-        side="right"
-        className="!w-full sm:!w-[1000px] !max-w-none p-0 border-gray-200 [&>button.absolute]:hidden"
-      >
-        <ScrollArea className="h-full">
-          <div className="flex flex-col h-full">
-            {/* Header */}
-            <SheetHeader className="px-6 py-4 border-b border-gray-200 bg-red-50">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-red-700 rounded-lg">
-                    <School className="h-5 w-5 text-white" />
-                  </div>
-                  <div>
-                    <SheetTitle className="text-xl font-bold text-gray-900">
-                      Add New School
-                    </SheetTitle>
-                    <SheetDescription className="text-gray-600">
-                      Create a new educational institution profile
-                    </SheetDescription>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="border-gray-300 text-gray-700 hover:bg-gray-50"
-                    onClick={() => setIsOpen(false)}
-                  >
-                    Cancel
-                  </Button>
-                </div>
+    <div className="max-w-5xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+      <div className="bg-white shadow-sm border border-gray-200 rounded-xl overflow-hidden flex flex-col">
+        {/* Header */}
+        <div className="px-6 py-4 border-b border-gray-200 bg-red-50">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-red-700 rounded-lg">
+                <School className="h-5 w-5 text-white" />
               </div>
-
-              {/* Progress Bar */}
-              <div className="mt-4 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-gray-700">
-                    Form Completion
-                  </span>
-                  <span className="text-sm text-gray-600">
-                    {calculateProgress()}%
-                  </span>
-                </div>
-                <Progress
-                  value={calculateProgress()}
-                  className="h-2 bg-white"
-                />
+              <div>
+                <h1 className="text-xl font-bold text-gray-900">
+                  Edit School Profile
+                </h1>
+                <p className="text-gray-600">
+                  Update the details and configuration for this school
+                </p>
               </div>
-            </SheetHeader>
+            </div>
 
-            {/* Form Content */}
-            <div className="flex-1 px-6 py-6">
+            <div className="flex items-center gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                className="border-gray-300 text-gray-700 hover:bg-gray-50"
+                onClick={() => navigate(-1)}
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" /> Back
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Progress Bar */}
+        <div className="px-6 pt-4 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-gray-700">
+              Form Completion
+            </span>
+            <span className="text-sm text-gray-600">
+              {calculateProgress()}%
+            </span>
+          </div>
+          <Progress
+            value={calculateProgress()}
+            className="h-2 bg-gray-100"
+          />
+        </div>
+
+        {/* Form Content */}
+        <div className="flex-1 px-6 py-6">
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Basic Information */}
                 <div className="space-y-4">
@@ -566,6 +635,32 @@ export function AddSchool() {
                 <Separator className="my-6" />
 
                 {/* Address Information */}
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2 mb-4">
+                    <DollarSign className="h-5 w-5 text-red-700" />
+                    <h3 className="text-lg font-semibold text-gray-900">
+                      Billing Configuration
+                    </h3>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-gray-700 font-medium">Charge Per User (₹)</Label>
+                      <Input type="number" value={formData.chargePerUser} onChange={(e) => handleInputChange("chargePerUser", e.target.value)} />
+                    </div>
+                    <div className="flex items-center space-x-2 pt-8">
+                      <Checkbox 
+                        id="isPaymentDue" 
+                        checked={formData.isPaymentDue}
+                        onCheckedChange={(checked) => handleInputChange("isPaymentDue", checked)}
+                      />
+                      <Label htmlFor="isPaymentDue" className="text-gray-700 font-medium cursor-pointer">
+                        Mark Bill as Overdue
+                      </Label>
+                    </div>
+                  </div>
+                </div>
+                <Separator className="my-6" />
+
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 mb-4">
                     <MapPin className="h-5 w-5 text-red-700" />
@@ -954,6 +1049,7 @@ export function AddSchool() {
                       <Button
                         type="button"
                         onClick={addDocument}
+                        disabled={formData.documents.length >= 3}
                         variant="outline"
                         size="sm"
                         className="border-red-700 text-red-700 hover:bg-red-700 hover:text-white"
@@ -1050,7 +1146,7 @@ export function AddSchool() {
             </div>
 
             {/* Footer Actions */}
-            <SheetFooter className="px-6 py-4 border-t border-gray-200 bg-gray-50">
+            <div className="px-6 py-4 border-t border-gray-200 bg-gray-50">
               <div className="flex flex-col justify-end sm:flex-row gap-3 w-full">
                 <Button
                   type="button"
@@ -1068,20 +1164,18 @@ export function AddSchool() {
                   {loading ? (
                     <>
                       <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                      Creating...
+                      Updating...
                     </>
                   ) : (
                     <>
                       <Save className="h-4 w-4 mr-2" />
-                      Create School
+                      Update School
                     </>
                   )}
                 </Button>
               </div>
-            </SheetFooter>
+            </div>
           </div>
-        </ScrollArea>
-      </SheetContent>
-    </Sheet>
+    </div>
   );
 }

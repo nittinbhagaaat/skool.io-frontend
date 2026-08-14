@@ -1,12 +1,4 @@
 import { useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -27,6 +19,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { updatePayroll } from "../../../services/payroll.service";
+import Modal from "@/components/common/Modal";
+import { useTheme } from "@/context/ThemeProvider";
 
 const paymentModes = [
   { value: "bank-transfer", label: "Bank Transfer" },
@@ -36,22 +30,26 @@ const paymentModes = [
 ];
 
 export const TeacherPayrollUpdate = ({ payroll, fetchData }) => {
+  const { theme } = useTheme();
+  const primaryColor = theme?.primaryColor || "#b91c1c";
+
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [paymentMode, setPaymentMode] = useState("");
-  const [paymentDate, setPaymentDate] = useState("");
+  const [paymentDate, setPaymentDate] = useState(new Date().toISOString().slice(0, 10));
 
   const handleOpen = () => {
+    setPaymentDate(new Date().toISOString().slice(0, 10));
     setIsOpen(true);
   };
 
   const handleClose = () => {
     setIsOpen(false);
     setPaymentMode("");
-    setPaymentDate("");
   };
 
-  const handleUpdatePayroll = async () => {
+  const handleUpdatePayroll = async (e) => {
+    if (e) e.preventDefault();
     if (!paymentMode) {
       toast.error("Please select a payment mode");
       return;
@@ -68,11 +66,9 @@ export const TeacherPayrollUpdate = ({ payroll, fetchData }) => {
         paymentMode,
         paymentDate,
       });
-      console.log(isUpdated);
       if (isUpdated) {
         fetchData();
         handleClose();
-        return;
       }
     } catch (error) {
       console.error("Error updating payroll:", error);
@@ -86,133 +82,107 @@ export const TeacherPayrollUpdate = ({ payroll, fetchData }) => {
       {/* Trigger Button */}
       <Button
         onClick={handleOpen}
-        className="bg-red-700 hover:bg-red-800 disabled:bg-gray-400 disabled:cursor-not-allowed"
-        disabled={payroll?.isPaid}
+        disabled={payroll?.isPaid || payroll?.status === "paid"}
+        style={payroll?.isPaid || payroll?.status === "paid" ? {} : { backgroundColor: primaryColor }}
+        className="text-white font-bold h-8 px-3 text-xs flex items-center gap-1.5 shadow-xs disabled:bg-gray-400 disabled:cursor-not-allowed opacity-95 hover:opacity-100 transition-opacity"
       >
-        {payroll?.isPaid ? (
-          <CheckCircle2 className="h-4 w-4" />
+        {payroll?.isPaid || payroll?.status === "paid" ? (
+          <CheckCircle2 className="h-3.5 w-3.5" />
         ) : (
-          <IndianRupee className="h-4 w-4" />
+          <IndianRupee className="h-3.5 w-3.5" />
         )}
-        {payroll?.isPaid ? "Paid" : "Pay"}
+        {payroll?.isPaid || payroll?.status === "paid" ? "Paid" : "Pay Salary"}
       </Button>
 
-      {/* Modal */}
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center">
-                <AlertTriangle className="h-6 w-6 text-yellow-600" />
-              </div>
-              <div>
-                <DialogTitle className="text-xl font-bold">
-                  Update Payroll Status
-                </DialogTitle>
-                <DialogDescription className="text-gray-600">
-                  Confirm this action to proceed
-                </DialogDescription>
-              </div>
+      {/* Common Modal */}
+      <Modal
+        isOpen={isOpen}
+        onClose={handleClose}
+        title={
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-full bg-amber-100 flex items-center justify-center text-amber-700">
+              <AlertTriangle className="h-5 w-5" />
             </div>
-          </DialogHeader>
-
-          <div className="py-6">
-            <div className="p-4 bg-yellow-50 border border-yellow-600 rounded-lg">
-              <p className="text-sm text-gray-700">
-                <strong className="text-yellow-800">Important:</strong> This
-                action will update the payroll status for the teacher. Please
-                ensure you want to proceed with this update before confirming.
-              </p>
+            <div>
+              <h3 className="text-lg font-bold text-gray-900">Update Payroll Status</h3>
+              <p className="text-xs text-gray-500 font-normal">Disburse teacher salary payment</p>
             </div>
+          </div>
+        }
+        maxWidth="max-w-md"
+      >
+        <form onSubmit={handleUpdatePayroll} className="space-y-4">
+          <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 leading-relaxed">
+            <strong className="font-bold">Notice:</strong> Confirming this payment will mark the teacher's pending salary as paid.
+          </div>
 
-            <div className="mt-4 space-y-2">
-              <p className="text-sm text-gray-600">
-                The following changes will be applied:
-              </p>
-              <ul className="list-disc list-inside text-sm text-gray-600 space-y-1 ml-2">
-                <li>Pending salary will be marked as paid</li>
-                <li>Payroll status will be updated</li>
-                <li>Teacher will receive payment confirmation</li>
-              </ul>
-            </div>
-
-            {/* Payment Mode Selector */}
-            <div className="mt-6 space-y-2">
-              <Label
-                htmlFor="paymentMode"
-                className="text-gray-700 font-medium"
-              >
-                Payment Mode <span className="text-red-700">*</span>
-              </Label>
-              <div className="relative">
-                <CreditCard className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 z-10" />
-                <Select value={paymentMode} onValueChange={setPaymentMode}>
-                  <SelectTrigger className="pl-10">
-                    <SelectValue placeholder="Select payment mode" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {paymentModes.map((mode) => (
-                      <SelectItem key={mode.value} value={mode.value}>
-                        {mode.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            {/* Payment Date Selector */}
-            <div className="mt-6 space-y-2">
-              <Label
-                htmlFor="paymentDate"
-                className="text-gray-700 font-medium"
-              >
-                Payment Date <span className="text-red-700">*</span>
-              </Label>
-              <div className="relative">
-                <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 z-10" />
-                <Input
-                  id="paymentDate"
-                  type="date"
-                  value={paymentDate}
-                  onChange={(e) => setPaymentDate(e.target.value)}
-                  className="pl-10 w-fit"
-                  required
-                />
-              </div>
+          {/* Payment Mode Selector */}
+          <div className="space-y-1.5">
+            <Label htmlFor="paymentMode" className="text-xs font-bold text-gray-800">
+              Payment Mode <span className="text-red-500">*</span>
+            </Label>
+            <div className="relative">
+              <CreditCard className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 z-10 pointer-events-none" />
+              <Select value={paymentMode} onValueChange={setPaymentMode}>
+                <SelectTrigger className="pl-9 h-9 text-xs border-gray-300">
+                  <SelectValue placeholder="Select payment mode" />
+                </SelectTrigger>
+                <SelectContent>
+                  {paymentModes.map((mode) => (
+                    <SelectItem key={mode.value} value={mode.value}>
+                      {mode.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
-          <DialogFooter className="gap-2">
+          {/* Payment Date Selector */}
+          <div className="space-y-1.5">
+            <Label htmlFor="paymentDate" className="text-xs font-bold text-gray-800">
+              Payment Date <span className="text-red-500">*</span>
+            </Label>
+            <div className="relative">
+              <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 z-10 pointer-events-none" />
+              <Input
+                id="paymentDate"
+                type="date"
+                value={paymentDate}
+                onChange={(e) => setPaymentDate(e.target.value)}
+                className="pl-9 h-9 text-xs border-gray-300"
+                required
+              />
+            </div>
+          </div>
+
+          {/* MODAL FOOTER BUTTONS */}
+          <div className="flex flex-col sm:flex-row items-center gap-3 pt-4 border-t border-gray-100">
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               onClick={handleClose}
-              disabled={loading}
+              className="w-full sm:w-1/2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold h-10 text-xs"
             >
               Cancel
             </Button>
             <Button
-              type="button"
-              onClick={handleUpdatePayroll}
+              type="submit"
               disabled={loading || !paymentMode || !paymentDate}
-              className="bg-red-700 hover:bg-red-800"
+              style={{ backgroundColor: primaryColor }}
+              className="w-full sm:w-1/2 text-white font-bold h-10 text-xs shadow-md opacity-95 hover:opacity-100 transition-opacity"
             >
               {loading ? (
                 <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
-                  Updating...
+                  <RefreshCw className="h-4 w-4 animate-spin mr-1.5" /> Updating...
                 </>
               ) : (
-                <>
-                  <RefreshCw className="h-4 w-4" />
-                  Confirm Update
-                </>
+                "Confirm Disbursal"
               )}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+        </form>
+      </Modal>
     </>
   );
 };

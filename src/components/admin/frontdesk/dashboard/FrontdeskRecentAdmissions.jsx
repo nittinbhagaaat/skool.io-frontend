@@ -1,99 +1,98 @@
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { FileText, Users } from "lucide-react";
 import React from "react";
+import { Badge } from "@/components/ui/badge";
+import DataTable from "@/components/common/DataTable";
+import { FileText, Users } from "lucide-react";
 
 const FrontdeskRecentAdmissions = ({ dashboardData }) => {
   const STATUS_COLORS = {
-    active: "#10b981",
-    inactive: "#ef4444",
-    pending: "#f59e0b",
-    admitted: "#3b82f6",
+    active: "bg-emerald-100 text-emerald-800 border-emerald-200",
+    inactive: "bg-red-100 text-red-800 border-red-200",
+    pending: "bg-amber-100 text-amber-800 border-amber-200",
+    admitted: "bg-blue-100 text-blue-800 border-blue-200",
   };
+
   const recentAdmissions = dashboardData?.recentAdmissions || [];
+
+  const columns = [
+    {
+      key: "index",
+      label: "#",
+      headerClassName: "w-12 text-center",
+      render: (_, index) => (
+        <span className="font-semibold text-xs text-gray-400 text-center block">
+          {index + 1}
+        </span>
+      ),
+    },
+    {
+      key: "name",
+      label: "Student Name",
+      render: (row) => (
+        <div className="flex items-center gap-2.5 font-semibold text-sm text-gray-900">
+          <div className="w-8 h-8 rounded-full bg-red-100 text-red-700 flex items-center justify-center font-bold text-xs">
+            {row.name ? row.name.charAt(0).toUpperCase() : "S"}
+          </div>
+          <span>{row.name}</span>
+        </div>
+      ),
+    },
+    {
+      key: "class",
+      label: "Class",
+      render: (row) => (
+        <Badge variant="outline" className="bg-gray-50 font-medium text-xs">
+          {row.class}
+        </Badge>
+      ),
+    },
+    {
+      key: "section",
+      label: "Section",
+      render: (row) => (
+        <Badge variant="outline" className="bg-gray-50 font-medium text-xs">
+          {row.section}
+        </Badge>
+      ),
+    },
+    {
+      key: "date",
+      label: "Admission Date",
+      className: "text-xs text-gray-600 font-medium",
+    },
+    {
+      key: "status",
+      label: "Status",
+      headerClassName: "text-center",
+      className: "text-center",
+      render: (row) => (
+        <Badge
+          variant="outline"
+          className={`text-xs font-semibold capitalize px-2.5 py-0.5 ${
+            STATUS_COLORS[String(row.status).toLowerCase()] ||
+            "bg-gray-100 text-gray-700 border-gray-200"
+          }`}
+        >
+          {row.status}
+        </Badge>
+      ),
+    },
+  ];
+
   return (
-    <Card className="p-0 hover:shadow-xl transition-all duration-300 overflow-hidden">
-      <CardHeader className="bg-gray-50 border-b pt-6">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <FileText className="h-5 w-5 text-red-700" />
-            Recent Admissions
-          </CardTitle>
-          <Badge variant="outline">{recentAdmissions.length} Total</Badge>
-        </div>
-      </CardHeader>
-      <CardContent className="p-4 pt-0">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-gray-50">
-                <TableHead className="font-semibold">#</TableHead>
-                <TableHead className="font-semibold">Student Name</TableHead>
-                <TableHead className="font-semibold">Class</TableHead>
-                <TableHead className="font-semibold">Section</TableHead>
-                <TableHead className="font-semibold">Admission Date</TableHead>
-                <TableHead className="font-semibold text-center">
-                  Status
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {recentAdmissions.length === 0 ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={5}
-                    className="text-center py-12 text-gray-500"
-                  >
-                    <Users className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                    <p>No recent admissions</p>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                recentAdmissions.map(
-                  ({ name, class: cls, section, date, status }, index) => (
-                    <TableRow
-                      key={index}
-                      className="hover:bg-gray-50 transition-colors"
-                    >
-                      <TableCell className="font-medium text-gray-500">
-                        {index + 1}
-                      </TableCell>
-                      <TableCell className="font-medium">{name}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{cls}</Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{section}</Badge>
-                      </TableCell>
-                      <TableCell>{date}</TableCell>
-                      <TableCell className="text-center">
-                        <Badge
-                          style={{
-                            backgroundColor: STATUS_COLORS[status] || "#6b7280",
-                          }}
-                          className="text-white"
-                        >
-                          {String(status[0]).toUpperCase() +
-                            String(status).slice(1)}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  )
-                )
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </CardContent>
-    </Card>
+    <DataTable
+      title="Recent Admissions"
+      titleIcon={<FileText className="h-4 w-4" />}
+      headerBadge={`${recentAdmissions.length} Total`}
+      showViewMore={true}
+      viewMoreLink="/school/frontdesk/admission"
+      viewMoreLabel="View All"
+      columns={columns}
+      data={recentAdmissions}
+      itemsPerPage={5}
+      emptyMessage="No recent admissions recorded"
+      emptyIcon={<Users className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+      cardWrapper={true}
+    />
   );
 };
 

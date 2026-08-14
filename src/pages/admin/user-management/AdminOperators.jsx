@@ -1,280 +1,707 @@
+import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import DataTable from "@/components/common/DataTable";
 import {
-  ArrowLeft,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   Users,
   Shield,
   Key,
-  Activity,
+  Mail,
+  Phone,
+  Edit,
+  Trash2,
+  Plus,
+  X,
   Lock,
-  UserCog,
-  Settings,
-  CheckCircle2,
-  Clock,
-  Sparkles,
-  Bell,
-  Eye,
-  FileText,
+  User,
+  Power,
+  Check,
+  CheckSquare,
+  Square,
+  Search,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import AdminUserManagementOperatorHeader from "@/components/admin/user-management/AdminUserManagementOperatorHeader";
+import {
+  getAllOperators,
+  createOperator,
+  updateOperator,
+  toggleOperatorStatus,
+  deleteOperator,
+} from "@/services/operator.service";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-export default function AdminOperator() {
-  const navigate = useNavigate();
+const modulesList = [
+  { key: "frontdesk", label: "Front Desk" },
+  { key: "hr", label: "Human Resource" },
+  { key: "academics", label: "Academics" },
+  { key: "students", label: "Students" },
+  { key: "teachers", label: "Teachers" },
+  { key: "attendance", label: "Attendance" },
+  { key: "timetable", label: "Timetable" },
+  { key: "results", label: "Results" },
+  { key: "transport", label: "Transport" },
+  { key: "certificates", label: "Certificates" },
+  { key: "idCards", label: "ID Cards" },
+  { key: "accounts", label: "Accounts" },
+  { key: "reports", label: "Reports" },
+];
 
-  const features = [
+const initialPermissionState = () => {
+  const perm = {};
+  modulesList.forEach((m) => {
+    perm[m.key] = { read: false, add: false, edit: false, delete: false };
+  });
+  return perm;
+};
+
+const initialFormState = {
+  name: "",
+  username: "",
+  password: "",
+  email: "",
+  phone: "",
+  permissions: initialPermissionState(),
+};
+
+export default function AdminOperators() {
+  const [operators, setOperators] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+
+  // Form States
+  const [form, setForm] = useState(initialFormState);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+
+  // Delete Alert States
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [deletingOperator, setDeletingOperator] = useState(null);
+
+  const columns = [
     {
-      icon: <Users className="w-6 h-6" />,
-      title: "Operator Accounts",
-      description:
-        "Create and manage multiple operator accounts with unique credentials",
-      color: "bg-blue-100 text-blue-700",
-      status: "coming-soon",
+      key: "index",
+      label: "#",
+      headerClassName: "w-12 text-center",
+      render: (_, index) => (
+        <span className="font-semibold text-xs text-gray-400 text-center block">
+          {index + 1}
+        </span>
+      ),
     },
     {
-      icon: <Shield className="w-6 h-6" />,
-      title: "Role Management",
-      description:
-        "Define custom roles with specific permissions and access levels",
-      color: "bg-purple-100 text-purple-700",
-      status: "coming-soon",
+      key: "name",
+      label: "Operator",
+      render: (operator) => (
+        <div>
+          <div className="font-bold text-gray-900">{operator.name}</div>
+          <div className="text-xs text-gray-500 flex items-center gap-1 mt-1">
+            <User className="h-3 w-3" />
+            {operator.username}
+          </div>
+        </div>
+      ),
     },
     {
-      icon: <Key className="w-6 h-6" />,
-      title: "Permission Control",
-      description: "Granular permission control for each operator and module",
-      color: "bg-green-100 text-green-700",
-      status: "coming-soon",
+      key: "contact",
+      label: "Contact",
+      render: (operator) => (
+        <div className="space-y-1">
+          {operator.email && (
+            <div className="text-xs text-gray-600 flex items-center gap-1.5">
+              <Mail className="h-3 w-3 text-gray-400" />
+              {operator.email}
+            </div>
+          )}
+          {operator.phone && (
+            <div className="text-xs text-gray-600 flex items-center gap-1.5">
+              <Phone className="h-3 w-3 text-gray-400" />
+              {operator.phone}
+            </div>
+          )}
+          {!operator.email && !operator.phone && (
+            <span className="text-xs text-gray-400">N/A</span>
+          )}
+        </div>
+      ),
     },
     {
-      icon: <Activity className="w-6 h-6" />,
-      title: "Activity Tracking",
-      description: "Monitor and track all operator activities and actions",
-      color: "bg-orange-100 text-orange-700",
-      status: "coming-soon",
+      key: "permissions",
+      label: "Permissions (Active Modules)",
+      className: "max-w-md",
+      render: (operator) => {
+        const activePermissions = Object.entries(operator.permissions || {})
+          .filter(([_, perms]) => perms.read || perms.add || perms.edit || perms.delete)
+          .map(([key]) => {
+            const m = modulesList.find((ml) => ml.key === key);
+            return m ? m.label : key;
+          });
+
+        return (
+          <div className="flex flex-wrap gap-1.5">
+            {activePermissions.length === 0 ? (
+              <span className="text-xs text-gray-400 font-medium italic">No access</span>
+            ) : activePermissions.length === modulesList.length ? (
+              <Badge className="bg-red-50 text-red-700 border border-red-200">
+                Full Control
+              </Badge>
+            ) : (
+              activePermissions.map((label) => (
+                <Badge
+                  key={label}
+                  variant="secondary"
+                  className="text-[10px] bg-slate-50 border border-slate-200 text-slate-700"
+                >
+                  {label}
+                </Badge>
+              ))
+            )}
+          </div>
+        );
+      },
     },
     {
-      icon: <Lock className="w-6 h-6" />,
-      title: "Access Control",
-      description: "Advanced access control based on departments and classes",
-      color: "bg-red-100 text-red-700",
-      status: "coming-soon",
+      key: "status",
+      label: "Status",
+      headerClassName: "text-center",
+      className: "text-center",
+      render: (operator) => (
+        <button
+          onClick={() => handleToggleStatus(operator._id)}
+          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all duration-200 border ${
+            operator.status === "active"
+              ? "bg-green-50 text-green-700 border-green-200 hover:bg-green-100/50"
+              : "bg-red-50 text-red-700 border-red-200 hover:bg-red-100/50"
+          }`}
+        >
+          <Power className="h-3 w-3" />
+          {operator.status === "active" ? "Active" : "Inactive"}
+        </button>
+      ),
     },
     {
-      icon: <UserCog className="w-6 h-6" />,
-      title: "User Management",
-      description: "Manage operator profiles, passwords, and account settings",
-      color: "bg-indigo-100 text-indigo-700",
-      status: "coming-soon",
-    },
-    {
-      icon: <Eye className="w-6 h-6" />,
-      title: "Audit Logs",
-      description: "Comprehensive audit logs for compliance and security",
-      color: "bg-cyan-100 text-cyan-700",
-      status: "coming-soon",
-    },
-    {
-      icon: <FileText className="w-6 h-6" />,
-      title: "Session Management",
-      description: "Control active sessions and concurrent login limits",
-      color: "bg-pink-100 text-pink-700",
-      status: "coming-soon",
-    },
-    {
-      icon: <Settings className="w-6 h-6" />,
-      title: "Custom Workflows",
-      description: "Create custom approval workflows for different operators",
-      color: "bg-yellow-100 text-yellow-700",
-      status: "coming-soon",
+      key: "actions",
+      label: "Actions",
+      headerClassName: "text-right",
+      className: "text-right",
+      render: (operator) => (
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => handleEditClick(operator)}
+            className="h-8 w-8 text-gray-600 hover:text-red-700 hover:bg-red-50 border-gray-200"
+          >
+            <Edit className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => handleDeleteTrigger(operator)}
+            className="h-8 w-8 text-gray-600 hover:text-red-700 hover:bg-red-50 border-gray-200"
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
+      ),
     },
   ];
 
+  useEffect(() => {
+    fetchOperators();
+  }, []);
+
+  const fetchOperators = async () => {
+    setLoading(true);
+    try {
+      const data = await getAllOperators();
+      setOperators(data || []);
+    } catch (error) {
+      console.error("Failed to load operators:", error);
+      setOperators([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleInputChange = (e) => {
+    const { id, value } = e.target;
+    setForm((prev) => ({ ...prev, [id]: value }));
+  };
+
+  const handlePermissionToggle = (moduleKey, action) => {
+    setForm((prev) => {
+      const updatedPermissions = { ...prev.permissions };
+      const currentModulePerm = { ...updatedPermissions[moduleKey] };
+      currentModulePerm[action] = !currentModulePerm[action];
+      updatedPermissions[moduleKey] = currentModulePerm;
+      return { ...prev, permissions: updatedPermissions };
+    });
+  };
+
+  // Preset Handlers
+  const applyPreset = (preset) => {
+    setForm((prev) => {
+      const updatedPermissions = {};
+      modulesList.forEach((m) => {
+        if (preset === "full") {
+          updatedPermissions[m.key] = { read: true, add: true, edit: true, delete: true };
+        } else if (preset === "read") {
+          updatedPermissions[m.key] = { read: true, add: false, edit: false, delete: false };
+        } else {
+          updatedPermissions[m.key] = { read: false, add: false, edit: false, delete: false };
+        }
+      });
+      return { ...prev, permissions: updatedPermissions };
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.username.trim()) {
+      toast.error("Name and username are required");
+      return;
+    }
+
+    if (!isEditing && !form.password.trim()) {
+      toast.error("Password is required for new operators");
+      return;
+    }
+
+    try {
+      if (isEditing) {
+        const updatePayload = {
+          name: form.name,
+          email: form.email,
+          phone: form.phone,
+          permissions: form.permissions,
+        };
+        if (form.password.trim()) {
+          updatePayload.password = form.password;
+        }
+        const updated = await updateOperator(editingId, updatePayload);
+        if (updated) {
+          fetchOperators();
+          closeModal();
+        }
+      } else {
+        const created = await createOperator(form);
+        if (created) {
+          fetchOperators();
+          closeModal();
+        }
+      }
+    } catch (error) {
+      console.error("Submit failed:", error);
+    }
+  };
+
+  const handleEditClick = (operator) => {
+    setIsEditing(true);
+    setEditingId(operator._id);
+    setForm({
+      name: operator.name || "",
+      username: operator.username || "",
+      password: "", // Leave blank unless changing
+      email: operator.email || "",
+      phone: operator.phone || "",
+      permissions: operator.permissions || initialPermissionState(),
+    });
+    setIsModalOpen(true);
+  };
+
+  const handleToggleStatus = async (id) => {
+    try {
+      const updated = await toggleOperatorStatus(id);
+      if (updated) {
+        setOperators((prev) =>
+          prev.map((op) => (op._id === id ? { ...op, status: updated.status } : op))
+        );
+      }
+    } catch (error) {
+      console.error("Status toggle failed:", error);
+    }
+  };
+
+  const handleDeleteTrigger = (operator) => {
+    setDeletingOperator(operator);
+    setIsDeleteOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deletingOperator) return;
+    try {
+      const success = await deleteOperator(deletingOperator._id);
+      if (success) {
+        fetchOperators();
+      }
+    } catch (error) {
+      console.error("Delete failed:", error);
+    } finally {
+      setIsDeleteOpen(false);
+      setDeletingOperator(null);
+    }
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setIsEditing(false);
+    setEditingId(null);
+    setForm(initialFormState);
+  };
+
+  const filteredOperators = operators.filter((op) => {
+    const matchesSearch =
+      op.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      op.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (op.email && op.email.toLowerCase().includes(searchQuery.toLowerCase()));
+
+    const matchesStatus =
+      statusFilter === "ALL" || op.status.toUpperCase() === statusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
+
   return (
-    <div className="min-h-screen bg-linear-to-br from-gray-50 via-blue-50 to-purple-50 p-6">
+    <div className="min-h-screen bg-linear-to-br from-gray-50 via-red-50/10 to-indigo-50/10 p-4 md:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
         <AdminUserManagementOperatorHeader />
 
-        {/* Coming Soon Banner */}
-        <Card className="shadow-lg border-0 bg-linear-to-r from-red-700 via-red-600 to-red-700 overflow-hidden relative">
-          <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1vcGFjaXR5PSIwLjA1IiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=')] opacity-30"></div>
-          <CardContent className="p-12 relative z-10">
-            <div className="text-center space-y-4">
-              <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur rounded-full mb-4">
-                <Users className="w-10 h-10 text-white" />
+        {/* Operators Table */}
+        <DataTable
+          title="Operator Accounts"
+          titleIcon={<Users className="h-4 w-4" />}
+          headerBadge={`${filteredOperators.length} Total`}
+          headerActions={
+            <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+              <div className="relative w-full sm:w-auto min-w-[200px]">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+                <Input
+                  placeholder="Search operators..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9 h-9 text-xs bg-white border-gray-200"
+                />
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold text-white">
-                Powerful Operator Management System
-              </h2>
-              <p className="text-lg text-white/90 max-w-2xl mx-auto">
-                We're building a comprehensive operator management system with
-                advanced role-based access control, activity tracking, and
-                security features to help you manage your team effectively.
-              </p>
-              <div className="flex items-center justify-center gap-2 pt-4">
-                <Clock className="w-5 h-5 text-white/80" />
-                <p className="text-white/80 font-medium">
-                  Expected Launch: Q1 2026
+
+              <div className="flex rounded-lg border border-gray-200 bg-white p-1">
+                {["ALL", "ACTIVE", "INACTIVE"].map((status) => (
+                  <button
+                    key={status}
+                    onClick={() => setStatusFilter(status)}
+                    className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all duration-200 ${
+                      statusFilter === status
+                        ? "bg-red-700 text-white shadow-2xs"
+                        : "text-gray-600 hover:text-gray-900"
+                    }`}
+                  >
+                    {status}
+                  </button>
+                ))}
+              </div>
+
+              <Button
+                onClick={() => {
+                  setIsEditing(false);
+                  setForm(initialFormState);
+                  setIsModalOpen(true);
+                }}
+                className="h-9 text-xs bg-red-700 hover:bg-red-800 text-white shadow-2xs shrink-0"
+              >
+                <Plus className="h-3.5 w-3.5 mr-1.5" />
+                Add Operator
+              </Button>
+            </div>
+          }
+          columns={columns}
+          data={filteredOperators}
+          isLoading={loading}
+          itemsPerPage={10}
+          emptyMessage="No operators found matching your criteria"
+          emptyIcon={<Users className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          cardWrapper={true}
+        />
+      </div>
+
+      {/* Add/Edit Modal (Custom overlay with glassmorphism) */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs overflow-y-auto">
+          <div className="relative w-full max-w-4xl bg-white rounded-xl shadow-2xl border border-gray-100 flex flex-col my-8 max-h-[90vh]">
+            {/* Header */}
+            <div className="flex justify-between items-center px-6 py-4 border-b border-gray-100 bg-linear-to-r from-red-800 to-red-700 text-white rounded-t-xl">
+              <div>
+                <h3 className="text-lg font-bold">
+                  {isEditing ? "Edit Operator Account" : "Add Operator Account"}
+                </h3>
+                <p className="text-xs text-red-100 mt-1">
+                  Credentials and permission matrix for school operators
                 </p>
               </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Features Grid */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xl font-bold text-gray-900">
-              Upcoming Features
-            </h3>
-            <Badge variant="outline" className="text-gray-600">
-              {features.length} Features
-            </Badge>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {features.map((feature, index) => (
-              <Card
-                key={index}
-                className="group hover:shadow-xl transition-all duration-300 border-0 bg-white/80 backdrop-blur hover:scale-105 cursor-pointer overflow-hidden relative"
+              <button
+                onClick={closeModal}
+                className="p-1 rounded-full text-red-100 hover:bg-white/10 hover:text-white transition-all duration-200"
               >
-                {/* linear overlay on hover */}
-                <div className="absolute inset-0 bg-linear-to-br from-red-700/0 to-purple-600/0 group-hover:from-red-700/5 group-hover:to-purple-600/5 transition-all duration-300"></div>
+                <X className="h-5 w-5" />
+              </button>
+            </div>
 
-                <CardContent className="p-6 relative z-10">
-                  <div className="space-y-3">
-                    {/* Icon */}
-                    <div
-                      className={`inline-flex items-center justify-center w-12 h-12 rounded-lg ${feature.color} group-hover:scale-110 transition-transform duration-300`}
-                    >
-                      {feature.icon}
-                    </div>
-
-                    {/* Title */}
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between">
-                        <h4 className="text-lg font-semibold text-gray-900 group-hover:text-red-700 transition-colors">
-                          {feature.title}
-                        </h4>
-                        <Badge
-                          variant="outline"
-                          className="text-xs bg-yellow-100 text-yellow-700 border-yellow-300"
-                        >
-                          Soon
-                        </Badge>
-                      </div>
-                      <p className="text-sm text-gray-600 leading-relaxed">
-                        {feature.description}
-                      </p>
-                    </div>
-
-                    {/* Status indicator */}
-                    <div className="flex items-center gap-2 text-xs text-gray-500 pt-2 border-t border-gray-100">
-                      <CheckCircle2 className="w-4 h-4 text-green-500" />
-                      <span>In Development</span>
-                    </div>
+            <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+              {/* Profile Fields */}
+              <div className="bg-gray-50/50 p-4 rounded-xl border border-gray-100">
+                <h4 className="text-sm font-semibold text-gray-900 mb-4 flex items-center gap-1.5 border-b border-gray-200/80 pb-2">
+                  <User className="h-4 w-4 text-red-700" />
+                  Account Details
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="name">Full Name <span className="text-red-700">*</span></Label>
+                    <Input
+                      id="name"
+                      placeholder="e.g. John Doe"
+                      value={form.name}
+                      onChange={handleInputChange}
+                      required
+                    />
                   </div>
-                </CardContent>
-              </Card>
-            ))}
+
+                  <div className="space-y-2">
+                    <Label htmlFor="username">Username <span className="text-red-700">*</span></Label>
+                    <Input
+                      id="username"
+                      placeholder="e.g. johndoe_ops"
+                      value={form.username}
+                      onChange={handleInputChange}
+                      disabled={isEditing}
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="password">
+                      {isEditing ? "New Password (Leave blank to keep old)" : "Password"} <span className="text-red-700">{!isEditing && "*"}</span>
+                    </Label>
+                    <Input
+                      id="password"
+                      type="password"
+                      placeholder={isEditing ? "••••••••" : "At least 6 characters"}
+                      value={form.password}
+                      onChange={handleInputChange}
+                      required={!isEditing}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email Address</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="e.g. john@school.com"
+                      value={form.email}
+                      onChange={handleInputChange}
+                    />
+                  </div>
+
+                  <div className="space-y-2 md:col-span-2">
+                    <Label htmlFor="phone">Phone Number</Label>
+                    <Input
+                      id="phone"
+                      placeholder="e.g. 9876543210"
+                      value={form.phone}
+                      onChange={handleInputChange}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Permissions Control Matrix */}
+              <div className="bg-gray-50/50 p-4 rounded-xl border border-gray-100">
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-gray-200/80 pb-3 mb-4">
+                  <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-1.5">
+                    <Shield className="h-4 w-4 text-red-700" />
+                    Module Permissions Matrix
+                  </h4>
+
+                  {/* Presets */}
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-gray-500 font-medium">Presets:</span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => applyPreset("full")}
+                      className="h-7 text-[10px] px-2.5 border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800"
+                    >
+                      Full Control
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => applyPreset("read")}
+                      className="h-7 text-[10px] px-2.5 border-slate-200 text-slate-700 hover:bg-slate-50"
+                    >
+                      Read Only
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => applyPreset("clear")}
+                      className="h-7 text-[10px] px-2.5 border-slate-200 text-slate-700 hover:bg-slate-50"
+                    >
+                      Clear All
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="border border-gray-200 rounded-lg overflow-hidden bg-white">
+                  <Table>
+                    <TableHeader className="bg-slate-50">
+                      <TableRow>
+                        <TableHead className="font-semibold text-slate-800 w-1/3">Module</TableHead>
+                        <TableHead className="font-semibold text-slate-800 text-center">Read / View</TableHead>
+                        <TableHead className="font-semibold text-slate-800 text-center">Add / Create</TableHead>
+                        <TableHead className="font-semibold text-slate-800 text-center">Edit / Update</TableHead>
+                        <TableHead className="font-semibold text-slate-800 text-center">Delete</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {modulesList.map((m) => {
+                        const modulePerms = form.permissions[m.key] || {
+                          read: false,
+                          add: false,
+                          edit: false,
+                          delete: false,
+                        };
+
+                        return (
+                          <TableRow key={m.key} className="hover:bg-slate-50/50">
+                            <TableCell className="font-semibold text-slate-900 text-sm">
+                              {m.label}
+                            </TableCell>
+
+                            {/* Read */}
+                            <TableCell className="text-center">
+                              <button
+                                type="button"
+                                onClick={() => handlePermissionToggle(m.key, "read")}
+                                className="inline-flex p-1 rounded-md text-gray-500 hover:bg-gray-100"
+                              >
+                                {modulePerms.read ? (
+                                  <CheckSquare className="h-5 w-5 text-red-700 fill-red-50" />
+                                ) : (
+                                  <Square className="h-5 w-5 text-gray-300" />
+                                )}
+                              </button>
+                            </TableCell>
+
+                            {/* Add */}
+                            <TableCell className="text-center">
+                              <button
+                                type="button"
+                                onClick={() => handlePermissionToggle(m.key, "add")}
+                                className="inline-flex p-1 rounded-md text-gray-500 hover:bg-gray-100"
+                              >
+                                {modulePerms.add ? (
+                                  <CheckSquare className="h-5 w-5 text-red-700 fill-red-50" />
+                                ) : (
+                                  <Square className="h-5 w-5 text-gray-300" />
+                                )}
+                              </button>
+                            </TableCell>
+
+                            {/* Edit */}
+                            <TableCell className="text-center">
+                              <button
+                                type="button"
+                                onClick={() => handlePermissionToggle(m.key, "edit")}
+                                className="inline-flex p-1 rounded-md text-gray-500 hover:bg-gray-100"
+                              >
+                                {modulePerms.edit ? (
+                                  <CheckSquare className="h-5 w-5 text-red-700 fill-red-50" />
+                                ) : (
+                                  <Square className="h-5 w-5 text-gray-300" />
+                                )}
+                              </button>
+                            </TableCell>
+
+                            {/* Delete */}
+                            <TableCell className="text-center">
+                              <button
+                                type="button"
+                                onClick={() => handlePermissionToggle(m.key, "delete")}
+                                className="inline-flex p-1 rounded-md text-gray-500 hover:bg-gray-100"
+                              >
+                                {modulePerms.delete ? (
+                                  <CheckSquare className="h-5 w-5 text-red-700 fill-red-50" />
+                                ) : (
+                                  <Square className="h-5 w-5 text-gray-300" />
+                                )}
+                              </button>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
+
+              {/* Submit Buttons */}
+              <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={closeModal}
+                  className="border-gray-200"
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" className="bg-red-700 hover:bg-red-800 text-white font-medium">
+                  {isEditing ? "Save Changes" : "Create Operator"}
+                </Button>
+              </div>
+            </form>
           </div>
         </div>
+      )}
 
-        {/* Key Capabilities Section */}
-        <Card className="shadow-md border-0 bg-white/80 backdrop-blur">
-          <CardContent className="p-8">
-            <div className="space-y-6">
-              <div className="flex items-center gap-3">
-                <Shield className="w-6 h-6 text-red-700" />
-                <h3 className="text-xl font-bold text-gray-900">
-                  Key Capabilities
-                </h3>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
-                  <div className="w-2 h-2 bg-red-700 rounded-full mt-2"></div>
-                  <div>
-                    <h4 className="font-semibold text-gray-900 mb-1">
-                      Multi-Level Access Control
-                    </h4>
-                    <p className="text-sm text-gray-600">
-                      Define hierarchical access levels for different operators
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
-                  <div className="w-2 h-2 bg-red-700 rounded-full mt-2"></div>
-                  <div>
-                    <h4 className="font-semibold text-gray-900 mb-1">
-                      Real-Time Monitoring
-                    </h4>
-                    <p className="text-sm text-gray-600">
-                      Track operator activities and system usage in real-time
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
-                  <div className="w-2 h-2 bg-red-700 rounded-full mt-2"></div>
-                  <div>
-                    <h4 className="font-semibold text-gray-900 mb-1">
-                      Security Features
-                    </h4>
-                    <p className="text-sm text-gray-600">
-                      Two-factor authentication and IP-based restrictions
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
-                  <div className="w-2 h-2 bg-red-700 rounded-full mt-2"></div>
-                  <div>
-                    <h4 className="font-semibold text-gray-900 mb-1">
-                      Detailed Reports
-                    </h4>
-                    <p className="text-sm text-gray-600">
-                      Generate comprehensive operator activity reports
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* CTA Section */}
-        <Card className="shadow-lg border-0 bg-linear-to-r from-gray-900 to-gray-800 text-white">
-          <CardContent className="p-8 text-center">
-            <h3 className="text-2xl font-bold mb-3">
-              Stay Updated on Progress!
-            </h3>
-            <p className="text-gray-300 mb-6 max-w-2xl mx-auto">
-              We'll keep you informed as we develop this powerful operator
-              management system. Meanwhile, explore other features available in
-              the platform.
-            </p>
-            <div className="flex items-center justify-center gap-4">
-              <Button
-                onClick={() => navigate("/school")}
-                className="bg-red-700 hover:bg-red-800 text-white"
-              >
-                Go to Dashboard
-              </Button>
-              {/* <Button
-                variant="outline"
-                className="bg-white/10 hover:bg-white/20 text-white border-white/30"
-              >
-                <Bell className="w-4 h-4 mr-2" />
-                Notify Me
-              </Button> */}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Delete Confirmation Alert Dialog */}
+      <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-gray-900 font-bold">Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription className="text-gray-500 text-sm">
+              This will permanently delete the operator account for{" "}
+              <strong className="text-gray-900">{deletingOperator?.name}</strong>. The operator will no longer be able to log in.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="border-gray-200">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteConfirm}
+              className="bg-red-700 hover:bg-red-800 text-white"
+            >
+              Delete Account
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

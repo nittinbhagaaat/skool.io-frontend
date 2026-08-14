@@ -7,15 +7,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetFooter,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import {
   Select,
   SelectTrigger,
   SelectValue,
@@ -28,6 +19,8 @@ import { toast } from "sonner";
 import { createSubject, updateSubjectById } from "@/services/subject.service";
 import { getTeachersWithQuery } from "@/services/teacher.service";
 import { getAllClasses } from "@/services/class.service";
+import Modal from "@/components/common/Modal";
+import { useTheme } from "@/context/ThemeProvider";
 
 function calcProgress(subject, selectedClasses) {
   const requiredFields = [
@@ -48,6 +41,9 @@ export function SubjectForm({
   subject = null,
   fetchSubjects = null,
 }) {
+  const { theme } = useTheme();
+  const primaryColor = theme?.primaryColor || "#b91c1c";
+
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [teachers, setTeachers] = useState([]);
@@ -139,7 +135,6 @@ export function SubjectForm({
     setFormData((prev) => ({ ...prev, [field]: value }));
   }, []);
 
-  // Toggle function
   const toggleClass = useCallback((classId) => {
     setSelectedClasses((prev) => {
       if (prev.includes(classId)) {
@@ -162,6 +157,7 @@ export function SubjectForm({
       attendee: "",
     });
     setSelectedClasses([]);
+    setIsOpen(false);
   }, []);
 
   const handleSubmit = async (e) => {
@@ -181,7 +177,6 @@ export function SubjectForm({
         ...formData,
         classes: selectedClasses,
       };
-      console.log(payload);
 
       if (edit) {
         let updatedSubject = await updateSubjectById(subject._id, payload);
@@ -194,7 +189,6 @@ export function SubjectForm({
           fetchSubjects();
         }
       }
-      setIsOpen(false);
       handleReset();
     } catch (error) {
       console.error(error);
@@ -204,278 +198,176 @@ export function SubjectForm({
   };
 
   return (
-    <Sheet open={isOpen} onOpenChange={setIsOpen}>
-      <SheetTrigger asChild>
-        {edit ? (
-          <Button size="sm" variant="outline" className="border-gray-300">
-            <Edit className="h-4 w-4" />
-          </Button>
-        ) : (
-          <Button className="bg-red-700 hover:bg-red-800 text-white shadow">
-            <Plus className="h-4 w-4" />
-            Add Subject
-          </Button>
-        )}
-      </SheetTrigger>
-      <SheetContent
-        side="right"
-        className="w-full! md:w-[800px]! max-w-none! p-0 border-gray-200 flex flex-col overflow-hidden [&>button]:hidden"
-      >
-        <form
-          onSubmit={handleSubmit}
-          className="flex flex-col h-full overflow-hidden"
+    <>
+      {edit ? (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setIsOpen(true)}
+          className="border-blue-200 text-blue-600 hover:bg-blue-50 h-8 text-xs"
         >
-          <SheetHeader className="px-6 py-4 border-b border-gray-200 bg-red-50 shrink-0">
-            <div className="flex justify-between items-center mb-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-red-700 rounded-lg">
-                  <BookOpen className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <SheetTitle className="text-xl font-bold text-gray-900">
-                    {edit ? "Edit Subject" : "Add New Subject"}
-                  </SheetTitle>
-                  <SheetDescription className="text-gray-600">
-                    {edit
-                      ? "Update details of the subject."
-                      : "Add details to create a new subject."}
-                  </SheetDescription>
-                </div>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setIsOpen(false)}
-                className="border-gray-300 text-gray-700 hover:bg-gray-100"
-              >
-                Cancel
-              </Button>
+          <Edit className="h-3.5 w-3.5 mr-1" /> Edit
+        </Button>
+      ) : (
+        <Button
+          onClick={() => setIsOpen(true)}
+          style={{ backgroundColor: primaryColor }}
+          className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
+        >
+          <Plus className="h-4 w-4 stroke-[3]" /> Add Subject
+        </Button>
+      )}
+
+      <Modal
+        isOpen={isOpen}
+        onClose={handleReset}
+        title={edit ? "Edit Subject" : "Add New Subject"}
+        maxWidth="max-w-2xl"
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2 mb-3">
+            <div className="flex items-center justify-between text-xs font-semibold text-gray-600">
+              <span>Form Completion</span>
+              <span>{calcProgress(formData, selectedClasses)}%</span>
             </div>
+            <Progress value={calcProgress(formData, selectedClasses)} className="h-1.5 bg-gray-100" />
+          </div>
 
-            <div>
-              <Progress
-                value={calcProgress(formData, selectedClasses)}
-                className="h-2"
-              />
-              <div className="flex justify-between text-sm text-gray-700 mt-1">
-                <span>Form Completion</span>
-                <span>{calcProgress(formData, selectedClasses)}%</span>
-              </div>
+          {loadingData ? (
+            <div className="flex items-center justify-center py-8">
+              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-red-700"></div>
             </div>
-          </SheetHeader>
-
-          <ScrollArea className="flex-1 h-full">
-            <div className="px-6 py-6">
-              {loadingData ? (
-                <div className="flex items-center justify-center py-12">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-700"></div>
-                </div>
-              ) : (
-                <>
-                  <div className="flex gap-4">
-                    <div className="space-y-2 mb-6 flex-1">
-                      <Label
-                        htmlFor="subjectName"
-                        className="text-gray-700 font-medium"
-                      >
-                        Subject Name <span className="text-red-700">*</span>
-                      </Label>
-                      <div className="relative">
-                        <BookOpen className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                        <Input
-                          id="subjectName"
-                          value={formData.subjectName}
-                          onChange={(e) =>
-                            handleChange("subjectName", e.target.value)
-                          }
-                          placeholder="Subject name e.g. Mathematics"
-                          className="pl-10"
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2 mb-6 flex-1">
-                      <Label
-                        htmlFor="subjectCode"
-                        className="text-gray-700 font-medium"
-                      >
-                        Subject Code <span className="text-red-700">*</span>
-                      </Label>
-                      <div className="relative">
-                        <BookOpen className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                        <Input
-                          id="subjectCode"
-                          value={formData.subjectCode}
-                          onChange={(e) =>
-                            handleChange(
-                              "subjectCode",
-                              e.target.value.toUpperCase()
-                            )
-                          }
-                          placeholder="Subject code e.g. MATH101"
-                          className="pl-10"
-                          required
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2 mb-6 flex gap-4 items-center">
-                    <div className="space-y-2">
-                      <Label
-                        htmlFor="attendee"
-                        className="text-gray-700 font-medium"
-                      >
-                        Subject Teacher <span className="text-red-700">*</span>
-                      </Label>
-                      <div className="relative">
-                        <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 z-10" />
-                        <Select
-                          value={formData.attendee}
-                          onValueChange={(val) => handleChange("attendee", val)}
-                          required
-                        >
-                          <SelectTrigger className="pl-10">
-                            <SelectValue placeholder="Select a teacher" />
-                          </SelectTrigger>
-                          <SelectContent className="max-h-60">
-                            {teachers.length === 0 ? (
-                              <div className="p-2 text-sm text-gray-500">
-                                No teachers available
-                              </div>
-                            ) : (
-                              teachers.map((teacher) => (
-                                <SelectItem
-                                  key={teacher._id}
-                                  value={teacher._id}
-                                >
-                                  <div className="flex flex-col">
-                                    <span className="font-medium">
-                                      {teacher.name}
-                                    </span>
-                                    <span className="text-xs text-gray-500">
-                                      {teacher.email}
-                                    </span>
-                                  </div>
-                                </SelectItem>
-                              ))
-                            )}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                    {formData.attendee && selectedTeacher && (
-                      <div className="mt-2 p-3 bg-gray-50 border border-gray-200 rounded-md flex items-center gap-3 flex-1">
-                        <div className="w-10 h-10 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-semibold">
-                          {selectedTeacher.name?.charAt(0)?.toUpperCase()}
-                        </div>
-                        <div>
-                          <p className="text-sm font-semibold">
-                            {selectedTeacher.name}
-                          </p>
-                          <p className="text-xs text-gray-600">
-                            {selectedTeacher.email}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* ✅ FIXED: Classes Selection - Removed duplicate event handlers */}
-                  <div className="space-y-2 mb-6">
-                    <Label className="text-gray-700 font-medium">
-                      Assign to Classes <span className="text-red-700">*</span>
-                    </Label>
-                    <p className="text-xs text-gray-500 mb-3">
-                      Select the classes where this subject will be taught
-                    </p>
-                    {classes.length === 0 ? (
-                      <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg text-center text-sm text-gray-500">
-                        No classes available
-                      </div>
-                    ) : (
-                      <div className="border border-gray-200 rounded-lg bg-gray-50">
-                        <ScrollArea className="h-52 w-full">
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3">
-                            {classes.map((classItem) => {
-                              const isSelected = selectedClasses.includes(
-                                classItem._id
-                              );
-
-                              return (
-                                <label
-                                  key={classItem._id}
-                                  className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition-all ${
-                                    isSelected
-                                      ? "bg-red-50 border-red-300"
-                                      : "bg-white border-gray-200 hover:bg-gray-100"
-                                  }`}
-                                >
-                                  {/* ✅ CRITICAL FIX: Use label wrapper, single handler */}
-                                  <Checkbox
-                                    checked={isSelected}
-                                    onCheckedChange={() =>
-                                      toggleClass(classItem._id)
-                                    }
-                                  />
-                                  <div className="flex items-center gap-2 flex-1">
-                                    <div className="w-8 h-8 rounded-full bg-linear-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white font-semibold text-xs">
-                                      {classItem.className?.charAt(0)}
-                                    </div>
-                                    <div>
-                                      <p className="text-sm font-semibold text-gray-900">
-                                        {classItem.className}
-                                      </p>
-                                      <p className="text-xs text-gray-500">
-                                        {classItem.students?.length || 0}{" "}
-                                        students
-                                      </p>
-                                    </div>
-                                  </div>
-                                </label>
-                              );
-                            })}
-                          </div>
-                        </ScrollArea>
-                      </div>
-                    )}
-                    {selectedClasses.length > 0 && (
-                      <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-md flex items-center gap-2">
-                        <Users className="h-4 w-4 text-blue-700" />
-                        <p className="text-sm text-blue-900">
-                          {selectedClasses.length} class(es) selected
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-2 mb-6">
-                    <Label
-                      htmlFor="description"
-                      className="text-gray-700 font-medium"
-                    >
-                      Description
-                    </Label>
-                    <Textarea
-                      id="description"
-                      value={formData.description}
-                      onChange={(e) =>
-                        handleChange("description", e.target.value)
-                      }
-                      rows={4}
-                      placeholder="Optional description about the subject"
+          ) : (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Subject Name */}
+                <div className="space-y-1.5">
+                  <Label htmlFor="subjectName" className="text-xs font-bold text-gray-800">
+                    Subject Name <span className="text-red-500">*</span>
+                  </Label>
+                  <div className="relative">
+                    <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+                    <Input
+                      id="subjectName"
+                      value={formData.subjectName}
+                      onChange={(e) => handleChange("subjectName", e.target.value)}
+                      placeholder="e.g., Mathematics"
+                      className="pl-9 h-9 text-xs border-gray-300"
+                      required
                     />
                   </div>
-                </>
-              )}
-            </div>
-          </ScrollArea>
+                </div>
 
-          <SheetFooter className="px-6 py-4 border-t border-gray-200 bg-gray-50 shrink-0">
+                {/* Subject Code */}
+                <div className="space-y-1.5">
+                  <Label htmlFor="subjectCode" className="text-xs font-bold text-gray-800">
+                    Subject Code <span className="text-red-500">*</span>
+                  </Label>
+                  <div className="relative">
+                    <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+                    <Input
+                      id="subjectCode"
+                      value={formData.subjectCode}
+                      onChange={(e) => handleChange("subjectCode", e.target.value.toUpperCase())}
+                      placeholder="e.g., MATH101"
+                      className="pl-9 h-9 text-xs border-gray-300"
+                      required
+                    />
+                  </div>
+                </div>
+
+                {/* Subject Teacher */}
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="attendee" className="text-xs font-bold text-gray-800">
+                    Subject Teacher <span className="text-red-500">*</span>
+                  </Label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none z-10" />
+                    <Select
+                      value={formData.attendee}
+                      onValueChange={(val) => handleChange("attendee", val)}
+                      required
+                    >
+                      <SelectTrigger className="pl-9 h-9 text-xs border-gray-300">
+                        <SelectValue placeholder="Select a teacher" />
+                      </SelectTrigger>
+                      <SelectContent className="max-h-60">
+                        {teachers.length === 0 ? (
+                          <div className="p-3 text-xs text-gray-500 text-center">
+                            No teachers available
+                          </div>
+                        ) : (
+                          teachers.map((teacher) => (
+                            <SelectItem key={teacher._id} value={teacher._id}>
+                              <span className="font-medium text-xs">{teacher.name}</span> ({teacher.email})
+                            </SelectItem>
+                          ))
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Class Selection */}
+              <div className="space-y-1.5">
+                <Label className="text-xs font-bold text-gray-800">
+                  Assign to Classes <span className="text-red-500">*</span>
+                </Label>
+                <div className="border border-gray-200 rounded-xl bg-gray-50 p-2 max-h-44 overflow-y-auto">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {classes.map((classItem) => {
+                      const isSelected = selectedClasses.includes(classItem._id);
+                      return (
+                        <label
+                          key={classItem._id}
+                          className={`flex items-center gap-2.5 p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
+                            isSelected
+                              ? "bg-red-50 border-red-300 font-bold text-red-900"
+                              : "bg-white border-gray-200 text-gray-700 hover:bg-gray-100"
+                          }`}
+                        >
+                          <Checkbox
+                            checked={isSelected}
+                            onCheckedChange={() => toggleClass(classItem._id)}
+                          />
+                          <span>{classItem.className}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Description */}
+              <div className="space-y-1.5">
+                <Label htmlFor="description" className="text-xs font-bold text-gray-800">
+                  Description
+                </Label>
+                <Textarea
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) => handleChange("description", e.target.value)}
+                  rows={3}
+                  placeholder="Optional description..."
+                  className="text-xs border-gray-300 resize-none"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* MODAL FOOTER BUTTONS */}
+          <div className="flex flex-col sm:flex-row items-center gap-3 pt-4 border-t border-gray-100">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleReset}
+              className="w-full sm:w-1/2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold h-10 text-xs"
+            >
+              Cancel
+            </Button>
             <Button
               type="submit"
-              className="bg-red-700 hover:bg-red-800"
               disabled={
                 loading ||
                 loadingData ||
@@ -484,22 +376,21 @@ export function SubjectForm({
                 !formData.attendee ||
                 selectedClasses.length === 0
               }
+              style={{ backgroundColor: primaryColor }}
+              className="w-full sm:w-1/2 text-white font-bold h-10 text-xs shadow-md opacity-95 hover:opacity-100 transition-opacity"
             >
               {loading ? (
-                <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
-                  Saving...
-                </>
+                "Saving..."
               ) : (
                 <>
-                  <Save className="mr-2 h-4 w-4" />
+                  <Save className="h-4 w-4 mr-1.5" />
                   {edit ? "Update Subject" : "Create Subject"}
                 </>
               )}
             </Button>
-          </SheetFooter>
+          </div>
         </form>
-      </SheetContent>
-    </Sheet>
+      </Modal>
+    </>
   );
 }

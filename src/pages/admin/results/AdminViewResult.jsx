@@ -222,21 +222,18 @@ export default function AdminViewResult() {
     editData.forEach((entry, idx) => {
       const subjectName = entry.subjectName || entry.subject?.subjectName || `Subject ${idx + 1}`;
 
-      // Check if all required fields are filled
-      if (!entry.minMarks || entry.minMarks === "") {
+      if (entry.minMarks === "" || entry.minMarks === undefined) {
         errors.push(`${subjectName}: Min Marks is required`);
       }
-      if (!entry.maxMarks || entry.maxMarks === "") {
+      if (entry.maxMarks === "" || entry.maxMarks === undefined) {
         errors.push(`${subjectName}: Max Marks is required`);
       }
-      if (!entry.obtainedMarks || entry.obtainedMarks === "") {
+      if (entry.obtainedMarks === "" || entry.obtainedMarks === undefined) {
         errors.push(`${subjectName}: Obtained Marks is required`);
       }
-      if (!entry.grade || entry.grade.trim() === "") {
-        errors.push(`${subjectName}: Grade is required`);
-      }
 
-      // Validate marks logic
+      // Grade is optional!
+
       const min = parseFloat(entry.minMarks);
       const max = parseFloat(entry.maxMarks);
       const obtained = parseFloat(entry.obtainedMarks);
@@ -257,9 +254,7 @@ export default function AdminViewResult() {
     return errors;
   };
 
-  // ✅ Save with new subject creation
   const handleSaveWithNew = async () => {
-    // Validate before saving
     const validationErrors = validateResults();
 
     if (validationErrors.length > 0) {
@@ -272,55 +267,22 @@ export default function AdminViewResult() {
 
     setSaving(true);
     try {
-      const updatePromises = [];
-      const createPromises = [];
+      const formattedSubjects = editData.map((entry) => ({
+        subjectId: entry.subject?._id || entry.subjectId || entry.subject,
+        minMarks: entry.minMarks,
+        maxMarks: entry.maxMarks,
+        obtainedMarks: entry.obtainedMarks,
+        grade: entry.grade || "",
+      }));
 
-      editData.forEach((entry) => {
-        if (entry.isNew || !entry._id) {
-          // Create new result
-          createPromises.push(
-            createResult({
-              classId: form.classId,
-              studentId: form.studentId,
-              examId: form.examId,
-              subjectId: entry.subject?._id || entry.subjectId,
-              minMarks: entry.minMarks,
-              maxMarks: entry.maxMarks,
-              obtainedMarks: entry.obtainedMarks,
-              grade: entry.grade,
-            })
-          );
-        } else {
-          // Update existing result
-          const {
-            _id,
-            class: classId,
-            subject,
-            examination,
-            student,
-            minMarks,
-            maxMarks,
-            obtainedMarks,
-            grade,
-          } = entry;
-          updatePromises.push(
-            updateResult(_id, {
-              classId: classId || form.classId,
-              subjectId: subject?._id || subject || entry.subjectId,
-              examId: examination?._id || examination || entry.examId,
-              studentId: student?._id || student || form.studentId,
-              minMarks,
-              maxMarks,
-              obtainedMarks,
-              grade,
-            })
-          );
-        }
+      // Submit single create/update result payload for student & exam
+      await createResult({
+        classId: form.classId,
+        studentId: form.studentId,
+        examId: form.examId,
+        subjects: formattedSubjects,
       });
 
-      await Promise.all([...updatePromises, ...createPromises]);
-
-      // Refetch results
       const freshData = await getStudentResult(form);
       setResults(Array.isArray(freshData) ? freshData : []);
       setEditData(Array.isArray(freshData) ? freshData.map((obj) => ({ ...obj })) : []);

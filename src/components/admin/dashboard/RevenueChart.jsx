@@ -40,17 +40,32 @@ const RevenueChart = ({ school, formatCurrency, loading }) => {
     year: "numeric",
   });
   return !loading ? (
-    <Card className="border-gray-200 col-span-2 lg:col-span-2">
-      <CardHeader>
-        <CardTitle className="text-xl flex items-center gap-2">
-          <IndianRupee className="h-5 w-5 text-green-600" />
-          Monthly Revenue Comparison
-        </CardTitle>
-        <CardDescription>
+    <Card className="border border-gray-200/80 shadow-2xs col-span-2 lg:col-span-2 rounded-xl bg-white overflow-hidden">
+      <CardHeader className="border-b border-gray-100 bg-gray-50/50 pb-4">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-base font-bold text-gray-900 flex items-center gap-2">
+            <div className="p-2 rounded-lg bg-emerald-50 text-emerald-600">
+              <IndianRupee className="h-4 w-4" />
+            </div>
+            <span>Monthly Revenue Comparison</span>
+          </CardTitle>
+          {isPositive ? (
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+              <TrendingUp className="h-3 w-3" />
+              +{percentageChange}%
+            </span>
+          ) : (
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 flex items-center gap-1">
+              <TrendingDown className="h-3 w-3" />
+              {percentageChange}%
+            </span>
+          )}
+        </div>
+        <CardDescription className="text-xs mt-1">
           Comparing {lastMonthName} vs {currentMonthName} revenue trends
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="p-5 space-y-6">
         {/* Line Chart */}
         {revenueData.length > 0 ? (
           <>
@@ -102,12 +117,12 @@ const RevenueChart = ({ school, formatCurrency, loading }) => {
                   <Line
                     type="monotone"
                     dataKey="currentMonth"
-                    stroke="#16a34a"
+                    stroke="var(--color-primary, #b91c1c)"
                     strokeWidth={2}
                     name={currentMonthName}
-                    dot={{ fill: "#16a34a", r: 3 }}
+                    dot={{ fill: "var(--color-primary, #16a34a)", r: 3 }}
                     activeDot={{ r: 5 }}
-                    className={"mt-5"}
+                    className={"mt-5 text-red-500"}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -139,10 +154,10 @@ const RevenueChart = ({ school, formatCurrency, loading }) => {
               </div>
 
               {/* Current Month Revenue */}
-              <div className="flex xl:items-center flex-col xl:flex-row xl:justify-between px-4 py-3 rounded-lg border-2 transition-all hover:shadow-md bg-green-50 border-green-200">
+              <div className="flex xl:items-center flex-col xl:flex-row xl:justify-between px-4 py-3 rounded-lg border-2 transition-all hover:shadow-md bg-red-50">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-full bg-green-200">
-                    <Calendar className="h-5 w-5 text-green-600" />
+                  <div className="p-2.5 rounded-full">
+                    <Calendar className="h-5 w-5 text-red-600" />
                   </div>
                   <div>
                     <div className="font-semibold text-base text-gray-900">
@@ -154,7 +169,7 @@ const RevenueChart = ({ school, formatCurrency, loading }) => {
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-xl font-bold text-green-600">
+                  <div className="text-xl font-bold text-red-600">
                     {formatCurrency(currentMonthRevenue)}
                   </div>
                   <div className="text-xs text-gray-500 font-medium">

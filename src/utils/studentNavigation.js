@@ -1,17 +1,29 @@
-import { Bell, BookAlertIcon, CheckCheck, Coins, Home, List, Pen } from "lucide-react";
+import { Bell, BookAlertIcon, Calendar, CheckCheck, Coins, Home, List, Pen, User } from "lucide-react";
 
 export const studentMenuItems = [
   // DASHBOARD
   {
-    title: "Profile",
+    title: "Dashboard",
     icon: Home,
     subItems: [],
+  },
+  // PROFILE
+  {
+    title: "Profile",
+    icon: User,
+    subItems: [{ title: "My Profile", url: "/student/profile" }],
   },
   // ATTENDANCE
   {
     title: "Attendance",
     icon: CheckCheck,
     subItems: [{ title: "See Attendance", url: "/student/attendance" }],
+  },
+  // LEAVE
+  {
+    title: "Leave / Half-Day",
+    icon: Calendar,
+    subItems: [{ title: "Apply & Status", url: "/student/leave" }],
   },
   // TASKS
   {
@@ -51,12 +63,4 @@ export const studentMenuItems = [
     icon: Bell,
     subItems: [{ title: "View Notices", url: "/student/notices" }],
   },
-  // SETTINGS
-  // {
-  //   title: "Settings",
-  //   icon: Settings,
-  //   subItems: [
-  //     { title: "Profile", url: "/student/profile" },
-  //   ],
-  // },
 ];

@@ -1,6 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect } from "react";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,14 +10,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import DataTable from "@/components/common/DataTable";
+import Modal from "@/components/common/Modal";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,13 +27,12 @@ import {
   Trash2,
   Download,
   Printer,
-  ArrowLeft,
-  Eye,
   Plus,
   Users,
   Calendar,
   FileText,
   Loader,
+  Search,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -82,6 +74,8 @@ export default function AdminBonafideCertificate() {
   const [form, setForm] = useState(initialFormState);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Delete dialog state
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -94,24 +88,33 @@ export default function AdminBonafideCertificate() {
   }, []);
 
   useEffect(() => {
-    // Filter certificates based on session filter
-    if (sessionFilter === "ALL") {
-      setFilteredCertificates(certificates);
-    } else {
-      setFilteredCertificates(
-        certificates.filter((cert) => cert.academicYear === sessionFilter)
+    let result = certificates;
+    if (sessionFilter !== "ALL") {
+      result = result.filter((cert) => cert.academicYear === sessionFilter || cert.session === sessionFilter);
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(
+        (cert) =>
+          cert.student?.name?.toLowerCase().includes(q) ||
+          cert.student?.admissionNumber?.toLowerCase().includes(q) ||
+          cert.certificateNumber?.toLowerCase().includes(q) ||
+          cert.purpose?.toLowerCase().includes(q)
       );
     }
-  }, [sessionFilter, certificates]);
+    setFilteredCertificates(result);
+  }, [sessionFilter, searchQuery, certificates]);
 
   useEffect(() => {
     if (form.classId && form.classId !== "ALL") {
       fetchStudentsByClass(form.classId);
     } else {
       setStudents([]);
-      setForm((prev) => ({ ...prev, student: "" }));
+      if (!isEditing) {
+        setForm((prev) => ({ ...prev, student: "" }));
+      }
     }
-  }, [form.classId]);
+  }, [form.classId, isEditing]);
 
   async function fetchAllData() {
     setLoading(true);
@@ -125,9 +128,6 @@ export default function AdminBonafideCertificate() {
       setSessions(sessData || []);
       setCertificates(certData || []);
       setFilteredCertificates(certData || []);
-      if (sessData && sessData.length > 0 && !form.academicYear) {
-        setForm((prev) => ({ ...prev, academicYear: sessData[0].session }));
-      }
     } finally {
       setLoading(false);
     }
@@ -146,9 +146,15 @@ export default function AdminBonafideCertificate() {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
+  const handleOpenAddModal = () => {
+    setForm(initialFormState);
+    setIsEditing(false);
+    setEditingId(null);
+    setIsModalOpen(true);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log(form);
     setSubmitting(true);
     try {
       if (isEditing) {
@@ -160,6 +166,7 @@ export default function AdminBonafideCertificate() {
         }
         await createBonafideCertificate(form);
       }
+      setIsModalOpen(false);
       fetchAllData();
       setForm(initialFormState);
       setIsEditing(false);
@@ -170,7 +177,6 @@ export default function AdminBonafideCertificate() {
   };
 
   const handleEdit = (cert) => {
-    // First set the form with classId to trigger student fetch
     const updatedForm = {
       classId: cert.class?._id || cert.classId || "ALL",
       student: cert.student?._id || cert.student || "",
@@ -182,8 +188,8 @@ export default function AdminBonafideCertificate() {
     setForm(updatedForm);
     setIsEditing(true);
     setEditingId(cert._id);
+    setIsModalOpen(true);
 
-    // Fetch students for the class if classId exists
     if (updatedForm.classId && updatedForm.classId !== "ALL") {
       fetchStudentsByClass(updatedForm.classId);
     }
@@ -204,12 +210,6 @@ export default function AdminBonafideCertificate() {
     } catch {
       setIsDeleteOpen(false);
     }
-  };
-
-  const handleReset = () => {
-    setForm(initialFormState);
-    setIsEditing(false);
-    setEditingId(null);
   };
 
   const handleDownload = async (cert) => {
@@ -244,180 +244,25 @@ export default function AdminBonafideCertificate() {
         {/* Header */}
         <AdminBonafideCertificateHeader />
 
-        {/* Form card */}
-        <Card className="shadow-sm">
-          <CardContent className="p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <Plus className="h-5 w-5 text-red-700" />
-              {isEditing
-                ? "Edit Bonafide Certificate"
-                : "Add Bonafide Certificate"}
-            </h2>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Class Selector */}
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium flex items-center gap-2">
-                    <Users className="h-4 w-4 text-red-700" />
-                    Class *
-                  </Label>
-                  <Select
-                    value={form.classId}
-                    onValueChange={(v) => handleFormChange("classId", v)}
-                    disabled={submitting || isEditing}
-                  >
-                    <SelectTrigger className="h-10">
-                      <SelectValue placeholder="Select class" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={isEditing ? form.classId : "ALL"}>
-                        Select class
-                      </SelectItem>
-                      {classes.length > 0 ? (
-                        classes.map((cls) => (
-                          <SelectItem key={cls._id} value={cls._id}>
-                            {cls.className}
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <div className="px-3 py-2 text-sm text-muted-foreground">
-                          No classes available
-                        </div>
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Student Selector */}
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium flex items-center gap-2">
-                    <Users className="h-4 w-4 text-red-700" />
-                    Student *
-                  </Label>
-                  <Select
-                    value={form.student}
-                    onValueChange={(v) => handleFormChange("student", v)}
-                    disabled={submitting || form.classId === "ALL" || isEditing}
-                  >
-                    <SelectTrigger className="h-10">
-                      <SelectValue
-                        placeholder={
-                          form.classId === "ALL"
-                            ? "Select class first"
-                            : "Select student"
-                        }
-                      />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {students.length > 0 ? (
-                        students.map((s) => (
-                          <SelectItem key={s._id} value={s._id}>
-                            {s.name}
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <div className="px-3 py-2 text-sm text-muted-foreground">
-                          No students available
-                        </div>
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Date of Issue */}
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-red-700" />
-                    Date of Issue *
-                  </Label>
-                  <Input
-                    type="date"
-                    value={form.dateOfIssue}
-                    onChange={(e) =>
-                      handleFormChange("dateOfIssue", e.target.value)
-                    }
-                    disabled={submitting}
-                    className="h-10"
-                  />
-                </div>
-
-                {/* Place */}
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-red-700" />
-                    Place
-                  </Label>
-                  <Input
-                    type="text"
-                    value={form.place}
-                    onChange={(e) => handleFormChange("place", e.target.value)}
-                    disabled={submitting}
-                    className="h-10"
-                    placeholder="Enter place"
-                  />
-                </div>
-
-                {/* Purpose */}
-                <div className="space-y-2 md:col-span-2">
-                  <Label className="text-sm font-medium flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-red-700" />
-                    Purpose
-                  </Label>
-                  <Input
-                    type="text"
-                    value={form.purpose}
-                    onChange={(e) =>
-                      handleFormChange("purpose", e.target.value)
-                    }
-                    disabled={submitting}
-                    placeholder="Enter purpose of certificate"
-                  />
-                </div>
-              </div>
-
-              <div className="flex gap-3 pt-4 border-t">
-                <Button
-                  type="submit"
-                  disabled={submitting}
-                  className="bg-red-700 hover:bg-red-800 h-11"
-                >
-                  {submitting ? (
-                    <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
-                      {isEditing ? "Updating..." : "Adding..."}
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="h-4 w-4" />
-                      {isEditing ? "Update Entry" : "Add Entry"}
-                    </>
-                  )}
-                </Button>
-                {isEditing && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleReset}
-                    disabled={submitting}
-                    className="h-11 px-6"
-                  >
-                    Cancel
-                  </Button>
-                )}
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-
         {/* Table Card */}
-        <Card className="shadow-sm">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-gray-900">
-                Bonafide Certificates
-              </h2>
+        <DataTable
+          title="Bonafide Certificates"
+          titleIcon={<FileText className="h-4 w-4 text-red-700" />}
+          headerBadge={`${filteredCertificates?.length || 0} Certificates`}
+          headerActions={
+            <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+              <div className="relative flex-1 min-w-[180px]">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+                <Input
+                  placeholder="Search student or cert no..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9 h-9 text-xs bg-white border-gray-200"
+                />
+              </div>
+
               <Select value={sessionFilter} onValueChange={setSessionFilter}>
-                <SelectTrigger className="w-[180px]">
+                <SelectTrigger className="w-36 h-9 text-xs bg-white border-gray-200">
                   <SelectValue placeholder="Filter by session" />
                 </SelectTrigger>
                 <SelectContent>
@@ -429,105 +274,291 @@ export default function AdminBonafideCertificate() {
                   ))}
                 </SelectContent>
               </Select>
+
+              <Button
+                onClick={handleOpenAddModal}
+                className="bg-red-700 hover:bg-red-800 text-white font-bold text-xs flex items-center gap-1.5 px-3.5 py-2 shadow-sm"
+              >
+                <Plus className="h-4 w-4" /> Add Certificate
+              </Button>
+            </div>
+          }
+          columns={[
+            {
+              key: "index",
+              label: "#",
+              headerClassName: "w-12 text-center",
+              render: (_, index) => (
+                <span className="font-semibold text-xs text-gray-400 text-center block">
+                  {index + 1}
+                </span>
+              ),
+            },
+            {
+              key: "student",
+              label: "Student",
+              render: (cert) => (
+                <span className="font-bold text-sm text-gray-900">
+                  {cert.student?.name || cert.student}
+                </span>
+              ),
+            },
+            {
+              key: "admissionNo",
+              label: "Admission No",
+              className: "font-mono text-xs font-semibold text-gray-900",
+              render: (cert) => cert?.student?.admissionNumber || "-",
+            },
+            {
+              key: "session",
+              label: "Session",
+              className: "text-xs text-gray-700 font-medium",
+              render: (cert) => cert.academicYear || cert.session || "-",
+            },
+            {
+              key: "dateOfIssue",
+              label: "Date Of Issue",
+              className: "text-xs text-gray-600 font-medium",
+              render: (cert) => cert.dateOfIssue?.slice(0, 10) || "-",
+            },
+            {
+              key: "place",
+              label: "Place",
+              className: "text-xs text-gray-600 font-medium",
+              render: (cert) => cert.place || "-",
+            },
+            {
+              key: "purpose",
+              label: "Purpose",
+              className: "text-xs text-gray-600 font-medium max-w-xs truncate",
+              render: (cert) => cert.purpose || "-",
+            },
+            {
+              key: "certificateNumber",
+              label: "Certificate No",
+              render: (cert) => (
+                <code className="font-mono text-xs font-semibold bg-gray-100 px-2 py-0.5 rounded text-gray-800">
+                  {cert.certificateNumber || "-"}
+                </code>
+              ),
+            },
+            {
+              key: "actions",
+              label: "Actions",
+              headerClassName: "text-right",
+              className: "text-right",
+              render: (cert) => (
+                <div className="flex justify-end gap-1">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleEdit(cert)}
+                    className="h-8 text-xs border-blue-200 text-blue-600 hover:bg-blue-50 p-1.5"
+                  >
+                    <Edit className="h-3.5 w-3.5" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleDeleteClick(cert)}
+                    className="h-8 text-xs border-red-200 text-red-600 hover:bg-red-50 p-1.5"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleDownload(cert)}
+                    className="h-8 text-xs border-green-200 text-green-600 hover:bg-green-50 p-1.5"
+                    disabled={downloading}
+                  >
+                    {downloading ? (
+                      <Loader className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Download className="h-3.5 w-3.5" />
+                    )}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handlePrint(cert)}
+                    className="h-8 text-xs border-purple-200 text-purple-600 hover:bg-purple-50 p-1.5"
+                    disabled={printing}
+                  >
+                    {printing ? (
+                      <Loader className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Printer className="h-3.5 w-3.5" />
+                    )}
+                  </Button>
+                </div>
+              ),
+            },
+          ]}
+          data={filteredCertificates}
+          isLoading={loading}
+          itemsPerPage={10}
+          emptyMessage="No certificates found. Click 'Add Certificate' to issue a new certificate."
+          emptyIcon={<FileText className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          cardWrapper={true}
+        />
+
+        {/* Add / Edit Certificate Modal */}
+        <Modal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          title={isEditing ? "Edit Bonafide Certificate" : "Issue Bonafide Certificate"}
+          subtitle="Generate bonafide certificate for enrolled students"
+          maxWidth="max-w-xl"
+        >
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Class Selector */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium flex items-center gap-2">
+                  <Users className="h-4 w-4 text-red-700" />
+                  Class *
+                </Label>
+                <Select
+                  value={form.classId}
+                  onValueChange={(v) => handleFormChange("classId", v)}
+                  disabled={submitting || isEditing}
+                >
+                  <SelectTrigger className="h-10">
+                    <SelectValue placeholder="Select class" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={isEditing ? form.classId : "ALL"}>
+                      Select class
+                    </SelectItem>
+                    {classes.length > 0 ? (
+                      classes.map((cls) => (
+                        <SelectItem key={cls._id} value={cls._id}>
+                          {cls.className}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <div className="px-3 py-2 text-sm text-muted-foreground">
+                        No classes available
+                      </div>
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Student Selector */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium flex items-center gap-2">
+                  <Users className="h-4 w-4 text-red-700" />
+                  Student *
+                </Label>
+                <Select
+                  value={form.student}
+                  onValueChange={(v) => handleFormChange("student", v)}
+                  disabled={submitting || form.classId === "ALL" || isEditing}
+                >
+                  <SelectTrigger className="h-10">
+                    <SelectValue
+                      placeholder={
+                        form.classId === "ALL"
+                          ? "Select class first"
+                          : "Select student"
+                      }
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {students.length > 0 ? (
+                      students.map((s) => (
+                        <SelectItem key={s._id} value={s._id}>
+                          {s.name}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <div className="px-3 py-2 text-sm text-muted-foreground">
+                        No students available
+                      </div>
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Date of Issue */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-red-700" />
+                  Date of Issue *
+                </Label>
+                <Input
+                  type="date"
+                  value={form.dateOfIssue}
+                  onChange={(e) =>
+                    handleFormChange("dateOfIssue", e.target.value)
+                  }
+                  disabled={submitting}
+                  className="h-10"
+                />
+              </div>
+
+              {/* Place */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-red-700" />
+                  Place
+                </Label>
+                <Input
+                  type="text"
+                  value={form.place}
+                  onChange={(e) => handleFormChange("place", e.target.value)}
+                  disabled={submitting}
+                  className="h-10"
+                  placeholder="Enter place"
+                />
+              </div>
+
+              {/* Purpose */}
+              <div className="space-y-2 md:col-span-2">
+                <Label className="text-sm font-medium flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-red-700" />
+                  Purpose
+                </Label>
+                <Input
+                  type="text"
+                  value={form.purpose}
+                  onChange={(e) =>
+                    handleFormChange("purpose", e.target.value)
+                  }
+                  disabled={submitting}
+                  placeholder="Enter purpose of certificate"
+                />
+              </div>
             </div>
 
-            {filteredCertificates?.length === 0 ? (
-              <div className="text-center py-12">
-                <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-600 font-medium">
-                  No certificates found.
-                </p>
-                <p className="text-sm text-gray-500 mt-1">
-                  Add an entry using the form above.
-                </p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>#</TableHead>
-                      <TableHead>Student</TableHead>
-                      <TableHead>Admission No</TableHead>
-                      <TableHead>Session</TableHead>
-                      <TableHead>Date Of Issue</TableHead>
-                      <TableHead>Place</TableHead>
-                      <TableHead>Purpose</TableHead>
-                      <TableHead>Certificate No</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredCertificates?.map((cert, idx) => (
-                      <TableRow key={cert._id}>
-                        <TableCell>{idx + 1}</TableCell>
-                        <TableCell>
-                          {cert.student?.name || cert.student}
-                        </TableCell>
-                        <TableCell>
-                          {cert?.student?.admissionNumber || "-"}
-                        </TableCell>
-                        <TableCell>{cert.session || "-"}</TableCell>
-                        <TableCell>
-                          {cert.dateOfIssue?.slice(0, 10) || ""}
-                        </TableCell>
-                        <TableCell>{cert.place || "-"}</TableCell>
-                        <TableCell>{cert.purpose || "-"}</TableCell>
-                        <TableCell>
-                          <code>{cert.certificateNumber || "-"}</code>
-                        </TableCell>
-                        <TableCell className="text-right space-x-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleEdit(cert)}
-                            className="border-blue-600 text-blue-600"
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleDeleteClick(cert)}
-                            className="border-red-600 text-red-600"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleDownload(cert)}
-                            className="border-green-600 text-green-600"
-                            disabled={downloading}
-                          >
-                            {downloading ? (
-                              <Loader className="h-4 w-4" />
-                            ) : (
-                              <Download className="h-4 w-4" />
-                            )}
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handlePrint(cert)}
-                            className="border-purple-600 text-purple-600"
-                            disabled={printing}
-                          >
-                            {printing ? (
-                              <Loader className="h-4 w-4" />
-                            ) : (
-                              <Printer className="h-4 w-4" />
-                            )}
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+            <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsModalOpen(false)}
+                disabled={submitting}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={submitting}
+                className="bg-red-700 hover:bg-red-800"
+              >
+                {submitting ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
+                    {isEditing ? "Updating..." : "Adding..."}
+                  </>
+                ) : (
+                  <>{isEditing ? "Update Certificate" : "Issue Certificate"}</>
+                )}
+              </Button>
+            </div>
+          </form>
+        </Modal>
 
         {/* Delete Alert Dialog */}
         <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>

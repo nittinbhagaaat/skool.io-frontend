@@ -1,13 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import DataTable from "@/components/common/DataTable";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -125,115 +118,92 @@ export default function TeacherExaminations() {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-6 pb-6">
-        {/* Search and Stats Card */}
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900">
-                Active Examinations
-              </h2>
-              <p className="text-sm text-gray-600 mt-1">
-                {filteredExaminations.length} of {examinations.length}{" "}
-                examination(s)
-              </p>
-            </div>
-          </div>
-
-          {/* Search Bar */}
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-            <Input
-              type="text"
-              placeholder="Search by exam name, subject, class, or date..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10"
-            />
-          </div>
-        </div>
-
         {/* Examinations Table */}
-        <div className="bg-white rounded-lg overflow-hidden shadow-sm">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow className={"bg-red-100 hover:bg-red-100"}>
-                  <TableHead className={"p-4"}>Exam Name</TableHead>
-                  <TableHead className={"p-4"}>From</TableHead>
-                  <TableHead className={"p-4"}>To</TableHead>
-                  <TableHead className={"p-4"}>Status</TableHead>
-                  <TableHead className={"p-4"}>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredExaminations.length > 0 ? (
-                  filteredExaminations.map((exam) => (
-                    <TableRow key={exam._id}>
-                      <TableCell>
-                        <div className="flex items-center gap-2 p-4">
-                          <FileText className="h-4 w-4 text-gray-400" />
-                          <span className="font-medium text-gray-900">
-                            {exam.name || "N/A"}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2 text-sm">
-                          <Calendar className="h-4 w-4 text-gray-400" />
-                          {formatDate(exam.startDate)}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2 text-sm">
-                          <Clock className="h-4 w-4 text-gray-400" />
-                          {formatDate(exam.endDate)}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant="secondary"
-                          className="bg-green-100 text-green-800"
-                        >
-                          Active
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() =>
-                            navigate(`/teacher/examinations/datesheets`)
-                          }
-                          className="text-red-700 hover:text-red-800 hover:bg-red-50"
-                        >
-                          <Eye className="h-4 w-4" />
-                          View Datesheets
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={9} className="text-center py-8">
-                      {searchQuery ? (
-                        <p className="text-gray-500">
-                          No examinations found matching "{searchQuery}"
-                        </p>
-                      ) : (
-                        <div className="flex flex-col items-center gap-2">
-                          <FileText className="h-12 w-12 text-gray-300" />
-                          <p className="text-gray-500">
-                            No active examinations available
-                          </p>
-                        </div>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </div>
+        <DataTable
+          title="Active Examinations"
+          titleIcon={<Calendar className="h-4 w-4 text-red-700" />}
+          headerBadge={`${filteredExaminations.length} Examinations`}
+          headerActions={
+            <div className="relative flex-1 min-w-[200px] max-w-xs">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+              <Input
+                type="text"
+                placeholder="Search exam, subject, date..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 h-8 text-xs bg-white border-gray-200"
+              />
+            </div>
+          }
+          columns={[
+            {
+              key: "name",
+              label: "Exam Name",
+              render: (exam) => (
+                <div className="flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-gray-400" />
+                  <span className="font-bold text-sm text-gray-900">{exam.name || "N/A"}</span>
+                </div>
+              ),
+            },
+            {
+              key: "startDate",
+              label: "From",
+              render: (exam) => (
+                <div className="flex items-center gap-1.5 text-xs text-gray-700 font-medium">
+                  <Calendar className="h-3.5 w-3.5 text-gray-400" />
+                  {formatDate(exam.startDate)}
+                </div>
+              ),
+            },
+            {
+              key: "endDate",
+              label: "To",
+              render: (exam) => (
+                <div className="flex items-center gap-1.5 text-xs text-gray-700 font-medium">
+                  <Clock className="h-3.5 w-3.5 text-gray-400" />
+                  {formatDate(exam.endDate)}
+                </div>
+              ),
+            },
+            {
+              key: "status",
+              label: "Status",
+              render: () => (
+                <Badge variant="secondary" className="bg-green-100 text-green-800 text-xs">
+                  Active
+                </Badge>
+              ),
+            },
+            {
+              key: "actions",
+              label: "Actions",
+              headerClassName: "text-right",
+              className: "text-right",
+              render: (exam) => (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => navigate(`/teacher/examinations/datesheets`)}
+                  className="h-8 text-xs border-red-200 text-red-700 hover:text-red-800 hover:bg-red-50"
+                >
+                  <Eye className="h-3.5 w-3.5 mr-1" />
+                  View Datesheets
+                </Button>
+              ),
+            },
+          ]}
+          data={filteredExaminations}
+          isLoading={loading}
+          emptyMessage={
+            searchQuery
+              ? `No examinations found matching "${searchQuery}"`
+              : "No active examinations available"
+          }
+          emptyIcon={<Calendar className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          itemsPerPage={10}
+          cardWrapper={true}
+        />
       </div>
     </div>
   );

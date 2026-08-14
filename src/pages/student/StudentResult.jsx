@@ -24,14 +24,7 @@ import { toast } from "sonner";
 import { getStudentExaminations } from "@/services/examination.service";
 import { getAllSessions } from "@/services/session.service";
 import { getMyResult } from "@/services/result.service";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import DataTable from "@/components/common/DataTable";
 import LoadingComponent from "@/components/common/LoadingComponent";
 
 export default function StudentResult() {
@@ -283,95 +276,61 @@ export default function StudentResult() {
         )}
 
         {/* Results Table */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          {fetchingResult ? (
-            <div className="text-center py-12">
-              <div className="animate-spin rounded-full h-12 w-12 border-t-4 border-red-700 mx-auto"></div>
-              <p className="text-gray-600 mt-4">Loading results...</p>
-            </div>
-          ) : results.length > 0 ? (
-            <div className="overflow-x-auto">
-              <Table className="w-full">
-                <TableHeader className="bg-gray-50 border-b border-gray-200">
-                  <TableRow>
-                    <TableHead className="text-left py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Subject
-                    </TableHead>
-                    <TableHead className="text-center py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Min Marks
-                    </TableHead>
-                    <TableHead className="text-center py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Max Marks
-                    </TableHead>
-                    <TableHead className="text-center py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Obtained Marks
-                    </TableHead>
-                    <TableHead className="text-center py-4 px-6 font-semibold text-gray-700 text-sm">
-                      Grade
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="divide-y divide-gray-100">
-                  {results.map((entry, idx) => (
-                    <TableRow
-                      key={entry._id || idx}
-                      className="hover:bg-gray-50 transition-colors"
-                    >
-                      <TableCell className="py-4 px-6">
-                        <div className="flex items-center gap-2">
-                          <BookOpen className="h-4 w-4 text-gray-400" />
-                          <span className="font-medium text-gray-900">
-                            {entry.subjectName ||
-                              entry.subject?.subjectName ||
-                              "N/A"}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="py-4 px-6 text-center">
-                        <span className="text-sm text-gray-600">
-                          {entry.minMarks || 0}
-                        </span>
-                      </TableCell>
-                      <TableCell className="py-4 px-6 text-center">
-                        <span className="text-sm font-semibold text-gray-900">
-                          {entry.maxMarks || 0}
-                        </span>
-                      </TableCell>
-                      <TableCell className="py-4 px-6 text-center">
-                        <span className="text-lg font-bold text-blue-700">
-                          {entry.obtainedMarks || 0}
-                        </span>
-                      </TableCell>
-                      <TableCell className="py-4 px-6 text-center">
-                        {getGradeBadge(entry.grade)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          ) : selectedExam && selectedSession ? (
-            <div className="text-center py-12">
-              <FileText className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                No Results Found
-              </h3>
-              <p className="text-gray-600">
-                Results for this examination and session are not available yet.
-              </p>
-            </div>
-          ) : (
-            <div className="text-center py-12">
-              <Award className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                Select Examination & Session
-              </h3>
-              <p className="text-gray-600">
-                Choose both examination and session to view your results
-              </p>
-            </div>
-          )}
-        </div>
+        {selectedExam && selectedSession && (
+          <DataTable
+            title="Subject Results"
+            titleIcon={<Trophy className="h-4 w-4 text-red-700" />}
+            headerBadge={`${results.length} Subjects`}
+            columns={[
+              {
+                key: "subject",
+                label: "Subject",
+                render: (entry) => (
+                  <div className="flex items-center gap-2">
+                    <BookOpen className="h-4 w-4 text-gray-400" />
+                    <span className="font-bold text-sm text-gray-900">
+                      {entry.subjectName || entry.subject?.subjectName || "N/A"}
+                    </span>
+                  </div>
+                ),
+              },
+              {
+                key: "minMarks",
+                label: "Min Marks",
+                headerClassName: "text-center",
+                className: "text-center text-xs text-gray-600 font-medium",
+                render: (entry) => entry.minMarks || 0,
+              },
+              {
+                key: "maxMarks",
+                label: "Max Marks",
+                headerClassName: "text-center",
+                className: "text-center text-xs font-semibold text-gray-900",
+                render: (entry) => entry.maxMarks || 0,
+              },
+              {
+                key: "obtainedMarks",
+                label: "Obtained Marks",
+                headerClassName: "text-center",
+                className: "text-center text-sm font-bold text-blue-700",
+                render: (entry) => entry.obtainedMarks || 0,
+              },
+              {
+                key: "grade",
+                label: "Grade",
+                headerClassName: "text-center",
+                className: "text-center",
+                render: (entry) => getGradeBadge(entry.grade),
+              },
+            ]}
+            data={results}
+            isLoading={fetchingResult}
+            emptyMessage="Results for this examination and session are not available yet."
+            emptyIcon={<FileText className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+            itemsPerPage={15}
+            cardWrapper={true}
+          />
+        )}
       </div>
     </div>
   );

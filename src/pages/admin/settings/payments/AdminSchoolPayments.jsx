@@ -1,7 +1,8 @@
 /* eslint-disable no-unused-vars */
-import { checkRazorpayIntegration } from "@/services/razorpay.service";
+import { checkRazorpayIntegration, disconnectRazorpay } from "@/services/razorpay.service";
 import React, { useEffect, useId, useState } from "react";
 import ConnectedPaymentState from "./razorpay/ConnectedPaymentState";
+import { toast } from "sonner";
 
 const AdminSchoolPayments = () => {
   const RAZORPAY_CLIENT_ID = import.meta.env.VITE_RAZORPAY_CLIENT_ID;
@@ -11,11 +12,11 @@ const AdminSchoolPayments = () => {
   const [razorpayAccountId, setRazorpayAccountId] = useState(null);
 
   function handleConnection() {
+    const redirectUri = `${window.location.origin}/school/settings/payments/razorpay_callback`;
     const query = new URLSearchParams({
       client_id: RAZORPAY_CLIENT_ID,
       response_type: "code",
-      redirect_uri:
-        "http://localhost:5173/school/settings/payments/razorpay_callback",
+      redirect_uri: redirectUri,
       scope: "read_write",
       state: uniqueId,
     }).toString();
@@ -24,9 +25,27 @@ const AdminSchoolPayments = () => {
   }
 
   async function checkIntegration() {
-    const { status, razorpayAccountId } = await checkRazorpayIntegration();
-    // setStatus(status || false);
-    // setRazorpayAccountId(razorpayAccountId || null);
+    try {
+      const response = await checkRazorpayIntegration();
+      setStatus(response.status || false);
+      setRazorpayAccountId(response.razorpayAccountId || null);
+    } catch (err) {
+      console.error("Failed to check integration status:", err);
+    }
+  }
+
+  async function handleDisconnect() {
+    try {
+      const response = await disconnectRazorpay();
+      if (response.success) {
+        setStatus(false);
+        setRazorpayAccountId(null);
+        toast.success("Razorpay disconnected successfully!");
+      }
+    } catch (err) {
+      console.error("Failed to disconnect Razorpay:", err);
+      toast.error("Failed to disconnect account. Please try again.");
+    }
   }
 
   useEffect(() => {
@@ -39,6 +58,7 @@ const AdminSchoolPayments = () => {
         razorpayAccountId={razorpayAccountId}
         status={status}
         handleConnection={handleConnection}
+        handleDisconnect={handleDisconnect}
       />
     </div>
   );

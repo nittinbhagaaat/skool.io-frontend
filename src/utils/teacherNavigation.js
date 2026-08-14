@@ -8,6 +8,7 @@ import {
   List,
   Pen,
   TicketPercentIcon,
+  Calendar
 } from "lucide-react";
 
 export const teacherMenuItems = [
@@ -67,6 +68,11 @@ export const teacherMenuItems = [
     title: "Calendar",
     icon: List,
     subItems: [{ title: "View Calendar", url: "/teacher/calendar" }],
+  },
+  {
+    title: "Leave Management",
+    icon: Calendar,
+    subItems: [{ title: "Leave & Half-Day", url: "/teacher/leave" }],
   },
   {
     title: "Notices",

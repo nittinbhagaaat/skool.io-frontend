@@ -1,23 +1,8 @@
-// pages/AdminSessions.tsx
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableHeader,
-  TableRow,
-  TableHead,
-  TableBody,
-  TableCell,
-} from "@/components/ui/table";
-import {
-  Dialog,
-  DialogTrigger,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import DataTable from "@/components/common/DataTable";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,7 +20,6 @@ import {
   Calendar,
   RefreshCcw,
   Plus,
-  X,
 } from "lucide-react";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import {
@@ -45,19 +29,31 @@ import {
   deleteSessionById,
 } from "@/services/session.service";
 import AdminSessionsHeader from "@/components/admin/academics/AdminSessionsHeader";
+import { usePermissions } from "@/hooks/usePermissions";
+import { useTheme } from "@/context/ThemeProvider";
+import Modal from "@/components/common/Modal";
 
 export default function AdminSessions() {
+  const { theme } = useTheme();
+  const primaryColor = theme?.primaryColor || "#b91c1c";
+
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [sessionName, setSessionName] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  // Form Modal state
+  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+  const [editingSession, setEditingSession] = useState(null);
+  const [sessionName, setSessionName] = useState("");
+
+  const { canAdd, canEdit, canDelete } = usePermissions("academics");
 
   // Fetch all sessions
   const fetchSessions = async () => {
     setLoading(true);
     try {
       const data = await getAllSessions();
-      setSessions(data);
+      setSessions(data || []);
     } catch (error) {
       console.error("Error fetching sessions:", error);
     } finally {
@@ -65,293 +61,197 @@ export default function AdminSessions() {
     }
   };
 
-  // Create new session
-  const handleCreateSession = async (e) => {
+  useEffect(() => {
+    fetchSessions();
+  }, []);
+
+  const handleOpenAddModal = () => {
+    setEditingSession(null);
+    setSessionName("");
+    setIsFormModalOpen(true);
+  };
+
+  const handleOpenEditModal = (sess) => {
+    setEditingSession(sess);
+    setSessionName(sess.session || "");
+    setIsFormModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsFormModalOpen(false);
+    setEditingSession(null);
+    setSessionName("");
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!sessionName.trim()) return;
+
     setSubmitting(true);
     try {
-      await createSession({ session: sessionName });
+      if (editingSession) {
+        await updateSession(editingSession._id, { session: sessionName });
+      } else {
+        await createSession({ session: sessionName });
+      }
       fetchSessions();
-      setSessionName("");
+      handleCloseModal();
     } catch (error) {
-      console.error("Error creating session:", error);
+      console.error("Error saving session:", error);
     } finally {
       setSubmitting(false);
     }
   };
 
-  useEffect(() => {
-    fetchSessions();
-  }, []);
-
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 space-y-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <AdminSessionsHeader />
 
-        {/* Main Content - Grid Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left: Create Session Form */}
-          <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 sticky top-6">
-              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
-                <div className="p-2 bg-red-100 rounded-lg">
-                  <Plus className="h-5 w-5 text-red-700" />
-                </div>
-                <div>
-                  <h2 className="text-lg font-bold text-gray-900">
-                    Add New Session
-                  </h2>
-                  <p className="text-xs text-gray-500">
-                    Create a new academic session
-                  </p>
-                </div>
-              </div>
+        {/* TOP ACTION BAR */}
+        <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+          <div>
+            <h2 className="text-lg font-bold text-gray-900">Academic Sessions</h2>
+            <p className="text-xs text-gray-500 font-medium">Define active school years (e.g. 2025-2026).</p>
+          </div>
 
-              <form onSubmit={handleCreateSession} className="space-y-6">
-                <div>
-                  <label className="block mb-2 text-sm font-medium text-gray-700">
-                    Session Name <span className="text-red-600">*</span>
-                  </label>
-                  <Input
-                    type="text"
-                    placeholder="e.g., 2024-2025"
-                    value={sessionName}
-                    onChange={(e) => setSessionName(e.target.value)}
-                    className="h-11 rounded-lg placeholder:text-gray-400"
-                    required
-                    maxLength={24}
-                  />
-                  <p className="text-xs text-gray-500 mt-2">
-                    Format: YYYY-YYYY (e.g., 2024-2025)
-                  </p>
-                </div>
+          {canAdd && (
+            <Button
+              onClick={handleOpenAddModal}
+              style={{ backgroundColor: primaryColor }}
+              className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
+            >
+              <Plus className="w-4 h-4 stroke-[3]" /> Add Session
+            </Button>
+          )}
+        </div>
 
-                <div className="flex gap-3">
-                  <Button
-                    type="submit"
-                    className="bg-red-700 hover:bg-red-800 text-white flex-1"
-                    disabled={!sessionName || submitting}
-                  >
-                    {submitting ? (
-                      <>
-                        <RefreshCcw className="h-4 w-4 mr-2 animate-spin" />
-                        Creating...
-                      </>
-                    ) : (
-                      <>
-                        <Plus className="h-4 w-4 mr-2" />
-                        Create Session
-                      </>
-                    )}
-                  </Button>
-                  {sessionName && (
+        {/* FULL WIDTH SESSIONS TABLE */}
+        <DataTable
+          title="All Sessions"
+          titleIcon={<Calendar className="h-4 w-4 text-red-700" />}
+          headerBadge={`${sessions.length} Sessions`}
+          columns={[
+            {
+              key: "index",
+              label: "#",
+              headerClassName: "w-12 text-center",
+              render: (_, index) => (
+                <span className="font-semibold text-xs text-gray-400 text-center block">
+                  {index + 1}
+                </span>
+              ),
+            },
+            {
+              key: "session",
+              label: "Session Name",
+              render: (session) => (
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
+                    <Calendar className="h-4 w-4 text-red-700" />
+                  </div>
+                  <p className="font-bold text-sm text-gray-900">{session.session}</p>
+                </div>
+              ),
+            },
+            {
+              key: "actions",
+              label: "Actions",
+              headerClassName: "text-right w-32",
+              className: "text-right space-x-1",
+              render: (session) => (
+                <div className="flex justify-end gap-1">
+                  {canEdit && (
                     <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setSessionName("")}
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleOpenEditModal(session)}
+                      className="hover:bg-blue-50 h-8 w-8 text-blue-700"
+                      title="Edit"
                     >
-                      <X className="h-4 w-4" />
+                      <Pencil className="h-4 w-4" />
                     </Button>
                   )}
+                  {canDelete && (
+                    <DeleteSessionDialog
+                      session={session}
+                      fetchSessions={fetchSessions}
+                    />
+                  )}
                 </div>
-              </form>
+              ),
+            },
+          ]}
+          data={sessions}
+          isLoading={loading}
+          emptyMessage="No academic sessions found."
+          emptyIcon={<Calendar className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          itemsPerPage={15}
+          cardWrapper={true}
+        />
 
-              {/* Stats */}
-              <div className="mt-6 pt-6 border-t border-gray-100">
-                <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200">
-                  <div>
-                    <p className="text-xs text-blue-600 font-medium">
-                      Total Sessions
-                    </p>
-                    <p className="text-2xl font-bold text-blue-700 mt-1">
-                      {sessions.length}
-                    </p>
-                  </div>
-                  <Calendar className="h-8 w-8 text-blue-400" />
-                </div>
-              </div>
+        {/* SESSION FORM MODAL */}
+        <Modal
+          isOpen={isFormModalOpen}
+          onClose={handleCloseModal}
+          title={editingSession ? "Edit Session" : "Add New Session"}
+          maxWidth="max-w-md"
+        >
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold text-gray-800">
+                Session Name <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                type="text"
+                placeholder="e.g., 2024-2025"
+                value={sessionName}
+                onChange={(e) => setSessionName(e.target.value)}
+                className="h-9 text-xs border-gray-300"
+                required
+                maxLength={24}
+              />
+              <p className="text-[11px] text-gray-500">
+                Recommended Format: YYYY-YYYY (e.g., 2025-2026)
+              </p>
             </div>
-          </div>
 
-          {/* Right: Sessions Table */}
-          <div className="lg:col-span-2">
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-              <div className="px-6 py-4 bg-red-50 border-b border-red-100">
-                <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-red-700" />
-                  All Sessions ({sessions.length})
-                </h3>
-              </div>
-
-              {loading ? (
-                <div className="py-20">
-                  <LoadingComponent />
-                </div>
-              ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow className="bg-gray-50 hover:bg-gray-50">
-                      <TableHead className="font-semibold text-gray-700 w-16">
-                        #
-                      </TableHead>
-                      <TableHead className="font-semibold text-gray-700">
-                        Session Name
-                      </TableHead>
-                      <TableHead className="font-semibold text-gray-700 text-right w-32">
-                        Actions
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {sessions.length === 0 ? (
-                      <TableRow>
-                        <TableCell
-                          colSpan={3}
-                          className="text-center py-20 text-gray-500"
-                        >
-                          <Calendar className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                          <p className="text-lg font-medium">
-                            No sessions found
-                          </p>
-                          <p className="text-sm text-gray-400 mt-1">
-                            Create your first session to get started
-                          </p>
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      sessions.map((session, index) => (
-                        <TableRow
-                          key={session._id}
-                          className="hover:bg-gray-50 transition-colors"
-                        >
-                          <TableCell className="font-medium text-gray-500">
-                            {index + 1}
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                                <Calendar className="h-5 w-5 text-red-700" />
-                              </div>
-                              <div>
-                                <p className="font-semibold text-gray-900">
-                                  {session.session}
-                                </p>
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <div className="flex justify-end gap-2">
-                              <EditSessionDialog
-                                session={session}
-                                sessions={sessions}
-                                fetchSessions={fetchSessions}
-                              />
-                              <DeleteSessionDialog
-                                session={session}
-                                fetchSessions={fetchSessions}
-                              />
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
-              )}
+            {/* MODAL FOOTER BUTTONS */}
+            <div className="flex flex-col sm:flex-row items-center gap-3 pt-4 border-t border-gray-100">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleCloseModal}
+                className="w-full sm:w-1/2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold h-10 text-xs"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={!sessionName.trim() || submitting}
+                style={{ backgroundColor: primaryColor }}
+                className="w-full sm:w-1/2 text-white font-bold h-10 text-xs shadow-md opacity-95 hover:opacity-100 transition-opacity"
+              >
+                {submitting ? (
+                  <>
+                    <RefreshCcw className="h-4 w-4 mr-1.5 animate-spin" /> Saving...
+                  </>
+                ) : editingSession ? (
+                  "Update Session"
+                ) : (
+                  "Create Session"
+                )}
+              </Button>
             </div>
-          </div>
-        </div>
+          </form>
+        </Modal>
       </div>
     </div>
   );
 }
 
-// ============================================
-// EDIT SESSION DIALOG
-// ============================================
-function EditSessionDialog({ session, fetchSessions }) {
-  const [open, setOpen] = useState(false);
-  const [selectedSession, setSelectedSession] = useState(session.session);
-  const [loading, setLoading] = useState(false);
-
-  const handleUpdate = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      await updateSession(session._id, { session: selectedSession });
-      fetchSessions();
-      setOpen(false);
-    } catch (error) {
-      console.error("Error updating session:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="ghost" size="icon" className="hover:bg-blue-50">
-          <Pencil className="h-4 w-4 text-blue-700" />
-        </Button>
-      </DialogTrigger>
-
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <div className="p-2 bg-red-100 rounded-lg">
-              <Pencil className="h-5 w-5 text-red-700" />
-            </div>
-            Edit Session
-          </DialogTitle>
-          <p className="text-sm text-gray-500">Update session details</p>
-        </DialogHeader>
-
-        <form onSubmit={handleUpdate} className="space-y-6">
-          <div>
-            <label className="block mb-2 text-sm font-medium text-gray-700">
-              Session Name <span className="text-red-700">*</span>
-            </label>
-            <Input
-              type="text"
-              placeholder="e.g., 2024-2025"
-              value={selectedSession}
-              onChange={(e) => setSelectedSession(e.target.value)}
-              className="h-11 rounded-lg placeholder:text-gray-400"
-              required
-              maxLength={24}
-            />
-          </div>
-
-          <DialogFooter className="gap-2 flex flex-row-reverse">
-            <Button
-              type="submit"
-              className="bg-red-700 hover:bg-red-800 flex-1"
-              disabled={!selectedSession || loading}
-            >
-              {loading ? "Updating..." : "Update Session"}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="flex-1"
-              onClick={() => setOpen(false)}
-              disabled={loading}
-            >
-              Cancel
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-// ============================================
 // DELETE SESSION DIALOG
-// ============================================
 function DeleteSessionDialog({ session, fetchSessions }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -372,8 +272,8 @@ function DeleteSessionDialog({ session, fetchSessions }) {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" size="icon" className="hover:bg-red-50">
-          <Trash2 className="h-4 w-4 text-red-700" />
+        <Button variant="ghost" size="icon" className="hover:bg-red-50 h-8 w-8 text-red-700" title="Delete">
+          <Trash2 className="h-4 w-4" />
         </Button>
       </AlertDialogTrigger>
 
@@ -387,7 +287,7 @@ function DeleteSessionDialog({ session, fetchSessions }) {
           </AlertDialogTitle>
           <AlertDialogDescription>
             This action cannot be undone. This will permanently delete the
-            session and may affect students and records associated with it.
+            session and may affect student records associated with it.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
