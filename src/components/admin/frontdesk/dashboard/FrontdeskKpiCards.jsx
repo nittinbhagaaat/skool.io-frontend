@@ -58,13 +58,13 @@ const FrontdeskKpiCards = ({ dashboardData }) => {
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
       {kpisData.map((kpi, index) => {
         const Icon = kpi.icon;
         return (
           <Card
             key={index}
-            className={`bg-white border border-gray-200/80 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 ${kpi.accentBorder} rounded-xl overflow-hidden`}
+            className={`bg-white border p-0 border-gray-200/80 shadow-2xs rounded-xl overflow-hidden`}
           >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 pt-4 px-5">
               <CardTitle className="text-xs font-semibold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">

@@ -7,7 +7,7 @@ const FrontdeskAverageDuration = ({ dashboardData }) => {
 
   return (
     <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white flex flex-col justify-between">
-      <CardContent className="p-6 flex flex-col justify-between h-full">
+      <CardContent className=" flex flex-col justify-between h-full">
         <div>
           <div className="flex items-center justify-between mb-4">
             <div className="p-3 rounded-xl bg-red-50 text-red-700">

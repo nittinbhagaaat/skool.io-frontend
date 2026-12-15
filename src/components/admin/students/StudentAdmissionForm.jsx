@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import FileDropzone from "@/components/common/FileDropzone";
 import {
   Select,
   SelectTrigger,
@@ -29,7 +30,13 @@ import {
   List,
   Upload,
   Bus,
+  Percent,
 } from "lucide-react";
+import { getAllDiscountStructures } from "@/services/discountStructure.service";
+import {
+  calculateDiscountBreakdown,
+  getClassFeeStructuresTotal,
+} from "@/utils/feeCalculator";
 import {
   getStudent,
   registerStudent,
@@ -101,6 +108,7 @@ const initialFormState = {
     { type: "", amount: "" },
     { type: "", amount: "" },
   ],
+  discountId: "",
   hasPreviousSchool: false,
   previousSchool: {
     name: "",
@@ -127,6 +135,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
   const [transportList, setTransportList] = useState([]);
   const [sectionsList, setSectionsList] = useState([]);
   const [feeStructuresList, setFeeStructuresList] = useState([]);
+  const [discountStructuresList, setDiscountStructuresList] = useState([]);
   const navigate = useNavigate();
   const location = useLocation();
   const enquiryData = location.state?.enquiryData;
@@ -179,10 +188,18 @@ export function StudentAdmissionForm({ edit, studentId }) {
     try {
       const studentData = await getStudent(studentId);
 
-      // Filter out base tuition fee
+      const classFeeNames = new Set(
+        (studentData.studentClass?.feeStructures || []).map((fs) => fs.name)
+      );
+
+      // Filter out base tuition fee, class fee structures, and transport fee
       const additionalFeesFromDB =
         studentData.fees?.filter(
-          (f) => f.type !== "Basic Tution Fee" && f.type !== "Basic Tuition Fee"
+          (f) =>
+            f.type !== "Basic Tution Fee" &&
+            f.type !== "Basic Tuition Fee" &&
+            !classFeeNames.has(f.type) &&
+            !f.type?.toLowerCase().includes("transport")
         ) || [];
 
       console.log("📚 Additional fees from DB:", additionalFeesFromDB);
@@ -208,6 +225,10 @@ export function StudentAdmissionForm({ edit, studentId }) {
         studentClass: studentData.studentClass?._id,
         section: studentData.section?._id,
         transport: studentData?.transport?._id,
+        discountId:
+          studentData.discount?.discountStructure?._id ||
+          studentData.discount?.discountStructure ||
+          "",
         additionalFees: paddedAdditionalFees,
         // ✅ Ensure document is an object (not array)
         document: studentData.document || { name: "", file: null },
@@ -357,11 +378,21 @@ export function StudentAdmissionForm({ edit, studentId }) {
     setFormData(initialFormState);
   };
 
+  const fetchDiscountStructures = async () => {
+    try {
+      const res = await getAllDiscountStructures(1, 100, "");
+      setDiscountStructuresList(res?.data || []);
+    } catch (error) {
+      console.error("Error fetching discount structures:", error);
+    }
+  };
+
   useEffect(() => {
     fetchClasses();
     fetchTransports();
     fetchSections();
     fetchFeeStructures();
+    fetchDiscountStructures();
     if (edit && studentId) {
       fetchStudentData(studentId);
     }
@@ -374,7 +405,11 @@ export function StudentAdmissionForm({ edit, studentId }) {
     (cls) => cls._id === (formData.studentClass?._id || formData.studentClass)
   );
 
-  const baseTuitionFee = Number(selectedClassData?.fees) || 0;
+  const classFeeStructures = Array.isArray(selectedClassData?.feeStructures)
+    ? selectedClassData.feeStructures
+    : [];
+
+  const baseTuitionFee = getClassFeeStructuresTotal(selectedClassData);
 
   const selectedTransport = transportList.find(
     (t) => t._id === (formData.transport?._id || formData.transport)
@@ -387,7 +422,18 @@ export function StudentAdmissionForm({ edit, studentId }) {
       0
     ) || 0;
 
-  const totalFees = baseTuitionFee + transportFee + additionalFeesTotal;
+  const grossFees = baseTuitionFee + transportFee + additionalFeesTotal;
+
+  const selectedDiscount = discountStructuresList.find(
+    (ds) => ds._id === formData.discountId
+  );
+
+  const {
+    grossAmount,
+    discountPercentage,
+    discountAmount,
+    netAmount: totalFees,
+  } = calculateDiscountBreakdown(grossFees, selectedDiscount?.percentage || 0);
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -666,23 +712,20 @@ export function StudentAdmissionForm({ edit, studentId }) {
                 Student Photo
               </Label>
               <div className="flex items-start gap-4">
-                <Input
-                  id="studentImage"
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) =>
-                    updateFormField("studentImage", e.target.files?.[0] || null)
-                  }
-                  className="hidden"
-                />
                 {!formData.studentImage && (
-                  <Label
-                    htmlFor="studentImage"
-                    className="inline-flex items-center px-4 py-2 bg-red-700 text-white rounded-md hover:bg-red-800 cursor-pointer"
-                  >
-                    <Camera className="h-4 w-4 mr-2" />
-                    Choose Image
-                  </Label>
+                  <div className="w-full max-w-sm">
+                    <FileDropzone
+                      id="studentImage"
+                      accept="image/*"
+                      compact
+                      icon={Camera}
+                      title="Drag & drop student photo here, or click to browse"
+                      subtitle="Supported: JPG, PNG, WEBP"
+                      onFileSelect={(file) =>
+                        updateFormField("studentImage", file)
+                      }
+                    />
+                  </div>
                 )}
                 {formData.studentImage && (
                   <div className="relative">
@@ -1064,27 +1107,45 @@ export function StudentAdmissionForm({ edit, studentId }) {
               </h3>
 
               <div className="space-y-4">
-                {/* Base Tuition Fee - Auto-filled from Class */}
-                <div className="bg-white p-5 rounded-lg border-2 border-blue-300 shadow-sm">
-                  <div className="flex items-center gap-3 mb-2">
+                {/* Class Fee Structures - Auto-fetched from Class */}
+                <div className="bg-white p-5 rounded-lg border-2 border-blue-300 shadow-sm space-y-3">
+                  <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-linear-to-br from-blue-600 to-blue-700 text-white rounded-full flex items-center justify-center text-sm font-bold shadow-md">
                       <FileText className="h-5 w-5" />
                     </div>
                     <div className="flex-1">
                       <span className="text-sm font-bold text-blue-900">
-                        Base Tuition Fee (Monthly)
+                        Class Fee Structure (Monthly)
                       </span>
                       <p className="text-xs text-gray-500">
-                        Auto-assigned from class {selectedClassData?.className || "N/A"}
+                        Auto-fetched from class {selectedClassData?.className || "N/A"}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-xs text-gray-500">Monthly Fee</p>
+                      <p className="text-xs text-gray-500">Class Fee Total</p>
                       <p className="text-2xl font-bold text-blue-700">
                         ₹{baseTuitionFee.toLocaleString("en-IN")}
                       </p>
                     </div>
                   </div>
+
+                  {classFeeStructures.length > 0 && (
+                    <div className="pt-3 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                      {classFeeStructures.map((fs) => (
+                        <div
+                          key={fs._id}
+                          className="flex items-center justify-between px-3 py-2 rounded-md bg-blue-50/60 border border-blue-100 text-xs"
+                        >
+                          <span className="font-medium text-gray-800 truncate">
+                            {fs.name}
+                          </span>
+                          <span className="font-bold text-blue-700 shrink-0 ml-2">
+                            ₹{Number(fs.amount || 0).toLocaleString("en-IN")}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Admin Created Fee Structures */}
@@ -1215,6 +1276,32 @@ export function StudentAdmissionForm({ edit, studentId }) {
                   </div>
                 </div>
 
+                {/* Discount Structure Selector */}
+                <div className="bg-white p-4 rounded-lg border border-emerald-200 shadow-xs space-y-2">
+                  <Label className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                    <Percent className="h-4 w-4 text-emerald-700" />
+                    Discount Structure (Optional)
+                  </Label>
+                  <Select
+                    value={formData.discountId || "none"}
+                    onValueChange={(value) =>
+                      updateFormField("discountId", value === "none" ? "" : value)
+                    }
+                  >
+                    <SelectTrigger className="bg-white">
+                      <SelectValue placeholder="Select a discount structure" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">No Discount (0%)</SelectItem>
+                      {discountStructuresList.map((ds) => (
+                        <SelectItem key={ds._id} value={ds._id}>
+                          {ds.name} ({ds.percentage}% off)
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
                 {/* Total Fee Calculation Banner */}
                 <div className="bg-linear-to-r from-green-50 to-emerald-50 p-5 rounded-lg border-2 border-green-400 shadow-md">
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -1223,7 +1310,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
                         Total Calculated Monthly Fee
                       </p>
                       <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
-                        <span>Base Tuition: ₹{baseTuitionFee.toLocaleString("en-IN")}</span>
+                        <span>Class Fee: ₹{baseTuitionFee.toLocaleString("en-IN")}</span>
                         {transportFee > 0 && (
                           <>
                             <span>+</span>
@@ -1236,7 +1323,17 @@ export function StudentAdmissionForm({ edit, studentId }) {
                           <>
                             <span>+</span>
                             <span className="text-blue-700 font-medium">
-                              Fee Structures & Custom: ₹{additionalFeesTotal.toLocaleString("en-IN")}
+                              Additional: ₹{additionalFeesTotal.toLocaleString("en-IN")}
+                            </span>
+                          </>
+                        )}
+                        {discountPercentage > 0 && (
+                          <>
+                            <span>|</span>
+                            <span className="text-emerald-700 font-semibold">
+                              Gross: ₹{grossAmount.toLocaleString("en-IN")} −{" "}
+                              {selectedDiscount?.name} ({discountPercentage}%): -₹
+                              {discountAmount.toLocaleString("en-IN")}
                             </span>
                           </>
                         )}
@@ -1247,7 +1344,7 @@ export function StudentAdmissionForm({ edit, studentId }) {
                         ₹{totalFees.toLocaleString("en-IN")}
                       </span>
                       <p className="text-[11px] text-gray-500">
-                        Total monthly due amount
+                        Net monthly due amount
                       </p>
                     </div>
                   </div>
@@ -1292,27 +1389,15 @@ export function StudentAdmissionForm({ edit, studentId }) {
                   </Label>
                   
                   {!formData.document?.file ? (
-                    <div className="flex items-center gap-3">
-                      <Input
-                        id="documentFile"
-                        type="file"
-                        accept=".pdf,.jpg,.jpeg,.png"
-                        onChange={(e) =>
-                          updateDocument("file", e.target.files?.[0] || null)
-                        }
-                        className="hidden"
-                      />
-                      <Label
-                        htmlFor="documentFile"
-                        className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 cursor-pointer transition-colors"
-                      >
-                        <Upload className="h-4 w-4 mr-2" />
-                        Choose File
-                      </Label>
-                      <span className="text-xs text-gray-500">
-                        Supported: PDF, JPG, PNG (Max 5MB)
-                      </span>
-                    </div>
+                    <FileDropzone
+                      id="documentFile"
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      maxSizeMB={5}
+                      compact
+                      title="Drag & drop document here, or click to browse"
+                      subtitle="Supported: PDF, JPG, PNG (Max 5MB)"
+                      onFileSelect={(file) => updateDocument("file", file)}
+                    />
                   ) : (
                     <div className="bg-white p-4 rounded-lg border-2 border-blue-300 shadow-sm">
                       <div className="flex items-center justify-between">

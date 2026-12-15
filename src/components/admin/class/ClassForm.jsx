@@ -24,6 +24,7 @@ import {
 import { createClass, updateClassById } from "@/services/class.service";
 import { getTeachersWithQuery } from "@/services/teacher.service";
 import { getAllSections } from "@/services/section.service";
+import { getAllFeeStructures } from "@/services/feeStructure.service";
 import Modal from "@/components/common/Modal";
 import { useTheme } from "@/context/ThemeProvider";
 
@@ -35,6 +36,7 @@ export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
   const [loading, setLoading] = useState(false);
   const [attendeeList, setAttendeeList] = useState([]);
   const [sectionList, setSectionList] = useState([]);
+  const [feeStructureList, setFeeStructureList] = useState([]);
   const editClass = cls;
 
   const [formData, setFormData] = useState({
@@ -43,6 +45,7 @@ export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
     classCode: "",
     attendee: "",
     section: "",
+    feeStructures: [],
     fees: "",
   });
 
@@ -53,6 +56,8 @@ export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
         setAttendeeList(attendees || []);
         let sections = await getAllSections();
         setSectionList(sections || []);
+        let feeRes = await getAllFeeStructures(1, 100, "");
+        setFeeStructureList(feeRes?.data || []);
       } catch (err) {
         console.error("Error fetching form data:", err);
       }
@@ -62,12 +67,16 @@ export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
 
   useEffect(() => {
     if (isOpen && edit && editClass) {
+      const existingFsIds = (editClass.feeStructures || []).map((fs) =>
+        typeof fs === "object" ? fs._id : fs
+      );
       setFormData({
         oldClassCode: editClass.classCode || "",
         className: editClass.className || "",
         classCode: editClass.classCode || "",
         attendee: editClass.attendee?._id || "",
         section: editClass.section?._id || "",
+        feeStructures: existingFsIds,
         fees: editClass.fees ? editClass.fees.toString() : "",
       });
     } else if (isOpen && !edit) {
@@ -77,6 +86,7 @@ export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
         classCode: "",
         attendee: "",
         section: "",
+        feeStructures: [],
         fees: "",
       });
     }
@@ -116,6 +126,25 @@ export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
     return isNaN(numericValue) ? null : numericValue;
   };
 
+  const handleToggleFeeStructure = (feeStructureId) => {
+    setFormData((prev) => {
+      const exists = prev.feeStructures.includes(feeStructureId);
+      const nextIds = exists
+        ? prev.feeStructures.filter((id) => id !== feeStructureId)
+        : [...prev.feeStructures, feeStructureId];
+
+      const total = feeStructureList
+        .filter((fs) => nextIds.includes(fs._id))
+        .reduce((sum, fs) => sum + (Number(fs.amount) || 0), 0);
+
+      return {
+        ...prev,
+        feeStructures: nextIds,
+        fees: nextIds.length > 0 ? String(total) : "",
+      };
+    });
+  };
+
   const handleReset = () => {
     setFormData({
       oldClassCode: "",
@@ -123,6 +152,7 @@ export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
       classCode: "",
       attendee: "",
       section: "",
+      feeStructures: [],
       fees: "",
     });
     setLoading(false);
@@ -273,7 +303,7 @@ export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
             {/* Fees Field */}
             <div className="space-y-1.5">
               <Label htmlFor="fees" className="text-xs font-bold text-gray-800">
-                Class Fees (₹) <span className="text-red-500">*</span>
+                Total Class Fees (₹) <span className="text-red-500">*</span>
               </Label>
               <div className="relative">
                 <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
@@ -282,16 +312,73 @@ export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
                   type="text"
                   value={formData.fees}
                   onChange={handleFeesChange}
-                  placeholder="Enter fees amount"
-                  className="pl-9 h-9 text-xs border-gray-300"
+                  placeholder={
+                    formData.feeStructures.length > 0
+                      ? "Auto-calculated from fee structures"
+                      : "Select fee structures below or enter amount"
+                  }
+                  readOnly={formData.feeStructures.length > 0}
+                  className={`pl-9 h-9 text-xs border-gray-300 ${
+                    formData.feeStructures.length > 0 ? "bg-gray-50 font-semibold" : ""
+                  }`}
                   required
                 />
               </div>
               {formData.fees && (
                 <div className="p-2 bg-green-50 border border-green-200 rounded-md">
                   <p className="text-xs text-green-800 font-medium">
-                    Formatted: ₹{formatFeesDisplay(formData.fees)}
+                    Total Monthly Fee: ₹{formatFeesDisplay(formData.fees)}
                   </p>
+                </div>
+              )}
+            </div>
+
+            {/* Fee Structures Selector */}
+            <div className="space-y-2 sm:col-span-2">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-bold text-gray-800">
+                  Choose Fee Structures
+                </Label>
+                <span className="text-[11px] font-medium text-gray-500">
+                  {formData.feeStructures.length} selected
+                </span>
+              </div>
+
+              {feeStructureList.length === 0 ? (
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
+                  No fee structures created yet. Create them in Accounts → Fee Structure, or enter a manual class fee above.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto p-1">
+                  {feeStructureList.map((fs) => {
+                    const isChecked = formData.feeStructures.includes(fs._id);
+                    return (
+                      <div
+                        key={fs._id}
+                        onClick={() => handleToggleFeeStructure(fs._id)}
+                        className={`p-2.5 rounded-lg border transition-all cursor-pointer flex items-center justify-between select-none ${
+                          isChecked
+                            ? "border-red-600 bg-red-50/60 shadow-xs"
+                            : "border-gray-200 hover:border-gray-300 bg-white"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            readOnly
+                            className="w-3.5 h-3.5 rounded border-gray-300 text-red-700 pointer-events-none"
+                          />
+                          <span className="text-xs font-semibold text-gray-800 truncate">
+                            {fs.name}
+                          </span>
+                        </div>
+                        <span className="text-xs font-bold text-emerald-700 shrink-0 ml-2">
+                          ₹{Number(fs.amount).toLocaleString("en-IN")}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>

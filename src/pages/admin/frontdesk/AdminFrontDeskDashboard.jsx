@@ -56,7 +56,6 @@ export default function AdminFrontDeskDashboard() {
         {/* Recent Admissions Table */}
         <FrontdeskRecentAdmissions dashboardData={dashboardData} />
 
-        {/* Recent Visitors & Duration */}
         {/* Recent Visitors */}
         <FrontdeskRecentVisitors dashboardData={dashboardData} />
 

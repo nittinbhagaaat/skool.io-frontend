@@ -44,7 +44,7 @@ const UserDistribution = ({ school, loading }) => {
   ];
 
   return !loading ? (
-    <Card className="border border-gray-200/80 shadow-2xs col-span-2 lg:col-span-1 rounded-xl bg-white overflow-hidden">
+    <Card className="border border-gray-200/80 shadow-2xs col-span-2 lg:col-span-1 rounded-xl overflow-hidden">
       <CardHeader className="border-b border-gray-100 bg-gray-50/50 pb-4">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base font-bold text-gray-900 flex items-center gap-2">

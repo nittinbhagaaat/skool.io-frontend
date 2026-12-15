@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,12 +21,14 @@ import {
   CheckCircle,
   AlertCircle,
   CircleUserRound,
+  Compass,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getTeacherProfile } from "@/services/teacher.service";
 import { TEACHER_PATH, getImageUrl } from "../../utils/constants";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import PortalDashboardHeader from "@/components/common/PortalDashboardHeader";
+import { hasCompletedDashboardTour, startDashboardTour } from "@/utils/dashboardTour";
 
 const quickActions = [
   {
@@ -51,10 +53,28 @@ export default function TeacherDashboard() {
   const navigate = useNavigate();
   const [teacher, setTeacher] = useState(null);
   const [loading, setLoading] = useState(true);
+  const tourRef = useRef(null);
 
   useEffect(() => {
     fetchTeacherData();
   }, []);
+
+  useEffect(() => {
+    if (loading || !teacher || hasCompletedDashboardTour("TEACHER")) {
+      return undefined;
+    }
+
+    const timerId = window.setTimeout(() => {
+      tourRef.current?.destroy();
+      tourRef.current = startDashboardTour({ role: "TEACHER" });
+    }, 500);
+
+    return () => {
+      window.clearTimeout(timerId);
+      tourRef.current?.destroy();
+      tourRef.current = null;
+    };
+  }, [loading, teacher]);
 
   const fetchTeacherData = async () => {
     try {
@@ -111,7 +131,7 @@ export default function TeacherDashboard() {
 
       <div className="max-w-7xl mx-auto p-6 space-y-6">
         {/* Welcome Banner */}
-        <Card className="bg-linear-to-r from-red-700 to-red-800 text-white overflow-hidden">
+        <Card data-tour="teacher-welcome" className="bg-linear-to-r from-red-700 to-red-800 text-white overflow-hidden">
           <CardContent className="p-6">
             <div className="flex gap-4 items-center justify-between">
               <div>
@@ -136,7 +156,7 @@ export default function TeacherDashboard() {
         </Card>
 
         {/* Quick Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div data-tour="teacher-stats" className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
@@ -196,7 +216,7 @@ export default function TeacherDashboard() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Profile Information */}
-          <div className="lg:col-span-1 space-y-6">
+          <div data-tour="teacher-profile-card" className="lg:col-span-1 space-y-6">
             {/* Personal Info Card */}
             <Card>
               <CardContent className="p-6">
@@ -392,7 +412,7 @@ export default function TeacherDashboard() {
             </Card>
 
             {/* Today's Schedule */}
-            <Card>
+            <Card data-tour="teacher-schedule">
               <CardContent className="p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                   <Clock className="h-5 w-5 text-red-700" />
@@ -493,6 +513,19 @@ export default function TeacherDashboard() {
           </div>
         </div>
       </div>
+
+      <button
+        type="button"
+        onClick={() => {
+          tourRef.current?.destroy();
+          tourRef.current = startDashboardTour({ role: "TEACHER", force: true });
+        }}
+        className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full bg-red-700 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition-all hover:bg-red-800 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+        title="Replay Dashboard Tour"
+      >
+        <Compass className="h-4 w-4" />
+        <span>Take Tour</span>
+      </button>
     </div>
   );
 }

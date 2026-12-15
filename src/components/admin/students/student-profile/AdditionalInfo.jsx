@@ -11,8 +11,10 @@ import {
   CheckCircle,
   XCircle,
   IndianRupee,
+  Percent,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { calculateStudentFeeBreakdown } from "@/utils/feeCalculator";
 
 const AdditionalInfo = ({ student }) => {
   // Format currency
@@ -26,8 +28,13 @@ const AdditionalInfo = ({ student }) => {
   };
 
   // Calculate fee details
-  const totalFees =
-    student?.fees?.reduce((sum, fee) => sum + fee.amount, 0) || 0;
+  const {
+    grossAmount,
+    discountPercentage,
+    discountAmount,
+    discountName,
+    netAmount: totalFees,
+  } = calculateStudentFeeBreakdown(student);
   return (
     <TabsContent value="additionalInfo" className="p-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -47,16 +54,34 @@ const AdditionalInfo = ({ student }) => {
             <div className="flex justify-between items-center p-3 bg-white rounded-lg">
               <div className="flex items-center gap-2">
                 <IndianRupee className="h-4 w-4 text-gray-500" />
-                <span className="text-gray-600">Total Monthly Fees:</span>
+                <span className="text-gray-600">
+                  {discountPercentage > 0 ? "Net Monthly Fees:" : "Total Monthly Fees:"}
+                </span>
               </div>
               <span className="font-bold text-lg text-gray-900">
                 {formatCurrency(totalFees)}
               </span>
             </div>
 
-            {student?.fees?.map((fee) => (
-              // {/* Pending Amount */}
-              <div className="flex justify-between items-center p-3 bg-white rounded-lg">
+            {discountPercentage > 0 && (
+              <div className="flex justify-between items-center p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
+                <div className="flex items-center gap-2">
+                  <Percent className="h-4 w-4 text-emerald-700" />
+                  <span className="text-emerald-800 text-sm font-medium">
+                    {discountName || "Discount"} ({discountPercentage}% off {formatCurrency(grossAmount)})
+                  </span>
+                </div>
+                <span className="font-semibold text-emerald-700">
+                  -{formatCurrency(discountAmount)}
+                </span>
+              </div>
+            )}
+
+            {student?.fees?.map((fee, idx) => (
+              <div
+                key={`${fee?.type || "fee"}-${idx}`}
+                className="flex justify-between items-center p-3 bg-white rounded-lg"
+              >
                 <div className="flex items-center gap-2">
                   <AlertCircle className="h-4 w-4 text-red-600" />
                   <span className="text-gray-600">{fee?.type}</span>

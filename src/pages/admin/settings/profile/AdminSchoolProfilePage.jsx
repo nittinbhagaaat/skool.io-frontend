@@ -146,7 +146,7 @@ export default function AdminSchoolProfilePage() {
                     {schoolData.name || "-"}
                   </h2>
                   <p className="text-sm text-gray-500 mb-3">
-                    {schoolData.ownerName || "-"}
+                    {schoolData.principalName || "-"}
                   </p>
                   <Badge className="bg-red-100 text-red-800 border-red-200">
                     {schoolData.recognition || "Not Recognized"}

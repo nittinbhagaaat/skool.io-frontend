@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import FileDropzone from "@/components/common/FileDropzone";
 import {
   ArrowLeft,
   Upload,
@@ -140,7 +141,7 @@ export default function AddBulkTeachers() {
         <BulkTeachersHeader />
 
         {/* Main Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
           {/* Left Column - Instructions */}
           <div className="lg:col-span-1">
             <Card className="shadow-lg border-0">
@@ -240,12 +241,13 @@ export default function AddBulkTeachers() {
                       <Label htmlFor="file" className="block mb-2">
                         Select Excel File
                       </Label>
-                      <Input
+                      <FileDropzone
                         id="file"
-                        type="file"
                         accept=".xlsx,.xls"
+                        icon={FileSpreadsheet}
+                        title="Drag & drop your Excel file here, or click to browse"
+                        subtitle="Supported formats: .xlsx, .xls"
                         onChange={handleFileChange}
-                        className="cursor-pointer"
                       />
                     </div>
 

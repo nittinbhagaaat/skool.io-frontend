@@ -20,8 +20,9 @@ const createFormDataStudent = (formData) => {
   formDataObj.append("admissionDate", formData.admissionDate || "");
   formDataObj.append("hasPreviousSchool", formData.hasPreviousSchool || false);
 
-  // Transport field
+  // Transport & Discount fields
   formDataObj.append("transport", formData.transport || "");
+  formDataObj.append("discountId", formData.discountId || "");
 
   // File upload
   if (formData.studentImage) {

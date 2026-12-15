@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import FileDropzone from "@/components/common/FileDropzone";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -49,7 +50,7 @@ export default function EditSchoolPage() {
   const [formData, setFormData] = useState({
     name: "",
     code: "",
-    ownerName: "",
+    principalName: "",
     udiseCode: "",
     board: "",
     affiliationNumber: "",
@@ -90,7 +91,7 @@ export default function EditSchoolPage() {
             setFormData({
               name: school.name || "",
               code: school.code || "",
-              ownerName: school.ownerName || "",
+              principalName: school.principalName || "",
               udiseCode: school.udiseCode || "",
               board: school.board || "",
               affiliationNumber: school.affiliationNumber || "",
@@ -198,7 +199,7 @@ export default function EditSchoolPage() {
     setFormData({
       name: "",
       code: "",
-      ownerName: "",
+      principalName: "",
       udiseCode: "",
       board: "",
       affiliationNumber: "",
@@ -237,7 +238,7 @@ export default function EditSchoolPage() {
     if (
       !formData.name ||
       !formData.code ||
-      !formData.ownerName ||
+      !formData.principalName ||
       !formData.address.line1 ||
       !formData.address.city ||
       !formData.address.state ||
@@ -259,7 +260,7 @@ export default function EditSchoolPage() {
       const basicFields = [
         "name",
         "code",
-        "ownerName",
+        "principalName",
         "udiseCode",
         "board",
         "affiliationNumber",
@@ -331,7 +332,7 @@ export default function EditSchoolPage() {
     const requiredFields = [
       formData.name,
       formData.code,
-      formData.ownerName,
+      formData.principalName,
       formData.address.line1,
       formData.address.city,
       formData.address.state,
@@ -483,18 +484,18 @@ export default function EditSchoolPage() {
                     <div className="space-y-2">
                       <div className="space-y-2">
                         <Label
-                          htmlFor="ownerName"
+                          htmlFor="principalName"
                           className="text-gray-700 font-medium"
                         >
-                          Owner Name <span className="text-red-700">*</span>
+                          Principal Name <span className="text-red-700">*</span>
                         </Label>
                         <Input
-                          id="ownerName"
-                          value={formData.ownerName}
+                          id="principalName"
+                          value={formData.principalName}
                           onChange={(e) =>
-                            handleInputChange("ownerName", e.target.value)
+                            handleInputChange("principalName", e.target.value)
                           }
-                          placeholder="Enter owner name"
+                          placeholder="Enter principal name"
                           className="border-gray-200 focus:border-red-700 focus:ring-red-700"
                         />
                       </div>
@@ -956,14 +957,13 @@ export default function EditSchoolPage() {
                         School Logo
                       </Label>
                       <div className="space-y-2">
-                        <Input
+                        <FileDropzone
                           id="logo"
-                          type="file"
                           accept="image/*"
-                          onChange={(e) =>
-                            handleFileChange("logo", e.target.files[0])
-                          }
-                          className="border-gray-200 focus:border-red-700 focus:ring-red-700"
+                          compact
+                          title="Drag & drop school logo, or click to browse"
+                          subtitle="Supported: PNG, JPG, SVG, WEBP"
+                          onFileSelect={(file) => handleFileChange("logo", file)}
                         />
                         {formData.logo && (
                           <div className="flex items-center justify-between p-2 bg-gray-50 rounded-md">
@@ -1003,14 +1003,15 @@ export default function EditSchoolPage() {
                         School Banner
                       </Label>
                       <div className="space-y-2">
-                        <Input
+                        <FileDropzone
                           id="banner"
-                          type="file"
                           accept="image/*"
-                          onChange={(e) =>
-                            handleFileChange("banner", e.target.files[0])
+                          compact
+                          title="Drag & drop school banner, or click to browse"
+                          subtitle="Supported: PNG, JPG, WEBP"
+                          onFileSelect={(file) =>
+                            handleFileChange("banner", file)
                           }
-                          className="border-gray-200 focus:border-red-700 focus:ring-red-700"
                         />
                         {formData.banner && (
                           <div className="flex items-center justify-between p-2 bg-gray-50 rounded-md">
@@ -1082,17 +1083,14 @@ export default function EditSchoolPage() {
                                   className="border-gray-200 focus:border-red-700 focus:ring-red-700 bg-white"
                                 />
                                 <div className="space-y-2">
-                                  <Input
-                                    type="file"
+                                  <FileDropzone
                                     accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                                    onChange={(e) =>
-                                      updateDocument(
-                                        index,
-                                        "file",
-                                        e.target.files[0]
-                                      )
+                                    compact
+                                    title="Drag & drop document here, or click to browse"
+                                    subtitle="Supported: PDF, DOC, DOCX, JPG, PNG"
+                                    onFileSelect={(file) =>
+                                      updateDocument(index, "file", file)
                                     }
-                                    className="border-gray-200 focus:border-red-700 focus:ring-red-700 bg-white"
                                   />
                                   {document.file && (
                                     <div className="flex items-center justify-between p-2 bg-white rounded-md border">

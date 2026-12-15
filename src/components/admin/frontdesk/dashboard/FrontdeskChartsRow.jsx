@@ -23,7 +23,7 @@ const FrontdeskChartsRow = ({ dashboardData }) => {
   const visitorTrends = dashboardData?.visitorTrends || {};
   const GENDER_COLORS = ["#3b82f6", "#ec4899", "#8b5cf6", "#10b981"];
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
       {/* Total Students Card */}
       <Card className="p-0 lg:col-span-1 hover:shadow-xl transition-all duration-300 bg-linear-to-br from-red-700 to-red-800 text-white">
         <CardContent className="p-8">

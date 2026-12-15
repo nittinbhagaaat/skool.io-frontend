@@ -38,7 +38,7 @@ import {
 } from "@/services/school_contact.service";
 import DataTable from "@/components/common/DataTable";
 import Modal from "@/components/common/Modal";
-
+import CommonHeader from "@/components/common/CommonHeader";
 
 export default function AdminWebsiteContacts() {
   const [contacts, setContacts] = useState([]);
@@ -74,7 +74,9 @@ export default function AdminWebsiteContacts() {
       const updated = await updateContactStatus(contactId, newStatus);
       if (updated) {
         setContacts((prev) =>
-          prev.map((c) => (c._id === contactId ? { ...c, status: newStatus } : c))
+          prev.map((c) =>
+            c._id === contactId ? { ...c, status: newStatus } : c,
+          ),
         );
         if (selectedContact && selectedContact._id === contactId) {
           setSelectedContact((prev) => ({ ...prev, status: newStatus }));
@@ -103,45 +105,34 @@ export default function AdminWebsiteContacts() {
       : contacts.filter((c) => c.status === statusFilter);
 
   const newCount = contacts.filter((c) => c.status === "New").length;
-  const contactedCount = contacts.filter((c) => c.status === "Contacted").length;
+  const contactedCount = contacts.filter(
+    (c) => c.status === "Contacted",
+  ).length;
   const resolvedCount = contacts.filter((c) => c.status === "Resolved").length;
 
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6 space-y-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* HEADER SECTION */}
-        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
-              <Globe className="w-6 h-6 text-amber-600" />
-              Website Contacts
-            </h1>
-            <p className="text-xs text-gray-500 mt-1">
-              Contact messages submitted by visitors on your public school profile page.
-            </p>
-          </div>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={fetchContacts}
-            disabled={loading}
-            className="flex items-center gap-1.5 text-xs text-gray-700"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-            Refresh Messages
-          </Button>
-        </div>
-
+        <CommonHeader
+          title={"Website Contacts"}
+          description={
+            "Contact messages submitted by visitors on your public school profile page."
+          }
+        />
         {/* SUMMARY STATS CARDS */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
           <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs flex items-center gap-4">
             <div className="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center">
               <Inbox className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs text-gray-500 font-semibold uppercase">Total Messages</p>
-              <h3 className="text-xl font-bold text-gray-900">{contacts.length}</h3>
+              <p className="text-xs text-gray-500 font-semibold uppercase">
+                Total Messages
+              </p>
+              <h3 className="text-xl font-bold text-gray-900">
+                {contacts.length}
+              </h3>
             </div>
           </div>
 
@@ -150,7 +141,9 @@ export default function AdminWebsiteContacts() {
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs text-gray-500 font-semibold uppercase">New Messages</p>
+              <p className="text-xs text-gray-500 font-semibold uppercase">
+                New Messages
+              </p>
               <h3 className="text-xl font-bold text-blue-600">{newCount}</h3>
             </div>
           </div>
@@ -160,8 +153,12 @@ export default function AdminWebsiteContacts() {
               <MessageSquare className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs text-gray-500 font-semibold uppercase">Contacted</p>
-              <h3 className="text-xl font-bold text-amber-600">{contactedCount}</h3>
+              <p className="text-xs text-gray-500 font-semibold uppercase">
+                Contacted
+              </p>
+              <h3 className="text-xl font-bold text-amber-600">
+                {contactedCount}
+              </h3>
             </div>
           </div>
 
@@ -170,8 +167,12 @@ export default function AdminWebsiteContacts() {
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs text-gray-500 font-semibold uppercase">Resolved</p>
-              <h3 className="text-xl font-bold text-emerald-600">{resolvedCount}</h3>
+              <p className="text-xs text-gray-500 font-semibold uppercase">
+                Resolved
+              </p>
+              <h3 className="text-xl font-bold text-emerald-600">
+                {resolvedCount}
+              </h3>
             </div>
           </div>
         </div>
@@ -208,7 +209,9 @@ export default function AdminWebsiteContacts() {
               label: "Date",
               className: "text-xs text-gray-600 font-medium whitespace-nowrap",
               render: (row) =>
-                row.createdAt ? new Date(row.createdAt).toLocaleDateString("en-IN") : "-",
+                row.createdAt
+                  ? new Date(row.createdAt).toLocaleDateString("en-IN")
+                  : "-",
             },
             {
               key: "name",
@@ -220,7 +223,10 @@ export default function AdminWebsiteContacts() {
               label: "Phone",
               className: "text-xs text-gray-700 font-mono",
               render: (row) => (
-                <a href={`tel:${row.phone}`} className="hover:underline flex items-center gap-1 text-blue-600">
+                <a
+                  href={`tel:${row.phone}`}
+                  className="hover:underline flex items-center gap-1 text-blue-600"
+                >
                   <Phone className="w-3 h-3" /> {row.phone}
                 </a>
               ),
@@ -231,7 +237,10 @@ export default function AdminWebsiteContacts() {
               className: "text-xs text-gray-600",
               render: (row) =>
                 row.email ? (
-                  <a href={`mailto:${row.email}`} className="hover:underline flex items-center gap-1">
+                  <a
+                    href={`mailto:${row.email}`}
+                    className="hover:underline flex items-center gap-1"
+                  >
                     <Mail className="w-3 h-3 text-gray-400" /> {row.email}
                   </a>
                 ) : (
@@ -241,7 +250,8 @@ export default function AdminWebsiteContacts() {
             {
               key: "subject",
               label: "Subject",
-              className: "text-xs text-gray-800 font-medium max-w-[150px] truncate",
+              className:
+                "text-xs text-gray-800 font-medium max-w-[150px] truncate",
               render: (row) => row.subject || "Public Contact",
             },
             {
@@ -263,8 +273,8 @@ export default function AdminWebsiteContacts() {
                       row.status === "New"
                         ? "bg-blue-50 text-blue-700 border-blue-200"
                         : row.status === "Contacted"
-                        ? "bg-amber-50 text-amber-800 border-amber-200"
-                        : "bg-emerald-50 text-emerald-800 border-emerald-200"
+                          ? "bg-amber-50 text-amber-800 border-amber-200"
+                          : "bg-emerald-50 text-emerald-800 border-emerald-200"
                     }`}
                   >
                     <SelectValue />
@@ -332,50 +342,75 @@ export default function AdminWebsiteContacts() {
             <div className="space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-2 bg-gray-50 p-3 rounded-lg border">
                 <div>
-                  <span className="block text-[10px] font-bold uppercase text-gray-400">Sender</span>
-                  <span className="font-bold text-gray-900 text-sm">{selectedContact.name}</span>
+                  <span className="block text-[10px] font-bold uppercase text-gray-400">
+                    Sender
+                  </span>
+                  <span className="font-bold text-gray-900 text-sm">
+                    {selectedContact.name}
+                  </span>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-bold uppercase text-gray-400">Date</span>
+                  <span className="block text-[10px] font-bold uppercase text-gray-400">
+                    Date
+                  </span>
                   <span className="font-semibold text-gray-700">
                     {selectedContact.createdAt
-                      ? new Date(selectedContact.createdAt).toLocaleString("en-IN")
+                      ? new Date(selectedContact.createdAt).toLocaleString(
+                          "en-IN",
+                        )
                       : "-"}
                   </span>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-bold uppercase text-gray-400">Phone</span>
-                  <a href={`tel:${selectedContact.phone}`} className="font-mono text-blue-600 font-semibold">
+                  <span className="block text-[10px] font-bold uppercase text-gray-400">
+                    Phone
+                  </span>
+                  <a
+                    href={`tel:${selectedContact.phone}`}
+                    className="font-mono text-blue-600 font-semibold"
+                  >
                     {selectedContact.phone}
                   </a>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-bold uppercase text-gray-400">Email</span>
-                  <span className="text-gray-700">{selectedContact.email || "N/A"}</span>
+                  <span className="block text-[10px] font-bold uppercase text-gray-400">
+                    Email
+                  </span>
+                  <span className="text-gray-700">
+                    {selectedContact.email || "N/A"}
+                  </span>
                 </div>
               </div>
 
               <div>
-                <span className="block text-[10px] font-bold uppercase text-gray-400 mb-1">Subject</span>
+                <span className="block text-[10px] font-bold uppercase text-gray-400 mb-1">
+                  Subject
+                </span>
                 <p className="font-semibold text-gray-800 text-xs bg-amber-50/50 p-2 rounded border border-amber-100">
                   {selectedContact.subject || "No Subject"}
                 </p>
               </div>
 
               <div>
-                <span className="block text-[10px] font-bold uppercase text-gray-400 mb-1">Message</span>
+                <span className="block text-[10px] font-bold uppercase text-gray-400 mb-1">
+                  Message
+                </span>
                 <p className="text-gray-700 leading-relaxed bg-gray-50 p-3 rounded-lg border whitespace-pre-line">
                   {selectedContact.message || "No message body."}
                 </p>
               </div>
 
               <div className="flex items-center justify-between pt-2 border-t">
-                <span className="text-xs font-semibold text-gray-600">Update Status:</span>
+                <span className="text-xs font-semibold text-gray-600">
+                  Update Status:
+                </span>
                 <div className="flex items-center gap-1.5">
                   {["New", "Contacted", "Resolved"].map((st) => (
                     <button
                       key={st}
-                      onClick={() => handleStatusChange(selectedContact._id, st)}
+                      onClick={() =>
+                        handleStatusChange(selectedContact._id, st)
+                      }
                       className={`px-3 py-1 rounded-full text-xs font-semibold border transition-all ${
                         selectedContact.status === st
                           ? "bg-amber-500 text-white border-amber-500 shadow-xs"
@@ -389,14 +424,16 @@ export default function AdminWebsiteContacts() {
               </div>
 
               <div className="pt-2">
-                <Button onClick={() => setSelectedContact(null)} className="w-full bg-gray-900 text-white h-9 text-xs">
+                <Button
+                  onClick={() => setSelectedContact(null)}
+                  className="w-full bg-gray-900 text-white h-9 text-xs"
+                >
                   Close
                 </Button>
               </div>
             </div>
           )}
         </Modal>
-
 
         {/* DELETE CONFIRM DIALOG */}
         <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>

@@ -48,6 +48,10 @@ import {
 } from "@/components/ui/table";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import FeesHeader from "@/components/admin/accounts/fees/FeesHeader";
+import {
+  calculateStudentFeeBreakdown,
+  getClassFeeStructuresTotal,
+} from "@/utils/feeCalculator";
 
 export default function AdminFeesList() {
   const navigate = useNavigate();
@@ -100,6 +104,11 @@ export default function AdminFeesList() {
   useEffect(() => {
     if (classFilter) {
       fetchStudentsData();
+      const selectedCls = classes.find((c) => c._id === classFilter);
+      const classDefaultAmount = getClassFeeStructuresTotal(selectedCls);
+      if (classDefaultAmount > 0) {
+        setGenerateAmount(String(classDefaultAmount));
+      }
     } else {
       setStudents([]);
     }
@@ -170,13 +179,7 @@ export default function AdminFeesList() {
   };
 
   const calculateTotalFees = (student) => {
-    let sum =
-      student.fees &&
-      student.fees.reduce((sum, val) => Number(sum) + Number(val?.amount), 0);
-    if (student.transport) {
-      sum += Number(student.transport.fees);
-    }
-    return sum;
+    return calculateStudentFeeBreakdown(student);
   };
 
   if (loading) {
@@ -350,11 +353,19 @@ export default function AdminFeesList() {
                 key: "feeDetails",
                 label: "Fee Details",
                 render: (student) => {
-                  const totalFees = calculateTotalFees(student);
+                  const { netAmount, discountPercentage, discountName } =
+                    calculateTotalFees(student);
                   return (
-                    <span className="font-semibold text-xs text-gray-900">
-                      Total: {formatCurrency(totalFees)}
-                    </span>
+                    <div className="flex flex-col">
+                      <span className="font-semibold text-xs text-gray-900">
+                        Net: {formatCurrency(netAmount)}
+                      </span>
+                      {discountPercentage > 0 && (
+                        <span className="text-[11px] text-emerald-700 font-medium">
+                          {discountName || "Discount"} ({discountPercentage}% off)
+                        </span>
+                      )}
+                    </div>
                   );
                 },
               },

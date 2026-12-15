@@ -147,8 +147,8 @@ export default function SchoolDetailsPage() {
           <CardContent className="space-y-4 text-sm">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="text-gray-500 mb-1">Owner / Principal</p>
-                <p className="font-medium text-gray-900 flex items-center gap-2"><Users size={16} className="text-gray-400"/> {school.ownerName || "N/A"}</p>
+                <p className="text-gray-500 mb-1">Principal Name</p>
+                <p className="font-medium text-gray-900 flex items-center gap-2"><Users size={16} className="text-gray-400"/> {school.principalName || "N/A"}</p>
               </div>
               <div>
                 <p className="text-gray-500 mb-1">Email Address</p>

@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,10 +17,12 @@ import {
   Download,
   Mail,
   Phone,
+  Compass,
 } from "lucide-react";
 import { STUDENT_PATH, getImageUrl } from "../../utils/constants";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import PortalDashboardHeader from "@/components/common/PortalDashboardHeader";
+import { hasCompletedDashboardTour, startDashboardTour } from "@/utils/dashboardTour";
 import { getStudentProfile } from "@/services/student.service";
 import { getStudentOwnAttendance } from "@/services/attendance.service";
 import { getMyFees } from "@/services/fees.service";
@@ -74,6 +76,24 @@ export default function StudentDashboard() {
   const [exams, setExams] = useState([]);
   const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);
+  const tourRef = useRef(null);
+
+  useEffect(() => {
+    if (loading || !student || hasCompletedDashboardTour("STUDENT")) {
+      return undefined;
+    }
+
+    const timerId = window.setTimeout(() => {
+      tourRef.current?.destroy();
+      tourRef.current = startDashboardTour({ role: "STUDENT" });
+    }, 500);
+
+    return () => {
+      window.clearTimeout(timerId);
+      tourRef.current?.destroy();
+      tourRef.current = null;
+    };
+  }, [loading, student]);
 
   useEffect(() => {
     async function fetchDashboardData() {
@@ -184,7 +204,7 @@ export default function StudentDashboard() {
         <PortalDashboardHeader role="student" user={student} />
 
         {/* Welcome Card */}
-        <Card className="bg-linear-to-r p-0 from-red-700 to-red-800 text-white overflow-hidden">
+        <Card data-tour="student-welcome" className="bg-linear-to-r p-0 from-red-700 to-red-800 text-white overflow-hidden">
           <CardContent className="p-6">
             <div className="flex gap-4 items-center justify-between">
               <div>
@@ -214,7 +234,7 @@ export default function StudentDashboard() {
         </Card>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div data-tour="student-stats" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Attendance Card */}
           <Card className="shadow-sm p-0 hover:shadow-md transition-shadow">
             <CardContent className="p-6">
@@ -420,7 +440,7 @@ export default function StudentDashboard() {
           </div>
 
           {/* Right Column - Student Info */}
-          <div className="space-y-6">
+          <div data-tour="student-info" className="space-y-6">
             {/* Personal Information */}
             <Card className="shadow-sm p-0 overflow-hidden">
               <CardHeader className="border-b pt-6 border-gray-200 bg-gray-50">
@@ -488,7 +508,7 @@ export default function StudentDashboard() {
             </Card>
 
             {/* Quick Actions */}
-            <Card className="shadow-sm p-0 overflow-hidden">
+            <Card data-tour="student-quick-actions" className="shadow-sm p-0 overflow-hidden">
               <CardHeader className="border-b pt-6 border-gray-200 bg-gray-50">
                 <CardTitle className="text-lg">Quick Actions</CardTitle>
               </CardHeader>
@@ -512,6 +532,19 @@ export default function StudentDashboard() {
           </div>
         </div>
       </div>
+
+      <button
+        type="button"
+        onClick={() => {
+          tourRef.current?.destroy();
+          tourRef.current = startDashboardTour({ role: "STUDENT", force: true });
+        }}
+        className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full bg-red-700 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition-all hover:bg-red-800 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+        title="Replay Dashboard Tour"
+      >
+        <Compass className="h-4 w-4" />
+        <span>Take Tour</span>
+      </button>
     </div>
   );
 }

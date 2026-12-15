@@ -287,14 +287,14 @@ export function AdminSidebar() {
         </SidebarMenu>
       </SidebarContent>
 
-      <SidebarFooter className="p-4 bg-white border-t border-gray-200">
-        <div className="text-center mb-3">
+      <SidebarFooter className="p-6 bg-white border-t border-gray-200">
+        {/* <div className="text-center mb-3">
           <span className="text-sm font-medium text-gray-700">Admin Panel</span>
           <span className="block text-xs text-red-700 font-semibold">v1.0</span>
-        </div>
+        </div> */}
         <Button
           variant="outline"
-          className="w-full border-red-700 text-red-700 hover:bg-red-700 hover:text-white transition-all duration-200 font-medium"
+          className="w-full border-red-700 text-red-700 hover:bg-red-700 hover:text-white! transition-all duration-200 font-medium"
           onClick={handleLogout}
         >
           <LogOut className="mr-2 h-4 w-4" />

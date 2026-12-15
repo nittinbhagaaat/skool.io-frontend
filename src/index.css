@@ -410,3 +410,71 @@
   stroke: var(--color-primary) !important;
 }
 
+/* Driver.js Website Tour Branding */
+.driver-popover.karvidya-tour-popover {
+  background-color: #ffffff;
+  color: #111827;
+  border-radius: 1rem;
+  border: 1px solid #fecaca;
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.15), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  padding: 1.25rem;
+  max-width: 360px;
+}
+
+.driver-popover.karvidya-tour-popover .driver-popover-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #991b1b;
+  margin-bottom: 0.4rem;
+}
+
+.driver-popover.karvidya-tour-popover .driver-popover-description {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #4b5563;
+}
+
+.driver-popover.karvidya-tour-popover .driver-popover-progress-text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.driver-popover.karvidya-tour-popover .driver-popover-next-btn {
+  background-color: #b91c1c;
+  color: #ffffff;
+  border: 1px solid #b91c1c;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.driver-popover.karvidya-tour-popover .driver-popover-next-btn:hover {
+  background-color: #991b1b;
+}
+
+.driver-popover.karvidya-tour-popover .driver-popover-prev-btn {
+  background-color: #ffffff;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-shadow: none;
+}
+
+.driver-popover.karvidya-tour-popover .driver-popover-prev-btn:hover {
+  background-color: #f9fafb;
+}
+
+.driver-popover.karvidya-tour-popover .driver-popover-close-btn {
+  color: #9ca3af;
+}
+
+.driver-popover.karvidya-tour-popover .driver-popover-close-btn:hover {
+  color: #b91c1c;
+}
+

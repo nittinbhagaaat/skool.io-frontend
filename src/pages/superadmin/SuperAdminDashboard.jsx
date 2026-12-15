@@ -5,10 +5,9 @@ import { toast } from "sonner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Edit2, CheckCircle2, XCircle, Eye, Building2, Users, GraduationCap, DollarSign, Trash2 } from "lucide-react";
+import { Edit2, Eye, Building2, Users, GraduationCap, DollarSign, Trash2, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
-import { AddSchool } from "./AddSchool";
 
 export default function SuperAdminDashboard() {
   const [schools, setSchools] = useState([]);
@@ -142,7 +141,13 @@ export default function SuperAdminDashboard() {
         <div className="bg-white rounded-lg shadow border border-gray-200">
           <div className="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
             <h2 className="text-lg font-semibold text-gray-800">Registered Schools</h2>
-            <AddSchool onSchoolAdded={fetchData} />
+            <Button
+              onClick={() => navigate("/admin/schools/add")}
+              className="bg-red-700 hover:bg-red-800 text-white"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add New School
+            </Button>
           </div>
           <div className="overflow-x-auto">
             <Table>
@@ -170,7 +175,7 @@ export default function SuperAdminDashboard() {
                       <TableCell className="font-medium">
                         <div className="flex flex-col">
                           <span>{school.name}</span>
-                          <span className="text-xs text-gray-500">Owner: {school.ownerName || "N/A"}</span>
+                          <span className="text-xs text-gray-500">Principal: {school.principalName || "N/A"}</span>
                         </div>
                       </TableCell>
                       <TableCell>{school.code}</TableCell>

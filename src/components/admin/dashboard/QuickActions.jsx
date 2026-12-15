@@ -76,13 +76,13 @@ const QuickActions = ({ loading }) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
         {quickActions.map((action, index) => {
           const Icon = action.icon;
           return !loading ? (
             <Card
               key={index}
-              className="cursor-pointer bg-white border border-gray-200/80 hover:border-red-300 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group rounded-xl overflow-hidden relative"
+              className="cursor-pointer p-0 bg-white border border-gray-200/80 hover:border-red-300 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group rounded-xl overflow-hidden relative"
               onClick={() => handleQuickAction(action.action)}
             >
               <CardContent className="p-4 flex flex-col justify-between h-full">

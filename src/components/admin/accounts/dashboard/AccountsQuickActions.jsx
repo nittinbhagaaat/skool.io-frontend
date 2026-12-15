@@ -50,12 +50,12 @@ export default function AccountsQuickActions() {
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
       {actions.map((action, index) => {
         const Icon = action.icon;
         return (
           <Link key={index} to={action.link} className="block group">
-            <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md hover:-translate-y-1 transition-all duration-300 rounded-xl overflow-hidden bg-white h-full">
+            <Card className="border p-0 border-gray-200/80 shadow-2xs hover:shadow-md hover:-translate-y-1 transition-all duration-300 rounded-xl overflow-hidden bg-white h-full">
               <CardContent className="p-4 flex flex-col justify-between h-full">
                 <div className="flex items-start justify-between mb-3">
                   <div

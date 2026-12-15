@@ -44,16 +44,19 @@ const FrontdeskQuickActions = () => {
   return (
     <div className="mb-6">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-lg font-bold text-gray-900 tracking-tight">Front Desk Quick Actions</h2>
+        <div>
+          <h2 className="text-xl font-bold text-gray-900 tracking-tight">Quick Actions</h2>
+          <p className="text-xs text-gray-500">Shortcuts to common administration tasks</p>
+        </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {quickActions.map((action, index) => {
           const Icon = action.icon;
           return (
             <Card
               key={index}
-              className="cursor-pointer bg-white border border-gray-200/80 hover:border-red-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 group rounded-xl overflow-hidden"
+              className="cursor-pointer p-0 bg-white border border-gray-200/80 hover:border-red-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 group rounded-xl overflow-hidden"
               onClick={() => handleQuickAction(action.action)}
             >
               <CardContent className="p-4 flex flex-col justify-between h-full">

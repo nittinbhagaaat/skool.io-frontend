@@ -34,13 +34,14 @@ export default function AdminLayout() {
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden bg-gray-50 relative">
         
         {isPaymentDue && (
-          <div className="bg-red-50 border-b border-red-200 text-red-700 px-4 py-3 relative flex items-center shadow-sm z-50 sticky top-0 w-full animate-in slide-in-from-top duration-500">
-            <AlertCircle className="w-5 h-5 mr-3 text-red-600 flex-shrink-0 animate-pulse" />
+          <div className="bg-red-50 border-b border-red-200 text-red-700 px-4 py-3 flex items-center shadow-sm z-50 sticky top-0 w-full animate-in slide-in-from-top duration-500">
+            <AlertCircle className="w-5 h-5 mr-3 text-red-600 shrink-0 animate-pulse" />
             <span className="block sm:inline font-medium">Payment Overdue! Please clear your pending monthly bills to avoid service interruption.</span>
           </div>
         )}
 
         <SidebarTrigger
+          data-tour="sidebar-trigger"
           className={
             "p-5 rounded-none bg-red-700 text-white hover:rounded hover:bg-red-700 hover:translate-x-0.5 hover:text-white"
           }

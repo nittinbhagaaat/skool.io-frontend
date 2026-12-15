@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import FileDropzone from "@/components/common/FileDropzone";
 import {
   Select,
   SelectTrigger,
@@ -335,23 +336,20 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                 Teacher Photo
               </Label>
               <div className="flex items-start gap-4">
-                <Input
-                  id="teacherImage"
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) =>
-                    updateFormField("teacherImage", e.target.files?.[0] || null)
-                  }
-                  className="hidden"
-                />
                 {!formData.teacherImage && (
-                  <Label
-                    htmlFor="teacherImage"
-                    className="inline-flex items-center px-4 py-2 bg-red-700 text-white rounded-md hover:bg-red-800 cursor-pointer"
-                  >
-                    <Camera className="h-4 w-4 mr-2" />
-                    Choose Image
-                  </Label>
+                  <div className="w-full max-w-sm">
+                    <FileDropzone
+                      id="teacherImage"
+                      accept="image/*"
+                      compact
+                      icon={Camera}
+                      title="Drag & drop teacher photo here, or click to browse"
+                      subtitle="Supported: JPG, PNG, WEBP"
+                      onFileSelect={(file) =>
+                        updateFormField("teacherImage", file)
+                      }
+                    />
+                  </div>
                 )}
                 {formData.teacherImage && (
                   <div className="relative">
@@ -615,27 +613,15 @@ export function TeacherRecruitmentForm({ edit = false, teacherId = null }) {
                   </Label>
                   
                   {!formData?.document?.file ? (
-                    <div className="flex items-center gap-3">
-                      <Input
-                        id="documentFile"
-                        type="file"
-                        accept=".pdf,.jpg,.jpeg,.png"
-                        onChange={(e) =>
-                          updateDocument("file", e.target.files?.[0] || null)
-                        }
-                        className="hidden"
-                      />
-                      <Label
-                        htmlFor="documentFile"
-                        className="inline-flex items-center px-4 py-2 bg-red-700 text-white rounded-md hover:bg-red-800 cursor-pointer transition-colors"
-                      >
-                        <Upload className="h-4 w-4 mr-2" />
-                        Choose File
-                      </Label>
-                      <span className="text-xs text-gray-500">
-                        Supported: PDF, JPG, PNG (Max 5MB)
-                      </span>
-                    </div>
+                    <FileDropzone
+                      id="documentFile"
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      maxSizeMB={5}
+                      compact
+                      title="Drag & drop document here, or click to browse"
+                      subtitle="Supported: PDF, JPG, PNG (Max 5MB)"
+                      onFileSelect={(file) => updateDocument("file", file)}
+                    />
                   ) : (
                     <div className="bg-white p-4 rounded-lg border-2 border-blue-300 shadow-sm">
                       <div className="flex items-center justify-between">

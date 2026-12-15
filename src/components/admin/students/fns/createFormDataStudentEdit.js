@@ -23,6 +23,7 @@ const createFormDataStudentEdit = (studentData) => {
   appendIfExists("studentClass", studentData.studentClass);
   appendIfExists("section", studentData.section);
   appendIfExists("transport", studentData.transport);
+  formData.append("discountId", studentData.discountId || "");
 
   // Boolean field
   formData.append("hasPreviousSchool", studentData.hasPreviousSchool || false);

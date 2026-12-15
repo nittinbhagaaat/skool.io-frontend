@@ -79,25 +79,21 @@ export default function AdminAccountsDashboard() {
   const recentTransactions = dashboardData?.recentTransactions || [];
   const cashFlow = dashboardData?.cashFlow || {};
 
-  const formatCurrency = (val) =>
-    `₹${(val || 0).toLocaleString("en-IN")}`;
+  const formatCurrency = (val) => `₹${(val || 0).toLocaleString("en-IN")}`;
 
   return (
     <div className="min-h-screen bg-gray-50/50 p-6 space-y-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Module Header */}
-        <AccountsDashboardHeader
-          handleRefresh={handleRefresh}
-          refreshing={refreshing}
-        />
+        <AccountsDashboardHeader />
 
         {/* Quick Action Tiles */}
         <AccountsQuickActions />
 
         {/* Hero Net Profit & Primary KPI Metrics */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
           {/* Net Profit (Featured Hero Card) */}
-          <Card className="col-span-1 sm:col-span-2 border-0 shadow-md bg-linear-to-br from-red-800 via-red-700 to-red-900 text-white rounded-xl overflow-hidden relative">
+          <Card className="p-0 col-span-1 sm:col-span-2 border-0 shadow-md bg-linear-to-br from-red-800 via-red-700 to-red-900 text-white rounded-xl overflow-hidden relative">
             <CardContent className="p-6 flex flex-col justify-between h-full relative z-10">
               <div className="flex items-center justify-between mb-4">
                 <div className="p-3 bg-white/10 backdrop-blur-md rounded-xl">
@@ -118,7 +114,12 @@ export default function AdminAccountsDashboard() {
               </div>
 
               <div className="flex items-center justify-between pt-4 mt-4 border-t border-white/15 text-xs text-red-100 font-medium">
-                <span>Profit Margin: <strong className="text-white font-bold">{cashFlow.profitMargin}%</strong></span>
+                <span>
+                  Profit Margin:{" "}
+                  <strong className="text-white font-bold">
+                    {cashFlow.profitMargin}%
+                  </strong>
+                </span>
                 <span>Active Financial Cycle</span>
               </div>
             </CardContent>
@@ -128,13 +129,16 @@ export default function AdminAccountsDashboard() {
           </Card>
 
           {/* Total Collectable Fees */}
-          <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white border-t-4 border-t-slate-800">
+          <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white border-t-4">
             <CardContent className="p-5 flex flex-col justify-between h-full">
               <div className="flex items-center justify-between mb-3">
                 <div className="p-2.5 bg-slate-50 text-slate-700 rounded-lg">
                   <MonitorCog className="w-5 h-5" />
                 </div>
-                <Badge variant="outline" className="bg-slate-50 text-slate-700 font-semibold text-xs border-slate-200">
+                <Badge
+                  variant="outline"
+                  className="bg-slate-50 text-slate-700 font-semibold text-xs border-slate-200"
+                >
                   Collectable
                 </Badge>
               </div>
@@ -145,16 +149,18 @@ export default function AdminAccountsDashboard() {
                 <h4 className="text-2xl font-bold text-gray-900">
                   {formatCurrency(kpis?.totalCollectableFeesMonth)}
                 </h4>
-                <p className="text-xs text-gray-400 mt-1">Expected session revenue</p>
+                <p className="text-xs text-gray-400 mt-1">
+                  Expected session revenue
+                </p>
               </div>
             </CardContent>
           </Card>
         </div>
 
         {/* Secondary KPI Stat Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
           {/* Fees Collected */}
-          <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white border-t-4 border-t-emerald-600">
+          <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white border-t-4">
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-2">
                 <div className="p-2 bg-emerald-50 text-emerald-700 rounded-lg">
@@ -164,7 +170,9 @@ export default function AdminAccountsDashboard() {
                   Collected
                 </Badge>
               </div>
-              <p className="text-xs font-medium text-gray-500 mb-0.5">Fees Collected</p>
+              <p className="text-xs font-medium text-gray-500 mb-0.5">
+                Fees Collected
+              </p>
               <h4 className="text-xl font-bold text-gray-900">
                 {formatCurrency(kpis?.totalFeesMonth)}
               </h4>
@@ -172,7 +180,7 @@ export default function AdminAccountsDashboard() {
           </Card>
 
           {/* Pending Fees */}
-          <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white border-t-4 border-t-amber-500">
+          <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white border-t-4">
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-2">
                 <div className="p-2 bg-amber-50 text-amber-700 rounded-lg">
@@ -182,7 +190,9 @@ export default function AdminAccountsDashboard() {
                   Pending
                 </Badge>
               </div>
-              <p className="text-xs font-medium text-gray-500 mb-0.5">Pending Fees</p>
+              <p className="text-xs font-medium text-gray-500 mb-0.5">
+                Pending Fees
+              </p>
               <h4 className="text-xl font-bold text-gray-900">
                 {formatCurrency(kpis?.pendingFeesMonth)}
               </h4>
@@ -190,7 +200,7 @@ export default function AdminAccountsDashboard() {
           </Card>
 
           {/* Total Expenses */}
-          <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white border-t-4 border-t-red-600">
+          <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white border-t-4">
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-2">
                 <div className="p-2 bg-red-50 text-red-700 rounded-lg">
@@ -200,7 +210,9 @@ export default function AdminAccountsDashboard() {
                   Expenses
                 </Badge>
               </div>
-              <p className="text-xs font-medium text-gray-500 mb-0.5">Total Expenses</p>
+              <p className="text-xs font-medium text-gray-500 mb-0.5">
+                Total Expenses
+              </p>
               <h4 className="text-xl font-bold text-gray-900">
                 {formatCurrency(kpis?.totalExpensesMonth)}
               </h4>
@@ -208,7 +220,7 @@ export default function AdminAccountsDashboard() {
           </Card>
 
           {/* Total Payroll */}
-          <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white border-t-4 border-t-purple-600">
+          <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white border-t-4">
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-2">
                 <div className="p-2 bg-purple-50 text-purple-700 rounded-lg">
@@ -218,7 +230,9 @@ export default function AdminAccountsDashboard() {
                   Payroll
                 </Badge>
               </div>
-              <p className="text-xs font-medium text-gray-500 mb-0.5">Staff Payroll</p>
+              <p className="text-xs font-medium text-gray-500 mb-0.5">
+                Staff Payroll
+              </p>
               <h4 className="text-xl font-bold text-gray-900">
                 {formatCurrency(kpis?.totalPayrollMonth)}
               </h4>
@@ -226,7 +240,7 @@ export default function AdminAccountsDashboard() {
           </Card>
 
           {/* Other Income */}
-          <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white border-t-4 border-t-blue-600">
+          <Card className="border border-gray-200/80 shadow-2xs hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden bg-white border-t-4">
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-2">
                 <div className="p-2 bg-blue-50 text-blue-700 rounded-lg">
@@ -236,7 +250,9 @@ export default function AdminAccountsDashboard() {
                   Income
                 </Badge>
               </div>
-              <p className="text-xs font-medium text-gray-500 mb-0.5">Other Income</p>
+              <p className="text-xs font-medium text-gray-500 mb-0.5">
+                Other Income
+              </p>
               <h4 className="text-xl font-bold text-gray-900">
                 {formatCurrency(kpis?.totalIncomeMonth)}
               </h4>
@@ -245,10 +261,10 @@ export default function AdminAccountsDashboard() {
         </div>
 
         {/* Main Charts Row */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
           {/* Financial Trends Area Chart */}
-          <Card className="border border-gray-200/80 shadow-2xs rounded-xl bg-white overflow-hidden">
-            <CardHeader className="bg-gray-50/50 border-b border-gray-100 py-3.5 px-6">
+          <Card className="p-0 border border-gray-200/80 shadow-2xs rounded-xl bg-white overflow-hidden">
+            <CardHeader className="bg-gray-50/50 border-b border-gray-100 py-4 px-6">
               <CardTitle className="text-sm font-bold text-gray-900 flex items-center gap-2">
                 <Activity className="h-4 w-4 text-red-700" />
                 Financial Trends (Last 6 Months)
@@ -260,14 +276,32 @@ export default function AdminAccountsDashboard() {
                   <defs>
                     <linearGradient id="colorFees" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#2563eb" stopOpacity={0.7} />
-                      <stop offset="95%" stopColor="#2563eb" stopOpacity={0.05} />
+                      <stop
+                        offset="95%"
+                        stopColor="#2563eb"
+                        stopOpacity={0.05}
+                      />
                     </linearGradient>
-                    <linearGradient id="colorExpenses" x1="0" y1="0" x2="0" y2="1">
+                    <linearGradient
+                      id="colorExpenses"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
                       <stop offset="5%" stopColor="#dc2626" stopOpacity={0.7} />
-                      <stop offset="95%" stopColor="#dc2626" stopOpacity={0.05} />
+                      <stop
+                        offset="95%"
+                        stopColor="#dc2626"
+                        stopOpacity={0.05}
+                      />
                     </linearGradient>
                   </defs>
-                  <XAxis dataKey="month" tick={{ fontSize: 11 }} stroke="#9ca3af" />
+                  <XAxis
+                    dataKey="month"
+                    tick={{ fontSize: 11 }}
+                    stroke="#9ca3af"
+                  />
                   <YAxis tick={{ fontSize: 11 }} stroke="#9ca3af" />
                   <Tooltip
                     contentStyle={{
@@ -279,7 +313,9 @@ export default function AdminAccountsDashboard() {
                     }}
                     formatter={(value) => formatCurrency(value)}
                   />
-                  <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "10px" }} />
+                  <Legend
+                    wrapperStyle={{ fontSize: "12px", paddingTop: "10px" }}
+                  />
                   <Area
                     type="monotone"
                     dataKey="fees"
@@ -304,8 +340,8 @@ export default function AdminAccountsDashboard() {
           </Card>
 
           {/* Income vs Expenses Bar Chart */}
-          <Card className="border border-gray-200/80 shadow-2xs rounded-xl bg-white overflow-hidden">
-            <CardHeader className="bg-gray-50/50 border-b border-gray-100 py-3.5 px-6">
+          <Card className="p-0 border border-gray-200/80 shadow-2xs rounded-xl bg-white overflow-hidden">
+            <CardHeader className="bg-gray-50/50 border-b border-gray-100 py-4 px-6">
               <CardTitle className="text-sm font-bold text-gray-900 flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-red-700" />
                 Income vs Expenses Comparison
@@ -314,7 +350,11 @@ export default function AdminAccountsDashboard() {
             <CardContent className="p-6">
               <ResponsiveContainer width="100%" height={280}>
                 <BarChart data={monthlyTrends}>
-                  <XAxis dataKey="month" tick={{ fontSize: 11 }} stroke="#9ca3af" />
+                  <XAxis
+                    dataKey="month"
+                    tick={{ fontSize: 11 }}
+                    stroke="#9ca3af"
+                  />
                   <YAxis tick={{ fontSize: 11 }} stroke="#9ca3af" />
                   <Tooltip
                     contentStyle={{
@@ -326,11 +366,33 @@ export default function AdminAccountsDashboard() {
                     }}
                     formatter={(value) => formatCurrency(value)}
                   />
-                  <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "10px" }} />
-                  <Bar dataKey="fees" fill="#2563eb" name="Fees" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="income" fill="#059669" name="Other Income" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="expenses" fill="#dc2626" name="Expenses" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="payroll" fill="#9333ea" name="Payroll" radius={[4, 4, 0, 0]} />
+                  <Legend
+                    wrapperStyle={{ fontSize: "12px", paddingTop: "10px" }}
+                  />
+                  <Bar
+                    dataKey="fees"
+                    fill="#2563eb"
+                    name="Fees"
+                    radius={[4, 4, 0, 0]}
+                  />
+                  <Bar
+                    dataKey="income"
+                    fill="#059669"
+                    name="Other Income"
+                    radius={[4, 4, 0, 0]}
+                  />
+                  <Bar
+                    dataKey="expenses"
+                    fill="#dc2626"
+                    name="Expenses"
+                    radius={[4, 4, 0, 0]}
+                  />
+                  <Bar
+                    dataKey="payroll"
+                    fill="#9333ea"
+                    name="Payroll"
+                    radius={[4, 4, 0, 0]}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -338,9 +400,9 @@ export default function AdminAccountsDashboard() {
         </div>
 
         {/* Secondary Breakdown Charts Row */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
           {/* Expenses by Category */}
-          <Card className="border border-gray-200/80 shadow-2xs rounded-xl bg-white overflow-hidden">
+          <Card className="p-0 border border-gray-200/80 shadow-2xs rounded-xl bg-white overflow-hidden">
             <CardHeader className="bg-gray-50/50 border-b border-gray-100 py-3.5 px-6">
               <CardTitle className="text-sm font-bold text-gray-900 flex items-center gap-2">
                 <ArrowDownRight className="h-4 w-4 text-red-700" />
@@ -372,13 +434,15 @@ export default function AdminAccountsDashboard() {
                   </PieChart>
                 </ResponsiveContainer>
               ) : (
-                <p className="text-xs text-gray-400 font-medium">No category expense records</p>
+                <p className="text-xs text-gray-400 font-medium">
+                  No category expense records
+                </p>
               )}
             </CardContent>
           </Card>
 
           {/* Income Sources */}
-          <Card className="border border-gray-200/80 shadow-2xs rounded-xl bg-white overflow-hidden">
+          <Card className="p-0 border border-gray-200/80 shadow-2xs rounded-xl bg-white overflow-hidden">
             <CardHeader className="bg-gray-50/50 border-b border-gray-100 py-3.5 px-6">
               <CardTitle className="text-sm font-bold text-gray-900 flex items-center gap-2">
                 <ArrowUpRight className="h-4 w-4 text-emerald-700" />
@@ -410,13 +474,15 @@ export default function AdminAccountsDashboard() {
                   </PieChart>
                 </ResponsiveContainer>
               ) : (
-                <p className="text-xs text-gray-400 font-medium">No income source records</p>
+                <p className="text-xs text-gray-400 font-medium">
+                  No income source records
+                </p>
               )}
             </CardContent>
           </Card>
 
           {/* Fee Collection Status */}
-          <Card className="border border-gray-200/80 shadow-2xs rounded-xl bg-white overflow-hidden">
+          <Card className="p-0 border border-gray-200/80 shadow-2xs rounded-xl bg-white overflow-hidden">
             <CardHeader className="bg-gray-50/50 border-b border-gray-100 py-3.5 px-6">
               <CardTitle className="text-sm font-bold text-gray-900 flex items-center gap-2">
                 <CreditCard className="h-4 w-4 text-blue-700" />
@@ -449,7 +515,9 @@ export default function AdminAccountsDashboard() {
                   </PieChart>
                 </ResponsiveContainer>
               ) : (
-                <p className="text-xs text-gray-400 font-medium">No collection status data</p>
+                <p className="text-xs text-gray-400 font-medium">
+                  No collection status data
+                </p>
               )}
             </CardContent>
           </Card>
@@ -475,7 +543,10 @@ export default function AdminAccountsDashboard() {
               key: "type",
               label: "Type",
               render: (row) => (
-                <Badge variant="outline" className="text-xs font-semibold uppercase">
+                <Badge
+                  variant="outline"
+                  className="text-xs font-semibold uppercase"
+                >
                   {row.type}
                 </Badge>
               ),
@@ -498,8 +569,15 @@ export default function AdminAccountsDashboard() {
               headerClassName: "text-right",
               className: "text-right font-bold text-xs",
               render: (row) => (
-                <span className={row.status === "credit" ? "text-emerald-600" : "text-red-600"}>
-                  {row.status === "credit" ? "+" : "-"}₹{(row.amount || 0).toLocaleString("en-IN")}
+                <span
+                  className={
+                    row.status === "credit"
+                      ? "text-emerald-600"
+                      : "text-red-600"
+                  }
+                >
+                  {row.status === "credit" ? "+" : "-"}₹
+                  {(row.amount || 0).toLocaleString("en-IN")}
                 </span>
               ),
             },
@@ -525,7 +603,9 @@ export default function AdminAccountsDashboard() {
           data={recentTransactions}
           itemsPerPage={5}
           emptyMessage="No recent transactions recorded"
-          emptyIcon={<Activity className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          emptyIcon={
+            <Activity className="h-10 w-10 mx-auto mb-2 text-gray-300" />
+          }
           cardWrapper={true}
         />
       </div>

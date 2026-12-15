@@ -42,6 +42,15 @@ class SuperAdminService {
     return response.data;
   }
 
+  async createSchool(data) {
+    const response = await axios.post(`${API_URL}/superadmin/schools`, data, {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+    });
+    return response.data;
+  }
+
   async toggleSchoolStatus(schoolId) {
     const response = await axios.patch(
       `${API_URL}/superadmin/schools/${schoolId}/status`,

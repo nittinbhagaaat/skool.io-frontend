@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import FileDropzone from "@/components/common/FileDropzone";
 import {
   Upload,
   Download,
@@ -172,12 +173,13 @@ const BulkStudentsUploadSection = () => {
                 <Label htmlFor="file" className="block mb-2">
                   Select Excel File
                 </Label>
-                <Input
+                <FileDropzone
                   id="file"
-                  type="file"
                   accept=".xlsx,.xls"
+                  icon={FileSpreadsheet}
+                  title="Drag & drop your Excel file here, or click to browse"
+                  subtitle="Supported formats: .xlsx, .xls"
                   onChange={handleFileChange}
-                  className="cursor-pointer"
                 />
               </div>
 

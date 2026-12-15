@@ -17,7 +17,6 @@ import StudentLayout from "./layouts/student/StudentLayout";
 import StudentAttendance from "./pages/student/StudentAttendance";
 import StudentExaminations from "./pages/student/StudentExaminations";
 import StudentNotices from "./pages/student/StudentNotices";
-import { AddSchool } from "./pages/superadmin/AddSchool";
 import SuperAdminDashboard from "./pages/superadmin/SuperAdminDashboard";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import AdminStudentAdmission from "./pages/admin/frontdesk/AdminStudentAdmission";
@@ -128,6 +127,7 @@ import { PublicSchoolProfilePage } from "./pages/public/PublicSchoolProfilePage"
 import NotFound from "./pages/public/NotFound";
 import SuperAdminLayout from "./layouts/admin/SuperAdminLayout";
 import SuperAdminLogin from "./pages/superadmin/SuperAdminLogin";
+import AddSchoolPage from "./pages/superadmin/AddSchoolPage";
 import SchoolDetailsPage from "./pages/superadmin/SchoolDetailsPage";
 import EditSchoolPage from "./pages/superadmin/EditSchoolPage";
 import StudentDashboard from "./pages/student/StudentDashboard";
@@ -395,6 +395,7 @@ const App = () => (
         }
       >
         <Route index element={<SuperAdminDashboard />} />
+        <Route path="schools/add" element={<AddSchoolPage />} />
         <Route path="schools/:id" element={<SchoolDetailsPage />} />
         <Route path="schools/:id/edit" element={<EditSchoolPage />} />
       </Route>
