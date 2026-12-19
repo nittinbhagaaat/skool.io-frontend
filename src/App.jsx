@@ -46,7 +46,6 @@ import TeacherMarkAttendance from "./components/teacher/attendance/TeacherMarkAt
 import TeacherSelfAttendance from "./components/teacher/attendance/TeacherSelfAttendance";
 import TeacherTasks from "./pages/teacher/TeacherTasks";
 import StudentProfile from "./pages/student/StudentProfile";
-import StudentTasks from "./pages/student/StudentTasks";
 import AdminPromotions from "./pages/admin/academics/AdminPromotions";
 import AdminTimeTable from "./pages/admin/AdminTimeTable";
 import AdminPeriods from "./pages/admin/timetable/AdminPeriods";
@@ -131,6 +130,12 @@ import AddSchoolPage from "./pages/superadmin/AddSchoolPage";
 import SchoolDetailsPage from "./pages/superadmin/SchoolDetailsPage";
 import EditSchoolPage from "./pages/superadmin/EditSchoolPage";
 import StudentDashboard from "./pages/student/StudentDashboard";
+import TeacherQuizList from "./pages/teacher/quiz/TeacherQuizList";
+import TeacherQuizBuilder from "./pages/teacher/quiz/TeacherQuizBuilder";
+import TeacherQuizSubmissions from "./pages/teacher/quiz/TeacherQuizSubmissions";
+import StudentClassroom from "./pages/student/classroom/StudentClassroom";
+import StudentClassroomSubject from "./pages/student/classroom/StudentClassroomSubject";
+import StudentQuizAttempt from "./pages/student/quiz/StudentQuizAttempt";
 
 
 const App = () => (
@@ -338,6 +343,12 @@ const App = () => (
         <Route path="tasks/:type">
           <Route index element={<TeacherTasks />} />
         </Route>
+        <Route path="quizzes">
+          <Route index element={<TeacherQuizList />} />
+          <Route path="create" element={<TeacherQuizBuilder />} />
+          <Route path="edit/:quizId" element={<TeacherQuizBuilder />} />
+          <Route path=":quizId/submissions" element={<TeacherQuizSubmissions />} />
+        </Route>
         <Route path="examinations">
           <Route index element={<TeacherExaminations />} />
           <Route path="datesheets" element={<TeacherExaminationDetails />} />
@@ -366,8 +377,12 @@ const App = () => (
         <Route path="profile" element={<StudentProfile />} />
         <Route path="attendance" element={<StudentAttendance />} />
         <Route path="leave" element={<StudentLeaveManagement />} />
-        <Route path="tasks">
-          <Route index element={<StudentTasks />} />
+        <Route path="classroom">
+          <Route index element={<StudentClassroom defaultTab="quizzes" />} />
+          <Route path="quizzes" element={<StudentClassroom defaultTab="quizzes" />} />
+          <Route path="tasks" element={<StudentClassroom defaultTab="homework" />} />
+          <Route path="subject/:subjectId" element={<StudentClassroomSubject />} />
+          <Route path="quiz/:quizId" element={<StudentQuizAttempt />} />
         </Route>
         <Route path="examinations">
           <Route index element={<StudentExaminations />} />

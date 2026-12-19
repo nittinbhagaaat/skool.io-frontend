@@ -50,11 +50,17 @@ export function StudentSidebar() {
     }
   };
 
-  // Check if current path starts with the path (for sub-items)
   const isPathActive = (path) => {
     return (
       location.pathname === path || location.pathname.startsWith(path + "/")
     );
+  };
+
+  const getActiveSubItemUrl = (subItems = []) => {
+    const matched = subItems
+      .filter((sub) => isPathActive(sub.url))
+      .sort((a, b) => b.url.length - a.url.length);
+    return matched[0]?.url || null;
   };
 
   return (
@@ -157,8 +163,10 @@ export function StudentSidebar() {
                 {hasSubItems && (
                   <CollapsibleContent className="transition-all duration-200 ease-in-out">
                     <SidebarMenuSub className="ml-8 mt-1 space-y-1 pb-2">
-                      {item.subItems.map((subItem, subIndex) => {
-                        const isSubActive = isPathActive(subItem.url);
+                      {(() => {
+                        const activeSubUrl = getActiveSubItemUrl(item.subItems);
+                        return item.subItems.map((subItem, subIndex) => {
+                          const isSubActive = subItem.url === activeSubUrl;
 
                         return (
                           <SidebarMenuSubItem key={subIndex}>
@@ -187,7 +195,8 @@ export function StudentSidebar() {
                             </div>
                           </SidebarMenuSubItem>
                         );
-                      })}
+                      });
+                      })()}
                     </SidebarMenuSub>
                   </CollapsibleContent>
                 )}

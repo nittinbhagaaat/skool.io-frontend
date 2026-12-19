@@ -25,11 +25,15 @@ export const studentMenuItems = [
     icon: Calendar,
     subItems: [{ title: "Apply & Status", url: "/student/leave" }],
   },
-  // TASKS
+  // CLASSROOM (Subjects, Quizzes, Homework & Assignments)
   {
-    title: "Tasks",
+    title: "Classroom",
     icon: BookAlertIcon,
-    subItems: [{ title: "See Tasks", url: "/student/tasks" }],
+    subItems: [
+      { title: "All Subjects", url: "/student/classroom" },
+      { title: "Quizzes", url: "/student/classroom/quizzes" },
+      { title: "Homework & Assignments", url: "/student/classroom/tasks" },
+    ],
   },
   // EXAMINATIONS
   {

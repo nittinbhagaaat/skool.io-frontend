@@ -1,5 +1,5 @@
-import CommonHeader from '@/components/common/CommonHeader'
-import React from 'react'
+import CommonHeader from "@/components/common/CommonHeader";
+import React from "react";
 
 const AdminSessionsHeader = () => {
   return (
@@ -8,6 +8,6 @@ const AdminSessionsHeader = () => {
       description={"Create and manage academic sessions"}
     />
   );
-}
+};
 
-export default AdminSessionsHeader
+export default AdminSessionsHeader;

@@ -123,7 +123,7 @@ export default function AdminSessions() {
               style={{ backgroundColor: primaryColor }}
               className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
             >
-              <Plus className="w-4 h-4 stroke-[3]" /> Add Session
+              <Plus className="w-4 h-4 stroke-3" /> Add Session
             </Button>
           )}
         </div>

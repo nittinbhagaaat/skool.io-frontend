@@ -8,7 +8,8 @@ import {
   List,
   Pen,
   TicketPercentIcon,
-  Calendar
+  Calendar,
+  ClipboardList,
 } from "lucide-react";
 
 export const teacherMenuItems = [
@@ -32,6 +33,14 @@ export const teacherMenuItems = [
     subItems: [
       { title: "Upload Homework", url: "/teacher/tasks/homework" },
       { title: "Upload Assignment", url: "/teacher/tasks/assignment" },
+    ],
+  },
+  {
+    title: "Quizzes",
+    icon: ClipboardList,
+    subItems: [
+      { title: "Manage Quizzes", url: "/teacher/quizzes" },
+      { title: "Create Quiz", url: "/teacher/quizzes/create" },
     ],
   },
   {
