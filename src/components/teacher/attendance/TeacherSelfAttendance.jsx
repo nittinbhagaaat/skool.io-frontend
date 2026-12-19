@@ -11,6 +11,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import CommonHeader from "@/components/common/CommonHeader";
 
 export default function TeacherSelfAttendance() {
   const upcomingFeatures = [
@@ -27,8 +28,9 @@ export default function TeacherSelfAttendance() {
   ];
   const navigate = useNavigate();
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-      <div className="max-w-4xl w-full space-y-6">
+    <div className="min-h-screen bg-[var(--color-background)] p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
+        <CommonHeader title="Self Attendance" />
         {/* Main Card */}
         <Card className="shadow-lg border-2 border-gray-100 overflow-hidden p-0">
           <div className="bg-linear-to-br from-red-600 to-red-800 p-8 text-white text-center relative overflow-hidden">

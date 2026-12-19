@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChevronDown, LogOut } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "@/context/ThemeProvider";
+import { getPrimaryColor } from "@/theme";
 
 import {
   Sidebar,
@@ -31,7 +32,7 @@ export function TeacherSidebar() {
   const { isMobile, setOpenMobile } = useSidebar();
   const { theme, logoUrl } = useTheme();
 
-  const primaryBg = theme?.primaryColor || "#b91c1c";
+  const primaryBg = getPrimaryColor(theme);
 
   const handleMenuClick = (url) => {
     navigate(url);

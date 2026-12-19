@@ -43,6 +43,7 @@ import LoadingComponent from "@/components/common/LoadingComponent";
 import AdminTeachersHeader from "@/components/admin/teachers/AdminTeachersHeader";
 import { Card, CardContent } from "@/components/ui/card";
 import { useTheme } from "@/context/ThemeProvider";
+import { getPrimaryColor } from "@/theme";
 
 const STATUS_CONFIG = {
   active: {
@@ -63,7 +64,7 @@ export default function AdminTeachersWithStatus() {
   const { status: paramStatus } = useParams();
   const navigate = useNavigate();
   const { theme } = useTheme();
-  const primaryColor = theme?.primaryColor || "#b91c1c";
+  const primaryColor = getPrimaryColor(theme);
 
   const validStatus = STATUS_CONFIG[paramStatus] ? paramStatus : "active";
   const [currentStatus, setCurrentStatus] = useState(validStatus);

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "locomotive-scroll/dist/locomotive-scroll.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -189,15 +190,15 @@
   animation-delay: 4s;
 }
 
-/* Dynamic School Theme CSS Overrides - Scoped strictly to school portals */
+/* Dynamic School Theme CSS Variables (synced on startup from src/theme/color.js via syncThemeToDOM) */
 :root {
-  --color-primary: #b91c1c;
-  --color-primary-light: #fef2f2;
-  --color-primary-hover: #991b1b;
-  --color-background: #f9fafb;
-  --color-sidebar: #ffffff;
-  --color-text: #111827;
-  --color-text-secondary: #4b5563;
+  --color-primary: var(--theme-primary);
+  --color-primary-light: var(--theme-primary-light);
+  --color-primary-hover: var(--theme-primary);
+  --color-background: var(--theme-bg);
+  --color-sidebar: var(--theme-sidebar);
+  --color-text: var(--foreground);
+  --color-text-secondary: var(--muted-foreground);
 }
 
 /* Background overrides */
@@ -410,12 +411,12 @@
   stroke: var(--color-primary) !important;
 }
 
-/* Driver.js Website Tour Branding */
+/* Driver.js Website Tour Branding (uses centralized theme CSS variables) */
 .driver-popover.karvidya-tour-popover {
-  background-color: #ffffff;
-  color: #111827;
+  background-color: var(--color-surface);
+  color: var(--color-text);
   border-radius: 1rem;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--color-primary-border);
   box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.15), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   padding: 1.25rem;
   max-width: 360px;
@@ -424,26 +425,26 @@
 .driver-popover.karvidya-tour-popover .driver-popover-title {
   font-size: 1.05rem;
   font-weight: 700;
-  color: #991b1b;
+  color: var(--color-primary-hover);
   margin-bottom: 0.4rem;
 }
 
 .driver-popover.karvidya-tour-popover .driver-popover-description {
   font-size: 0.9rem;
   line-height: 1.5;
-  color: #4b5563;
+  color: var(--color-text-secondary);
 }
 
 .driver-popover.karvidya-tour-popover .driver-popover-progress-text {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--color-text-subtle);
 }
 
 .driver-popover.karvidya-tour-popover .driver-popover-next-btn {
-  background-color: #b91c1c;
+  background-color: var(--color-primary);
   color: #ffffff;
-  border: 1px solid #b91c1c;
+  border: 1px solid var(--color-primary);
   border-radius: 0.5rem;
   padding: 0.4rem 0.85rem;
   font-size: 0.82rem;
@@ -452,13 +453,13 @@
 }
 
 .driver-popover.karvidya-tour-popover .driver-popover-next-btn:hover {
-  background-color: #991b1b;
+  background-color: var(--color-primary-hover);
 }
 
 .driver-popover.karvidya-tour-popover .driver-popover-prev-btn {
-  background-color: #ffffff;
-  color: #374151;
-  border: 1px solid #d1d5db;
+  background-color: var(--color-surface);
+  color: var(--color-text-body);
+  border: 1px solid var(--color-border-medium);
   border-radius: 0.5rem;
   padding: 0.4rem 0.75rem;
   font-size: 0.82rem;
@@ -467,14 +468,57 @@
 }
 
 .driver-popover.karvidya-tour-popover .driver-popover-prev-btn:hover {
-  background-color: #f9fafb;
+  background-color: var(--color-background);
 }
 
 .driver-popover.karvidya-tour-popover .driver-popover-close-btn {
-  color: #9ca3af;
+  color: var(--color-text-muted);
 }
 
 .driver-popover.karvidya-tour-popover .driver-popover-close-btn:hover {
-  color: #b91c1c;
+  color: var(--color-primary);
+}
+
+/* Locomotive Scroll reveal & stagger utilities for public pages */
+@media (prefers-reduced-motion: no-preference) {
+  html.lenis .scroll-reveal[data-scroll] {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  html.lenis .scroll-reveal-scale[data-scroll] {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+    transition:
+      opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  html.lenis .scroll-reveal.is-inview,
+  html.lenis .scroll-reveal-scale.is-inview {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  html.lenis .reveal-delay-1 {
+    transition-delay: 80ms;
+  }
+
+  html.lenis .reveal-delay-2 {
+    transition-delay: 160ms;
+  }
+
+  html.lenis .reveal-delay-3 {
+    transition-delay: 240ms;
+  }
+
+  html.lenis .reveal-delay-4 {
+    transition-delay: 320ms;
+  }
 }
 

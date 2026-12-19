@@ -9,6 +9,7 @@ import RevenueChart from "@/components/admin/dashboard/RevenueChart";
 import TodayBirthdays from "@/components/admin/dashboard/TodayBirthdays";
 import BasicCalendar from "@/components/admin/dashboard/BasicCalendar";
 import { hasCompletedDashboardTour, startDashboardTour } from "@/utils/dashboardTour";
+import { styles } from "@/theme";
 
 export function AdminDashboard() {
   const [school, setSchool] = useState(null);
@@ -51,10 +52,9 @@ export function AdminDashboard() {
   }, [tourRole]);
 
   return (
-    <div className="min-h-screen bg-gray-50 overflow-x-hidden">
-      <div className="max-w-7xl mx-auto space-y-6">
-        <div className="px-6 py-4 md:py-6 lg:py-8">
-          {/* Header */}
+    <div className={`${styles.page} overflow-x-hidden`}>
+      <div className={styles.container}>
+        {/* Header */}
           <div data-tour="admin-header">
             <DashboardHeader
               school={school}
@@ -98,7 +98,6 @@ export function AdminDashboard() {
             {/* Calendar */}
             <BasicCalendar loading={loading} />
           </div>
-        </div>
       </div>
 
       <button

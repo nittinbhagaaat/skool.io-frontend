@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import DataTable from "@/components/common/DataTable";
+import CommonHeader from "@/components/common/CommonHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -240,45 +241,28 @@ export default function StudentFees() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-6 py-6">
+    <div className="min-h-screen bg-[var(--color-background)] p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Fees Management
-                  </h1>
-                  <p className="text-xs text-gray-500">View fees details</p>
-                </div>
-              </div>
-              <Button
-                variant="outline"
-                onClick={() => fetchData(currentPage, searchQuery)}
-                className="hover:bg-gray-50"
-                disabled={loading}
-              >
-                <RefreshCw
-                  className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-                />
-                Refresh
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
+        <CommonHeader
+          title="Fees Management"
+          elements={[
+            <Button
+              key="refresh"
+              variant="outline"
+              size="sm"
+              onClick={() => fetchData(currentPage, searchQuery)}
+              className="hover:bg-gray-50"
+              disabled={loading}
+            >
+              <RefreshCw
+                className={`h-4 w-4 mr-1.5 ${loading ? "animate-spin" : ""}`}
+              />
+              Refresh
+            </Button>,
+          ]}
+        />
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-6 pb-6">
         {/* Student Info Card */}
         {studentData && (
           <div className="bg-white rounded-lg shadow-sm p-6 mb-6">

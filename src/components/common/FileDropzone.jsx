@@ -152,10 +152,10 @@ export function FileDropzone({
           "group relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed transition-all duration-200 text-center select-none",
           compact ? "px-4 py-4" : "px-6 py-8",
           disabled
-            ? "cursor-not-allowed border-gray-200 bg-gray-100 opacity-60"
+            ? "cursor-not-allowed border-[var(--color-border)] bg-[var(--color-background)] opacity-60"
             : isDragging
-            ? "cursor-copy border-red-700 bg-red-50/80 shadow-sm"
-            : "cursor-pointer border-gray-300 bg-white hover:border-red-600 hover:bg-red-50/30",
+            ? "cursor-copy border-[var(--color-primary)] bg-[var(--color-primary-light)] shadow-sm"
+            : "cursor-pointer border-[var(--color-border-medium)] bg-[var(--color-surface)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-light)]",
           className
         )}
       >
@@ -175,8 +175,8 @@ export function FileDropzone({
             "flex items-center justify-center rounded-full transition-colors",
             compact ? "h-9 w-9 mb-2" : "h-12 w-12 mb-3",
             isDragging
-              ? "bg-red-700 text-white"
-              : "bg-red-50 text-red-700 group-hover:bg-red-100"
+              ? "bg-[var(--color-primary)] text-white"
+              : "bg-[var(--color-primary-light)] text-[var(--color-primary)]"
           )}
         >
           {isDragging ? (

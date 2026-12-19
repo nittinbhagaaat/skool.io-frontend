@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import DataTable from "@/components/common/DataTable";
+import CommonHeader from "@/components/common/CommonHeader";
 import {
   ArrowLeft,
   Calendar,
@@ -39,13 +40,9 @@ import { getStudentOwnAttendance } from "../../services/attendance.service";
 import { getStudentProfile } from "../../services/student.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import moment from "moment";
+import { colors } from "@/theme";
 
-// Colors for pie chart
-const COLORS = {
-  present: "#22c55e", // green-500
-  half_day: "#a855f7", // purple-500
-  absent: "#ef4444", // red-500
-};
+const COLORS = colors.attendance;
 
 export default function StudentAttendance() {
   const navigate = useNavigate();
@@ -248,33 +245,19 @@ export default function StudentAttendance() {
     <div className="min-h-screen bg-gray-50 p-4 md:p-6">
       <div className="max-w-7xl mx-auto space-y-4 md:space-y-6">
         {/* Header */}
-        <Card className="shadow-sm p-0 overflow-hidden">
-          <CardContent className="p-4 md:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <Button
-                variant="ghost"
-                onClick={() => navigate(-1)}
-                className="bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-              <div>
-                <h1 className="text-xl md:text-2xl font-bold text-gray-900">
-                  My Attendance & Leave Record
-                </h1>
-                <p className="text-xs md:text-sm text-gray-600 mt-1">
-                  {student?.name} • Class: {student?.studentClass?.className || "N/A"}
-                </p>
-              </div>
-            </div>
+        <CommonHeader
+          title="My Attendance"
+          elements={[
             <Button
+              key="apply-leave"
+              size="sm"
               onClick={() => navigate("/student/leave")}
-              className="bg-red-700 hover:bg-red-800 text-white font-semibold flex items-center gap-2 text-xs h-9"
+              className="bg-red-700 hover:bg-red-800 text-white font-semibold flex items-center gap-1.5 text-xs"
             >
               <PlusCircle className="h-4 w-4" /> Apply / View Leaves
-            </Button>
-          </CardContent>
-        </Card>
+            </Button>,
+          ]}
+        />
 
         {/* Approved Leave Notice Bar if any active */}
         {approvedLeaves.length > 0 && (
@@ -392,7 +375,7 @@ export default function StudentAttendance() {
                             labelLine={false}
                             label={renderCustomLabel}
                             outerRadius={70}
-                            fill="#8884d8"
+                            fill={colors.chart.seriesPurpleAlt}
                             dataKey="value"
                           >
                             {pieData.map((entry, index) => (

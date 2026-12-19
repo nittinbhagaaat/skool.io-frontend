@@ -28,6 +28,7 @@ import LoadingComponent from "@/components/common/LoadingComponent";
 import AdminExaminationsHeader from "@/components/admin/academics/examinations/AdminExaminationsHeader";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useTheme } from "@/context/ThemeProvider";
+import { getPrimaryColor } from "@/theme";
 import Modal from "@/components/common/Modal";
 
 const initialFormState = {
@@ -38,7 +39,7 @@ const initialFormState = {
 
 export default function AdminExaminations() {
   const { theme } = useTheme();
-  const primaryColor = theme?.primaryColor || "#b91c1c";
+  const primaryColor = getPrimaryColor(theme);
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);

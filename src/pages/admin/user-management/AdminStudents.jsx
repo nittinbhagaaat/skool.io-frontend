@@ -16,13 +16,6 @@ import { StudentFilters } from "@/components/admin/students/StudentFilters";
 import { getStudentsWithQuery } from "@/services/student.service";
 import AdminUserManagementStudentHeader from "@/components/admin/user-management/AdminUserManagementStudentHeader";
 
-/* ---------------- CONSTANTS ---------------- */
-
-const sortOptions = [
-  { value: "name", label: "Name (A-Z)" },
-  { value: "name_desc", label: "Name (Z-A)" },
-];
-
 /* ---------------- COMPONENT ---------------- */
 
 export default function AdminStudents() {
@@ -82,25 +75,6 @@ export default function AdminStudents() {
       <div className="max-w-7xl mx-auto space-y-4">
         {/* ================= HEADER ================= */}
         <AdminUserManagementStudentHeader studentsLength={students?.length} />
-
-        {/* ================= SORT ================= */}
-        {hasSearched && (
-          <div className="bg-white p-4 rounded-lg border">
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="w-44 h-9">
-                <SortAsc className="h-4 w-4" />
-                <SelectValue placeholder="Sort" />
-              </SelectTrigger>
-              <SelectContent>
-                {sortOptions.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
 
         {/* ================= FILTERS ================= */}
         <StudentFilters onApply={handleApplyFilters} />

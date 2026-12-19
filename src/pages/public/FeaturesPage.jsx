@@ -1,4 +1,3 @@
-// pages/public/FeaturesPage.jsx
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -10,17 +9,17 @@ import {
   Settings,
   MessageSquare,
   Sparkles,
-  CheckCircle,
+  CheckCircle2,
   ArrowRight,
   Zap,
   Target,
   TrendingUp,
   Heart,
-  GraduationCap,
   LayoutDashboard,
-  Briefcase,
 } from "lucide-react";
 import { featuresData } from "@/pages/public/featuresData";
+import PublicPageHero from "@/components/public/PublicPageHero";
+import PublicCTASection from "@/components/public/PublicCTASection";
 
 export function FeaturesPage() {
   const [activeCategory, setActiveCategory] = useState("all");
@@ -30,7 +29,7 @@ export function FeaturesPage() {
   }, []);
 
   const categories = [
-    { id: "all", label: "All Features", icon: Sparkles },
+    { id: "all", label: "All Modules", icon: Sparkles },
     { id: "core", label: "Core", icon: LayoutDashboard },
     { id: "academic", label: "Academic", icon: BookOpen },
     { id: "administrative", label: "Administrative", icon: Settings },
@@ -41,191 +40,214 @@ export function FeaturesPage() {
   const benefits = [
     {
       icon: Zap,
-      title: "Save Time",
-      description: "Automate 80% of administrative tasks",
+      title: "Save Admin Hours",
+      description: "Automate admissions, attendance, and receipt workflows.",
     },
     {
       icon: Target,
-      title: "Improve Accuracy",
-      description: "Eliminate manual errors and inconsistencies",
+      title: "Error-Free Ledgers",
+      description: "Accurate calculations in fees, discounts, and payroll.",
     },
     {
       icon: TrendingUp,
-      title: "Increase Efficiency",
-      description: "Streamline operations and workflows",
+      title: "Real-Time Visibility",
+      description: "Track collections, attendance, and academic outcomes live.",
     },
     {
       icon: Heart,
-      title: "Better Engagement",
-      description: "Enhanced parent-teacher communication",
+      title: "Parent Transparency",
+      description: "Instant notices, exam schedules, and report cards.",
     },
   ];
 
-  // Filter features by category
+  const comparisonRows = [
+    {
+      feature: "Student Admissions & Records",
+      traditional: "Paper files & spreadsheets",
+      karvidya: "Centralized digital profiles",
+    },
+    {
+      feature: "Attendance Tracking",
+      traditional: "Manual registers",
+      karvidya: "Instant marking & live analytics",
+    },
+    {
+      feature: "Fee & Discount Management",
+      traditional: "Manual ledgers & receipts",
+      karvidya: "Structured tiers & online billing",
+    },
+    {
+      feature: "Exam Results & Report Cards",
+      traditional: "Days of manual tabulation",
+      karvidya: "Automated grading & publish",
+    },
+    {
+      feature: "Parent Communication",
+      traditional: "Printed circulars & diaries",
+      karvidya: "Instant portal & app notices",
+    },
+    {
+      feature: "Data Backup & Access",
+      traditional: "Local office storage",
+      karvidya: "Role-scoped encrypted cloud",
+    },
+  ];
+
   const filteredFeatures =
     activeCategory === "all"
       ? featuresData
       : featuresData.filter((feature) => feature.category === activeCategory);
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <section className="relative bg-linear-to-br from-red-700 via-red-800 to-red-900 text-white overflow-hidden">
-        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
-          <div className="text-center">
-            <Badge className="bg-white/20 text-white border-white/30 mb-6 px-6 py-2">
-              FEATURES
-            </Badge>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-              Everything Your School Needs
-              <span className="block bg-linear-to-r from-yellow-200 to-pink-200 bg-clip-text text-transparent mt-2">
-                In One Platform
-              </span>
-            </h1>
-            <p className="text-xl md:text-2xl text-gray-100 max-w-3xl mx-auto leading-relaxed">
-              Comprehensive school management features designed to simplify
-              operations and enhance educational excellence.
-            </p>
-          </div>
-        </div>
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg
-            viewBox="0 0 1440 120"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M0 120L60 105C120 90 240 60 360 45C480 30 600 30 720 37.5C840 45 960 60 1080 67.5C1200 75 1320 75 1380 75L1440 75V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z"
-              fill="white"
-            />
-          </svg>
-        </div>
-      </section>
+    <div className="min-h-screen bg-white text-slate-900">
+      <PublicPageHero
+        badge="Platform Modules"
+        title="Everything Your School Needs"
+        accentTitle="Built Into One System"
+        description="Explore purpose-built academic, financial, HR, and administrative modules designed to work seamlessly together."
+      />
 
-      {/* Benefits Bar */}
-      <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {benefits.map((benefit, index) => (
+      {/* Overlapping Benefits Strip */}
+      <section className="relative z-10 -mt-10 px-4 sm:px-6 lg:px-8">
+        <div
+          data-scroll
+          className="scroll-reveal max-w-6xl mx-auto bg-white rounded-2xl border border-[var(--color-primary-border)] shadow-xl overflow-hidden"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-slate-100">
+            {benefits.map((benefit) => (
               <div
-                key={index}
-                className="text-center p-6 rounded-2xl bg-linear-to-br from-gray-50 to-white border border-gray-100 hover:border-red-200 hover:shadow-xl transition-all duration-300"
+                key={benefit.title}
+                className="bg-white p-5 sm:p-6 hover:bg-[var(--color-primary-light)]/40 transition-colors"
               >
-                <div className="w-14 h-14 bg-red-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <benefit.icon className="h-7 w-7 text-red-700" />
+                <div className="w-10 h-10 bg-[var(--color-primary-light)] border border-[var(--color-primary-border)] text-[var(--color-primary)] rounded-xl flex items-center justify-center mb-3">
+                  <benefit.icon className="h-5 w-5" />
                 </div>
-                <h3 className="font-bold text-gray-900 mb-2">
+                <h3 className="font-bold text-slate-900 text-sm">
                   {benefit.title}
                 </h3>
-                <p className="text-sm text-gray-600">{benefit.description}</p>
+                <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+                  {benefit.description}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Category Tabs */}
-      <section className="py-16 bg-linear-to-b from-white to-gray-50">
+      {/* Filterable Module Directory */}
+      <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Explore Features by Category
+          <div
+            data-scroll
+            className="scroll-reveal text-center max-w-2xl mx-auto mb-10"
+          >
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)] mb-2">
+              Module Directory
+            </p>
+            <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+              Explore Features by Department
             </h2>
-            <p className="text-lg text-gray-600">
-              Filter by category to find the features you need
+            <p className="mt-2 text-base text-slate-600">
+              Filter by department to discover workflows tailored to your team
             </p>
           </div>
 
-          {/* Category Filter */}
-          <div className="flex flex-wrap justify-center gap-3 mb-12">
-            {categories.map((category) => (
-              <Button
-                key={category.id}
-                onClick={() => setActiveCategory(category.id)}
-                variant={activeCategory === category.id ? "default" : "outline"}
-                className={`
-                  ${
-                    activeCategory === category.id
-                      ? "bg-red-700 hover:bg-red-800 text-white shadow-lg"
-                      : "border-gray-300 text-gray-700 hover:border-red-700 hover:text-red-700"
-                  }
-                  transition-all duration-200
-                `}
-              >
-                <category.icon className="h-4 w-4" />
-                {category.label}
-              </Button>
-            ))}
+          {/* Category Filter Pills */}
+          <div className="flex flex-wrap justify-center gap-2 mb-12">
+            {categories.map((category) => {
+              const selected = activeCategory === category.id;
+              return (
+                <Button
+                  key={category.id}
+                  onClick={() => setActiveCategory(category.id)}
+                  variant={selected ? "default" : "outline"}
+                  size="sm"
+                  className={`h-9 px-4 rounded-lg font-medium transition-colors ${
+                    selected
+                      ? "bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white shadow-xs"
+                      : "border-slate-300 text-slate-700 hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]"
+                  }`}
+                >
+                  <category.icon className="h-3.5 w-3.5 mr-1.5" />
+                  {category.label}
+                </Button>
+              );
+            })}
           </div>
 
-          {/* Features Grid */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {/* Feature Cards */}
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredFeatures.map((feature) => {
               const IconComponent = feature.icon;
               return (
                 <Card
                   key={feature.id}
-                  className="group p-0 border-2 border-gray-100 hover:border-transparent hover:shadow-2xl transition-all duration-300 overflow-hidden relative"
+                  className="group p-0 border border-slate-200 hover:border-[var(--color-primary-border)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-2xl overflow-hidden flex flex-col"
                 >
-                  {/* Coming Soon Badge */}
-                  {feature.comingSoon && (
-                    <Badge className="absolute top-4 right-4 z-10 bg-amber-500 text-white">
-                      Coming Soon
-                    </Badge>
-                  )}
-
-                  <CardContent className="p-0">
-                    {/* Card Header with linear */}
-                    <div
-                      className={`p-6 bg-linear-to-br ${feature.gradient} relative overflow-hidden`}
-                    >
-                      <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
-                      <div className="relative">
-                        <div className="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-4">
-                          <IconComponent className="h-7 w-7 text-white" />
-                        </div>
-                        <h3 className="text-xl font-bold text-white mb-1">
-                          {feature.title}
-                        </h3>
-                        <p className="text-white/90 text-sm">
-                          {feature.subtitle}
-                        </p>
+                  <div className="h-1 w-full bg-transparent group-hover:bg-[var(--color-primary)] transition-colors" />
+                  <CardContent className="p-6 flex flex-col flex-1">
+                    <div className="flex items-start justify-between gap-3 mb-4">
+                      <div
+                        className={`w-11 h-11 bg-linear-to-br ${feature.gradient} rounded-xl flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform`}
+                      >
+                        <IconComponent className="h-5 w-5 text-white" />
                       </div>
+                      {feature.comingSoon ? (
+                        <Badge
+                          variant="outline"
+                          className="border-amber-300 bg-amber-50 text-amber-800 text-[11px]"
+                        >
+                          Coming Soon
+                        </Badge>
+                      ) : (
+                        <Badge
+                          variant="outline"
+                          className="border-[var(--color-primary-border)] bg-[var(--color-primary-light)] text-[var(--color-primary)] capitalize text-[11px] font-semibold"
+                        >
+                          {feature.category}
+                        </Badge>
+                      )}
                     </div>
 
-                    {/* Card Body */}
-                    <div className="p-6">
-                      <p className="text-gray-600 mb-4 leading-relaxed line-clamp-3">
-                        {feature.description}
+                    <h3 className="text-lg font-bold text-slate-900 group-hover:text-[var(--color-primary)] transition-colors">
+                      {feature.title}
+                    </h3>
+                    {feature.subtitle && (
+                      <p className="text-xs font-medium text-slate-500 mt-0.5">
+                        {feature.subtitle}
                       </p>
+                    )}
 
-                      {/* Key Features Preview */}
-                      {feature.keyFeatures && (
-                        <ul className="space-y-2 mb-6">
-                          {feature.keyFeatures.slice(0, 3).map((feat, idx) => (
-                            <li key={idx} className="flex items-center gap-2">
-                              <CheckCircle className="h-4 w-4 text-green-600 shrink-0" />
-                              <span className="text-sm text-gray-700">
-                                {feat}
-                              </span>
-                            </li>
-                          ))}
-                          {feature.keyFeatures.length > 3 && (
-                            <li className="text-sm text-gray-500 italic">
-                              + {feature.keyFeatures.length - 3} more features
-                            </li>
-                          )}
-                        </ul>
-                      )}
+                    <p className="mt-3 text-sm text-slate-600 leading-relaxed line-clamp-3">
+                      {feature.description}
+                    </p>
 
-                      {/* Learn More Link */}
+                    {feature.keyFeatures && (
+                      <ul className="mt-4 pt-4 border-t border-slate-100 space-y-2 flex-1">
+                        {feature.keyFeatures.slice(0, 3).map((feat) => (
+                          <li
+                            key={feat}
+                            className="flex items-center gap-2 text-xs text-slate-700"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-primary)] shrink-0" />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                        {feature.keyFeatures.length > 3 && (
+                          <li className="text-xs text-slate-400">
+                            +{feature.keyFeatures.length - 3} additional capabilities
+                          </li>
+                        )}
+                      </ul>
+                    )}
+
+                    <div className="mt-5 pt-3 border-t border-slate-100">
                       <Link
                         to={`/features/${feature.slug}`}
-                        className="inline-flex items-center text-red-700 font-semibold hover:gap-3 transition-all"
+                        className="inline-flex items-center text-sm font-semibold text-[var(--color-primary)] hover:underline"
                       >
-                        Learn More
-                        <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-2 transition-transform" />
+                        View details
+                        <ArrowRight className="h-4 w-4 ml-1.5 group-hover:translate-x-1 transition-transform" />
                       </Link>
                     </div>
                   </CardContent>
@@ -234,100 +256,66 @@ export function FeaturesPage() {
             })}
           </div>
 
-          {/* No Results Message */}
           {filteredFeatures.length === 0 && (
-            <div className="text-center py-16">
-              <BookOpen className="h-20 w-20 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                No features found
+            <div className="text-center py-16 border border-dashed border-slate-200 rounded-2xl">
+              <BookOpen className="h-10 w-10 text-slate-300 mx-auto mb-3" />
+              <h3 className="text-base font-semibold text-slate-900">
+                No modules in this category
               </h3>
-              <p className="text-gray-600">
-                Try selecting a different category
+              <p className="text-sm text-slate-500 mt-1">
+                Try selecting another department tab above.
               </p>
             </div>
           )}
         </div>
       </section>
 
-      {/* Feature Comparison Table */}
-      <section className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <Badge className="bg-red-100 text-red-700 px-4 py-2 mb-6">
-              COMPARISON
-            </Badge>
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-              Why Choose KarVidya?
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              See how we compare with traditional school management methods
+      {/* Comparison Matrix */}
+      <section className="py-20 bg-linear-to-b from-[var(--color-primary-light)]/50 to-white border-t border-[var(--color-primary-border)]/50">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div data-scroll className="scroll-reveal text-center mb-12">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)] mb-2">
+              Comparison
             </p>
+            <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+              Manual Operations vs. KarVidya
+            </h2>
           </div>
 
-          <Card className="border-2 border-gray-100 shadow-2xl overflow-hidden p-0">
+          <Card
+            data-scroll
+            className="scroll-reveal-scale border border-[var(--color-primary-border)] rounded-2xl overflow-hidden p-0 shadow-lg bg-white"
+          >
             <CardContent className="p-0">
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-linear-to-r from-red-700 to-red-900 text-white">
+                    <tr className="bg-linear-to-r from-[var(--color-primary-dark)] to-[var(--color-primary)] text-white">
                       <th className="px-6 py-4 text-left font-semibold">
-                        Feature
+                        Capability
                       </th>
-                      <th className="px-6 py-4 text-center font-semibold">
-                        Traditional Method
+                      <th className="px-6 py-4 text-left font-semibold text-red-100">
+                        Traditional Process
                       </th>
-                      <th className="px-6 py-4 text-center font-semibold bg-red-600">
-                        KarVidya
+                      <th className="px-6 py-4 text-left font-semibold bg-white/10 text-white">
+                        With KarVidya
                       </th>
                     </tr>
                   </thead>
-                  <tbody>
-                    {[
-                      {
-                        feature: "Student Records",
-                        traditional: "Paper-based",
-                        karvidya: "Digital & Centralized",
-                      },
-                      {
-                        feature: "Attendance Tracking",
-                        traditional: "Manual registers",
-                        karvidya: "Automated with alerts",
-                      },
-                      {
-                        feature: "Fee Collection",
-                        traditional: "Cash/Cheque",
-                        karvidya: "Online payments",
-                      },
-                      {
-                        feature: "Report Generation",
-                        traditional: "Hours of work",
-                        karvidya: "One-click generation",
-                      },
-                      {
-                        feature: "Parent Communication",
-                        traditional: "Diaries & Meetings",
-                        karvidya: "Real-time updates",
-                      },
-                      {
-                        feature: "Data Security",
-                        traditional: "Physical storage",
-                        karvidya: "Data encryption",
-                      },
-                    ].map((row, index) => (
-                      <tr
-                        key={index}
-                        className={`border-b ${
-                          index % 2 === 0 ? "bg-gray-50" : "bg-white"
-                        }`}
-                      >
-                        <td className="px-6 py-4 font-semibold text-gray-900">
+                  <tbody className="divide-y divide-slate-200">
+                    {comparisonRows.map((row) => (
+                      <tr key={row.feature} className="hover:bg-[var(--color-primary-light)]/25">
+                        <td className="px-6 py-4 font-semibold text-slate-900">
                           {row.feature}
                         </td>
-                        <td className="px-6 py-4 text-center text-gray-600">
+                        <td className="px-6 py-4 text-slate-600">
                           {row.traditional}
                         </td>
-                        <td className="px-6 py-4 text-center font-semibold text-green-700 bg-green-50">
-                          {row.karvidya}
+                        <td className="px-6 py-4 font-semibold text-[var(--color-primary)] bg-[var(--color-primary-light)]/55">
+                          <span className="inline-flex items-center gap-2">
+                            <CheckCircle2 className="h-4 w-4 text-[var(--color-primary)] shrink-0" />
+                            {row.karvidya}
+                          </span>
                         </td>
                       </tr>
                     ))}
@@ -339,42 +327,10 @@ export function FeaturesPage() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="relative py-24 overflow-hidden">
-        <div className="absolute inset-0 bg-linear-to-br from-red-700 via-red-800 to-red-900">
-          <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
-        </div>
-
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <GraduationCap className="h-16 w-16 text-yellow-300 mx-auto mb-8 animate-bounce" />
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-            Ready to Experience All Features?
-          </h2>
-          <p className="text-xl text-white/90 mb-12 max-w-2xl mx-auto">
-            Get a personalized demo and see how KarVidya can transform your
-            school management
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/demo">
-              <Button
-                size="lg"
-                className="bg-white text-red-700 hover:bg-gray-100 hover:scale-105 transform transition-all duration-300 font-bold text-lg px-12 py-7 rounded-2xl shadow-2xl"
-              >
-                Get Free Demo
-              </Button>
-            </Link>
-            <Link to="/contact">
-              <Button
-                size="lg"
-                variant="outline"
-                className=" border-white text-white bg-white/10 backdrop-blur-sm font-bold text-lg px-12 py-7 rounded-2xl"
-              >
-                Contact Sales
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
+      <PublicCTASection
+        title="Ready to see these modules in action?"
+        description="Schedule a tailored walkthrough for your school leadership and administrative staff."
+      />
     </div>
   );
 }

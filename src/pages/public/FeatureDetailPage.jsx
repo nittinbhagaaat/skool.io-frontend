@@ -1,11 +1,11 @@
-// pages/public/FeatureDetailPage.jsx
+import { useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { CheckCircle, ArrowLeft, Star, Sparkles, Video } from "lucide-react";
+import { CheckCircle2, ArrowLeft, ChevronRight, Video, Star } from "lucide-react";
 import { getFeatureBySlug } from "./featuresData";
-import { useEffect } from "react";
+import PublicCTASection from "@/components/public/PublicCTASection";
+import InteractiveGridOverlay from "@/components/public/InteractiveGridOverlay";
 
 export function FeatureDetailPage() {
   const { slug } = useParams();
@@ -14,22 +14,25 @@ export function FeatureDetailPage() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+  }, [slug]);
 
-  // Fallback if no feature is found
   if (!feature) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">
-            Feature Not Found
+      <div className="min-h-[70vh] bg-white flex items-center justify-center px-4">
+        <div className="text-center max-w-md">
+          <h2 className="text-2xl font-bold text-slate-900 mb-3">
+            Module Not Found
           </h2>
-          <p className="text-gray-600 mb-6">
-            The feature you're looking for doesn't exist or has been removed.
+          <p className="text-sm text-slate-600 mb-6">
+            The feature you are looking for does not exist or may have been
+            moved.
           </p>
-          <Button className="bg-red-700 hover:bg-red-800" onClick={navigate("/features")}>
+          <Button
+            className="bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white"
+            onClick={() => navigate("/features")}
+          >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Features
+            Back to All Modules
           </Button>
         </div>
       </div>
@@ -39,110 +42,143 @@ export function FeatureDetailPage() {
   const IconComponent = feature.icon;
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <section className="relative bg-linear-to-br from-red-700 via-red-800 to-red-900 text-white overflow-hidden">
-        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
-          {/* Back Button */}
-          <Button
-            variant="ghost"
-            className="text-white bg-white/20 backdrop-blur-sm rounded mb-8"
-            onClick={() => navigate(-1)}
+    <div className="min-h-screen bg-white text-slate-900">
+      {/* Structured Crimson Hero */}
+      <section className="relative overflow-hidden bg-[var(--color-primary-dark)] text-white">
+        <InteractiveGridOverlay cellSize={48} />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+          {/* Breadcrumb */}
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-2 text-xs text-red-100/80 mb-8"
           >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Features
-          </Button>
+            <Link to="/" className="hover:text-white transition-colors">
+              Home
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5" />
+            <Link to="/features" className="hover:text-white transition-colors">
+              Features
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5" />
+            <span className="text-white font-semibold">{feature.title}</span>
+          </nav>
 
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            {/* Left Content */}
-            <div>
-              <Badge className="bg-white/20 text-white border-white/30 mb-6 px-6 py-2">
-                {feature.category?.toUpperCase() || "FEATURE"}
-              </Badge>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
+          <div className="grid lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-8 min-w-0 space-y-5">
+              <div
+                data-scroll
+                className="scroll-reveal inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold uppercase tracking-wider text-white"
+              >
+                {feature.category || "Module"}
+              </div>
+              <h1
+                data-scroll
+                className="scroll-reveal reveal-delay-1 text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white"
+              >
                 {feature.title}
               </h1>
               {feature.subtitle && (
-                <p className="text-2xl text-yellow-200 font-semibold mb-6">
+                <p
+                  data-scroll
+                  className="scroll-reveal reveal-delay-2 text-lg font-medium text-red-100"
+                >
                   {feature.subtitle}
                 </p>
               )}
-              <p className="text-xl text-gray-100 leading-relaxed mb-8">
+              <p
+                data-scroll
+                className="scroll-reveal reveal-delay-2 text-base sm:text-lg text-red-50/90 leading-relaxed max-w-2xl"
+              >
                 {feature.description}
               </p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Link to="/demo">
-                  <Button
-                    size="lg"
-                    className="bg-white text-red-700 hover:bg-gray-100 font-bold"
-                  >
-                    <Video className="h-5 w-5 mr-2" />
-                    Watch Demo
-                  </Button>
-                </Link>
+
+              <div
+                data-scroll
+                className="scroll-reveal reveal-delay-3 flex flex-wrap gap-3 pt-2"
+              >
+                <Button
+                  asChild
+                  size="lg"
+                  className="h-11 px-6 bg-white text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] font-semibold rounded-xl shadow-md"
+                >
+                  <Link to="/demo">
+                    <Video className="h-4 w-4 mr-2" />
+                    Request Module Demo
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="h-11 px-6 border-white/40 bg-white/10 text-white hover:bg-white/20 hover:text-white font-semibold rounded-xl"
+                >
+                  <Link to="/features">
+                    <ArrowLeft className="h-4 w-4 mr-2" />
+                    All Modules
+                  </Link>
+                </Button>
               </div>
             </div>
 
-            {/* Right Icon */}
-            <div className="hidden lg:block">
-              <div className="relative">
-                <div className="absolute inset-0 bg-white/10 rounded-3xl transform rotate-6"></div>
-                <div className={`relative *:rounded-3xl p-16 shadow-2xl`}>
-                  <IconComponent className="h-48 w-48 text-white mx-auto" />
+            <div
+              data-scroll
+              data-scroll-speed="0.04"
+              className="hidden lg:flex lg:col-span-4 justify-end"
+            >
+              <div
+                data-scroll
+                className="scroll-reveal-scale w-60 h-60 rounded-2xl border border-white/25 bg-white text-slate-900 flex flex-col items-center justify-center p-6 shadow-2xl"
+              >
+                <div
+                  className={`w-20 h-20 rounded-2xl bg-linear-to-br ${feature.gradient} flex items-center justify-center shadow-lg`}
+                >
+                  <IconComponent className="h-10 w-10 text-white" />
                 </div>
+                <p className="mt-4 text-sm font-bold text-slate-900 text-center">
+                  {feature.title}
+                </p>
+                <p className="mt-1 text-xs font-medium text-[var(--color-primary)] text-center capitalize">
+                  {feature.category} Suite
+                </p>
               </div>
             </div>
           </div>
-        </div>
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg
-            viewBox="0 0 1440 120"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M0 120L60 105C120 90 240 60 360 45C480 30 600 30 720 37.5C840 45 960 60 1080 67.5C1200 75 1320 75 1380 75L1440 75V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z"
-              fill="white"
-            />
-          </svg>
         </div>
       </section>
 
       {/* Key Benefits */}
       {feature.benefits && feature.benefits.length > 0 && (
-        <section className="py-24 bg-white">
+        <section className="py-18 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+            <div data-scroll className="scroll-reveal max-w-2xl mb-10">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)] mb-2">
                 Key Benefits
-              </h2>
-              <p className="text-lg text-gray-600">
-                Why this feature matters for your school
               </p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                Why this module matters for your institution
+              </h2>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-8">
+            <div className="grid md:grid-cols-2 gap-6">
               {feature.benefits.map((benefit, index) => (
                 <Card
                   key={index}
-                  className="border-2 p-0 border-gray-100 hover:border-red-200 hover:shadow-xl transition-all duration-300"
+                  data-scroll
+                  className={`scroll-reveal reveal-delay-${(index % 2) + 1} border border-slate-200 hover:border-[var(--color-primary-border)] rounded-2xl p-0 shadow-xs hover:shadow-md transition-all duration-300`}
                 >
-                  <CardContent className="p-8">
-                    <div className="flex items-start gap-4">
-                      <div
-                        className={`w-12 h-12 bg-linear-to-br ${feature.linear} rounded-xl flex items-center justify-center shrink-0`}
-                      >
-                        <CheckCircle className="h-6 w-6 text-white" />
-                      </div>
-                      <div>
-                        <h3 className="text-xl font-bold text-gray-900 mb-2">
-                          {benefit.title}
-                        </h3>
-                        <p className="text-gray-600 leading-relaxed">
-                          {benefit.description}
-                        </p>
-                      </div>
+                  <CardContent className="p-6 flex items-start gap-4">
+                    <div
+                      className={`w-11 h-11 bg-linear-to-br ${feature.gradient} rounded-xl flex items-center justify-center shrink-0 shadow-xs`}
+                    >
+                      <CheckCircle2 className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-base font-bold text-slate-900 mb-1">
+                        {benefit.title}
+                      </h3>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        {benefit.description}
+                      </p>
                     </div>
                   </CardContent>
                 </Card>
@@ -152,27 +188,30 @@ export function FeatureDetailPage() {
         </section>
       )}
 
-      {/* Key Features List */}
+      {/* Feature Checklist */}
       {feature.keyFeatures && feature.keyFeatures.length > 0 && (
-        <section className="py-24 bg-linear-to-b from-gray-50 to-white">
+        <section className="py-18 bg-linear-to-b from-[var(--color-primary-light)]/50 to-white border-y border-[var(--color-primary-border)]/50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                Complete Feature Set
-              </h2>
-              <p className="text-lg text-gray-600">
-                Everything you need in one comprehensive solution
+            <div data-scroll className="scroll-reveal max-w-2xl mb-10">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)] mb-2">
+                Included Capabilities
               </p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                Complete feature breakdown
+              </h2>
             </div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {feature.keyFeatures.map((item, index) => (
                 <div
                   key={index}
-                  className="flex items-center gap-3 p-4 bg-white rounded-lg border border-gray-200 hover:border-red-200 hover:shadow-md transition-all duration-200"
+                  data-scroll
+                  className={`scroll-reveal reveal-delay-${(index % 3) + 1} flex items-center gap-3 p-4 bg-white rounded-xl border border-slate-200 hover:border-[var(--color-primary-border)] transition-colors`}
                 >
-                  <CheckCircle className="h-5 w-5 text-green-600 shrink-0" />
-                  <span className="text-gray-700 font-medium">{item}</span>
+                  <CheckCircle2 className="h-4 w-4 text-[var(--color-primary)] shrink-0" />
+                  <span className="text-sm font-medium text-slate-800">
+                    {item}
+                  </span>
                 </div>
               ))}
             </div>
@@ -180,35 +219,34 @@ export function FeatureDetailPage() {
         </section>
       )}
 
-      {/* Use Cases */}
+      {/* Real-World Use Cases */}
       {feature.useCases && feature.useCases.length > 0 && (
-        <section className="py-24 bg-white">
+        <section className="py-18 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                Real-World Use Cases
-              </h2>
-              <p className="text-lg text-gray-600">
-                How schools are using this feature effectively
+            <div data-scroll className="scroll-reveal max-w-2xl mb-10">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)] mb-2">
+                In Practice
               </p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                How schools use {feature.title}
+              </h2>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-8">
+            <div className="grid md:grid-cols-3 gap-6">
               {feature.useCases.map((useCase, index) => (
                 <Card
                   key={index}
-                  className="border-2 p-0 border-gray-100 hover:border-red-200 hover:shadow-xl transition-all duration-300"
+                  data-scroll
+                  className={`scroll-reveal reveal-delay-${index + 1} border border-slate-200 hover:border-[var(--color-primary-border)] rounded-2xl p-0 shadow-xs hover:shadow-md transition-all duration-300`}
                 >
                   <CardContent className="p-6">
-                    <div className="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center mb-4">
-                      <span className="text-2xl font-bold text-red-700">
-                        {index + 1}
-                      </span>
+                    <div className="w-9 h-9 rounded-xl bg-[var(--color-primary-light)] border border-[var(--color-primary-border)] text-[var(--color-primary)] text-sm font-bold flex items-center justify-center mb-4">
+                      {index + 1}
                     </div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-3">
+                    <h3 className="text-base font-bold text-slate-900 mb-2">
                       {useCase.title}
                     </h3>
-                    <p className="text-gray-600 leading-relaxed">
+                    <p className="text-sm text-slate-600 leading-relaxed">
                       {useCase.description}
                     </p>
                   </CardContent>
@@ -221,63 +259,37 @@ export function FeatureDetailPage() {
 
       {/* Testimonial */}
       {feature.testimonial && (
-        <section className="py-24 bg-linear-to-b from-gray-50 to-white">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Card className="border-2 border-gray-100 shadow-2xl p-5">
-              {/* <CardHeader className={"text-4xl text-center font-semibold text-shadow-2xs text-shadow-red-600 mb-0"}>Quote of the day</CardHeader> */}
-              <CardContent className="p-0">
-                <div className="flex justify-center mb-6">
-                  {[...Array(feature.testimonial.rating || 5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className="h-8 w-8 fill-yellow-400 text-yellow-400"
-                    />
-                  ))}
-                </div>
-                <blockquote className="text-2xl text-gray-700 text-center mb-8 italic">
-                  "{feature.testimonial.text}"
-                </blockquote>
-              </CardContent>
-            </Card>
+        <section className="py-16 bg-[var(--color-primary-light)]/45 border-t border-[var(--color-primary-border)]/50">
+          <div
+            data-scroll
+            className="scroll-reveal max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center"
+          >
+            <div className="flex justify-center gap-1 mb-4">
+              {[...Array(feature.testimonial.rating || 5)].map((_, i) => (
+                <Star
+                  key={i}
+                  className="h-4 w-4 fill-amber-400 text-amber-400"
+                />
+              ))}
+            </div>
+            <blockquote className="text-lg sm:text-xl font-medium text-slate-800 leading-relaxed">
+              "{feature.testimonial.text}"
+            </blockquote>
+            {(feature.testimonial.author || feature.testimonial.role) && (
+              <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
+                {[feature.testimonial.author, feature.testimonial.role]
+                  .filter(Boolean)
+                  .join(" • ")}
+              </p>
+            )}
           </div>
         </section>
       )}
 
-      {/* CTA Section */}
-      <section className="relative py-24 overflow-hidden">
-        <div className="absolute inset-0 bg-linear-to-br from-red-700 via-red-800 to-red-900">
-          <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
-        </div>
-
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <Sparkles className="h-16 w-16 text-yellow-300 mx-auto mb-8 animate-bounce" />
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-            Ready to Get Started?
-          </h2>
-          <p className="text-xl text-white/90 mb-12 max-w-2xl mx-auto">
-            Experience the power of {feature.title} with a free demo
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/demo">
-              <Button
-                size="lg"
-                className="bg-white text-red-700 hover:bg-gray-100 hover:scale-105 transform transition-all duration-300 font-bold text-lg px-12 py-7 rounded-2xl shadow-2xl"
-              >
-                Schedule a Demo
-              </Button>
-            </Link>
-            <Link to="/contact">
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-3 border-white text-white bg-white/10 backdrop-blur-sm font-bold text-lg px-12 py-7 rounded-2xl"
-              >
-                Contact Sales
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
+      <PublicCTASection
+        title={`See ${feature.title} in a live walkthrough`}
+        description="Book a guided 30-minute session tailored to your school's structure and workflows."
+      />
     </div>
   );
 }

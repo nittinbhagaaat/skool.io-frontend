@@ -4,6 +4,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
+import CommonHeader from "@/components/common/CommonHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -289,29 +290,7 @@ export default function TeacherCreateResult() {
     <div className="min-h-screen p-6 bg-gray-50">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <Card className="shadow-sm p-0 overflow-hidden">
-          <CardContent className="p-0">
-            <div className="border-gray-200 px-6 py-6">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className=" bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Create Student Results
-                  </h1>
-                  <p className="text-sm text-gray-600 mt-1">
-                    Create results for classes you attend
-                  </p>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <CommonHeader title="Create Result" />
 
         {/* No Classes Warning */}
         {!loading && classes.length === 0 && (

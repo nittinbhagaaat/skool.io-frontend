@@ -45,6 +45,7 @@ import VisitorHeader from "@/components/admin/frontdesk/visitors/VisitorHeader";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useTheme } from "@/context/ThemeProvider";
 import Modal from "@/components/common/Modal";
+import { getPrimaryColor } from "@/theme";
 
 
 const todayStr = new Date().toISOString().slice(0, 10);
@@ -62,7 +63,7 @@ const initialFormState = {
 
 export default function AdminVisitors() {
   const { theme } = useTheme();
-  const primaryColor = theme?.primaryColor || "#b91c1c";
+  const primaryColor = getPrimaryColor(theme);
 
   const [sessions, setSessions] = useState([]);
   const [sessionFilter, setSessionFilter] = useState("ALL");

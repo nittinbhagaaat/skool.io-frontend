@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { updatePayroll } from "../../../services/payroll.service";
 import Modal from "@/components/common/Modal";
 import { useTheme } from "@/context/ThemeProvider";
+import { getPrimaryColor } from "@/theme";
 
 const paymentModes = [
   { value: "bank-transfer", label: "Bank Transfer" },
@@ -31,7 +32,7 @@ const paymentModes = [
 
 export const TeacherPayrollUpdate = ({ payroll, fetchData }) => {
   const { theme } = useTheme();
-  const primaryColor = theme?.primaryColor || "#b91c1c";
+  const primaryColor = getPrimaryColor(theme);
 
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);

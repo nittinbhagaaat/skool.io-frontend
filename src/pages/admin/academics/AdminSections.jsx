@@ -30,11 +30,12 @@ import LoadingComponent from "@/components/common/LoadingComponent";
 import AdminSectionsHeader from "@/components/admin/academics/AdminSectionsHeader";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useTheme } from "@/context/ThemeProvider";
+import { getPrimaryColor } from "@/theme";
 import Modal from "@/components/common/Modal";
 
 export default function AdminSections() {
   const { theme } = useTheme();
-  const primaryColor = theme?.primaryColor || "#b91c1c";
+  const primaryColor = getPrimaryColor(theme);
 
   const [sections, setSections] = useState([]);
   const [loading, setLoading] = useState(true);

@@ -1,24 +1,23 @@
-// pages/public/ContactPage.jsx
 import { useEffect, useState } from "react";
 import { submitQuery } from "@/services/query.service";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 import {
   Mail,
   Phone,
-  MapPin,
   Clock,
   Send,
-  MessageSquare,
   HeadphonesIcon,
-  CheckCircle,
-  Sparkles,
+  CheckCircle2,
+  Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Label } from "@/components/ui/label";
+import PublicPageHero from "@/components/public/PublicPageHero";
+import PublicCTASection from "@/components/public/PublicCTASection";
+import { PUBLIC_BRAND } from "@/utils/publicNavigation";
 
 export function ContactPage() {
   const [formData, setFormData] = useState({
@@ -32,7 +31,7 @@ export function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSubmit = async (e) => {
@@ -44,7 +43,7 @@ export function ContactPage() {
         ...formData,
         category: formData.school || "General Inquiry",
       });
-      toast.success("Message sent successfully! We'll get back to you soon.");
+      toast.success("Message sent successfully. Our team will respond shortly.");
       setFormData({
         name: "",
         email: "",
@@ -61,349 +60,327 @@ export function ContactPage() {
     }
   };
 
-  const contactInfo = [
-    {
-      icon: Phone,
-      title: "Phone",
-      details: ["+91 91039 37xxx", "+91 96254 51xxx"],
-      color: "from-green-500 to-green-700",
-    },
-    {
-      icon: Mail,
-      title: "Email",
-      details: ["info@karvidya.in", "support@karvidya.in"],
-      color: "from-blue-500 to-blue-700",
-    },
-    {
-      icon: Clock,
-      title: "Working Hours",
-      details: ["Mon - Fri: 9:00 AM - 6:00 PM", "Sat: 10:00 AM - 4:00 PM"],
-      color: "from-purple-500 to-purple-700",
-    },
-  ];
-
   const faqs = [
     {
-      question: "How quickly can we get started?",
+      question: "How quickly can our school go live?",
       answer:
-        "You can get started within 24 hours. We'll set up your account and provide comprehensive onboarding.",
+        "Most institutions launch within 24–48 hours with guided onboarding for classes, fee structures, and staff accounts.",
     },
     {
-      question: "Do you provide training?",
+      question: "Do you provide staff and faculty training?",
       answer:
-        "Yes! We provide comprehensive training for all users including administrators, teachers, and staff.",
+        "Yes. Dedicated sessions are included for school admins, operators, and teachers.",
     },
     {
-      question: "What kind of support do you offer?",
+      question: "What ongoing support is included?",
       answer:
-        "We offer 24/7 email support, phone support during business hours, and dedicated account managers.",
+        "You receive priority email support, phone assistance during business hours, and a dedicated onboarding contact.",
     },
   ];
 
   const reasons = [
-    "Get personalized demo",
-    "Discuss pricing options",
-    "Technical support",
-    "Partnership opportunities",
-    "Feature requests",
-    "General inquiries",
+    "Request a tailored platform walkthrough",
+    "Discuss institutional pricing and onboarding",
+    "Migrate student & fee data cleanly",
+    "Technical support & account assistance",
   ];
 
-    useEffect(() => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, []);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <section className="relative bg-linear-to-br from-red-700 via-red-800 to-red-900 text-white overflow-hidden">
-        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
-          <div className="text-center">
-            <Badge className="bg-white/20 text-white border-white/30 mb-6 px-6 py-2">
-              GET IN TOUCH
-            </Badge>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-              We'd Love to
-              <span className="block bg-linear-to-r from-yellow-200 to-pink-200 bg-clip-text text-transparent">
-                Hear From You
-              </span>
-            </h1>
-            <p className="text-xl md:text-2xl text-gray-100 max-w-3xl mx-auto leading-relaxed">
-              Have questions about KarVidya? Our team is here to help you
-              transform your school management experience.
-            </p>
-          </div>
-        </div>
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg
-            viewBox="0 0 1440 120"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M0 120L60 105C120 90 240 60 360 45C480 30 600 30 720 37.5C840 45 960 60 1080 67.5C1200 75 1320 75 1380 75L1440 75V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z"
-              fill="white"
-            />
-          </svg>
-        </div>
-      </section>
+    <div className="min-h-screen bg-white text-slate-900">
+      <PublicPageHero
+        badge="Contact Us"
+        title="Talk With Our"
+        accentTitle="School Onboarding Team"
+        description="Have questions about modules, implementation timelines, or pricing? Send us a note and we will respond within one business day."
+      />
 
-      {/* Contact Info Cards */}
-      <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-3 gap-6">
-            {contactInfo.map((info, index) => (
-              <Card
-                key={index}
-                className="group border-2 border-gray-100 hover:border-red-200 hover:shadow-2xl transition-all duration-300"
-              >
-                <CardContent className="p-6">
-                  <div
-                    className={`w-14 h-14 bg-linear-to-br ${info.color} rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-lg`}
-                  >
-                    <info.icon className="h-7 w-7 text-white" />
-                  </div>
-                  <h3 className="font-bold text-lg text-gray-900 mb-3">
-                    {info.title}
-                  </h3>
-                  {info.details.map((detail, idx) => (
-                    <p key={idx} className="text-gray-600 text-sm mb-1">
-                      {detail}
-                    </p>
-                  ))}
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Main Contact Section */}
-      <section className="py-24 bg-linear-to-b from-white to-gray-50">
-        <div className="max-w-7xl mx-auto px-4 space-y-10 sm:px-6 lg:px-8">
-          <div className="gap-12">
-            {/* Contact Form */}
-            <div>
-              <div className="mb-8">
-                <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                  Send Us a Message
-                </h2>
-                <p className="text-lg text-gray-600">
-                  Fill out the form below and we'll get back to you within 24
-                  hours
+      {/* Overlapping Contact Channels Card */}
+      <section className="relative z-10 -mt-10 px-4 sm:px-6 lg:px-8">
+        <div
+          data-scroll
+          className="scroll-reveal max-w-6xl mx-auto bg-white rounded-2xl border border-[var(--color-primary-border)] shadow-xl overflow-hidden"
+        >
+          <div className="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-100">
+            <div className="p-6 flex items-start gap-4 hover:bg-[var(--color-primary-light)]/35 transition-colors">
+              <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] border border-[var(--color-primary-border)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
+                <Phone className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-900 text-sm">
+                  Phone Support
+                </h3>
+                <a
+                  href={PUBLIC_BRAND.phoneHref}
+                  className="mt-1 block text-sm font-semibold text-[var(--color-primary)] hover:underline"
+                >
+                  {PUBLIC_BRAND.phone}
+                </a>
+                <p className="text-xs text-slate-500 mt-1">
+                  Direct sales & onboarding desk
                 </p>
               </div>
+            </div>
 
-              <div className="grid md:grid-cols-2 gap-5">
-                <Card className="border-2 border-gray-100 shadow-xl">
-                  <CardContent className="p-8">
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                      <div className="grid md:grid-cols-2 gap-6">
-                        <div>
-                          <Label className="block text-sm font-semibold text-gray-700 mb-2">
-                            Full Name *
-                          </Label>
-                          <Input
-                            name="name"
-                            value={formData.name}
-                            onChange={handleChange}
-                            required
-                            placeholder="John Doe"
-                            className="h-12 border-gray-300 focus:border-red-700 focus:ring-red-700"
-                          />
-                        </div>
+            <div className="p-6 flex items-start gap-4 hover:bg-[var(--color-primary-light)]/35 transition-colors">
+              <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] border border-[var(--color-primary-border)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
+                <Mail className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-900 text-sm">
+                  Email Us
+                </h3>
+                <a
+                  href={`mailto:${PUBLIC_BRAND.supportEmail}`}
+                  className="mt-1 block text-sm font-semibold text-[var(--color-primary)] hover:underline"
+                >
+                  {PUBLIC_BRAND.supportEmail}
+                </a>
+                <p className="text-xs text-slate-500 mt-1">
+                  Typical reply under 24 hours
+                </p>
+              </div>
+            </div>
 
-                        <div>
-                          <Label className="block text-sm font-semibold text-gray-700 mb-2">
-                            Email Address *
-                          </Label>
-                          <Input
-                            type="email"
-                            name="email"
-                            value={formData.email}
-                            onChange={handleChange}
-                            required
-                            placeholder="john@example.com"
-                            className="h-12 border-gray-300 focus:border-red-700 focus:ring-red-700"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid md:grid-cols-2 gap-6">
-                        <div>
-                          <Label className="block text-sm font-semibold text-gray-700 mb-2">
-                            Phone Number *
-                          </Label>
-                          <Input
-                            type="tel"
-                            name="phone"
-                            value={formData.phone}
-                            onChange={handleChange}
-                            required
-                            placeholder="+91 98765 43210"
-                            className="h-12 border-gray-300 focus:border-red-700 focus:ring-red-700"
-                          />
-                        </div>
-
-                        <div>
-                          <Label className="block text-sm font-semibold text-gray-700 mb-2">
-                            School Name
-                          </Label>
-                          <Input
-                            name="school"
-                            value={formData.school}
-                            onChange={handleChange}
-                            placeholder="Your school name"
-                            className="h-12 border-gray-300 focus:border-red-700 focus:ring-red-700"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <Label className="block text-sm font-semibold text-gray-700 mb-2">
-                          Subject *
-                        </Label>
-                        <Input
-                          name="subject"
-                          value={formData.subject}
-                          onChange={handleChange}
-                          required
-                          placeholder="How can we help you?"
-                          className="h-12 border-gray-300 focus:border-red-700 focus:ring-red-700"
-                        />
-                      </div>
-
-                      <div>
-                        <Label className="block text-sm font-semibold text-gray-700 mb-2">
-                          Message *
-                        </Label>
-                        <Textarea
-                          name="message"
-                          value={formData.message}
-                          onChange={handleChange}
-                          required
-                          rows={6}
-                          placeholder="Tell us more about your requirements..."
-                          className="border-gray-300 focus:border-red-700 focus:ring-red-700 resize-none"
-                        />
-                      </div>
-
-                      <Button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="w-full bg-red-700 hover:bg-red-800 text-white h-14 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
-                      >
-                        {isSubmitting ? (
-                          <>
-                            <span className="animate-spin mr-2">⏳</span>
-                            Sending...
-                          </>
-                        ) : (
-                          <>
-                            <Send className="h-5 w-5 mr-2" />
-                            Send Message
-                          </>
-                        )}
-                      </Button>
-                    </form>
-                  </CardContent>
-                </Card>
-
-                {/* Why Contact Us */}
-                <Card className="border-2 border-gray-100 shadow-xl">
-                  <CardContent className="p-8">
-                    <div className="flex items-center gap-3 mb-6">
-                      <div className="w-12 h-12 bg-linear-to-br from-red-500 to-red-700 rounded-xl flex items-center justify-center">
-                        <MessageSquare className="h-6 w-6 text-white" />
-                      </div>
-                      <h3 className="text-2xl font-bold text-gray-900">
-                        Why Contact Us?
-                      </h3>
-                    </div>
-
-                    <div className="space-y-3">
-                      {reasons.map((reason, index) => (
-                        <div key={index} className="flex items-center gap-3">
-                          <CheckCircle className="h-5 w-5 text-green-600 shrink-0" />
-                          <span className="text-gray-700">{reason}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
+            <div className="p-6 flex items-start gap-4 hover:bg-[var(--color-primary-light)]/35 transition-colors">
+              <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] border border-[var(--color-primary-border)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
+                <Clock className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-900 text-sm">
+                  Business Hours
+                </h3>
+                <div className="mt-1 space-y-0.5 text-xs text-slate-600">
+                  {PUBLIC_BRAND.hours.map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
-          {/* FAQs */}
-          <Card className="border-2 border-gray-100 shadow-xl">
-            <CardContent className="p-8">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 bg-linear-to-br from-blue-500 to-blue-700 rounded-xl flex items-center justify-center">
-                  <HeadphonesIcon className="h-6 w-6 text-white" />
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900">
-                  Quick Questions
-                </h3>
-              </div>
+        </div>
+      </section>
 
-              <div className="space-y-4">
-                {faqs.map((faq, index) => (
-                  <div
-                    key={index}
-                    className="p-4 bg-gray-50 rounded-lg border border-gray-200"
-                  >
-                    <h4 className="font-semibold text-gray-900 mb-2">
-                      {faq.question}
-                    </h4>
-                    <p className="text-sm text-gray-600">{faq.answer}</p>
+      {/* Main Form + Context Column */}
+      <section className="py-18 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-12 gap-10 items-start">
+            {/* Contact Form */}
+            <div data-scroll className="scroll-reveal lg:col-span-7 min-w-0">
+              <Card className="border border-slate-200 rounded-2xl p-0 shadow-sm">
+                <CardContent className="p-6 sm:p-8">
+                  <div className="mb-6">
+                    <h2 className="text-2xl font-bold text-slate-900">
+                      Send Us a Message
+                    </h2>
+                    <p className="mt-1 text-sm text-slate-600">
+                      Share your institution details and how our team can help.
+                    </p>
                   </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
 
-          {/* Support Banner */}
-          <Card className="border-2 border-red-200 bg-linear-to-br from-red-50 to-pink-50 shadow-xl">
-            <CardContent className="p-8 text-center">
-              <Sparkles className="h-12 w-12 text-red-700 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-gray-900 mb-2">
-                Need Immediate Help?
-              </h3>
-              <p className="text-gray-600 mb-6">
-                Our support team is available 24/7 to assist you
-              </p>
-              <Button className="bg-red-700 hover:bg-red-800 text-white">
-                <Phone className="h-4 w-4" />
-                Call Us Now
-              </Button>
-            </CardContent>
-          </Card>
+                  <form onSubmit={handleSubmit} className="space-y-5">
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="contact-name" className="text-xs font-semibold text-slate-700">
+                          Full Name *
+                        </Label>
+                        <Input
+                          id="contact-name"
+                          name="name"
+                          value={formData.name}
+                          onChange={handleChange}
+                          required
+                          placeholder="Dr. Aarav Mehta"
+                          className="h-10 border-slate-300 focus-visible:ring-[var(--color-primary)]"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <Label htmlFor="contact-email" className="text-xs font-semibold text-slate-700">
+                          Email Address *
+                        </Label>
+                        <Input
+                          id="contact-email"
+                          type="email"
+                          name="email"
+                          value={formData.email}
+                          onChange={handleChange}
+                          required
+                          placeholder="principal@school.edu"
+                          className="h-10 border-slate-300 focus-visible:ring-[var(--color-primary)]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="contact-phone" className="text-xs font-semibold text-slate-700">
+                          Phone Number *
+                        </Label>
+                        <Input
+                          id="contact-phone"
+                          type="tel"
+                          name="phone"
+                          value={formData.phone}
+                          onChange={handleChange}
+                          required
+                          placeholder="+91 98765 43210"
+                          className="h-10 border-slate-300 focus-visible:ring-[var(--color-primary)]"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <Label htmlFor="contact-school" className="text-xs font-semibold text-slate-700">
+                          School / Institution Name
+                        </Label>
+                        <Input
+                          id="contact-school"
+                          name="school"
+                          value={formData.school}
+                          onChange={handleChange}
+                          placeholder="Your school name"
+                          className="h-10 border-slate-300 focus-visible:ring-[var(--color-primary)]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor="contact-subject" className="text-xs font-semibold text-slate-700">
+                        Subject *
+                      </Label>
+                      <Input
+                        id="contact-subject"
+                        name="subject"
+                        value={formData.subject}
+                        onChange={handleChange}
+                        required
+                        placeholder="How can we help your school?"
+                        className="h-10 border-slate-300 focus-visible:ring-[var(--color-primary)]"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor="contact-message" className="text-xs font-semibold text-slate-700">
+                        Message *
+                      </Label>
+                      <Textarea
+                        id="contact-message"
+                        name="message"
+                        value={formData.message}
+                        onChange={handleChange}
+                        required
+                        rows={5}
+                        placeholder="Tell us about your student strength, key modules needed, or questions..."
+                        className="border-slate-300 focus-visible:ring-[var(--color-primary)] resize-none"
+                      />
+                    </div>
+
+                    <Button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full h-11 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-semibold rounded-xl shadow-sm"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          Sending Message...
+                        </>
+                      ) : (
+                        <>
+                          <Send className="h-4 w-4 mr-2" />
+                          Send Message
+                        </>
+                      )}
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Right Sidebar Info */}
+            <div data-scroll className="scroll-reveal reveal-delay-2 lg:col-span-5 min-w-0 space-y-6">
+              <Card className="border border-slate-200 rounded-2xl p-0 shadow-xs">
+                <CardContent className="p-6 space-y-4">
+                  <h3 className="text-lg font-bold text-slate-900">
+                    How We Can Help
+                  </h3>
+                  <ul className="space-y-3">
+                    {reasons.map((reason) => (
+                      <li
+                        key={reason}
+                        className="flex items-start gap-2.5 text-sm text-slate-700"
+                      >
+                        <CheckCircle2 className="h-4 w-4 text-[var(--color-primary)] shrink-0 mt-0.5" />
+                        <span>{reason}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+
+              <Card className="border border-slate-200 rounded-2xl p-0 shadow-xs">
+                <CardContent className="p-6 space-y-4">
+                  <div className="flex items-center gap-2.5">
+                    <HeadphonesIcon className="h-5 w-5 text-[var(--color-primary)]" />
+                    <h3 className="text-lg font-bold text-slate-900">
+                      Frequently Asked Questions
+                    </h3>
+                  </div>
+
+                  <div className="space-y-3">
+                    {faqs.map((faq) => (
+                      <div
+                        key={faq.question}
+                        className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80"
+                      >
+                        <h4 className="text-sm font-semibold text-slate-900">
+                          {faq.question}
+                        </h4>
+                        <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+                          {faq.answer}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border border-[var(--color-primary-border)] bg-[var(--color-primary-light)] rounded-2xl p-0 shadow-xs">
+                <CardContent className="p-6 flex items-center justify-between gap-4">
+                  <div>
+                    <h3 className="text-base font-bold text-slate-900">
+                      Need immediate assistance?
+                    </h3>
+                    <p className="text-xs text-slate-600 mt-0.5">
+                      Speak directly with our support team.
+                    </p>
+                  </div>
+                  <Button
+                    asChild
+                    size="sm"
+                    className="bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white shrink-0 rounded-lg"
+                  >
+                    <a href={PUBLIC_BRAND.phoneHref}>
+                      <Phone className="h-3.5 w-3.5 mr-1.5" />
+                      Call Now
+                    </a>
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="relative py-24 overflow-hidden">
-        <div className="absolute inset-0 bg-linear-to-br from-red-700 via-red-800 to-red-900">
-          <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
-        </div>
-
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-            Prefer a Live Demo?
-          </h2>
-          <p className="text-xl text-white/90 mb-12 max-w-2xl mx-auto">
-            Schedule a personalized demo with our team and see KarVidya in
-            action
-          </p>
-          <Button
-            size="lg"
-            className="bg-white text-red-700 hover:bg-gray-100 hover:scale-105 transform transition-all duration-300 font-bold text-lg px-12 py-7 rounded-2xl shadow-2xl"
-          >
-            Schedule a Demo
-          </Button>
-        </div>
-      </section>
+      <PublicCTASection
+        title="Prefer a live guided walkthrough?"
+        description="Schedule a 30-minute session tailored to your school's academics and fee workflows."
+        secondaryLabel="Explore Features"
+        secondaryTo="/features"
+      />
     </div>
   );
 }

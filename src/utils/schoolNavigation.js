@@ -45,6 +45,7 @@ export const schoolMenuItems = [
     title: "Human Resource",
     icon: PersonStanding,
     subItems: [
+      { title: "Dashboard", url: "/school/hr" },
       { title: "Recruit Teacher", url: "/school/hr/recruit" },
       { title: "Add Bulk Teachers", url: "/school/hr/add-bulk-teachers" },
       { title: "Assign Task", url: "/school/hr/tasks" },

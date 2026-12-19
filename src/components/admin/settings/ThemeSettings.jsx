@@ -2,75 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { useTheme } from '../../../context/ThemeProvider';
 import { Palette, Check, RefreshCw, Upload, Sparkles, Layout, ShieldCheck, Sun } from 'lucide-react';
 import { toast } from 'sonner';
-
-const PRESET_PALETTES = [
-  {
-    name: 'Classic Crimson (Default)',
-    primaryColor: '#b91c1c',
-    primaryLight: '#fef2f2',
-    primaryHover: '#991b1b',
-    backgroundColor: '#f9fafb',
-    sidebarColor: '#ffffff',
-    textColor: '#111827',
-  },
-  {
-    name: 'Royal Navy',
-    primaryColor: '#1d4ed8',
-    primaryLight: '#eff6ff',
-    primaryHover: '#1e40af',
-    backgroundColor: '#f8fafc',
-    sidebarColor: '#ffffff',
-    textColor: '#0f172a',
-  },
-  {
-    name: 'Emerald Forest',
-    primaryColor: '#15803d',
-    primaryLight: '#f0fdf4',
-    primaryHover: '#166534',
-    backgroundColor: '#f7fee7',
-    sidebarColor: '#ffffff',
-    textColor: '#14532d',
-  },
-  {
-    name: 'Royal Purple',
-    primaryColor: '#7e22ce',
-    primaryLight: '#faf5ff',
-    primaryHover: '#6b21a8',
-    backgroundColor: '#fcf5ff',
-    sidebarColor: '#ffffff',
-    textColor: '#3b0764',
-  },
-  {
-    name: 'Deep Amber',
-    primaryColor: '#b45309',
-    primaryLight: '#fffbeb',
-    primaryHover: '#92400e',
-    backgroundColor: '#fffdf5',
-    sidebarColor: '#ffffff',
-    textColor: '#451a03',
-  },
-  {
-    name: 'Slate Modern',
-    primaryColor: '#334155',
-    primaryLight: '#f8fafc',
-    primaryHover: '#1e293b',
-    backgroundColor: '#f1f5f9',
-    sidebarColor: '#ffffff',
-    textColor: '#0f172a',
-  },
-];
+import CommonHeader from '@/components/common/CommonHeader';
+import { DEFAULT_THEME, THEME_PRESETS, styles } from '@/theme';
 
 export const ThemeSettings = () => {
   const { theme, updateTheme, loading } = useTheme();
 
   const [formData, setFormData] = useState({
-    primaryColor: '#b91c1c',
-    primaryLight: '#fef2f2',
-    primaryHover: '#991b1b',
-    textColor: '#111827',
-    textSecondary: '#4b5563',
-    backgroundColor: '#f9fafb',
-    sidebarColor: '#ffffff',
+    primaryColor: DEFAULT_THEME.primaryColor,
+    primaryLight: DEFAULT_THEME.primaryLight,
+    primaryHover: DEFAULT_THEME.primaryHover,
+    textColor: DEFAULT_THEME.textColor,
+    textSecondary: DEFAULT_THEME.textSecondary,
+    backgroundColor: DEFAULT_THEME.backgroundColor,
+    sidebarColor: DEFAULT_THEME.sidebarColor,
     logoUrl: '',
     customCss: '',
   });
@@ -78,13 +23,13 @@ export const ThemeSettings = () => {
   useEffect(() => {
     if (theme) {
       setFormData({
-        primaryColor: theme.primaryColor || '#b91c1c',
-        primaryLight: theme.primaryLight || '#fef2f2',
-        primaryHover: theme.primaryHover || '#991b1b',
-        textColor: theme.textColor || '#111827',
-        textSecondary: theme.textSecondary || '#4b5563',
-        backgroundColor: theme.backgroundColor || '#f9fafb',
-        sidebarColor: theme.sidebarColor || '#ffffff',
+        primaryColor: theme.primaryColor || DEFAULT_THEME.primaryColor,
+        primaryLight: theme.primaryLight || DEFAULT_THEME.primaryLight,
+        primaryHover: theme.primaryHover || DEFAULT_THEME.primaryHover,
+        textColor: theme.textColor || DEFAULT_THEME.textColor,
+        textSecondary: theme.textSecondary || DEFAULT_THEME.textSecondary,
+        backgroundColor: theme.backgroundColor || DEFAULT_THEME.backgroundColor,
+        sidebarColor: theme.sidebarColor || DEFAULT_THEME.sidebarColor,
         logoUrl: theme.logoUrl || '',
         customCss: theme.customCss || '',
       });
@@ -119,10 +64,10 @@ export const ThemeSettings = () => {
   };
 
   const handleResetDefault = async () => {
-    const defaultPreset = PRESET_PALETTES[0];
+    const defaultPreset = THEME_PRESETS[0];
     const defaultPayload = {
       ...defaultPreset,
-      textSecondary: '#4b5563',
+      textSecondary: DEFAULT_THEME.textSecondary,
       logoUrl: '',
       customCss: '',
     };
@@ -134,28 +79,22 @@ export const ThemeSettings = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto p-6 space-y-8">
-      {/* Header Banner */}
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <div className="flex items-center space-x-2">
-            <Palette className="w-7 h-7 text-red-600" />
-            <h1 className="text-2xl font-bold text-gray-900">Custom Branding & Theme Settings</h1>
-          </div>
-          <p className="text-sm text-gray-500 mt-1">
-            Customize primary colors, light backgrounds, and custom school logo. Changes apply live to Web & Mobile portals for your school.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleResetDefault}
-          className="flex items-center space-x-2 px-4 py-2 text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition"
-        >
-          <RefreshCw className="w-4 h-4" />
-          <span>Reset to Default</span>
-        </button>
-      </div>
+    <div className={styles.page}>
+      <div className={styles.container}>
+      <CommonHeader
+        title="Theme Settings"
+        elements={[
+          <button
+            key="reset"
+            type="button"
+            onClick={handleResetDefault}
+            className="flex items-center space-x-2 px-3 py-1.5 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Reset to Default</span>
+          </button>,
+        ]}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Settings Form Column */}
@@ -168,7 +107,7 @@ export const ThemeSettings = () => {
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {PRESET_PALETTES.map((preset) => {
+              {THEME_PRESETS.map((preset) => {
                 const isActive = formData.primaryColor === preset.primaryColor;
                 return (
                   <button
@@ -386,6 +325,7 @@ export const ThemeSettings = () => {
             </div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

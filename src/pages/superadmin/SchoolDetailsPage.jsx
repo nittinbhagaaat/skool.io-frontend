@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import superAdminService from "@/services/superadmin.service";
+import { styles } from "@/theme";
 import { Button } from "@/components/ui/button";
 import { Building2, Users, GraduationCap, HardHat, Phone, MapPin, Mail, Calendar, Info, ArrowLeft, Edit2, FileText, Globe, IndianRupee } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import CommonHeader from "@/components/common/CommonHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -28,12 +30,14 @@ export default function SchoolDetailsPage() {
 
   if (loading) {
     return (
-      <div className="p-8 max-w-7xl mx-auto space-y-6">
+      <div className={styles.page}>
+        <div className={styles.container}>
         <Skeleton className="h-48 w-full rounded-xl" />
         <Skeleton className="h-32 w-full rounded-xl" />
         <div className="grid grid-cols-2 gap-6">
           <Skeleton className="h-64 rounded-xl" />
           <Skeleton className="h-64 rounded-xl" />
+        </div>
         </div>
       </div>
     );
@@ -41,23 +45,31 @@ export default function SchoolDetailsPage() {
 
   if (!school) {
     return (
-      <div className="p-8 max-w-7xl mx-auto text-center">
+      <div className={styles.page}>
+        <div className={`${styles.container} text-center py-8`}>
         <h2 className="text-2xl font-bold text-gray-700">School Not Found</h2>
         <Button className="mt-4" onClick={() => navigate("/admin")}>Return to Dashboard</Button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6 pb-20">
-      <div className="flex justify-between items-center">
-        <Button variant="ghost" onClick={() => navigate("/admin")} className="flex items-center gap-2">
-          <ArrowLeft size={16} /> Back to Dashboard
-        </Button>
-        <Button onClick={() => navigate(`/admin/schools/${school._id}/edit`)} className="bg-red-700 hover:bg-red-800">
-          <Edit2 size={16} className="mr-2" /> Edit School Profile
-        </Button>
-      </div>
+    <div className={styles.page}>
+      <div className={styles.container}>
+      <CommonHeader
+        title={school?.name || "School Details"}
+        elements={[
+          <Button
+            key="edit-school"
+            size="sm"
+            onClick={() => navigate(`/admin/schools/${school._id}/edit`)}
+            className="bg-red-700 hover:bg-red-800"
+          >
+            <Edit2 size={14} className="mr-1.5" /> Edit School Profile
+          </Button>,
+        ]}
+      />
 
       {/* Banner & Logo Header */}
       <div className="relative rounded-2xl overflow-hidden bg-white shadow-sm border border-gray-200">
@@ -255,7 +267,7 @@ export default function SchoolDetailsPage() {
             )}
           </CardContent>
         </Card>
-
+        </div>
       </div>
     </div>
   );

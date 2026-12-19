@@ -1,307 +1,385 @@
-// pages/public/HomePage.jsx
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import {
   Users,
   BookOpen,
-  Shield,
+  ShieldCheck,
   TrendingUp,
-  CheckCircle,
-  Star,
+  CheckCircle2,
   Award,
   Zap,
   Clock,
   ArrowRight,
-  Sparkles,
-  BarChart,
+  BarChart3,
   Globe,
+  Building2,
+  GraduationCap,
+  IndianRupee,
+  Lock,
+  Star,
 } from "lucide-react";
-import { useEffect } from "react";
 import { getFewFeatures } from "./featuresData";
+import { PUBLIC_BRAND } from "@/utils/publicNavigation";
+import PublicCTASection from "@/components/public/PublicCTASection";
+import InteractiveGridOverlay from "@/components/public/InteractiveGridOverlay";
 
 export function HomePage() {
   const features = getFewFeatures();
 
+  const stats = [
+    { number: PUBLIC_BRAND.metrics.schools, label: "Partner Schools", icon: Award },
+    { number: PUBLIC_BRAND.metrics.students, label: "Active Students", icon: Users },
+    { number: PUBLIC_BRAND.metrics.teachers, label: "Educators Onboarded", icon: BookOpen },
+    { number: PUBLIC_BRAND.metrics.uptime, label: "Platform Availability", icon: TrendingUp },
+  ];
+
   const benefits = [
     {
       icon: Zap,
-      text: "Save time with automated administrative tasks",
-      color: "text-yellow-600",
+      title: "Automated Workflows",
+      text: "Eliminate manual spreadsheets across admissions, promotions, attendance, and report cards.",
+    },
+    {
+      icon: IndianRupee,
+      title: "Fee & Discount Precision",
+      text: "Configure class fee structures and reusable discount tiers with automated ledger calculations.",
     },
     {
       icon: Users,
-      text: "Enhance parent-teacher communication",
-      color: "text-blue-600",
+      title: "Unified Role Portals",
+      text: "Dedicated experiences for School Admins, Operators, Teachers, and Students in real time.",
     },
     {
-      icon: BarChart,
-      text: "Real-time access to student performance",
-      color: "text-purple-600",
+      icon: ShieldCheck,
+      title: "Enterprise Security",
+      text: "JWT authentication, role-scoped permissions, and reliable cloud backups protect every record.",
     },
     {
-      icon: Shield,
-      text: "Cloud-based secure data management",
-      color: "text-green-600",
+      icon: BarChart3,
+      title: "Executive Reporting",
+      text: "Instant visibility into collections, payroll, academic outcomes, and transport logistics.",
     },
     {
       icon: Globe,
-      text: "Mobile-friendly responsive design",
-      color: "text-cyan-600",
-    },
-    {
-      icon: Clock,
-      text: "24/7 customer support",
-      color: "text-orange-600",
+      title: "Web & Mobile Ready",
+      text: "Responsive web workspace paired with mobile apps for campus updates anywhere.",
     },
   ];
 
-  const stats = [
-    { number: "50+", label: "Schools Trust Us", icon: Award },
-    { number: "10K+", label: "Active Students", icon: Users },
-    { number: "1K+", label: "Teachers", icon: BookOpen },
-    { number: "99.9%", label: "Uptime", icon: TrendingUp },
+  const portals = [
+    {
+      role: "Faculty & Teachers",
+      tag: "Academic Desk",
+      icon: BookOpen,
+      featured: false,
+      summary:
+        "Manage daily attendance, timetable schedules, exam marks, and classroom notices effortlessly.",
+      highlights: [
+        "Fast student & self attendance marking",
+        "Structured grade entry & performance views",
+        "Task tracking & leave requests",
+      ],
+    },
+    {
+      role: "School Administration",
+      tag: "Command Center",
+      icon: Building2,
+      featured: true,
+      summary:
+        "Oversee admissions, HR recruitment, fee structures, payroll runs, certificates, and campus analytics.",
+      highlights: [
+        "Multi-step admission & staff onboarding",
+        "Automated fee structures & discount billing",
+        "Finance, payroll & compliance reporting",
+      ],
+    },
+    {
+      role: "Students & Parents",
+      tag: "Family Portal",
+      icon: GraduationCap,
+      featured: false,
+      summary:
+        "Access fee receipts, attendance logs, datesheets, report cards, and announcements in one place.",
+      highlights: [
+        "Transparent fee ledger & payment status",
+        "Instant exam results & performance insights",
+        "Academic calendar & live campus notices",
+      ],
+    },
   ];
 
   const testimonials = [
     {
       name: "Dr. Priya Sharma",
-      role: "Principal, Delhi Public School",
-      image:
-        "https://ui-avatars.com/api/?name=Priya+Sharma&background=ef4444&color=fff",
-      rating: 5,
-      text: "KarVidya has transformed how we manage our institution. The automation saves us countless hours every week!",
+      initials: "PS",
+      role: "Principal, Delhi Public Academy",
+      text: "KarVidya consolidated our admissions, attendance, and fee reconciliation into one system. Weekly reporting that took two days now takes minutes.",
     },
     {
       name: "Rajesh Kumar",
-      role: "Administrator, Cambridge School",
-      image:
-        "https://ui-avatars.com/api/?name=Rajesh+Kumar&background=ef4444&color=fff",
-      rating: 5,
-      text: "Outstanding platform with excellent support. Parent engagement has improved dramatically since implementation.",
+      initials: "RK",
+      role: "Operations Director, Cambridge Senior Secondary",
+      text: "The onboarding support and structured role permissions gave our staff immediate confidence. Fee transparency improved parent satisfaction noticeably.",
     },
     {
       name: "Anjali Patel",
-      role: "IT Head, Modern High School",
-      image:
-        "https://ui-avatars.com/api/?name=Anjali+Patel&background=ef4444&color=fff",
-      rating: 5,
-      text: "The most comprehensive school management system we've used. Highly recommended for any educational institution!",
+      initials: "AP",
+      role: "Academic Coordinator, Modern High School",
+      text: "Teachers mark attendance and publish exam results without chasing paperwork. Everything stays audit-ready across academic sessions.",
     },
   ];
 
-  const imgs = [
-    "https://imgs.search.brave.com/4uFJSVD9Tlq_rs7JCamPO2lBr5oq1flvKnpF3jAjPE0/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly91cy4x/MjNyZi5jb20vNDUw/d20veWVob3JsaXNu/eWkveWVob3JsaXNu/eWkxNzA3L3llaG9y/bGlzbnlpMTcwNzAw/MTg5LzgyNTU4NDYz/LXNjaG9vbC1sb2dv/LXZlY3Rvci1tb25v/Y2hyb21lLXZpbnRh/Z2Utc3R5bGUtZGVz/aWduLWVkdWNhdGlv/bmFsLWxlYXJuaW5n/LXNpZ24tYmFjay10/by1zY2hvb2wuanBn/P3Zlcj02",
-    "https://imgs.search.brave.com/ckKewKIK3CLwnfebxlwY-FdPh32_A7Eyy7nE57Y5tvE/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90aHVt/YnMuZHJlYW1zdGlt/ZS5jb20vYi9wbGF5/ZnVsLWNvbG9yZnVs/LXNjaG9vbC1sb2dv/LW9wZW4tYm9vay1z/dGFycy1yYWluYm93/LWNvbWluZy1vdXQt/Y2FydG9vbi1zdHls/ZS1mcmllbmRseS1y/b3VuZGVkLXR5cG9n/cmFwaHktYnJpZ2h0/LWNoZWVyZnVsLTQw/NTMxMDM4MC5qcGc",
-    "https://imgs.search.brave.com/4FX9C0VLtyu0VYZcLrv2nyOw2R_FTOuHt_NRDt15uCI/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWcu/ZnJlZXBpay5jb20v/ZnJlZS12ZWN0b3Iv/Z3JhZGllbnQtc2No/b29sLWxvZ28tZGVz/aWduLXRlbXBsYXRl/XzIzLTIxNDk2NjQz/MzIuanBnP3NlbXQ9/YWlzX2h5YnJpZCZ3/PTc0MCZxPTgw",
-    "https://imgs.search.brave.com/_P6nawrQTRllD2paLdODvI9qiyJyZMOjstftF6eyez4/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9zdGF0/aWMudmVjdGVlenku/Y29tL3N5c3RlbS9y/ZXNvdXJjZXMvdGh1/bWJuYWlscy8wMTMv/Nzg2LzM4OS9zbWFs/bC9raWRkaWUtc2No/b29sLWVsZW1lbnRh/cnktY29sb3JmdWwt/bG9nby1kZXNpZ24t/aWxsdXN0cmF0aW9u/LXZlY3Rvci5qcGc",
+  const attendanceBars = [
+    { day: "Mon", height: "62%" },
+    { day: "Tue", height: "78%" },
+    { day: "Wed", height: "91%" },
+    { day: "Thu", height: "72%" },
+    { day: "Fri", height: "96%" },
+    { day: "Sat", height: "83%" },
   ];
+
+  const partnerInitials = ["DP", "CS", "MH", "SV"];
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   return (
-    <div className="min-h-screen bg-white overflow-hidden">
-      {/* Animated Background Elements */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-red-100 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-yellow-100 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-2000"></div>
-        <div className="absolute top-40 left-40 w-80 h-80 bg-pink-100 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-4000"></div>
-      </div>
+    <div className="min-h-screen bg-white text-slate-900">
+      {/* Signature Project Crimson Hero */}
+      <section className="relative overflow-hidden bg-[var(--color-primary-dark)] text-white pb-20 pt-14 md:pt-20 md:pb-28">
+        <InteractiveGridOverlay cellSize={52} />
 
-      {/* Hero Section */}
-      <section className="relative">
-        {/* linear Background */}
-        <div className="absolute inset-0 bg-linear-to-br from-red-700 via-red-800 to-red-900">
-          <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
-        </div>
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div className="space-y-8 animate-fade-in-up">
-              {/* Badge */}
-              <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm text-white px-6 py-3 rounded-full border border-white/30">
-                <Sparkles className="h-5 w-5" />
-                <span className="font-semibold">
-                  Most Innovative School Management ERP
-                </span>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left Copy */}
+            <div className="lg:col-span-6 min-w-0 space-y-6">
+              <div
+                data-scroll
+                className="scroll-reveal inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-sm bg-white/15 backdrop-blur-xs border border-white/25 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white"
+              >
+                <span>Complete School Management ERP</span>
               </div>
 
-              {/* Heading */}
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight text-white">
-                Transform Your
-                <span className="block bg-linear-to-r from-yellow-200 to-pink-200 bg-clip-text text-transparent">
-                  School Management
+              <h1
+                data-scroll
+                className="scroll-reveal reveal-delay-1 text-3xl sm:text-5xl lg:text-[54px] font-bold tracking-tight text-white leading-[1.12]"
+              >
+                Run Every Campus Workflow{" "}
+                <span className="text-red-100 block sm:inline">
+                  With Complete Clarity
                 </span>
               </h1>
 
-              {/* Description */}
-              <p className="text-base md:text-lg text-gray-100 leading-relaxed">
-                Amplify your school with cutting-edge cloud software to
-                digitalize, automate, and elevate academic excellence.
+              <p
+                data-scroll
+                className="scroll-reveal reveal-delay-2 text-base sm:text-lg text-red-50/90 leading-relaxed max-w-xl"
+              >
+                {PUBLIC_BRAND.fullName} connects admissions, academics, fee
+                structures, HR payroll, and parent communication into one
+                dependable workspace built for modern schools.
               </p>
 
-              {/* Feature Pills */}
-              <div className="flex flex-wrap gap-3">
-                {[
-                  "Cloud-Based",
-                  "Fully Automatic",
-                  "Secure",
-                  "24/7 Support",
-                ].map((tag) => (
-                  <Badge
-                    key={tag}
-                    variant="secondary"
-                    className="bg-white/20 text-white border-white/30 backdrop-blur-sm px-4 py-2 text-sm font-medium"
-                  >
-                    {tag}
-                  </Badge>
-                ))}
+              {/* CTA Row */}
+              <div
+                data-scroll
+                className="scroll-reveal reveal-delay-3 flex flex-col sm:flex-row gap-3.5 pt-2"
+              >
+                <Button
+                  asChild
+                  size="lg"
+                  className="h-12 px-6 bg-white text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] font-semibold rounded-xl shadow-lg"
+                >
+                  <Link to="/demo">
+                    Schedule a Live Demo
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="h-12 px-6 border-white/40 bg-white/10 text-white hover:bg-white/20 hover:text-white font-semibold rounded-xl backdrop-blur-xs"
+                >
+                  <Link to="/features">Explore All Modules</Link>
+                </Button>
               </div>
 
-              {/* CTA Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Link to="/demo" className="w-full sm:w-auto">
-                  <Button
-                    size="lg"
-                    className="w-full sm:w-auto bg-white text-red-700 hover:bg-gray-100 transform transition-all duration-200 font-bold text-lg shadow-2xl group"
-                  >
-                    Get Free Demo
-                    <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
-                  </Button>
-                </Link>
-                <Link to="/features" className="w-full sm:w-auto">
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className="w-full sm:w-auto border-2 border-white text-white bg-white/10 backdrop-blur-sm font-semibold text-lg"
-                  >
-                    Explore Features
-                  </Button>
-                </Link>
-              </div>
-
-              {/* Trust Indicators */}
-              <div className="flex items-center gap-6 pt-4">
-                <div className="flex -space-x-3">
-                  {imgs.map((i) => (
-                    <div
-                      key={i}
-                      className="w-10 h-10 rounded-full border-2 border-white bg-red-300 overflow-hidden"
+              {/* Trust Strip */}
+              <div
+                data-scroll
+                className="scroll-reveal reveal-delay-4 pt-5 flex flex-wrap items-center gap-4 text-sm text-red-100 border-t border-white/15"
+              >
+                <div className="flex -space-x-2">
+                  {partnerInitials.map((code) => (
+                    <span
+                      key={code}
+                      className="w-8 h-8 rounded-full bg-white text-[var(--color-primary)] border-2 border-[var(--color-primary-hover)] flex items-center justify-center text-[11px] font-bold shadow-xs"
                     >
-                      <img
-                        src={i}
-                        alt="Img"
-                        className="rounded-full object-cover object-center h-full w-full border border-red-700"
-                      />
-                    </div>
+                      {code}
+                    </span>
                   ))}
                 </div>
-                <div className="text-white">
-                  <div className="flex items-center gap-1">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className="h-4 w-4 fill-yellow-400 text-yellow-400"
-                      />
-                    ))}
-                  </div>
-                  <p className="text-sm text-gray-200">
-                    Trusted by 50+ schools
-                  </p>
-                </div>
+                <p>
+                  Trusted by{" "}
+                  <span className="font-semibold text-white">
+                    {PUBLIC_BRAND.metrics.schools} schools
+                  </span>{" "}
+                  & {PUBLIC_BRAND.metrics.students} learners
+                </p>
               </div>
             </div>
 
-            {/* Hero Image/Mockup */}
-            <div className="hidden md:block relative animate-fade-in-right">
-              <div className="relative">
-                {/* Floating Card 1 */}
-                <div className="absolute -top-15 -left-10 bg-white rounded-2xl shadow-2xl p-4 animate-float">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                      <CheckCircle className="h-6 w-6 text-green-600" />
+            {/* Right Elevated Crisp Product Preview */}
+            <div
+              data-scroll
+              data-scroll-speed="0.04"
+              className="lg:col-span-6 min-w-0"
+            >
+              <div className="scroll-reveal-scale rounded-2xl border border-white/25 bg-white text-slate-900 shadow-2xl overflow-hidden" data-scroll>
+                {/* Mock App Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-slate-100 bg-slate-50/90">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-6 h-6 rounded-md bg-[var(--color-primary)] flex items-center justify-center shrink-0">
+                      <GraduationCap className="h-3.5 w-3.5 text-white" />
                     </div>
-                    <div>
-                      <div className="text-sm font-semibold text-gray-900">
-                        99.9% Uptime
-                      </div>
-                      <div className="text-xs text-gray-500">
-                        Rock-solid reliability
-                      </div>
-                    </div>
+                    <span className="text-xs font-bold text-slate-800 truncate">
+                      KarVidya Admin Command Center
+                    </span>
                   </div>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-700 font-semibold shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    Session 2026–27
+                  </span>
                 </div>
 
-                {/* Floating Card 2 */}
-                <div className="absolute -bottom-20 -right-10 bg-white rounded-2xl shadow-2xl p-4 animate-float animation-delay-2000">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                      <Users className="h-6 w-6 text-blue-600" />
+                {/* App Body */}
+                <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                    <div className="min-w-0 rounded-xl bg-[var(--color-primary-light)] border border-[var(--color-primary-border)] p-2.5 sm:p-3.5">
+                      <p className="text-[10px] sm:text-[11px] text-slate-600 font-medium truncate">
+                        Students
+                      </p>
+                      <p className="mt-1 text-base sm:text-xl font-bold text-[var(--color-primary)]">
+                        1,482
+                      </p>
+                      <p className="mt-0.5 text-[10px] sm:text-[11px] text-slate-600 truncate">
+                        +6.4% term
+                      </p>
                     </div>
-                    <div>
-                      <div className="text-sm font-semibold text-gray-900">
-                        10K+ Students
-                      </div>
-                      <div className="text-xs text-gray-500">
-                        And growing daily
-                      </div>
+                    <div className="min-w-0 rounded-xl bg-slate-50 border border-slate-200 p-2.5 sm:p-3.5">
+                      <p className="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">
+                        Attendance
+                      </p>
+                      <p className="mt-1 text-base sm:text-xl font-bold text-slate-900">
+                        96.2%
+                      </p>
+                      <p className="mt-0.5 text-[10px] sm:text-[11px] text-emerald-600 font-medium truncate">
+                        All synced
+                      </p>
+                    </div>
+                    <div className="min-w-0 rounded-xl bg-slate-50 border border-slate-200 p-2.5 sm:p-3.5">
+                      <p className="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">
+                        Collections
+                      </p>
+                      <p className="mt-1 text-base sm:text-xl font-bold text-slate-900">
+                        ₹24.8L
+                      </p>
+                      <p className="mt-0.5 text-[10px] sm:text-[11px] text-emerald-600 font-medium truncate">
+                        92% paid
+                      </p>
                     </div>
                   </div>
-                </div>
 
-                {/* Main Dashboard Mockup */}
-                <div className="relative bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/20 shadow-2xl">
-                  <div className="aspect-video bg-linear-to-br overflow-hidden from-gray-100 to-gray-200 rounded-xl flex items-center justify-center">
-                    <div className="text-gray-600 font-semibold">
-                      <img
-                        src="https://imgs.search.brave.com/gmK8rVS8zBZB0F71dFMrrQDSYmCggeuk0bSA0XInwzo/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly90aGVt/ZXNlbGVjdGlvbi5j/b20vd3AtY29udGVu/dC91cGxvYWRzLzIw/MjIvMTEvU21hcnQt/SHItd2ViLWFwcC1k/YXNoYm9hcmQucG5n"
-                        alt="Dashboard"
-                        className="rounded"
-                      />
+                  {/* Mini Weekly Attendance Visual */}
+                  <div className="rounded-xl border border-slate-200 p-3.5 sm:p-4 bg-white">
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="text-xs font-semibold text-slate-800 truncate">
+                        Weekly Campus Attendance
+                      </span>
+                      <span className="text-[11px] font-semibold text-[var(--color-primary)] shrink-0">
+                        Avg 91.2%
+                      </span>
                     </div>
+                    <div className="grid grid-cols-6 gap-2 sm:gap-2.5 h-20 pt-1">
+                      {attendanceBars.map((bar) => (
+                        <div
+                          key={bar.day}
+                          className="flex flex-col items-center gap-1.5 h-full"
+                        >
+                          <div className="flex-1 w-full max-w-[28px] bg-[var(--color-primary-light)] rounded-md flex items-end overflow-hidden">
+                            <div
+                              className="w-full bg-linear-to-t from-[var(--color-primary)] to-[var(--color-primary-muted)] rounded-md"
+                              style={{ height: bar.height }}
+                            />
+                          </div>
+                          <span className="text-[10px] font-medium text-slate-500 leading-none">
+                            {bar.day}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Recent Operations */}
+                  <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3 sm:p-3.5 space-y-2.5">
+                    {[
+                      {
+                        label: "Class X-A Fee Structure & Merit Discount Applied",
+                        status: "Synced",
+                      },
+                      {
+                        label: "Monthly Teacher Payroll Batch Approved",
+                        status: "Done",
+                      },
+                      {
+                        label: "Term II Exam Datesheet & Admit Cards Published",
+                        status: "Live",
+                      },
+                    ].map((row) => (
+                      <div
+                        key={row.label}
+                        className="flex items-center justify-between gap-2 text-xs"
+                      >
+                        <div className="flex items-center gap-2 text-slate-700 min-w-0 flex-1">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-primary)] shrink-0" />
+                          <span className="truncate font-medium">{row.label}</span>
+                        </div>
+                        <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-semibold text-slate-600 shrink-0">
+                          {row.status}
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-
-        {/* Wave Separator */}
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg
-            viewBox="0 0 1440 120"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M0 120L60 105C120 90 240 60 360 45C480 30 600 30 720 37.5C840 45 960 60 1080 67.5C1200 75 1320 75 1380 75L1440 75V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z"
-              fill="white"
-            />
-          </svg>
-        </div>
       </section>
 
-      {/* Stats Section with Animation */}
-      <section className="py-16 bg-white relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
+      {/* Elevated Overlapping Metrics Card */}
+      <section className="relative z-10 -mt-10 px-4 sm:px-6 lg:px-8">
+        <div
+          data-scroll
+          className="scroll-reveal max-w-6xl mx-auto bg-white rounded-2xl border border-[var(--color-primary-border)] shadow-xl overflow-hidden"
+        >
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-slate-100">
+            {stats.map((stat) => (
               <div
-                key={index}
-                className="group relative bg-linear-to-br from-gray-50 to-white rounded-2xl p-6 hover:shadow-2xl transition-all duration-300 border border-gray-100 hover:border-red-200 hover:-translate-y-2"
+                key={stat.label}
+                className="bg-white p-4 sm:p-6 flex items-center gap-3 sm:gap-4 hover:bg-[var(--color-primary-light)]/40 transition-colors"
               >
-                <div className="absolute inset-0 bg-linear-to-br from-red-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl"></div>
-                <div className="relative">
-                  <div className="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <stat.icon className="h-6 w-6 text-red-700" />
-                  </div>
-                  <div className="text-4xl md:text-5xl font-bold bg-linear-to-r from-red-700 to-red-900 bg-clip-text text-transparent mb-2">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--color-primary-light)] border border-[var(--color-primary-border)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
+                  <stat.icon className="h-4 w-4 sm:h-5 sm:w-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xl sm:text-2xl font-bold text-slate-900">
                     {stat.number}
                   </div>
-                  <div className="text-gray-600 font-semibold">
+                  <div className="text-[11px] sm:text-xs font-medium text-slate-500">
                     {stat.label}
                   </div>
                 </div>
@@ -311,166 +389,270 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Features Section with Enhanced Design */}
-      <section className="py-24 bg-linear-to-b from-white to-gray-50 relative">
+      {/* Core Platform Modules */}
+      <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Section Header */}
-          <div className="text-center mb-20 animate-fade-in-up">
-            <Badge className="bg-red-100 text-red-700 px-4 py-2 mb-6">
-              POWERFUL FEATURES
-            </Badge>
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-              Everything Your School Needs
-              <span className="block text-red-700">In One Platform</span>
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-              Comprehensive modules designed to streamline operations and
-              enhance educational excellence
-            </p>
+          <div
+            data-scroll
+            className="scroll-reveal flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12"
+          >
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)] mb-2">
+                Platform Capabilities
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
+                Everything your school runs on, engineered together
+              </h2>
+              <p className="mt-3 text-base text-slate-600 leading-relaxed">
+                Replace disconnected spreadsheets and paper ledgers with
+                integrated modules built specifically for K–12 workflows.
+              </p>
+            </div>
+            <Button
+              asChild
+              variant="outline"
+              className="h-10 px-5 border-[var(--color-primary-border)] text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] rounded-lg font-semibold shrink-0"
+            >
+              <Link to="/features">
+                Explore All 20+ Modules
+                <ArrowRight className="h-4 w-4 ml-2" />
+              </Link>
+            </Button>
           </div>
 
-          {/* Features Grid */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-              <div
-                key={index}
-                className="group relative bg-white rounded-3xl p-8 hover:shadow-2xl transition-all duration-500 border border-gray-100 hover:border-transparent hover:-translate-y-2"
-                style={{ animationDelay: `${index * 100}ms` }}
-              >
-                {/* linear Overlay */}
-                <div
-                  className={`absolute inset-0 bg-linear-to-br ${feature.gradient} opacity-0 group-hover:opacity-5 transition-opacity rounded-3xl`}
-                ></div>
-
-                <div className="relative">
-                  {/* Icon */}
-                  <div
-                    className={`w-16 h-16 bg-linear-to-br ${feature.gradient} rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg`}
-                  >
-                    <feature.icon className="h-8 w-8 text-white" />
-                  </div>
-
-                  {/* Content */}
-                  <h3 className="text-2xl font-bold text-gray-900 mb-4 group-hover:text-red-700 transition-colors">
-                    {feature.title}
-                  </h3>
-                  <p className="text-gray-600 leading-relaxed mb-6">
-                    {feature.description}
-                  </p>
-
-                  {/* Learn More Link */}
-                  <Link
-                    to="/features"
-                    className="inline-flex items-center text-red-700 font-semibold group-hover:gap-3 transition-all"
-                  >
-                    Learn More
-                    <ArrowRight className="h-5 w-5 ml-2 group-hover:translate-x-2 transition-transform" />
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* View All Button */}
-          <div className="text-center mt-16">
-            <Link to="/features">
-              <Button
-                size="lg"
-                className="bg-red-700 hover:bg-red-800 text-white font-bold text-lg px-12 py-6 rounded-2xl shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300"
-              >
-                Explore All Features
-                <ArrowRight className="h-5 w-5" />
-              </Button>
-            </Link>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {features.map((feature, index) => {
+              const Icon = feature.icon;
+              const delayClass = `reveal-delay-${(index % 3) + 1}`;
+              return (
+                <Card
+                  key={feature.id}
+                  data-scroll
+                  className={`scroll-reveal ${delayClass} group relative bg-white border border-slate-200 hover:border-[var(--color-primary-border)] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 rounded-2xl p-0 overflow-hidden`}
+                >
+                  <div className="h-1 w-full bg-transparent group-hover:bg-[var(--color-primary)] transition-colors" />
+                  <CardContent className="p-6 flex flex-col h-full">
+                    <div className="flex items-center justify-between mb-4">
+                      <div
+                        className={`w-11 h-11 bg-linear-to-br ${feature.gradient} rounded-xl flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform`}
+                      >
+                        <Icon className="h-5 w-5 text-white" />
+                      </div>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary)]">
+                        {feature.category}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-bold text-slate-900 group-hover:text-[var(--color-primary)] transition-colors">
+                      {feature.title}
+                    </h3>
+                    <p className="mt-2 text-sm text-slate-600 leading-relaxed flex-1">
+                      {feature.description}
+                    </p>
+                    <Link
+                      to={`/features/${feature.slug}`}
+                      className="mt-5 inline-flex items-center text-sm font-semibold text-[var(--color-primary)] hover:underline"
+                    >
+                      Explore module
+                      <ArrowRight className="h-4 w-4 ml-1.5 group-hover:translate-x-1 transition-transform" />
+                    </Link>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Benefits Section with Modern Design */}
-      <section className="py-24 bg-white relative overflow-hidden">
+      {/* Role-Based Architecture */}
+      <section className="py-20 bg-linear-to-b from-[var(--color-primary-light)]/55 to-white border-y border-[var(--color-primary-border)]/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            {/* Left Content */}
-            <div className="space-y-8">
-              <div>
-                <Badge className="bg-red-100 text-red-700 px-4 py-2 mb-6">
-                  WHY CHOOSE US
-                </Badge>
-                <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-                  Built For Modern
-                  <span className="block text-red-700">
-                    Educational Excellence
-                  </span>
-                </h2>
-                <p className="text-xl text-gray-600 leading-relaxed">
-                  Save time, enhance communication, and focus on what truly
-                  matters - educating the next generation.
-                </p>
-              </div>
+          <div
+            data-scroll
+            className="scroll-reveal text-center max-w-2xl mx-auto mb-12"
+          >
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)] mb-2">
+              Role-Based Architecture
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
+              Tailored portals for every stakeholder
+            </h2>
+            <p className="mt-3 text-base text-slate-600">
+              Every user sees only the tools, schedules, and permissions their
+              role requires.
+            </p>
+          </div>
 
-              <div className="space-y-4">
-                {benefits.map((benefit, index) => (
-                  <div
-                    key={index}
-                    className="group flex items-start gap-4 p-4 rounded-2xl hover:bg-gray-50 transition-all duration-300"
-                  >
+          <div className="grid lg:grid-cols-3 gap-6 items-stretch">
+            {portals.map((portal, index) => (
+              <Card
+                key={portal.role}
+                data-scroll
+                className={`scroll-reveal reveal-delay-${index + 1} rounded-2xl p-0 transition-all duration-300 ${
+                  portal.featured
+                    ? "bg-white border-2 border-[var(--color-primary)] shadow-xl relative"
+                    : "bg-white border border-slate-200 shadow-xs hover:border-[var(--color-primary-border)]"
+                }`}
+              >
+                <CardContent className="p-7 flex flex-col h-full space-y-5">
+                  <div className="flex items-center justify-between">
                     <div
-                      className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${benefit.color} bg-opacity-10 group-hover:scale-110 transition-transform`}
+                      className={`w-11 h-11 rounded-xl flex items-center justify-center ${
+                        portal.featured
+                          ? "bg-[var(--color-primary)] text-white shadow-sm"
+                          : "bg-[var(--color-primary-light)] text-[var(--color-primary)] border border-[var(--color-primary-border)]"
+                      }`}
                     >
-                      <benefit.icon className={`h-6 w-6 ${benefit.color}`} />
+                      <portal.icon className="h-5 w-5" />
+                    </div>
+                    <span
+                      className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${
+                        portal.featured
+                          ? "bg-[var(--color-primary-light)] text-[var(--color-primary)] border border-[var(--color-primary-border)]"
+                          : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {portal.tag}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="text-xl font-bold text-slate-900">
+                      {portal.role}
+                    </h3>
+                    <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                      {portal.summary}
+                    </p>
+                  </div>
+
+                  <ul className="space-y-3 pt-4 border-t border-slate-100 flex-1">
+                    {portal.highlights.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2.5 text-sm text-slate-700"
+                      >
+                        <CheckCircle2 className="h-4 w-4 text-[var(--color-primary)] shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Why Schools Choose KarVidya + Crimson Security Showcase */}
+      <section className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div data-scroll className="scroll-reveal lg:col-span-7 min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)] mb-2">
+                Why Choose {PUBLIC_BRAND.fullName}
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 mb-8">
+                Operational clarity with institutional reliability
+              </h2>
+
+              <div className="grid sm:grid-cols-2 gap-6">
+                {benefits.map((benefit) => (
+                  <div
+                    key={benefit.title}
+                    className="flex items-start gap-3.5 p-3 rounded-xl hover:bg-[var(--color-primary-light)]/45 transition-colors"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-light)] border border-[var(--color-primary-border)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
+                      <benefit.icon className="h-5 w-5" />
                     </div>
                     <div>
-                      <span className="text-lg font-semibold text-gray-900 group-hover:text-red-700 transition-colors">
+                      <h3 className="font-semibold text-slate-900 text-sm">
+                        {benefit.title}
+                      </h3>
+                      <p className="mt-1 text-sm text-slate-600 leading-relaxed">
                         {benefit.text}
-                      </span>
+                      </p>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Right Visual Card */}
-            <div className="relative">
-              {/* Background Decoration */}
-              <div className="absolute -inset-4 bg-linear-to-br from-red-100 to-pink-100 rounded-3xl transform rotate-3 opacity-50"></div>
+            <div
+              data-scroll
+              data-scroll-speed="0.03"
+              className="lg:col-span-5 min-w-0"
+            >
+              <Card
+                data-scroll
+                className="scroll-reveal-scale bg-white border border-[var(--color-primary-border)] rounded-2xl p-0 shadow-lg overflow-hidden"
+              >
+                {/* Crimson Top Header */}
+                <div className="bg-[var(--color-primary-dark)] text-white p-5 sm:p-6 flex items-center gap-3.5">
+                  <div className="w-11 h-11 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                    <ShieldCheck className="h-5 w-5 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-base sm:text-lg font-bold text-white">
+                      Institutional Governance & Trust
+                    </h3>
+                    <p className="text-xs text-red-100/85">
+                      Audit-ready operations across every campus role
+                    </p>
+                  </div>
+                </div>
 
-              {/* Main Card */}
-              <Card className="relative p-0 bg-white border-2 border-red-100 shadow-2xl rounded-3xl overflow-hidden">
+                {/* Structured 2x2 Guarantees Grid */}
                 <CardContent className="p-0">
-                  {/* Header */}
-                  <div className="bg-linear-to-br from-red-700 to-red-900 p-8 text-white">
-                    <div className="flex items-center gap-4 mb-6">
-                      <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                        <Shield className="h-8 w-8 text-white" />
-                      </div>
-                      <div>
-                        <h3 className="text-2xl font-bold">
-                          Enterprise Security
-                        </h3>
-                      </div>
-                    </div>
-
-                    {/* Progress Bars */}
-                    <div className="space-y-4">
-                      {[
-                        { label: "Data Encryption", value: 100 },
-                        { label: "Uptime Guarantee", value: 99.9 },
-                        { label: "Customer Satisfaction", value: 98 },
-                      ].map((item, i) => (
-                        <div key={i}>
-                          <div className="flex justify-between text-sm mb-2">
-                            <span>{item.label}</span>
-                            <span className="font-bold">{item.value}%</span>
-                          </div>
-                          <div className="w-full bg-white/20 rounded-full h-2">
-                            <div
-                              className="bg-white h-2 rounded-full transition-all duration-1000"
-                              style={{ width: `${item.value}%` }}
-                            ></div>
-                          </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-slate-100">
+                    {[
+                      {
+                        icon: Lock,
+                        title: "Role-Scoped Access",
+                        detail: "Isolated permissions for admins, teachers & students.",
+                      },
+                      {
+                        icon: IndianRupee,
+                        title: "Tamper-Safe Ledgers",
+                        detail: "Consistent fee rules, discounts & payroll trails.",
+                      },
+                      {
+                        icon: Clock,
+                        title: "Daily Cloud Backups",
+                        detail: "Automated snapshots protecting academic archives.",
+                      },
+                      {
+                        icon: TrendingUp,
+                        title: "99.9% Availability",
+                        detail: "Monitored cloud uptime built for busy exam terms.",
+                      },
+                    ].map((pillar) => (
+                      <div
+                        key={pillar.title}
+                        className="bg-white p-5 space-y-2 hover:bg-[var(--color-primary-light)]/35 transition-colors"
+                      >
+                        <div className="w-9 h-9 rounded-lg bg-[var(--color-primary-light)] border border-[var(--color-primary-border)] text-[var(--color-primary)] flex items-center justify-center">
+                          <pillar.icon className="h-4 w-4" />
                         </div>
-                      ))}
-                    </div>
+                        <h4 className="text-sm font-bold text-slate-900">
+                          {pillar.title}
+                        </h4>
+                        <p className="text-xs text-slate-600 leading-relaxed">
+                          {pillar.detail}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="px-5 sm:px-6 py-4 bg-[var(--color-primary-light)]/55 border-t border-[var(--color-primary-border)]/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-medium text-slate-700">
+                      Guided onboarding & data migration included
+                    </span>
+                    <Link
+                      to="/contact"
+                      className="text-[var(--color-primary)] hover:underline font-semibold inline-flex items-center gap-1"
+                    >
+                      Ask our team
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
                   </div>
                 </CardContent>
               </Card>
@@ -479,57 +661,51 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      <section className="py-24 bg-linear-to-br from-gray-50 to-gray-100">
+      {/* Testimonials */}
+      <section className="py-20 bg-[var(--color-primary-light)]/40 border-t border-[var(--color-primary-border)]/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <Badge className="bg-red-100 text-red-700 px-4 py-2 mb-6">
-              TESTIMONIALS
-            </Badge>
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-              Loved by Schools Worldwide
-            </h2>
-            <p className="text-xl text-gray-600">
-              See what our customers have to say
+          <div
+            data-scroll
+            className="scroll-reveal text-center max-w-2xl mx-auto mb-12"
+          >
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)] mb-2">
+              Customer Stories
             </p>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
+              Trusted by school leaders across India
+            </h2>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            {testimonials.map((testimonial, index) => (
+          <div className="grid md:grid-cols-3 gap-6">
+            {testimonials.map((t, index) => (
               <Card
-                key={index}
-                className="group bg-white hover:shadow-2xl transition-all duration-300 border-2 border-gray-100 hover:border-red-200 rounded-2xl overflow-hidden hover:-translate-y-2"
+                key={t.name}
+                data-scroll
+                className={`scroll-reveal reveal-delay-${index + 1} bg-white border border-slate-200 hover:border-[var(--color-primary-border)] rounded-2xl p-0 shadow-xs hover:shadow-md transition-all duration-300`}
               >
-                <CardContent className="p-8">
-                  {/* Stars */}
-                  <div className="flex gap-1 mb-4">
-                    {[...Array(testimonial.rating)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className="h-5 w-5 fill-yellow-400 text-yellow-400"
-                      />
-                    ))}
+                <CardContent className="p-6 flex flex-col justify-between h-full">
+                  <div>
+                    <div className="flex items-center gap-1 mb-4">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className="h-4 w-4 fill-amber-400 text-amber-400"
+                        />
+                      ))}
+                    </div>
+                    <p className="text-sm text-slate-700 leading-relaxed">
+                      "{t.text}"
+                    </p>
                   </div>
-
-                  {/* Text */}
-                  <p className="text-gray-700 mb-6 leading-relaxed italic">
-                    "{testimonial.text}"
-                  </p>
-
-                  {/* Author */}
-                  <div className="flex items-center gap-4">
-                    <img
-                      src={testimonial.image}
-                      alt={testimonial.name}
-                      className="w-12 h-12 rounded-full border-2 border-red-200"
-                    />
+                  <div className="mt-6 pt-4 border-t border-slate-100 flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-[var(--color-primary)] text-white font-bold text-xs flex items-center justify-center shrink-0">
+                      {t.initials}
+                    </div>
                     <div>
-                      <div className="font-bold text-gray-900">
-                        {testimonial.name}
-                      </div>
-                      <div className="text-sm text-gray-500">
-                        {testimonial.role}
-                      </div>
+                      <p className="text-sm font-semibold text-slate-900">
+                        {t.name}
+                      </p>
+                      <p className="text-xs text-slate-500">{t.role}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -539,58 +715,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* CTA Section with Enhanced Design */}
-      <section className="relative py-24 overflow-hidden">
-        {/* Animated Background */}
-        <div className="absolute inset-0 bg-linear-to-br from-red-700 via-red-800 to-red-900">
-          <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
-        </div>
-
-        {/* Floating Elements */}
-        <div className="absolute top-20 left-20 w-40 h-40 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-20 right-20 w-60 h-60 bg-yellow-200/10 rounded-full blur-3xl animate-pulse animation-delay-2000"></div>
-
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <Sparkles className="h-16 w-16 text-yellow-300 mx-auto mb-8 animate-bounce" />
-
-          <h2 className="text-4xl md:text-6xl font-bold text-white mb-6">
-            Ready to Transform Your School?
-          </h2>
-          <p className="text-xl md:text-2xl text-white/90 mb-12 max-w-3xl mx-auto leading-relaxed">
-            Join 500+ schools already using KarVidya to streamline operations
-            and improve student outcomes
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-6 justify-center">
-            <Link to="/demo">
-              <Button
-                size="lg"
-                className="bg-white text-red-700 hover:bg-gray-100 hover:scale-110 transform transition-all duration-300 font-bold text-lg px-12 py-7 rounded-2xl shadow-2xl group"
-              >
-                Schedule a Demo
-                <ArrowRight className="ml-3 h-6 w-6 group-hover:translate-x-2 transition-transform" />
-              </Button>
-            </Link>
-            <Link to="/contact">
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-3 border-white text-white bg-white/10 backdrop-blur-sm font-bold text-lg px-12 py-7 rounded-2xl"
-              >
-                Contact Sales
-              </Button>
-            </Link>
-          </div>
-
-          {/* Trust Badge */}
-          <div className="mt-12 inline-flex items-center gap-3 bg-white/10 backdrop-blur-sm px-6 py-3 rounded-full border border-white/20">
-            <CheckCircle className="h-5 w-5 text-green-400" />
-            <span className="text-white font-semibold">
-              No credit card required • Free 30-day trial • Cancel anytime
-            </span>
-          </div>
-        </div>
-      </section>
+      <PublicCTASection />
     </div>
   );
 }

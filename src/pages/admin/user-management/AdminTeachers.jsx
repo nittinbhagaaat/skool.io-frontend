@@ -7,10 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  SortAsc,
-  Users,
-} from "lucide-react";
+import { SortAsc, Users } from "lucide-react";
 
 import TeacherCard from "@/components/admin/teachers/TeacherCard";
 import LoadingComponent from "@/components/common/LoadingComponent";
@@ -31,7 +28,6 @@ const sortOptions = [
 /* ---------------- COMPONENT ---------------- */
 
 export default function AdminTeachers() {
-
   const [teachers, setTeachers] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -54,10 +50,10 @@ export default function AdminTeachers() {
         ...(sortBy === "name_desc"
           ? { sortBy: "name", order: "desc" }
           : sortBy === "joining_date"
-          ? { sortBy: "joiningDate", order: "desc" }
-          : sortBy === "username"
-          ? { sortBy: "username", order: "asc" }
-          : { sortBy: "name", order: "asc" }),
+            ? { sortBy: "joiningDate", order: "desc" }
+            : sortBy === "username"
+              ? { sortBy: "username", order: "asc" }
+              : { sortBy: "name", order: "asc" }),
       };
 
       const res = await getTeachersWithQuery(query);
@@ -83,29 +79,10 @@ export default function AdminTeachers() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto space-y-4">
         {/* ================= HEADER ================= */}
         <AdminUserManagementTeacherHeader teachersLength={teachers?.length} />
-
-        {/* ================= SORT ================= */}
-        {hasSearched && (
-          <div className="bg-white p-4 rounded-lg border">
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="w-48 h-9">
-                <SortAsc className="h-4 w-4 mr-1" />
-                <SelectValue placeholder="Sort" />
-              </SelectTrigger>
-              <SelectContent>
-                {sortOptions.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
 
         {/* ================= FILTERS ================= */}
         <TeacherFilters onApply={handleApplyFilters} />
@@ -131,9 +108,7 @@ export default function AdminTeachers() {
           <div className="bg-white rounded-lg border p-12 text-center">
             <Users className="h-12 w-12 mx-auto text-gray-400 mb-3" />
             <h3 className="font-semibold">No teachers found</h3>
-            <p className="text-sm text-gray-500">
-              Try adjusting the filters
-            </p>
+            <p className="text-sm text-gray-500">Try adjusting the filters</p>
           </div>
         )}
 
@@ -143,8 +118,7 @@ export default function AdminTeachers() {
             {/* Applied Filters Summary */}
             <div className="text-sm text-gray-600">
               Showing teachers{" "}
-              {appliedFilters?.status !== "all" &&
-                `(${appliedFilters.status})`}
+              {appliedFilters?.status !== "all" && `(${appliedFilters.status})`}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

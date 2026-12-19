@@ -24,6 +24,7 @@ import ExpenseHeader from "@/components/admin/accounts/expense/ExpenseHeader";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useTheme } from "@/context/ThemeProvider";
 import Modal from "@/components/common/Modal";
+import { getPrimaryColor } from "@/theme";
 
 const paymentModes = ["Cash", "Online", "Bank Transfer", "Cheque"];
 
@@ -40,7 +41,7 @@ const initialFormState = {
 
 export default function AdminExpense() {
   const { theme } = useTheme();
-  const primaryColor = theme?.primaryColor || "#b91c1c";
+  const primaryColor = getPrimaryColor(theme);
 
   const [expenses, setExpenses] = useState([]);
   const [filteredExpenses, setFilteredExpenses] = useState([]);

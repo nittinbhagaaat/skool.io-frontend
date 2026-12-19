@@ -1,62 +1,67 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, GraduationCap } from "lucide-react";
+import { ArrowLeft, GraduationCap, Home } from "lucide-react";
+import { PUBLIC_BRAND } from "@/utils/publicNavigation";
 
 export default function NotFound() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-6">
-      {/* Logo */}
-      <div className="flex items-center gap-2 mb-12">
-        <div className="w-9 h-9 bg-red-700 rounded-lg flex items-center justify-center">
+    <div className="min-h-screen bg-[var(--color-primary-light)]/40 flex flex-col items-center justify-center px-6 py-16">
+      <Link to="/" className="flex items-center gap-2.5 mb-10">
+        <div className="w-10 h-10 bg-linear-to-br from-[var(--color-primary)] to-[var(--color-primary-dark)] rounded-xl flex items-center justify-center shadow-xs">
           <GraduationCap className="h-5 w-5 text-white" />
         </div>
-        <span className="text-xl font-bold text-gray-900">KarVidya</span>
-      </div>
+        <span className="text-xl font-bold text-slate-900">
+          {PUBLIC_BRAND.namePrefix}
+          <span className="text-[var(--color-primary)]">
+            {PUBLIC_BRAND.nameAccent}
+          </span>
+        </span>
+      </Link>
 
-      {/* 404 Block */}
-      <div className="text-center max-w-md">
-        {/* Big 404 */}
-        <div className="relative mb-6">
-          <h1 className="text-[120px] font-black leading-none text-gray-200 select-none">
-            4 &nbsp;&nbsp; 4
-          </h1>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-20 h-20 bg-red-700 rounded-full flex items-center justify-center shadow-lg">
-              <span className="text-white text-3xl font-bold">!</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Message */}
-        <h2 className="text-2xl font-bold text-gray-900 mb-3">
+      <div className="bg-white border border-[var(--color-primary-border)] rounded-2xl p-8 sm:p-10 text-center max-w-md w-full shadow-lg">
+        <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)] mb-2">
+          Error 404
+        </p>
+        <h1 className="text-3xl font-bold text-slate-900 mb-3">
           Page Not Found
-        </h2>
-        <p className="text-gray-500 mb-8 leading-relaxed">
-          The page you're looking for doesn't exist or has been moved. Please
-          check the URL or go back.
+        </h1>
+        <p className="text-sm text-slate-600 mb-7 leading-relaxed">
+          The page you requested does not exist or may have been moved. Use the
+          navigation options below to continue.
         </p>
 
-        {/* Actions */}
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Button
             onClick={() => navigate(-1)}
             variant="outline"
-            className="flex items-center gap-2 border-2 border-gray-300 hover:border-gray-400"
+            className="border-slate-300 text-slate-700 hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4 mr-2" />
             Go Back
+          </Button>
+          <Button
+            asChild
+            className="bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white"
+          >
+            <Link to="/">
+              <Home className="h-4 w-4 mr-2" />
+              Back to Home
+            </Link>
           </Button>
         </div>
       </div>
 
-      {/* Bottom hint */}
-      <p className="mt-16 text-xs text-gray-400">
-        If you believe this is a mistake, please contact{" "}
-        <Link to={"/contact"} className="text-red-600 underline">
-          support.
+      <p className="mt-8 text-xs text-slate-500">
+        Need help finding a portal route?{" "}
+        <Link
+          to="/contact"
+          className="text-[var(--color-primary)] font-semibold hover:underline"
+        >
+          Contact support
         </Link>
+        .
       </p>
     </div>
   );

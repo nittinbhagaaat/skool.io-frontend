@@ -35,8 +35,8 @@ export default function AdminFrontDeskDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100">
-      <div className="p-6 space-y-6 max-w-7xl mx-auto">
+    <div className="min-h-screen bg-[var(--color-background)] p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <FrontdeskDashboardHeader
           fetchDashboard={fetchDashboard}

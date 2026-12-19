@@ -124,12 +124,10 @@ export default function TeacherDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-6 pt-6">
+    <div className="min-h-screen bg-[var(--color-background)] p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
         <PortalDashboardHeader role="teacher" user={teacher} />
-      </div>
 
-      <div className="max-w-7xl mx-auto p-6 space-y-6">
         {/* Welcome Banner */}
         <Card data-tour="teacher-welcome" className="bg-linear-to-r from-red-700 to-red-800 text-white overflow-hidden">
           <CardContent className="p-6">
@@ -511,7 +509,6 @@ export default function TeacherDashboard() {
               </CardContent>
             </Card>
           </div>
-        </div>
       </div>
 
       <button

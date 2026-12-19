@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import DataTable from "@/components/common/DataTable";
+import CommonHeader from "@/components/common/CommonHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -170,32 +171,18 @@ export default function TeacherSeeAttendance() {
     <div className="min-h-screen bg-gray-50 p-4 md:p-6">
       <div className="max-w-7xl mx-auto space-y-4 md:space-y-6">
         {/* Header */}
-        <Card className="shadow-sm p-0 overflow-hidden">
-          <CardHeader className="border-b border-gray-200 pt-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Button
-                  className="bg-red-700 hover:bg-red-800 cursor-pointer rounded-lg h-10 w-10 flex items-center justify-center"
-                  onClick={() => navigate(-1)}
-                >
-                  <ArrowLeft className="h-5 w-5 text-white" />
-                </Button>
-                <div>
-                  <CardTitle className="text-xl font-bold text-gray-900">
-                    View Class Attendance
-                  </CardTitle>
-                  <p className="text-sm text-gray-600 mt-1">
-                    View attendance & approved student leave records by class and date
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center justify-between gap-2 text-xs text-gray-600">
-                <Calendar className="h-4 w-4 text-red-700" />
-                {currentDate}
-              </div>
-            </div>
-          </CardHeader>
-        </Card>
+        <CommonHeader
+          title="View Attendance"
+          elements={[
+            <div
+              key="current-date"
+              className="flex items-center gap-1.5 text-xs font-medium text-gray-600 bg-gray-50 px-2.5 py-1 rounded-md border border-gray-200"
+            >
+              <Calendar className="h-3.5 w-3.5 text-red-700" />
+              <span>{currentDate}</span>
+            </div>,
+          ]}
+        />
 
         {/* Filters */}
         <Card className="shadow-sm p-0 overflow-hidden">

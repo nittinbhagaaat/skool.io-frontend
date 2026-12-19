@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart2, DoorOpen, TrendingUp, Users } from "lucide-react";
 import React from "react";
+import { colors, styles } from "@/theme";
 import {
   Bar,
   BarChart,
@@ -21,7 +22,7 @@ const FrontdeskChartsRow = ({ dashboardData }) => {
   const admissionsByClass = dashboardData?.admissionsByClass || [];
   const countByGender = dashboardData?.countByGender || [];
   const visitorTrends = dashboardData?.visitorTrends || {};
-  const GENDER_COLORS = ["#3b82f6", "#ec4899", "#8b5cf6", "#10b981"];
+  const GENDER_COLORS = colors.genderChartPalette;
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
       {/* Total Students Card */}
@@ -54,14 +55,8 @@ const FrontdeskChartsRow = ({ dashboardData }) => {
             <BarChart data={admissionsByClass}>
               <XAxis dataKey="grade" tick={{ fontSize: 12 }} />
               <YAxis tick={{ fontSize: 12 }} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "#fff",
-                  border: "1px solid #e5e7eb",
-                  borderRadius: "8px",
-                }}
-              />
-              <Bar dataKey="count" fill="var(--color-primary, #b91c1c)" radius={[2, 2, 0, 0]} />
+              <Tooltip contentStyle={styles.chartTooltip} />
+              <Bar dataKey="count" fill={colors.chart.seriesPrimary} radius={[2, 2, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </CardContent>
@@ -127,11 +122,11 @@ const FrontdeskChartsRow = ({ dashboardData }) => {
                   return `${displayHour} ${period}`;
                 }}
                 tick={{ fontSize: 12 }}
-                stroke="#9ca3af"
+                stroke={colors.chart.axis}
               />
               <YAxis
                 tick={{ fontSize: 12 }}
-                stroke="#9ca3af"
+                stroke={colors.chart.axis}
                 allowDecimals={false}
               />
               <Tooltip
@@ -147,9 +142,7 @@ const FrontdeskChartsRow = ({ dashboardData }) => {
                   )} ${period}`;
                 }}
                 contentStyle={{
-                  backgroundColor: "#fff",
-                  border: "1px solid #e5e7eb",
-                  borderRadius: "8px",
+                  ...styles.chartTooltip,
                   boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
                 }}
               />
@@ -157,18 +150,18 @@ const FrontdeskChartsRow = ({ dashboardData }) => {
               <Line
                 type="monotone"
                 dataKey="checkins"
-                stroke="#10b981"
+                stroke={colors.success}
                 strokeWidth={3}
-                dot={{ fill: "#10b981", r: 5 }}
+                dot={{ fill: colors.success, r: 5 }}
                 activeDot={{ r: 7 }}
                 name="Check-ins"
               />
               <Line
                 type="monotone"
                 dataKey="checkouts"
-                stroke="#ef4444"
+                stroke={colors.danger}
                 strokeWidth={3}
-                dot={{ fill: "#ef4444", r: 5 }}
+                dot={{ fill: colors.danger, r: 5 }}
                 activeDot={{ r: 7 }}
                 name="Check-outs"
               />

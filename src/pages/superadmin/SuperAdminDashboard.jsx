@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import CommonHeader from "@/components/common/CommonHeader";
 import { Switch } from "@/components/ui/switch";
 import { Edit2, Eye, Building2, Users, GraduationCap, DollarSign, Trash2, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -86,6 +87,20 @@ export default function SuperAdminDashboard() {
 
   return (
     <div className="flex-1 w-full max-w-[1400px] mx-auto p-6 space-y-6">
+      <CommonHeader
+        title="Dashboard"
+        elements={[
+          <Button
+            key="add-school"
+            onClick={() => navigate("/admin/schools/add")}
+            className="bg-red-700 hover:bg-red-800 text-white"
+            size="sm"
+          >
+            <Plus className="h-4 w-4 mr-1.5" />
+            Add New School
+          </Button>,
+        ]}
+      />
         
         {/* Analytics Cards */}
         {analytics && (

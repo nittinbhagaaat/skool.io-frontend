@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent } from "@/components/ui/card";
 import DataTable from "@/components/common/DataTable";
 import Modal from "@/components/common/Modal";
+import CommonHeader from "@/components/common/CommonHeader";
 import {
   Clock,
   Plus,
@@ -184,33 +185,19 @@ export default function TeacherLeaveManagement() {
     <div className="min-h-screen bg-gray-50 p-4 md:p-6">
       <div className="max-w-7xl mx-auto space-y-4 md:space-y-6">
         {/* Top Header Card */}
-        <Card className="shadow-sm p-0 overflow-hidden">
-          <CardContent className="p-4 md:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <Button
-                variant="ghost"
-                onClick={() => navigate(-1)}
-                className="bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-              <div>
-                <h1 className="text-xl md:text-2xl font-bold text-gray-900 flex items-center gap-2">
-                  Leave & Half-Day Portal
-                </h1>
-                <p className="text-xs md:text-sm text-gray-600 mt-1">
-                  Review class student leave applications & manage your own teacher leaves
-                </p>
-              </div>
-            </div>
+        <CommonHeader
+          title="Leave Management"
+          elements={[
             <Button
+              key="apply-leave"
+              size="sm"
               onClick={() => setIsApplyModalOpen(true)}
-              className="bg-red-700 hover:bg-red-800 text-white font-semibold flex items-center gap-2"
+              className="bg-red-700 hover:bg-red-800 text-white font-semibold flex items-center gap-1.5"
             >
               <Plus className="h-4 w-4" /> Apply Teacher Leave
-            </Button>
-          </CardContent>
-        </Card>
+            </Button>,
+          ]}
+        />
 
         {/* Tabs Card */}
         <Card className="shadow-sm p-0">

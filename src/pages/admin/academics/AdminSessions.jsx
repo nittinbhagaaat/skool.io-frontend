@@ -31,11 +31,12 @@ import {
 import AdminSessionsHeader from "@/components/admin/academics/AdminSessionsHeader";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useTheme } from "@/context/ThemeProvider";
+import { getPrimaryColor } from "@/theme";
 import Modal from "@/components/common/Modal";
 
 export default function AdminSessions() {
   const { theme } = useTheme();
-  const primaryColor = theme?.primaryColor || "#b91c1c";
+  const primaryColor = getPrimaryColor(theme);
 
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(false);

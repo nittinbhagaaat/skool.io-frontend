@@ -90,15 +90,15 @@ export default function DataTable({
     <div className={`w-full ${className}`}>
       {/* Header section if title, headerActions, or viewMore is configured */}
       {hasHeader && (
-        <div className="bg-gray-50/50 border-b border-gray-100 py-4 px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-[var(--color-background)] border-b border-[var(--color-border)] py-4 px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             {titleIcon && (
-              <div className="p-2 rounded-lg bg-red-50 text-red-700 shadow-2xs flex items-center justify-center">
+              <div className="p-2 rounded-lg bg-[var(--color-primary-light)] text-[var(--color-primary)] shadow-2xs flex items-center justify-center">
                 {titleIcon}
               </div>
             )}
             {title && (
-              <h3 className="text-base font-bold text-gray-900 tracking-tight">
+              <h3 className="text-base font-bold text-[var(--color-text)] tracking-tight">
                 {title}
               </h3>
             )}
@@ -130,8 +130,8 @@ export default function DataTable({
       {/* Table Content */}
       <div className="overflow-x-auto">
         {isLoading ? (
-          <div className="p-12 flex justify-center items-center">
-            <LoadingComponent />
+          <div className="p-8 flex justify-center items-center">
+            <LoadingComponent fullScreen={false} />
           </div>
         ) : (
           <Table>

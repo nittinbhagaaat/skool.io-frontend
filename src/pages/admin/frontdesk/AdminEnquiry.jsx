@@ -36,6 +36,7 @@ import DataTable from "@/components/common/DataTable";
 import EnquiryHeader from "@/components/admin/frontdesk/enquiry/EnquiryHeader";
 import { useTheme } from "@/context/ThemeProvider";
 import Modal from "@/components/common/Modal";
+import { getPrimaryColor } from "@/theme";
 
 
 
@@ -63,7 +64,7 @@ const initialFormState = {
 export default function AdminEnquiry() {
   const navigate = useNavigate();
   const { theme } = useTheme();
-  const primaryColor = theme?.primaryColor || "#b91c1c";
+  const primaryColor = getPrimaryColor(theme);
   const [sessions, setSessions] = useState([]);
 
   const [classes, setClasses] = useState([]);

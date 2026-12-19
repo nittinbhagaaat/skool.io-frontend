@@ -60,6 +60,7 @@ import {
 } from "@/services/idCardTemplate.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import CommonHeader from "@/components/common/CommonHeader";
+import { colors } from "@/theme";
 
 const fontOptions = [
   { name: "Inter (Modern Clean)", value: "Inter" },
@@ -79,7 +80,7 @@ const defaultCanvasElements = [
     y: 0,
     width: 420,
     height: 52,
-    backgroundColor: "#b91c1c",
+    backgroundColor: colors.idCard.primary,
     zIndex: 1,
   },
   {
@@ -103,7 +104,7 @@ const defaultCanvasElements = [
     height: 18,
     fontSize: 13,
     fontWeight: "bold",
-    color: "#ffffff",
+    color: colors.white,
     textAlign: "center",
     zIndex: 3,
   },
@@ -118,7 +119,7 @@ const defaultCanvasElements = [
     height: 14,
     fontSize: 9,
     fontWeight: "normal",
-    color: "#fef08a",
+    color: colors.idCard.highlightYellow,
     textAlign: "center",
     zIndex: 3,
   },
@@ -130,7 +131,7 @@ const defaultCanvasElements = [
     y: 68,
     width: 72,
     height: 90,
-    borderColor: "#b91c1c",
+    borderColor: colors.idCard.primary,
     borderWidth: 2,
     borderRadius: 8,
     zIndex: 2,
@@ -146,7 +147,7 @@ const defaultCanvasElements = [
     height: 22,
     fontSize: 14,
     fontWeight: "bold",
-    color: "#b91c1c",
+    color: colors.idCard.primary,
     zIndex: 2,
   },
   {
@@ -160,7 +161,7 @@ const defaultCanvasElements = [
     height: 16,
     fontSize: 10,
     fontWeight: "600",
-    color: "#0f172a",
+    color: colors.idCard.text,
     zIndex: 2,
   },
   {
@@ -174,7 +175,7 @@ const defaultCanvasElements = [
     height: 16,
     fontSize: 10,
     fontWeight: "600",
-    color: "#0f172a",
+    color: colors.idCard.text,
     zIndex: 2,
   },
   {
@@ -188,7 +189,7 @@ const defaultCanvasElements = [
     height: 16,
     fontSize: 10,
     fontWeight: "600",
-    color: "#0f172a",
+    color: colors.idCard.text,
     zIndex: 2,
   },
   {
@@ -202,7 +203,7 @@ const defaultCanvasElements = [
     height: 16,
     fontSize: 10,
     fontWeight: "600",
-    color: "#0f172a",
+    color: colors.idCard.text,
     zIndex: 2,
   },
   {
@@ -213,7 +214,7 @@ const defaultCanvasElements = [
     y: 68,
     width: 54,
     height: 54,
-    borderColor: "#f59e0b",
+    borderColor: colors.idCard.secondary,
     borderWidth: 1,
     borderRadius: 6,
     zIndex: 2,
@@ -236,7 +237,7 @@ const defaultCanvasElements = [
     y: 236,
     width: 420,
     height: 24,
-    backgroundColor: "#b91c1c",
+    backgroundColor: colors.idCard.primary,
     zIndex: 1,
   },
   {
@@ -249,7 +250,7 @@ const defaultCanvasElements = [
     width: 420,
     height: 16,
     fontSize: 8,
-    color: "#ffffff",
+    color: colors.white,
     textAlign: "center",
     zIndex: 3,
   },
@@ -267,10 +268,10 @@ const defaultTemplateForm = {
   backgroundImageUrl: "",
   customCss: "",
   isActive: false,
-  primaryColor: "#b91c1c",
-  secondaryColor: "#f59e0b",
-  backgroundColor: "#ffffff",
-  textColor: "#0f172a",
+  primaryColor: colors.idCard.primary,
+  secondaryColor: colors.idCard.secondary,
+  backgroundColor: colors.idCard.background,
+  textColor: colors.idCard.text,
   headerTitle: "",
   headerSubtitle: "STUDENT IDENTITY CARD",
   customFooter: "Property of School. Please return if found.",
@@ -380,7 +381,7 @@ export default function AdminIdCardDesigner() {
       fontSize: defaultProps.fontSize || 12,
       fontWeight: defaultProps.fontWeight || "normal",
       fontStyle: "normal",
-      color: defaultProps.color || formData.textColor || "#0f172a",
+      color: defaultProps.color || formData.textColor || colors.idCard.text,
       backgroundColor: defaultProps.backgroundColor || "transparent",
       borderColor: defaultProps.borderColor || "transparent",
       borderWidth: defaultProps.borderWidth || 0,
@@ -692,7 +693,7 @@ export default function AdminIdCardDesigner() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddElement("placeholder", { content: "Student Name", fieldKey: "name", fontSize: 14, fontWeight: "bold", color: "#b91c1c" })}
+                      onClick={() => handleAddElement("placeholder", { content: "Student Name", fieldKey: "name", fontSize: 14, fontWeight: "bold", color: colors.idCard.primary })}
                       className="w-full justify-start text-xs h-8 border-gray-200"
                     >
                       <User className="h-3.5 w-3.5 mr-2 text-red-600" /> {`{Student/Teacher Name}`}
@@ -700,7 +701,7 @@ export default function AdminIdCardDesigner() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddElement("placeholder", { content: "Adm No  :  2026-STU-042", fieldKey: "admissionNumber", fontSize: 10, color: "#0f172a" })}
+                      onClick={() => handleAddElement("placeholder", { content: "Adm No  :  2026-STU-042", fieldKey: "admissionNumber", fontSize: 10, color: colors.idCard.text })}
                       className="w-full justify-start text-xs h-8 border-gray-200"
                     >
                       <CreditCard className="h-3.5 w-3.5 mr-2 text-blue-600" /> {`{Adm No / Emp ID}`}
@@ -708,7 +709,7 @@ export default function AdminIdCardDesigner() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddElement("placeholder", { content: "Class     :  Grade 10-A", fieldKey: "className", fontSize: 10, color: "#0f172a" })}
+                      onClick={() => handleAddElement("placeholder", { content: "Class     :  Grade 10-A", fieldKey: "className", fontSize: 10, color: colors.idCard.text })}
                       className="w-full justify-start text-xs h-8 border-gray-200"
                     >
                       <Building className="h-3.5 w-3.5 mr-2 text-green-600" /> {`{Class / Dept}`}
@@ -716,7 +717,7 @@ export default function AdminIdCardDesigner() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddElement("placeholder", { content: "Father    :  Raju Kumar", fieldKey: "fatherName", fontSize: 10, color: "#0f172a" })}
+                      onClick={() => handleAddElement("placeholder", { content: "Father    :  Raju Kumar", fieldKey: "fatherName", fontSize: 10, color: colors.idCard.text })}
                       className="w-full justify-start text-xs h-8 border-gray-200"
                     >
                       <User className="h-3.5 w-3.5 mr-2 text-amber-600" /> {`{Father Name}`}
@@ -724,7 +725,7 @@ export default function AdminIdCardDesigner() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddElement("placeholder", { content: "D.O.B     :  25-05-2006", fieldKey: "dob", fontSize: 10, color: "#0f172a" })}
+                      onClick={() => handleAddElement("placeholder", { content: "D.O.B     :  25-05-2006", fieldKey: "dob", fontSize: 10, color: colors.idCard.text })}
                       className="w-full justify-start text-xs h-8 border-gray-200"
                     >
                       <Calendar className="h-3.5 w-3.5 mr-2 text-purple-600" /> {`{Date of Birth}`}
@@ -732,7 +733,7 @@ export default function AdminIdCardDesigner() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddElement("placeholder", { content: "Blood     :  B+", fieldKey: "bloodGroup", fontSize: 10, color: "#0f172a" })}
+                      onClick={() => handleAddElement("placeholder", { content: "Blood     :  B+", fieldKey: "bloodGroup", fontSize: 10, color: colors.idCard.text })}
                       className="w-full justify-start text-xs h-8 border-gray-200"
                     >
                       <Heart className="h-3.5 w-3.5 mr-2 text-rose-600" /> {`{Blood Group}`}
@@ -740,7 +741,7 @@ export default function AdminIdCardDesigner() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddElement("placeholder", { content: "Contact :  +91 9876543210", fieldKey: "contact", fontSize: 10, color: "#0f172a" })}
+                      onClick={() => handleAddElement("placeholder", { content: "Contact :  +91 9876543210", fieldKey: "contact", fontSize: 10, color: colors.idCard.text })}
                       className="w-full justify-start text-xs h-8 border-gray-200"
                     >
                       <Phone className="h-3.5 w-3.5 mr-2 text-indigo-600" /> {`{Contact Phone}`}
@@ -748,7 +749,7 @@ export default function AdminIdCardDesigner() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddElement("placeholder", { content: "Address :  New Delhi, India", fieldKey: "address", fontSize: 9, color: "#0f172a" })}
+                      onClick={() => handleAddElement("placeholder", { content: "Address :  New Delhi, India", fieldKey: "address", fontSize: 9, color: colors.idCard.text })}
                       className="w-full justify-start text-xs h-8 border-gray-200"
                     >
                       <MapPin className="h-3.5 w-3.5 mr-2 text-teal-600" /> {`{Address}`}
@@ -756,7 +757,7 @@ export default function AdminIdCardDesigner() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddElement("text", { content: "Custom Text Label", fontSize: 11, fontWeight: "normal", color: "#0f172a" })}
+                      onClick={() => handleAddElement("text", { content: "Custom Text Label", fontSize: 11, fontWeight: "normal", color: colors.idCard.text })}
                       className="w-full justify-start text-xs h-8 border-gray-200 font-semibold"
                     >
                       <Type className="h-3.5 w-3.5 mr-2 text-gray-700" /> + Static Text Label
@@ -768,7 +769,7 @@ export default function AdminIdCardDesigner() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddElement("photo", { width: 72, height: 90, borderWidth: 2, borderColor: "#b91c1c", borderRadius: 8 })}
+                      onClick={() => handleAddElement("photo", { width: 72, height: 90, borderWidth: 2, borderColor: colors.idCard.primary, borderRadius: 8 })}
                       className="w-full justify-start text-xs h-8 border-gray-200"
                     >
                       <User className="h-3.5 w-3.5 mr-2 text-blue-600" /> Student/Teacher Photo
@@ -804,7 +805,7 @@ export default function AdminIdCardDesigner() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddElement("shape", { width: canvasWidth, height: 50, x: 0, y: 0, backgroundColor: "#b91c1c", borderRadius: 0 })}
+                      onClick={() => handleAddElement("shape", { width: canvasWidth, height: 50, x: 0, y: 0, backgroundColor: colors.idCard.primary, borderRadius: 0 })}
                       className="w-full justify-start text-xs h-8 border-gray-200"
                     >
                       <Square className="h-3.5 w-3.5 mr-2 text-red-600 fill-red-600" /> Banner Rect (Square)
@@ -812,7 +813,7 @@ export default function AdminIdCardDesigner() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddElement("shape", { width: 140, height: 40, backgroundColor: "#f59e0b", borderRadius: 12 })}
+                      onClick={() => handleAddElement("shape", { width: 140, height: 40, backgroundColor: colors.idCard.secondary, borderRadius: 12 })}
                       className="w-full justify-start text-xs h-8 border-gray-200"
                     >
                       <Square className="h-3.5 w-3.5 mr-2 text-amber-500 fill-amber-500 rounded-sm" /> Rounded Rect (Radius 12)
@@ -820,7 +821,7 @@ export default function AdminIdCardDesigner() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddElement("shape", { width: 100, height: 26, backgroundColor: "#1e3a8a", borderRadius: 20 })}
+                      onClick={() => handleAddElement("shape", { width: 100, height: 26, backgroundColor: colors.idCard.navy, borderRadius: 20 })}
                       className="w-full justify-start text-xs h-8 border-gray-200"
                     >
                       <Square className="h-3.5 w-3.5 mr-2 text-blue-700 fill-blue-700 rounded-full" /> Pill Badge (Radius 20)
@@ -828,7 +829,7 @@ export default function AdminIdCardDesigner() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddElement("shape", { width: 60, height: 60, backgroundColor: "#047857", borderRadius: 9999 })}
+                      onClick={() => handleAddElement("shape", { width: 60, height: 60, backgroundColor: colors.idCard.emerald, borderRadius: 9999 })}
                       className="w-full justify-start text-xs h-8 border-gray-200"
                     >
                       <Square className="h-3.5 w-3.5 mr-2 text-emerald-600 fill-emerald-600 rounded-full" /> Circle Shape (Radius 999)
@@ -836,7 +837,7 @@ export default function AdminIdCardDesigner() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddElement("shape", { width: canvasWidth - 20, height: 2, x: 10, y: 60, backgroundColor: "#e2e8f0", borderRadius: 1 })}
+                      onClick={() => handleAddElement("shape", { width: canvasWidth - 20, height: 2, x: 10, y: 60, backgroundColor: colors.idCard.divider, borderRadius: 1 })}
                       className="w-full justify-start text-xs h-8 border-gray-200"
                     >
                       <Sliders className="h-3.5 w-3.5 mr-2 text-gray-500" /> Horizontal Divider Line
@@ -1005,7 +1006,7 @@ export default function AdminIdCardDesigner() {
                   <div
                     className="absolute inset-0 pointer-events-none opacity-10"
                     style={{
-                      backgroundImage: `radial-gradient(#000 1px, transparent 1px)`,
+                      backgroundImage: `radial-gradient(${colors.idCard.gridDot} 1px, transparent 1px)`,
                       backgroundSize: `10px 10px`,
                     }}
                   />
@@ -1035,7 +1036,7 @@ export default function AdminIdCardDesigner() {
                         fontSize: `${elem.fontSize || 12}px`,
                         fontWeight: elem.fontWeight || "normal",
                         fontStyle: elem.fontStyle || "normal",
-                        color: elem.color || formData.textColor || "#0f172a",
+                        color: elem.color || formData.textColor || colors.idCard.text,
                         backgroundColor: elem.backgroundColor || "transparent",
                         border: elem.borderWidth ? `${elem.borderWidth}px solid ${elem.borderColor}` : "none",
                         borderRadius: `${elem.borderRadius || 0}px`,
@@ -1191,12 +1192,12 @@ export default function AdminIdCardDesigner() {
                           <div className="flex items-center gap-1.5 mt-1">
                             <input
                               type="color"
-                              value={selectedElement.color || "#0f172a"}
+                              value={selectedElement.color || colors.idCard.text}
                               onChange={(e) => updateElement(selectedElement.id, { color: e.target.value })}
                               className="w-6 h-6 rounded border cursor-pointer shrink-0"
                             />
                             <Input
-                              value={selectedElement.color || "#0f172a"}
+                              value={selectedElement.color || colors.idCard.text}
                               onChange={(e) => updateElement(selectedElement.id, { color: e.target.value })}
                               className="h-7 text-[10px] font-mono p-1"
                             />
@@ -1242,7 +1243,7 @@ export default function AdminIdCardDesigner() {
                         <div className="flex items-center gap-1 mt-1">
                           <input
                             type="color"
-                            value={selectedElement.backgroundColor === "transparent" ? "#ffffff" : selectedElement.backgroundColor}
+                            value={selectedElement.backgroundColor === "transparent" ? colors.white : selectedElement.backgroundColor}
                             onChange={(e) => updateElement(selectedElement.id, { backgroundColor: e.target.value })}
                             className="w-6 h-6 rounded border cursor-pointer shrink-0"
                           />
@@ -1262,7 +1263,7 @@ export default function AdminIdCardDesigner() {
                         <div className="flex items-center gap-1 mt-1">
                           <input
                             type="color"
-                            value={selectedElement.borderColor === "transparent" ? "#b91c1c" : selectedElement.borderColor}
+                            value={selectedElement.borderColor === "transparent" ? colors.idCard.primary : selectedElement.borderColor}
                             onChange={(e) => updateElement(selectedElement.id, { borderColor: e.target.value })}
                             className="w-6 h-6 rounded border cursor-pointer shrink-0"
                           />

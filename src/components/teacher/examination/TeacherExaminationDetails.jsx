@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
+import CommonHeader from "@/components/common/CommonHeader";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -151,27 +152,7 @@ export default function TeacherExaminationDetails() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <Card className="shadow-sm p-0">
-          <CardContent className="p-6">
-            <div className="flex items-center gap-3">
-              <Button
-                variant="ghost"
-                onClick={() => navigate(-1)}
-                className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">
-                  View Datesheet
-                </h1>
-                <p className="text-sm text-gray-600 mt-1">
-                  Select examination and class to view datesheet
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <CommonHeader title="View Datesheet" />
 
         {/* Filters */}
         <Card className="shadow-sm p-0">

@@ -4,6 +4,8 @@ import { Outlet } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { getSchool } from "@/services/school.service";
 import { AlertCircle } from "lucide-react";
+import PortalSearchBar from "@/components/common/PortalSearchBar";
+import { styles } from "@/theme/styles";
 
 export default function AdminLayout() {
   const [isPaymentDue, setIsPaymentDue] = useState(false);
@@ -31,21 +33,28 @@ export default function AdminLayout() {
   return (
     <SidebarProvider className="school-portal">
       <AdminSidebar />
-      <main className="flex-1 flex flex-col min-w-0 overflow-hidden bg-gray-50 relative">
+      <main className={styles.mainShell}>
         
         {isPaymentDue && (
-          <div className="bg-red-50 border-b border-red-200 text-red-700 px-4 py-3 flex items-center shadow-sm z-50 sticky top-0 w-full animate-in slide-in-from-top duration-500">
+          <div className={styles.alert.paymentDue}>
             <AlertCircle className="w-5 h-5 mr-3 text-red-600 shrink-0 animate-pulse" />
             <span className="block sm:inline font-medium">Payment Overdue! Please clear your pending monthly bills to avoid service interruption.</span>
           </div>
         )}
 
-        <SidebarTrigger
-          data-tour="sidebar-trigger"
-          className={
-            "p-5 rounded-none bg-red-700 text-white hover:rounded hover:bg-red-700 hover:translate-x-0.5 hover:text-white"
-          }
-        />
+        <div className={styles.topBar}>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <SidebarTrigger
+              data-tour="sidebar-trigger"
+              className={styles.sidebar.trigger}
+            />
+            <span className="h-4 w-px bg-gray-200 shrink-0" aria-hidden="true" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 truncate">
+              Admin Portal
+            </span>
+          </div>
+          <PortalSearchBar />
+        </div>
         <Outlet />
       </main>
     </SidebarProvider>

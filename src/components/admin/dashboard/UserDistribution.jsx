@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BookOpen, GraduationCap, Users } from "lucide-react";
 import React from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { colors, styles } from "@/theme";
 
 const UserDistribution = ({ school, loading }) => {
   const totalUsers = school?.stats?.totalUsers || 0;
@@ -16,7 +17,7 @@ const UserDistribution = ({ school, loading }) => {
     {
       name: "Students",
       value: school?.stats?.totalStudents || 0,
-      color: "#2563eb",
+      color: colors.chart.seriesBlue,
       icon: BookOpen,
       percentage: school?.stats?.totalUsers
         ? Number(
@@ -30,7 +31,7 @@ const UserDistribution = ({ school, loading }) => {
     {
       name: "Teachers",
       value: school?.stats?.totalTeachers || 0,
-      color: "var(--color-primary, #b91c1c)",
+      color: colors.chart.seriesPrimary,
       icon: GraduationCap,
       percentage: school?.stats?.totalUsers
         ? Number(
@@ -82,8 +83,7 @@ const UserDistribution = ({ school, loading }) => {
               </Pie>
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#ffffff",
-                  borderColor: "#e5e7eb",
+                  ...styles.chartTooltipWhiteBorder,
                   borderRadius: "0.75rem",
                   boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
                 }}

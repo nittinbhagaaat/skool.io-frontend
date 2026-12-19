@@ -2,19 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 import { useLocation } from 'react-router-dom';
 import { API_BASE_URL } from '../config';
-
-const DEFAULT_THEME = {
-  primaryColor: '#b91c1c',
-  primaryLight: '#fef2f2',
-  primaryHover: '#991b1b',
-  textColor: '#111827',
-  textSecondary: '#4b5563',
-  backgroundColor: '#f9fafb',
-  sidebarColor: '#ffffff',
-  accentColor: '#0284c7',
-  logoUrl: '',
-  customCss: '',
-};
+import { DEFAULT_THEME, resolveServerTheme, syncThemeToDOM } from '../theme';
 
 const ThemeContext = createContext({
   theme: DEFAULT_THEME,
@@ -32,33 +20,7 @@ export const ThemeProvider = ({ children }) => {
 
   const applyThemeToDOM = (themeObj, logoObjUrl = '') => {
     if (!themeObj) return;
-    const root = document.documentElement;
-    const body = document.body;
-
-    const primary = themeObj.primaryColor || DEFAULT_THEME.primaryColor;
-    const primaryLight = themeObj.primaryLight || DEFAULT_THEME.primaryLight;
-    const primaryHover = themeObj.primaryHover || DEFAULT_THEME.primaryHover;
-    const bg = themeObj.backgroundColor || DEFAULT_THEME.backgroundColor;
-    const sidebarBg = themeObj.sidebarColor || DEFAULT_THEME.sidebarColor;
-    const text = themeObj.textColor || DEFAULT_THEME.textColor;
-    const textSec = themeObj.textSecondary || DEFAULT_THEME.textSecondary;
-
-    [root, body].forEach((target) => {
-      if (!target) return;
-      target.style.setProperty('--color-primary', primary);
-      target.style.setProperty('--color-primary-light', primaryLight);
-      target.style.setProperty('--color-primary-hover', primaryHover);
-      target.style.setProperty('--color-background', bg);
-      target.style.setProperty('--color-sidebar', sidebarBg);
-      target.style.setProperty('--color-text', text);
-      target.style.setProperty('--color-text-secondary', textSec);
-
-      // Tailwind custom variables
-      target.style.setProperty('--theme-primary', primary);
-      target.style.setProperty('--theme-primary-light', primaryLight);
-      target.style.setProperty('--theme-bg', bg);
-      target.style.setProperty('--theme-sidebar', sidebarBg);
-    });
+    syncThemeToDOM(themeObj);
 
     // Dynamic custom CSS injection (only active in portals)
     let styleTag = document.getElementById('school-custom-css');
@@ -83,16 +45,19 @@ export const ThemeProvider = ({ children }) => {
   const fetchTheme = async () => {
     try {
       const token = localStorage.getItem('token');
-      if (!token) return;
+      if (!token) {
+        applyThemeToDOM(DEFAULT_THEME);
+        return;
+      }
 
       const response = await axios.get(`${API_BASE_URL}/school/theme`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
       if (response.data.success && response.data.data?.theme) {
-        const fetchedTheme = response.data.data.theme;
-        setTheme(fetchedTheme);
-        applyThemeToDOM(fetchedTheme, fetchedTheme.logoUrl);
+        const resolvedTheme = resolveServerTheme(response.data.data.theme);
+        setTheme(resolvedTheme);
+        applyThemeToDOM(resolvedTheme, resolvedTheme.logoUrl);
       }
     } catch (error) {
       console.log('Using default school theme:', error.message);

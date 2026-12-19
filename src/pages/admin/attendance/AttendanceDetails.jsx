@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import DataTable from "@/components/common/DataTable";
+import CommonHeader from "@/components/common/CommonHeader";
 import {
   ArrowLeft,
   Calendar,
@@ -37,12 +38,9 @@ import { toast } from "sonner";
 import { getStudent } from "@/services/student.service";
 import { getAttendanceForStudent } from "@/services/attendance.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import { colors } from "@/theme";
 
-// Colors for pie chart
-const COLORS = {
-  present: "#22c55e", // green-500
-  absent: "#ef4444", // red-500
-};
+const COLORS = colors.attendance;
 
 export default function AttendanceDetails() {
   const { type, id } = useParams();
@@ -234,38 +232,20 @@ export default function AttendanceDetails() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={handleBack}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Attendance Details
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    {state.student?.name} - {state.student?.studentClass?.className}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <Button
-                  onClick={handleExport}
-                  className="bg-red-700 hover:bg-red-800 text-white"
-                >
-                  <Download className="h-4 w-4 mr-2" />
-                  Export
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <CommonHeader
+          title={`Attendance (${state.student?.name || "Student"})`}
+          elements={[
+            <Button
+              key="export"
+              size="sm"
+              onClick={handleExport}
+              className="bg-red-700 hover:bg-red-800 text-white"
+            >
+              <Download className="h-4 w-4 mr-1.5" />
+              Export
+            </Button>,
+          ]}
+        />
 
         {/* Content */}
         <div className="flex flex-col lg:flex-row gap-6">
@@ -384,7 +364,7 @@ export default function AttendanceDetails() {
                           labelLine={false}
                           label={renderCustomLabel}
                           outerRadius={80}
-                          fill="#8884d8"
+                          fill={colors.chart.seriesPurpleAlt}
                           dataKey="value"
                         >
                           {pieData.map((entry, index) => (

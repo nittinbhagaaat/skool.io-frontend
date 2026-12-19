@@ -1,13 +1,13 @@
 /* FullCalendar Theme Customization */
 .schedule-calendar {
-  --fc-border-color: #e5e7eb;
-  --fc-button-bg-color: var(--color-primary, #b91c1c);
-  --fc-button-border-color: var(--color-primary-hover, #991b1b);
-  --fc-button-hover-bg-color: var(--color-primary-hover, #991b1b);
-  --fc-button-hover-border-color: var(--color-primary-hover, #7f1d1d);
-  --fc-button-active-bg-color: var(--color-primary-hover, #7f1d1d);
-  --fc-button-active-border-color: var(--color-primary-hover, #7f1d1d);
-  --fc-today-bg-color: var(--color-primary-light, #fef2f2);
+  --fc-border-color: var(--color-border);
+  --fc-button-bg-color: var(--color-primary);
+  --fc-button-border-color: var(--color-primary-hover);
+  --fc-button-hover-bg-color: var(--color-primary-hover);
+  --fc-button-hover-border-color: var(--color-primary-dark);
+  --fc-button-active-bg-color: var(--color-primary-dark);
+  --fc-button-active-border-color: var(--color-primary-dark);
+  --fc-today-bg-color: var(--color-primary-light);
 }
 
 .schedule-calendar .fc {
@@ -16,14 +16,14 @@
 
 .schedule-calendar .fc-theme-standard td,
 .schedule-calendar .fc-theme-standard th {
-  border-color: #e5e7eb;
+  border-color: var(--color-border);
 }
 
 .schedule-calendar .fc-col-header-cell {
-  background-color: #f9fafb;
+  background-color: var(--color-background);
   padding: 12px 4px;
   font-weight: 600;
-  color: #374151;
+  color: var(--color-text-body);
   text-transform: uppercase;
   font-size: 0.75rem;
   letter-spacing: 0.05em;
@@ -36,7 +36,7 @@
 .schedule-calendar .fc-timegrid-slot-label {
   vertical-align: middle;
   font-size: 0.75rem;
-  color: #6b7280;
+  color: var(--color-text-subtle);
 }
 
 .schedule-calendar .fc-event {
@@ -73,15 +73,15 @@
 }
 
 .schedule-calendar .fc-button-primary:disabled {
-  background-color: #9ca3af;
-  border-color: #9ca3af;
+  background-color: var(--color-text-muted);
+  border-color: var(--color-text-muted);
   opacity: 0.6;
 }
 
 .schedule-calendar .fc-toolbar-title {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--color-text);
 }
 
 .schedule-calendar .fc-day-today {
@@ -94,12 +94,12 @@
 }
 
 .schedule-calendar .fc-timegrid-now-indicator-line {
-  border-color: var(--color-primary, #b91c1c);
+  border-color: var(--color-primary);
   border-width: 2px;
 }
 
 .schedule-calendar .fc-timegrid-now-indicator-arrow {
-  border-color: var(--color-primary, #b91c1c);
+  border-color: var(--color-primary);
 }
 
 /* Responsive */

@@ -22,6 +22,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useTheme } from "@/context/ThemeProvider";
+import CommonHeader from "@/components/common/CommonHeader";
+import { getThemeColors, styles } from "@/theme";
 
 const TABS = [
   { id: "schoolName", label: "School Name", num: "01" },
@@ -37,9 +39,10 @@ const TABS = [
 
 export default function AdminSchoolPageEditor() {
   const { theme } = useTheme();
-  const primaryColor = theme?.primaryColor || "#b91c1c";
-  const primaryLight = theme?.primaryLight || "#fef2f2";
-  const primaryHover = theme?.primaryHover || "#991b1b";
+  const themeColors = getThemeColors(theme);
+  const primaryColor = themeColors.primary;
+  const primaryLight = themeColors.primaryLight;
+  const primaryHover = themeColors.primaryHover;
 
   const [isPrivateHovered, setIsPrivateHovered] = useState(false);
   const [isSaveHovered, setIsSaveHovered] = useState(false);
@@ -168,32 +171,27 @@ export default function AdminSchoolPageEditor() {
   const currentTab = TABS[activeTab];
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
-      {/* HEADER SECTION */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">School Page</h1>
-          <p className="text-sm text-gray-500">
-            Configure your school's public website details visible at{" "}
-            <span
-              className="font-mono px-2 py-0.5 rounded text-xs"
-              style={{ color: primaryColor, backgroundColor: primaryLight }}
-            >
-              /school-profile/{pageData?.slug}
-            </span>
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {/* PRIVATE / PUBLIC TOGGLE BADGE */}
+    <div className={styles.page}>
+      <div className={styles.container}>
+      <CommonHeader
+        title="School Page CMS"
+        elements={[
+          <span
+            key="slug-preview"
+            className="font-mono px-2.5 py-1 rounded text-xs hidden md:inline-block"
+            style={{ color: primaryColor, backgroundColor: primaryLight }}
+          >
+            /school-profile/{pageData?.slug}
+          </span>,
           <button
+            key="status-toggle"
             onClick={handleStatusToggle}
             onMouseEnter={() => setIsPrivateHovered(true)}
             onMouseLeave={() => setIsPrivateHovered(false)}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shadow-sm border"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold transition-all shadow-sm border"
             style={
               pageData?.isPublic
-                ? { backgroundColor: "#ecfdf5", color: "#047857", borderColor: "#a7f3d0" }
+                ? styles.badge.publishedInline
                 : {
                     backgroundColor: isPrivateHovered ? hexToRGBA(primaryColor, 0.1) : primaryLight,
                     color: primaryColor,
@@ -212,10 +210,9 @@ export default function AdminSchoolPageEditor() {
                 <span>Private</span>
               </>
             )}
-          </button>
-
-          {/* VISIT PAGE BUTTON */}
+          </button>,
           <Button
+            key="visit-page"
             variant="outline"
             size="sm"
             onClick={() => window.open(`/school-profile/${pageData?.slug}?preview=true`, "_blank")}
@@ -224,9 +221,9 @@ export default function AdminSchoolPageEditor() {
             <Eye className="w-4 h-4 text-gray-600" />
             <span>Visit Page</span>
             <ExternalLink className="w-3.5 h-3.5 text-gray-400" />
-          </Button>
-        </div>
-      </div>
+          </Button>,
+        ]}
+      />
 
       {/* TABS STEPPER HEADER */}
       <div
@@ -1021,6 +1018,7 @@ export default function AdminSchoolPageEditor() {
             )}
           </Button>
         </div>
+      </div>
       </div>
     </div>
   );

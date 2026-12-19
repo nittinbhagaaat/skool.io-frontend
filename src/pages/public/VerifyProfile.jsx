@@ -141,8 +141,8 @@ export default function VerifyProfile() {
   const isStudent = type === "student";
 
   return (
-    <div className="min-h-screen bg-gray-100 p-4 md:p-8">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <div className="min-h-screen bg-[var(--color-background)] p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header Card */}
         <Card className="border-0 shadow-xl bg-white overflow-hidden p-0">
           <div

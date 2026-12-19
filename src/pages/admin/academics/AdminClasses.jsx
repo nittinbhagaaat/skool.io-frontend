@@ -27,6 +27,7 @@ import ClassInfoModal from "@/components/admin/class/ClassInfoModal";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import AdminClassesHeader from "@/components/admin/academics/AdminClassesHeader";
 import { usePermissions } from "@/hooks/usePermissions";
+import { colors } from "@/theme";
 
 export default function AdminClasses() {
   const [classes, setClasses] = useState([]);
@@ -261,7 +262,7 @@ export default function AdminClasses() {
                       <Tooltip />
                       <Bar
                         dataKey="students"
-                        fill="var(--color-primary, #b91c1c)"
+                        fill={colors.chart.seriesPrimary}
                         radius={[6, 6, 0, 0]}
                       />
                     </BarChart>

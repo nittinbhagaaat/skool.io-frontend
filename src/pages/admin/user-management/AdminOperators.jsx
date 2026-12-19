@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import DataTable from "@/components/common/DataTable";
+import MultiStepForm from "@/components/common/MultiStepForm";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -88,6 +89,7 @@ export default function AdminOperators() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [operatorStep, setOperatorStep] = useState(0);
 
   // Delete Alert States
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -362,6 +364,7 @@ export default function AdminOperators() {
     setIsModalOpen(false);
     setIsEditing(false);
     setEditingId(null);
+    setOperatorStep(0);
     setForm(initialFormState);
   };
 
@@ -460,210 +463,16 @@ export default function AdminOperators() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
-              {/* Profile Fields */}
-              <div className="bg-gray-50/50 p-4 rounded-xl border border-gray-100">
-                <h4 className="text-sm font-semibold text-gray-900 mb-4 flex items-center gap-1.5 border-b border-gray-200/80 pb-2">
-                  <User className="h-4 w-4 text-red-700" />
-                  Account Details
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Full Name <span className="text-red-700">*</span></Label>
-                    <Input
-                      id="name"
-                      placeholder="e.g. John Doe"
-                      value={form.name}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="username">Username <span className="text-red-700">*</span></Label>
-                    <Input
-                      id="username"
-                      placeholder="e.g. johndoe_ops"
-                      value={form.username}
-                      onChange={handleInputChange}
-                      disabled={isEditing}
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="password">
-                      {isEditing ? "New Password (Leave blank to keep old)" : "Password"} <span className="text-red-700">{!isEditing && "*"}</span>
-                    </Label>
-                    <Input
-                      id="password"
-                      type="password"
-                      placeholder={isEditing ? "••••••••" : "At least 6 characters"}
-                      value={form.password}
-                      onChange={handleInputChange}
-                      required={!isEditing}
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email Address</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="e.g. john@school.com"
-                      value={form.email}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-
-                  <div className="space-y-2 md:col-span-2">
-                    <Label htmlFor="phone">Phone Number</Label>
-                    <Input
-                      id="phone"
-                      placeholder="e.g. 9876543210"
-                      value={form.phone}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Permissions Control Matrix */}
-              <div className="bg-gray-50/50 p-4 rounded-xl border border-gray-100">
-                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-gray-200/80 pb-3 mb-4">
-                  <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-1.5">
-                    <Shield className="h-4 w-4 text-red-700" />
-                    Module Permissions Matrix
-                  </h4>
-
-                  {/* Presets */}
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-gray-500 font-medium">Presets:</span>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => applyPreset("full")}
-                      className="h-7 text-[10px] px-2.5 border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800"
-                    >
-                      Full Control
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => applyPreset("read")}
-                      className="h-7 text-[10px] px-2.5 border-slate-200 text-slate-700 hover:bg-slate-50"
-                    >
-                      Read Only
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => applyPreset("clear")}
-                      className="h-7 text-[10px] px-2.5 border-slate-200 text-slate-700 hover:bg-slate-50"
-                    >
-                      Clear All
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="border border-gray-200 rounded-lg overflow-hidden bg-white">
-                  <Table>
-                    <TableHeader className="bg-slate-50">
-                      <TableRow>
-                        <TableHead className="font-semibold text-slate-800 w-1/3">Module</TableHead>
-                        <TableHead className="font-semibold text-slate-800 text-center">Read / View</TableHead>
-                        <TableHead className="font-semibold text-slate-800 text-center">Add / Create</TableHead>
-                        <TableHead className="font-semibold text-slate-800 text-center">Edit / Update</TableHead>
-                        <TableHead className="font-semibold text-slate-800 text-center">Delete</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {modulesList.map((m) => {
-                        const modulePerms = form.permissions[m.key] || {
-                          read: false,
-                          add: false,
-                          edit: false,
-                          delete: false,
-                        };
-
-                        return (
-                          <TableRow key={m.key} className="hover:bg-slate-50/50">
-                            <TableCell className="font-semibold text-slate-900 text-sm">
-                              {m.label}
-                            </TableCell>
-
-                            {/* Read */}
-                            <TableCell className="text-center">
-                              <button
-                                type="button"
-                                onClick={() => handlePermissionToggle(m.key, "read")}
-                                className="inline-flex p-1 rounded-md text-gray-500 hover:bg-gray-100"
-                              >
-                                {modulePerms.read ? (
-                                  <CheckSquare className="h-5 w-5 text-red-700 fill-red-50" />
-                                ) : (
-                                  <Square className="h-5 w-5 text-gray-300" />
-                                )}
-                              </button>
-                            </TableCell>
-
-                            {/* Add */}
-                            <TableCell className="text-center">
-                              <button
-                                type="button"
-                                onClick={() => handlePermissionToggle(m.key, "add")}
-                                className="inline-flex p-1 rounded-md text-gray-500 hover:bg-gray-100"
-                              >
-                                {modulePerms.add ? (
-                                  <CheckSquare className="h-5 w-5 text-red-700 fill-red-50" />
-                                ) : (
-                                  <Square className="h-5 w-5 text-gray-300" />
-                                )}
-                              </button>
-                            </TableCell>
-
-                            {/* Edit */}
-                            <TableCell className="text-center">
-                              <button
-                                type="button"
-                                onClick={() => handlePermissionToggle(m.key, "edit")}
-                                className="inline-flex p-1 rounded-md text-gray-500 hover:bg-gray-100"
-                              >
-                                {modulePerms.edit ? (
-                                  <CheckSquare className="h-5 w-5 text-red-700 fill-red-50" />
-                                ) : (
-                                  <Square className="h-5 w-5 text-gray-300" />
-                                )}
-                              </button>
-                            </TableCell>
-
-                            {/* Delete */}
-                            <TableCell className="text-center">
-                              <button
-                                type="button"
-                                onClick={() => handlePermissionToggle(m.key, "delete")}
-                                className="inline-flex p-1 rounded-md text-gray-500 hover:bg-gray-100"
-                              >
-                                {modulePerms.delete ? (
-                                  <CheckSquare className="h-5 w-5 text-red-700 fill-red-50" />
-                                ) : (
-                                  <Square className="h-5 w-5 text-gray-300" />
-                                )}
-                              </button>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
-                </div>
-              </div>
-
-              {/* Submit Buttons */}
-              <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+            <MultiStepForm
+              variant="modal"
+              bodyHeightClass="h-[370px] sm:h-[400px]"
+              currentStep={operatorStep}
+              onStepChange={setOperatorStep}
+              onSubmit={handleSubmit}
+              allowFreeNavigation={isEditing}
+              submitLabel={isEditing ? "Save Changes" : "Create Operator"}
+              submittingLabel={isEditing ? "Saving..." : "Creating..."}
+              footerExtra={
                 <Button
                   type="button"
                   variant="outline"
@@ -672,11 +481,258 @@ export default function AdminOperators() {
                 >
                   Cancel
                 </Button>
-                <Button type="submit" className="bg-red-700 hover:bg-red-800 text-white font-medium">
-                  {isEditing ? "Save Changes" : "Create Operator"}
-                </Button>
-              </div>
-            </form>
+              }
+              steps={[
+                {
+                  id: "account",
+                  title: "Account Details",
+                  shortTitle: "Account Details",
+                  icon: User,
+                  description: "Operator credentials & contact info",
+                  validate: () => {
+                    if (!form.name?.trim()) return "Full Name is required.";
+                    if (!form.username?.trim()) return "Username is required.";
+                    if (!isEditing && !form.password?.trim())
+                      return "Password is required for new operators.";
+                    return true;
+                  },
+                  content: (
+                    <div className="bg-gray-50/50 p-4 rounded-xl border border-gray-100">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-4 flex items-center gap-1.5 border-b border-gray-200/80 pb-2">
+                        <User className="h-4 w-4 text-red-700" />
+                        Account Details
+                      </h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="name">
+                            Full Name <span className="text-red-700">*</span>
+                          </Label>
+                          <Input
+                            id="name"
+                            placeholder="e.g. John Doe"
+                            value={form.name}
+                            onChange={handleInputChange}
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="username">
+                            Username <span className="text-red-700">*</span>
+                          </Label>
+                          <Input
+                            id="username"
+                            placeholder="e.g. johndoe_ops"
+                            value={form.username}
+                            onChange={handleInputChange}
+                            disabled={isEditing}
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="password">
+                            {isEditing
+                              ? "New Password (Leave blank to keep old)"
+                              : "Password"}{" "}
+                            {!isEditing && (
+                              <span className="text-red-700">*</span>
+                            )}
+                          </Label>
+                          <Input
+                            id="password"
+                            type="password"
+                            placeholder={
+                              isEditing ? "••••••••" : "At least 6 characters"
+                            }
+                            value={form.password}
+                            onChange={handleInputChange}
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="email">Email Address</Label>
+                          <Input
+                            id="email"
+                            type="email"
+                            placeholder="e.g. john@school.com"
+                            value={form.email}
+                            onChange={handleInputChange}
+                          />
+                        </div>
+
+                        <div className="space-y-2 md:col-span-2">
+                          <Label htmlFor="phone">Phone Number</Label>
+                          <Input
+                            id="phone"
+                            placeholder="e.g. 9876543210"
+                            value={form.phone}
+                            onChange={handleInputChange}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ),
+                },
+                {
+                  id: "permissions",
+                  title: "Module Permissions Matrix",
+                  shortTitle: "Permissions",
+                  icon: Shield,
+                  description: "Assign CRUD access across school modules",
+                  content: (
+                    <div className="bg-gray-50/50 p-4 rounded-xl border border-gray-100">
+                      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-gray-200/80 pb-3 mb-3">
+                        <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-1.5">
+                          <Shield className="h-4 w-4 text-red-700" />
+                          Module Permissions Matrix
+                        </h4>
+
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-gray-500 font-medium">
+                            Presets:
+                          </span>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => applyPreset("full")}
+                            className="h-7 text-[10px] px-2.5 border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800"
+                          >
+                            Full Control
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => applyPreset("read")}
+                            className="h-7 text-[10px] px-2.5 border-slate-200 text-slate-700 hover:bg-slate-50"
+                          >
+                            Read Only
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => applyPreset("clear")}
+                            className="h-7 text-[10px] px-2.5 border-slate-200 text-slate-700 hover:bg-slate-50"
+                          >
+                            Clear All
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div className="border border-gray-200 rounded-lg overflow-hidden bg-white">
+                        <Table>
+                          <TableHeader className="bg-slate-50">
+                            <TableRow>
+                              <TableHead className="font-semibold text-slate-800 w-1/3">
+                                Module
+                              </TableHead>
+                              <TableHead className="font-semibold text-slate-800 text-center">
+                                Read / View
+                              </TableHead>
+                              <TableHead className="font-semibold text-slate-800 text-center">
+                                Add / Create
+                              </TableHead>
+                              <TableHead className="font-semibold text-slate-800 text-center">
+                                Edit / Update
+                              </TableHead>
+                              <TableHead className="font-semibold text-slate-800 text-center">
+                                Delete
+                              </TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {modulesList.map((m) => {
+                              const modulePerms = form.permissions[m.key] || {
+                                read: false,
+                                add: false,
+                                edit: false,
+                                delete: false,
+                              };
+
+                              return (
+                                <TableRow
+                                  key={m.key}
+                                  className="hover:bg-slate-50/50"
+                                >
+                                  <TableCell className="font-semibold text-slate-900 text-sm">
+                                    {m.label}
+                                  </TableCell>
+
+                                  <TableCell className="text-center">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handlePermissionToggle(m.key, "read")
+                                      }
+                                      className="inline-flex p-1 rounded-md text-gray-500 hover:bg-gray-100"
+                                    >
+                                      {modulePerms.read ? (
+                                        <CheckSquare className="h-5 w-5 text-red-700 fill-red-50" />
+                                      ) : (
+                                        <Square className="h-5 w-5 text-gray-300" />
+                                      )}
+                                    </button>
+                                  </TableCell>
+
+                                  <TableCell className="text-center">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handlePermissionToggle(m.key, "add")
+                                      }
+                                      className="inline-flex p-1 rounded-md text-gray-500 hover:bg-gray-100"
+                                    >
+                                      {modulePerms.add ? (
+                                        <CheckSquare className="h-5 w-5 text-red-700 fill-red-50" />
+                                      ) : (
+                                        <Square className="h-5 w-5 text-gray-300" />
+                                      )}
+                                    </button>
+                                  </TableCell>
+
+                                  <TableCell className="text-center">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handlePermissionToggle(m.key, "edit")
+                                      }
+                                      className="inline-flex p-1 rounded-md text-gray-500 hover:bg-gray-100"
+                                    >
+                                      {modulePerms.edit ? (
+                                        <CheckSquare className="h-5 w-5 text-red-700 fill-red-50" />
+                                      ) : (
+                                        <Square className="h-5 w-5 text-gray-300" />
+                                      )}
+                                    </button>
+                                  </TableCell>
+
+                                  <TableCell className="text-center">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handlePermissionToggle(m.key, "delete")
+                                      }
+                                      className="inline-flex p-1 rounded-md text-gray-500 hover:bg-gray-100"
+                                    >
+                                      {modulePerms.delete ? (
+                                        <CheckSquare className="h-5 w-5 text-red-700 fill-red-50" />
+                                      ) : (
+                                        <Square className="h-5 w-5 text-gray-300" />
+                                      )}
+                                    </button>
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            })}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    </div>
+                  ),
+                },
+              ]}
+            />
           </div>
         </div>
       )}

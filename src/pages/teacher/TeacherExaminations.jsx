@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DataTable from "@/components/common/DataTable";
+import CommonHeader from "@/components/common/CommonHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -80,44 +81,25 @@ export default function TeacherExaminations() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-6 py-6">
+    <div className="min-h-screen bg-[var(--color-background)] p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-sm p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Button
-                className="bg-red-700 hover:bg-red-800 cursor-pointer rounded-lg h-10 w-10 flex items-center justify-center"
-                onClick={() => navigate(-1)}
-              >
-                <ArrowLeft className="h-5 w-5 text-white" />
-              </Button>
-              <div>
-                <h1 className="text-xl font-bold text-gray-900">
-                  Examinations
-                </h1>
-                <p className="text-sm text-gray-600">
-                  View upcoming and active examinations
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={fetchData}
-                className="border-gray-300"
-              >
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Refresh
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
+        <CommonHeader
+          title="Examinations"
+          elements={[
+            <Button
+              key="refresh"
+              variant="outline"
+              size="sm"
+              onClick={fetchData}
+              className="border-gray-300"
+            >
+              <RefreshCw className="h-4 w-4 mr-1.5" />
+              Refresh
+            </Button>,
+          ]}
+        />
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-6 pb-6">
         {/* Examinations Table */}
         <DataTable
           title="Active Examinations"

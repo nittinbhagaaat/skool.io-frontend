@@ -21,6 +21,7 @@ import { getTeachersWithQuery } from "@/services/teacher.service";
 import { getAllClasses } from "@/services/class.service";
 import Modal from "@/components/common/Modal";
 import { useTheme } from "@/context/ThemeProvider";
+import { getPrimaryColor } from "@/theme";
 
 function calcProgress(subject, selectedClasses) {
   const requiredFields = [
@@ -42,7 +43,7 @@ export function SubjectForm({
   fetchSubjects = null,
 }) {
   const { theme } = useTheme();
-  const primaryColor = theme?.primaryColor || "#b91c1c";
+  const primaryColor = getPrimaryColor(theme);
 
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);

@@ -44,10 +44,11 @@ import {
 import LoadingComponent from "@/components/common/LoadingComponent";
 import AdminPromotionsHeader from "@/components/admin/academics/AdminPromotionsHeader";
 import { useTheme } from "@/context/ThemeProvider";
+import { getPrimaryColor } from "@/theme";
 
 export default function AdminPromotions() {
   const { theme } = useTheme();
-  const primaryColor = theme?.primaryColor || "#b91c1c";
+  const primaryColor = getPrimaryColor(theme);
 
   // Step state: 1 = Pass Out Senior Class, 2 = Class-by-Class Promotions
   const [activeStep, setActiveStep] = useState(1);

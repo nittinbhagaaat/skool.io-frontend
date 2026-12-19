@@ -36,6 +36,7 @@ import AdminTeacherTaskHeader from "@/components/admin/hr/teachertask/AdminTeach
 import { usePermissions } from "@/hooks/usePermissions";
 import { useTheme } from "@/context/ThemeProvider";
 import Modal from "@/components/common/Modal";
+import { getPrimaryColor } from "@/theme";
 
 const initialFormState = {
   teacher: "",
@@ -45,7 +46,7 @@ const initialFormState = {
 
 export default function AdminTeacherTasks() {
   const { theme } = useTheme();
-  const primaryColor = theme?.primaryColor || "#b91c1c";
+  const primaryColor = getPrimaryColor(theme);
 
   const [teachers, setTeachers] = useState([]);
   const [tasks, setTasks] = useState([]);

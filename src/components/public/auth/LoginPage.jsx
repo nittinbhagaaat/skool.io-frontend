@@ -11,19 +11,25 @@ import {
 import {
   Building2,
   GraduationCap,
-  Sparkles,
   Users,
   ArrowRight,
   Loader2,
   LogIn,
   UserCog,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  ArrowLeft,
 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { PUBLIC_BRAND } from "@/utils/publicNavigation";
+import InteractiveGridOverlay from "@/components/public/InteractiveGridOverlay";
 
 export function LoginPage() {
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [user, setUser] = useState({
     username: "",
     password: "",
@@ -89,247 +95,209 @@ export function LoginPage() {
     }
   };
 
-  return (
-    <div className="w-full min-h-screen lg:grid lg:grid-cols-2">
-      {/* LEFT COLUMN - LOGIN FORM */}
-      <div className="flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-20 xl:px-24">
-        <div className="mx-auto w-full max-w-sm lg:w-96">
-          {/* Logo Area */}
-          <div
-            className="flex items-center space-x-2 mb-8 group"
-            onClick={() => navigate("/")}
-          >
-            <div className="flex h-8 w-8 p-2 items-center justify-center rounded-lg bg-linear-to-br from-red-700 to-red-800">
-              <GraduationCap className="h-6 w-6 text-white" />
-            </div>
-            <span className="text-xl font-bold text-gray-900">
-              Kar<span className="text-red-800">Vidya</span>
-            </span>
-          </div>
+  const roleOptions = [
+    { value: "student", label: "Student", icon: GraduationCap },
+    { value: "teacher", label: "Teacher", icon: Users },
+    { value: "school", label: "School", icon: Building2 },
+    { value: "operator", label: "Operator", icon: UserCog },
+  ];
 
-          <div className="mb-8">
-            <h2 className="text-3xl font-bold tracking-tight text-gray-900">
-              Log in to your account
-            </h2>
-            <p className="mt-2 text-sm text-gray-600">
-              Welcome back! Please enter your details below.
+  return (
+    <div className="w-full min-h-screen lg:grid lg:grid-cols-2 bg-white">
+      {/* Left Column: Login Form */}
+      <div className="flex flex-col justify-between py-10 px-6 sm:px-10 lg:px-16 xl:px-24 animate-fade-in-up">
+        <div>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-[var(--color-primary)] transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to {PUBLIC_BRAND.fullName}
+          </Link>
+        </div>
+
+        <div className="mx-auto w-full max-w-md my-auto py-8">
+          <Link to="/" className="inline-flex items-center gap-2.5 mb-8">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-br from-[var(--color-primary)] to-[var(--color-primary-dark)] shadow-xs">
+              <GraduationCap className="h-5 w-5 text-white" />
+            </div>
+            <div>
+              <span className="block text-xl font-bold text-slate-900 tracking-tight">
+                {PUBLIC_BRAND.namePrefix}
+                <span className="text-[var(--color-primary)]">
+                  {PUBLIC_BRAND.nameAccent}
+                </span>
+              </span>
+              <span className="block text-[11px] text-slate-500 -mt-0.5">
+                {PUBLIC_BRAND.tagline}
+              </span>
+            </div>
+          </Link>
+
+          <div className="mb-7">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              Sign in to your portal
+            </h1>
+            <p className="mt-1.5 text-sm text-slate-600">
+              Select your role and enter your campus credentials.
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* User Type Selector - Cards */}
-            <div className="space-y-3">
-              <Label className="text-gray-700">Login As</Label>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Role Selector */}
+            <div className="space-y-2.5">
+              <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Account Role
+              </Label>
               <RadioGroup
                 value={user.userType}
                 onValueChange={handleUserTypeChange}
                 className="grid grid-cols-4 gap-2"
               >
-                {/* Student */}
-                <div>
-                  <RadioGroupItem
-                    value="student"
-                    id="student"
-                    className="peer sr-only"
-                  />
-                  <Label
-                    htmlFor="student"
-                    className="flex flex-col items-center justify-center rounded-xl border-2 border-gray-100 bg-white p-3 hover:bg-gray-50 hover:border-red-200 peer-data-[state=checked]:border-red-600 peer-data-[state=checked]:bg-red-50 cursor-pointer transition-all duration-200"
-                  >
-                    <GraduationCap
-                      className={`h-5 w-5 ${
-                        user.userType === "student"
-                          ? "text-red-700"
-                          : "text-gray-500"
-                      }`}
-                    />
-                    <span
-                      className={`text-[10px] font-semibold ${
-                        user.userType === "student"
-                          ? "text-red-700"
-                          : "text-gray-500"
-                      }`}
-                    >
-                      Student
-                    </span>
-                  </Label>
-                </div>
-
-                {/* Teacher */}
-                <div>
-                  <RadioGroupItem
-                    value="teacher"
-                    id="teacher"
-                    className="peer sr-only"
-                  />
-                  <Label
-                    htmlFor="teacher"
-                    className="flex flex-col items-center justify-center rounded-xl border-2 border-gray-100 bg-white p-3 hover:bg-gray-50 hover:border-red-200 peer-data-[state=checked]:border-red-600 peer-data-[state=checked]:bg-red-50 cursor-pointer transition-all duration-200"
-                  >
-                    <Users
-                      className={`h-5 w-5 ${
-                        user.userType === "teacher"
-                          ? "text-red-700"
-                          : "text-gray-500"
-                      }`}
-                    />
-                    <span
-                      className={`text-[10px] font-semibold ${
-                        user.userType === "teacher"
-                          ? "text-red-700"
-                          : "text-gray-500"
-                      }`}
-                    >
-                      Teacher
-                    </span>
-                  </Label>
-                </div>
-
-                {/* School */}
-                <div>
-                  <RadioGroupItem
-                    value="school"
-                    id="school"
-                    className="peer sr-only"
-                  />
-                  <Label
-                    htmlFor="school"
-                    className="flex flex-col items-center justify-center rounded-xl border-2 border-gray-100 bg-white p-3 hover:bg-gray-50 hover:border-red-200 peer-data-[state=checked]:border-red-700 peer-data-[state=checked]:bg-red-50 cursor-pointer transition-all duration-200"
-                  >
-                    <Building2
-                      className={`h-5 w-5 ${
-                        user.userType === "school"
-                          ? "text-red-700"
-                          : "text-gray-500"
-                      }`}
-                    />
-                    <span
-                      className={`text-[10px] font-semibold ${
-                        user.userType === "school"
-                          ? "text-red-700"
-                          : "text-gray-500"
-                      }`}
-                    >
-                      School
-                    </span>
-                  </Label>
-                </div>
-
-                {/* Operator */}
-                <div>
-                  <RadioGroupItem
-                    value="operator"
-                    id="operator"
-                    className="peer sr-only"
-                  />
-                  <Label
-                    htmlFor="operator"
-                    className="flex flex-col items-center justify-center rounded-xl border-2 border-gray-100 bg-white p-3 hover:bg-gray-50 hover:border-red-200 peer-data-[state=checked]:border-red-700 peer-data-[state=checked]:bg-red-50 cursor-pointer transition-all duration-200"
-                  >
-                    <UserCog
-                      className={`h-5 w-5 ${
-                        user.userType === "operator"
-                          ? "text-red-700"
-                          : "text-gray-500"
-                      }`}
-                    />
-                    <span
-                      className={`text-[10px] font-semibold ${
-                        user.userType === "operator"
-                          ? "text-red-700"
-                          : "text-gray-500"
-                      }`}
-                    >
-                      Operator
-                    </span>
-                  </Label>
-                </div>
+                {roleOptions.map((option) => {
+                  const active = user.userType === option.value;
+                  return (
+                    <div key={option.value}>
+                      <RadioGroupItem
+                        value={option.value}
+                        id={option.value}
+                        className="peer sr-only"
+                      />
+                      <Label
+                        htmlFor={option.value}
+                        className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border p-3 cursor-pointer transition-all duration-150 ${
+                          active
+                            ? "border-[var(--color-primary)] bg-[var(--color-primary-light)] text-[var(--color-primary)] shadow-2xs"
+                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:border-[var(--color-primary-border)]"
+                        }`}
+                      >
+                        <option.icon className="h-4 w-4 shrink-0" />
+                        <span className="text-xs font-semibold">
+                          {option.label}
+                        </span>
+                      </Label>
+                    </div>
+                  );
+                })}
               </RadioGroup>
             </div>
 
-            {/* Inputs */}
+            {/* Credentials */}
             <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="username">Username</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="username" className="text-xs font-semibold text-slate-700">
+                  Username
+                </Label>
                 <Input
                   id="username"
                   placeholder="Enter your username"
                   value={user.username}
                   onChange={handleChange}
-                  className="h-11 bg-gray-50 border-gray-200 focus:ring-red-700 focus:border-red-800"
+                  autoComplete="username"
+                  className="h-10 bg-slate-50/60 border-slate-300 focus-visible:ring-[var(--color-primary)]"
                 />
               </div>
 
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password">Password</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="password" className="text-xs font-semibold text-slate-700">
+                  Password
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password"
+                    value={user.password}
+                    onChange={handleChange}
+                    autoComplete="current-password"
+                    className="h-10 pr-10 bg-slate-50/60 border-slate-300 focus-visible:ring-[var(--color-primary)]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[var(--color-primary)]"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
                 </div>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="Enter your password"
-                  value={user.password}
-                  onChange={handleChange}
-                  className="h-11 bg-gray-50 border-gray-200 focus:ring-red-500 focus:border-red-500"
-                />
               </div>
             </div>
 
             <Button
               type="submit"
               disabled={loading}
-              className="w-full h-11 bg-red-700 hover:bg-red-800 text-white font-medium transition-colors"
+              className="w-full h-11 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-semibold rounded-xl shadow-sm"
             >
               {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               ) : (
-                <LogIn className="h-4 w-4" />
+                <LogIn className="h-4 w-4 mr-2" />
               )}
-              Log in as{" "}
+              Sign in as{" "}
               {user.userType.charAt(0).toUpperCase() + user.userType.slice(1)}
             </Button>
           </form>
         </div>
+
+        <p className="text-xs text-slate-400">
+          Need portal access for your campus?{" "}
+          <Link
+            to="/contact"
+            className="text-[var(--color-primary)] font-medium hover:underline"
+          >
+            Contact your administrator
+          </Link>
+        </p>
       </div>
 
-      {/* RIGHT COLUMN - VISUALS (MongoDB Style) */}
-      <div className="hidden lg:block relative bg-[#2f0a0a] overflow-hidden">
-        {/* Background Grid Pattern */}
-        <div
-          className="absolute inset-0 opacity-20"
-          style={{
-            backgroundImage:
-              "linear-gradient(#ff0000 1px, transparent 1px), linear-gradient(to right, #ff0000 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        ></div>
+      {/* Right Column: Crimson Brand Showcase */}
+      <div className="hidden lg:flex relative overflow-hidden flex-col justify-center px-14 xl:px-20 text-white bg-[var(--color-primary-dark)]">
+        <InteractiveGridOverlay cellSize={48} />
 
-        {/* Decorative Light Glows */}
-        <div className="absolute top-0 right-0 -mr-20 -mt-20 w-[500px] h-[500px] bg-red-600 rounded-full blur-[100px] opacity-20"></div>
-        <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-[500px] h-[500px] bg-red-900 rounded-full blur-[100px] opacity-40"></div>
+        <div className="relative z-10 max-w-lg space-y-6">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold uppercase tracking-wider text-white">
+            Unified Campus Workspace
+          </div>
 
-        {/* Content Container */}
-        <div className="relative h-full flex flex-col justify-center px-12 xl:px-24 z-10 text-white">
-          <div className="max-w-lg">
-            <h1 className="text-5xl font-bold mb-6 leading-tight">
-              Manage your School <br /> with{" "}
-              <span className="text-red-600">Intelligence.</span>
-            </h1>
-            <p className="text-lg text-gray-300 mb-8 leading-relaxed">
-              Connect to your ecosystem with AI tools. Streamline
-              administration, enhance learning, and automate workflows
-              effortlessly.
-            </p>
+          <h2 className="text-4xl font-bold leading-tight tracking-tight">
+            Manage academics, finance, and teams with{" "}
+            <span className="text-red-100">total clarity.</span>
+          </h2>
 
-            <Link to={"/features"}>
-              <Button
-                variant="outline"
-                className="bg-transparent border-red-500 text-red-400 hover:bg-red-500/10 hover:text-red-300 group"
-              >
-                Learn more
-                <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Button>
-            </Link>
+          <p className="text-base text-red-50/90 leading-relaxed">
+            Every role signs into a dedicated workspace with scoped permissions,
+            structured workflows, and live reporting across your institution.
+          </p>
+
+          <ul className="space-y-3 pt-4 border-t border-white/20 text-sm text-red-50">
+            {[
+              "Admissions, attendance, timetables & results",
+              "Automated fee structures, discounts & payroll",
+              "Real-time notices for staff, parents & students",
+            ].map((point) => (
+              <li key={point} className="flex items-center gap-2.5">
+                <CheckCircle2 className="h-4 w-4 text-red-100 shrink-0" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="pt-2">
+            <Button
+              asChild
+              variant="outline"
+              className="border-white/40 bg-white/10 text-white hover:bg-white/20 hover:text-white rounded-xl"
+            >
+              <Link to="/features">
+                Explore Platform Modules
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
           </div>
         </div>
       </div>

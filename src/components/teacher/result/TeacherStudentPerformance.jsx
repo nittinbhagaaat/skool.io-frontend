@@ -4,6 +4,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import CommonHeader from "@/components/common/CommonHeader";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -48,17 +49,9 @@ import { getStudentsByClass } from "@/services/student.service";
 import { getPerformanceReport } from "@/services/result.service";
 import { getAllSessions } from "@/services/session.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import { colors } from "@/theme";
 
-const COLORS = [
-  "#ef4444",
-  "#f59e0b",
-  "#10b981",
-  "#3b82f6",
-  "#8b5cf6",
-  "#ec4899",
-  "#06b6d4",
-  "#84cc16",
-];
+const COLORS = colors.chartPalette;
 
 export default function TeacherStudentPerformance() {
   const [classes, setClasses] = useState([]);
@@ -180,29 +173,7 @@ export default function TeacherStudentPerformance() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <Card className="shadow-sm p-0 overflow-hidden">
-          <CardContent className="p-0">
-            <div className="border-b border-gray-200 px-6 py-6">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Student Performance Analysis
-                  </h1>
-                  <p className="text-sm text-gray-600 mt-1">
-                    Detailed performance trends and insights
-                  </p>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <CommonHeader title="Student Performance" />
 
         {/* Filters */}
         {classes.length > 0 && (
@@ -464,9 +435,9 @@ export default function TeacherStudentPerformance() {
                     <Line
                       type="monotone"
                       dataKey="percentage"
-                      stroke="#3b82f6"
+                      stroke={colors.chart.seriesBlueLight}
                       strokeWidth={3}
-                      dot={{ fill: "#3b82f6", r: 5 }}
+                      dot={{ fill: colors.chart.seriesBlueLight, r: 5 }}
                       activeDot={{ r: 8 }}
                       name="Percentage"
                     />
@@ -514,7 +485,7 @@ export default function TeacherStudentPerformance() {
                       <Legend />
                       <Bar
                         dataKey="averagePercentage"
-                        fill="#10b981"
+                        fill={colors.chart.seriesGreen}
                         name="Average %"
                         radius={[8, 8, 0, 0]}
                       />
@@ -543,7 +514,7 @@ export default function TeacherStudentPerformance() {
                           `${subjectName}: ${averagePercentage}%`
                         }
                         outerRadius={80}
-                        fill="#8884d8"
+                        fill={colors.chart.seriesPurpleAlt}
                         dataKey="averagePercentage"
                       >
                         {reportData.subjectAverages.map((entry, index) => (
@@ -577,8 +548,8 @@ export default function TeacherStudentPerformance() {
                     <Radar
                       name="Average Percentage"
                       dataKey="averagePercentage"
-                      stroke="#6366f1"
-                      fill="#6366f1"
+                      stroke={colors.chart.seriesIndigo}
+                      fill={colors.chart.seriesIndigo}
                       fillOpacity={0.6}
                     />
                     <Tooltip />

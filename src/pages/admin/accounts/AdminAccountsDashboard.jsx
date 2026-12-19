@@ -31,15 +31,9 @@ import DataTable from "@/components/common/DataTable";
 import { getAccountsDashboard } from "@/services/account.service";
 import AccountsDashboardHeader from "@/components/admin/accounts/dashboard/AccountsDashboardHeader";
 import AccountsQuickActions from "@/components/admin/accounts/dashboard/AccountsQuickActions";
+import { colors, styles } from "@/theme";
 
-const PIE_COLORS = [
-  "#dc2626", // Red-600
-  "#059669", // Emerald-600
-  "#d97706", // Amber-600
-  "#2563eb", // Blue-600
-  "#9333ea", // Purple-600
-  "#db2777", // Pink-600
-];
+const PIE_COLORS = colors.financeChartPalette;
 
 export default function AdminAccountsDashboard() {
   const [dashboardData, setDashboardData] = useState(null);
@@ -275,10 +269,10 @@ export default function AdminAccountsDashboard() {
                 <AreaChart data={monthlyTrends}>
                   <defs>
                     <linearGradient id="colorFees" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#2563eb" stopOpacity={0.7} />
+                      <stop offset="5%" stopColor={colors.chart.seriesBlue} stopOpacity={0.7} />
                       <stop
                         offset="95%"
-                        stopColor="#2563eb"
+                        stopColor={colors.chart.seriesBlue}
                         stopOpacity={0.05}
                       />
                     </linearGradient>
@@ -289,10 +283,10 @@ export default function AdminAccountsDashboard() {
                       x2="0"
                       y2="1"
                     >
-                      <stop offset="5%" stopColor="#dc2626" stopOpacity={0.7} />
+                      <stop offset="5%" stopColor={colors.chart.seriesRed} stopOpacity={0.7} />
                       <stop
                         offset="95%"
-                        stopColor="#dc2626"
+                        stopColor={colors.chart.seriesRed}
                         stopOpacity={0.05}
                       />
                     </linearGradient>
@@ -300,16 +294,13 @@ export default function AdminAccountsDashboard() {
                   <XAxis
                     dataKey="month"
                     tick={{ fontSize: 11 }}
-                    stroke="#9ca3af"
+                    stroke={colors.chart.axis}
                   />
-                  <YAxis tick={{ fontSize: 11 }} stroke="#9ca3af" />
+                  <YAxis tick={{ fontSize: 11 }} stroke={colors.chart.axis} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "#ffffff",
-                      border: "1px solid #e5e7eb",
-                      borderRadius: "8px",
+                      ...styles.chartTooltip,
                       boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.05)",
-                      fontSize: "12px",
                     }}
                     formatter={(value) => formatCurrency(value)}
                   />
@@ -319,7 +310,7 @@ export default function AdminAccountsDashboard() {
                   <Area
                     type="monotone"
                     dataKey="fees"
-                    stroke="#2563eb"
+                    stroke={colors.chart.seriesBlue}
                     strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#colorFees)"
@@ -328,7 +319,7 @@ export default function AdminAccountsDashboard() {
                   <Area
                     type="monotone"
                     dataKey="expenses"
-                    stroke="#dc2626"
+                    stroke={colors.chart.seriesRed}
                     strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#colorExpenses)"
@@ -353,16 +344,13 @@ export default function AdminAccountsDashboard() {
                   <XAxis
                     dataKey="month"
                     tick={{ fontSize: 11 }}
-                    stroke="#9ca3af"
+                    stroke={colors.chart.axis}
                   />
-                  <YAxis tick={{ fontSize: 11 }} stroke="#9ca3af" />
+                  <YAxis tick={{ fontSize: 11 }} stroke={colors.chart.axis} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "#ffffff",
-                      border: "1px solid #e5e7eb",
-                      borderRadius: "8px",
+                      ...styles.chartTooltip,
                       boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.05)",
-                      fontSize: "12px",
                     }}
                     formatter={(value) => formatCurrency(value)}
                   />
@@ -371,25 +359,25 @@ export default function AdminAccountsDashboard() {
                   />
                   <Bar
                     dataKey="fees"
-                    fill="#2563eb"
+                    fill={colors.chart.seriesBlue}
                     name="Fees"
                     radius={[4, 4, 0, 0]}
                   />
                   <Bar
                     dataKey="income"
-                    fill="#059669"
+                    fill={colors.chart.seriesGreenDark}
                     name="Other Income"
                     radius={[4, 4, 0, 0]}
                   />
                   <Bar
                     dataKey="expenses"
-                    fill="#dc2626"
+                    fill={colors.chart.seriesRed}
                     name="Expenses"
                     radius={[4, 4, 0, 0]}
                   />
                   <Bar
                     dataKey="payroll"
-                    fill="#9333ea"
+                    fill={colors.chart.seriesPurpleVibrant}
                     name="Payroll"
                     radius={[4, 4, 0, 0]}
                   />

@@ -17,6 +17,7 @@ import { AdminFeesUpdate } from "./AdminFeesUpdate";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import FeesDetailsHeader from "@/components/admin/accounts/fees/feesdetails/FeesDetailsHeader";
 import { getFeesByStudentId } from "@/services/fees.service";
+import { colors } from "@/theme";
 
 const fetchStudentFeesDetails = async (studentId) => {
   try {
@@ -28,12 +29,7 @@ const fetchStudentFeesDetails = async (studentId) => {
   }
 };
 
-const pieColors = {
-  paid: "#10b981",
-  pending: "#a855f7",
-  overdue: "#ef4444",
-  partial_paid: "#f59e0b",
-};
+const pieColors = colors.feeStatus;
 
 const getStatusBadge = (status) => {
   const map = {
@@ -187,14 +183,11 @@ const totalAmount = Object.values(amount).reduce((sum, val) => sum + val, 0);
 
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-6 py-6">
-      {/* Header */}
+    <div className="min-h-screen bg-[var(--color-background)] p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Header */}
         <FeesDetailsHeader />
-      </div>
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-6 pb-6">
         {/* Student Info Card */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
           <div className="flex items-center gap-3">

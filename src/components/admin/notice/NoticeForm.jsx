@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { AlertCircle, Bell, GraduationCap, Save, User, UserCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/context/ThemeProvider";
+import { getPrimaryColor } from "@/theme";
 
 const NoticeForm = ({
   notice = null,
@@ -22,7 +23,7 @@ const NoticeForm = ({
   createNotice,
 }) => {
   const { theme } = useTheme();
-  const primaryColor = theme?.primaryColor || "#b91c1c";
+  const primaryColor = getPrimaryColor(theme);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({

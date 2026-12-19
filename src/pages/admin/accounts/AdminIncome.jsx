@@ -24,6 +24,7 @@ import IncomeHeader from "@/components/admin/accounts/income/IncomeHeader";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useTheme } from "@/context/ThemeProvider";
 import Modal from "@/components/common/Modal";
+import { getPrimaryColor } from "@/theme";
 
 const paymentModes = ["Cash", "Online", "Bank Transfer", "Cheque"];
 
@@ -39,7 +40,7 @@ const initialFormState = {
 
 export default function AdminIncome() {
   const { theme } = useTheme();
-  const primaryColor = theme?.primaryColor || "#b91c1c";
+  const primaryColor = getPrimaryColor(theme);
 
   const [incomes, setIncomes] = useState([]);
   const [filteredIncomes, setFilteredIncomes] = useState([]);

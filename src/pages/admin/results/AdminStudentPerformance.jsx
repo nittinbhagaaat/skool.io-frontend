@@ -46,17 +46,9 @@ import { getPerformanceReport } from "@/services/result.service";
 import { getAllSessions } from "@/services/session.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import AdminStudentPerformanceHeader from "@/components/admin/results/AdminStudentPerformanceHeader";
+import { colors } from "@/theme";
 
-const COLORS = [
-  "#ef4444",
-  "#f59e0b",
-  "#10b981",
-  "#3b82f6",
-  "#8b5cf6",
-  "#ec4899",
-  "#06b6d4",
-  "#84cc16",
-];
+const COLORS = colors.chartPalette;
 
 export default function AdminStudentPerformance() {
   const [classes, setClasses] = useState([]);
@@ -438,9 +430,9 @@ export default function AdminStudentPerformance() {
                     <Line
                       type="monotone"
                       dataKey="percentage"
-                      stroke="#3b82f6"
+                      stroke={colors.chart.seriesBlueLight}
                       strokeWidth={3}
-                      dot={{ fill: "#3b82f6", r: 5 }}
+                      dot={{ fill: colors.chart.seriesBlueLight, r: 5 }}
                       activeDot={{ r: 8 }}
                       name="Percentage"
                     />
@@ -488,7 +480,7 @@ export default function AdminStudentPerformance() {
                       <Legend />
                       <Bar
                         dataKey="averagePercentage"
-                        fill="#10b981"
+                        fill={colors.chart.seriesGreen}
                         name="Average %"
                         radius={[8, 8, 0, 0]}
                       />
@@ -517,7 +509,7 @@ export default function AdminStudentPerformance() {
                           `${subjectName}: ${averagePercentage}%`
                         }
                         outerRadius={80}
-                        fill="#8884d8"
+                        fill={colors.chart.seriesPurpleAlt}
                         dataKey="averagePercentage"
                       >
                         {reportData.subjectAverages.map((entry, index) => (
@@ -551,8 +543,8 @@ export default function AdminStudentPerformance() {
                     <Radar
                       name="Average Percentage"
                       dataKey="averagePercentage"
-                      stroke="#6366f1"
-                      fill="#6366f1"
+                      stroke={colors.chart.seriesIndigo}
+                      fill={colors.chart.seriesIndigo}
                       fillOpacity={0.6}
                     />
                     <Tooltip />

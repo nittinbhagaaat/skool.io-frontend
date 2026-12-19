@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import DataTable from "@/components/common/DataTable";
+import CommonHeader from "@/components/common/CommonHeader";
 import {
   Select,
   SelectContent,
@@ -111,37 +112,19 @@ export default function StudentTasks() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={handleBack}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    View Tasks
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    View your assignments and homeworks
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <Button
-                  variant={"outline"}
-                  onClick={fetchTasks}
-                >
-                  <RefreshCw className="h-4 w-4" /> Refresh
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <CommonHeader
+          title="Tasks"
+          elements={[
+            <Button
+              key="refresh"
+              variant="outline"
+              size="sm"
+              onClick={fetchTasks}
+            >
+              <RefreshCw className="h-4 w-4 mr-1.5" /> Refresh
+            </Button>,
+          ]}
+        />
 
         {/* Tasks Table */}
         <DataTable

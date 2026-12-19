@@ -1,70 +1,48 @@
-// components/public/SmallHeader.jsx
-import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronRight, GraduationCap } from "lucide-react";
 import MobileMenu from "./MobileMenu";
 import { Button } from "@/components/ui/button";
+import {
+  getDashboardPath,
+  getStoredUser,
+  PUBLIC_BRAND,
+} from "@/utils/publicNavigation";
 
 const SmallHeader = () => {
   const navigate = useNavigate();
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = getStoredUser();
   const isLoggedIn = !!user;
-  const getDashboardPath = () => {
-    if (!user) return "/login";
-    switch (user.role) {
-      case "SUPER_ADMIN":
-        return "/admin";
-      case "SCHOOL":
-      case "OPERATOR":
-        return "/school";
-      case "TEACHER":
-        return "/teacher";
-      case "STUDENT":
-        return "/student";
-      default:
-        return "/school";
-    }
-  };
 
   return (
-    <header
-      className={`
-        bg-white w-full lg:hidden sticky top-0 z-50 
-        transition-all duration-300 shadow-md
-      `}
-    >
-      <div className="flex items-center justify-between px-4 py-3">
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-2 group">
-          <div className="relative">
-            <div className="relative w-10 h-10 bg-linear-to-br from-red-700 to-red-900 rounded-lg flex items-center justify-center shadow-md">
-              <GraduationCap className="h-5 w-5 text-white" />
-            </div>
+    <header className="lg:hidden sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+      <div className="flex items-center justify-between px-4 h-16">
+        {/* Brand */}
+        <Link to="/" className="flex items-center gap-2.5">
+          <div className="w-9 h-9 bg-linear-to-br from-[var(--color-primary)] to-[var(--color-primary-dark)] rounded-lg flex items-center justify-center shadow-xs">
+            <GraduationCap className="h-5 w-5 text-white" />
           </div>
-          <div className="group-hover:translate-x-1 duration-300">
-            <span className="font-bold text-lg text-gray-900 group-hover:text-red-700 transition-colors">
-              Kar<span className="text-red-700">Vidya</span>
+          <span className="font-bold text-lg tracking-tight text-slate-900">
+            {PUBLIC_BRAND.namePrefix}
+            <span className="text-[var(--color-primary)]">
+              {PUBLIC_BRAND.nameAccent}
             </span>
-          </div>
+          </span>
         </Link>
 
-        {/* Right Side Actions */}
-        <nav className="flex items-center gap-2">
-          <div className="hidden xs:block">
-            <Button
-              className={
-                "flex items-center space-x bg-red-700 hover:bg-red-800"
-              }
-              onClick={() => navigate(isLoggedIn ? getDashboardPath() : "/login")}
-            >
-              <span className=" md:text-sm text-xs">{isLoggedIn ? "Dashboard" : "Login"}</span>
-              <span>
-                <ChevronRight />
-              </span>
-            </Button>
-          </div>
+        {/* Actions */}
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            className="hidden sm:inline-flex h-9 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-medium rounded-lg"
+            onClick={() =>
+              navigate(isLoggedIn ? getDashboardPath(user) : "/login")
+            }
+          >
+            <span>{isLoggedIn ? "Dashboard" : "Login"}</span>
+            <ChevronRight className="h-4 w-4 ml-1" />
+          </Button>
           <MobileMenu />
-        </nav>
+        </div>
       </div>
     </header>
   );

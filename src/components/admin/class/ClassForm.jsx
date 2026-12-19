@@ -27,10 +27,11 @@ import { getAllSections } from "@/services/section.service";
 import { getAllFeeStructures } from "@/services/feeStructure.service";
 import Modal from "@/components/common/Modal";
 import { useTheme } from "@/context/ThemeProvider";
+import { getPrimaryColor } from "@/theme";
 
 export function ClassForm({ edit = false, cls = null, fetchClasses = null }) {
   const { theme } = useTheme();
-  const primaryColor = theme?.primaryColor || "#b91c1c";
+  const primaryColor = getPrimaryColor(theme);
 
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);

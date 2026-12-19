@@ -65,7 +65,7 @@ export default function AdminEditSession({
         className="hover:bg-red-50"
         onClick={() => setOpen(true)}
       >
-        <Pencil className="h-4 w-4 text-red-700" />
+        <Pencil className="h-2 w-2 text-red-700" />
       </Button>
 
       {/* Shared Modal Component */}

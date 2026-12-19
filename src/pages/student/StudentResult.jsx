@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
+import CommonHeader from "@/components/common/CommonHeader";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -134,38 +135,24 @@ export default function StudentResult() {
     <div className="min-h-screen p-6 bg-gray-50">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    My Results
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    View your examination results
-                  </p>
-                </div>
-              </div>
-              {results.length > 0 && (
-                <Button
-                  onClick={handlePrint}
-                  className="bg-red-700 hover:bg-red-800"
-                >
-                  <Printer className="h-4 w-4" />
-                  Print Result
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
+        <CommonHeader
+          title="My Results"
+          elements={
+            results.length > 0
+              ? [
+                  <Button
+                    key="print"
+                    size="sm"
+                    onClick={handlePrint}
+                    className="bg-red-700 hover:bg-red-800"
+                  >
+                    <Printer className="h-4 w-4 mr-1.5" />
+                    Print Result
+                  </Button>,
+                ]
+              : []
+          }
+        />
 
         {/* Selection Filters */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">

@@ -41,11 +41,12 @@ import LoadingComponent from "@/components/common/LoadingComponent";
 import AdminNoticesHeader from "@/components/admin/academics/AdminNoticesHeader";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useTheme } from "@/context/ThemeProvider";
+import { getPrimaryColor } from "@/theme";
 import Modal from "@/components/common/Modal";
 
 export default function AdminNotices() {
   const { theme } = useTheme();
-  const primaryColor = theme?.primaryColor || "#b91c1c";
+  const primaryColor = getPrimaryColor(theme);
 
   const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);

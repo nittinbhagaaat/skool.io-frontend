@@ -18,6 +18,7 @@ import { TeacherPayrollUpdate } from "../../../../components/admin/payroll/Teach
 import { getPayrollByTeacherId } from "../../../../services/payroll.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import PayrollDetailsHeader from "@/components/admin/accounts/payroll/payrolldetails/PayrollDetails";
+import { colors } from "@/theme";
 
 const fetchTeacherPayrollDetails = async (teacherId) => {
   try {
@@ -29,7 +30,7 @@ const fetchTeacherPayrollDetails = async (teacherId) => {
   }
 };
 
-const pieColors = { paid: "#10b981", pending: "#f59e0b", overdue: "#ef4444" };
+const pieColors = colors.payrollStatus;
 
 const getStatusBadge = (status) => {
   const map = {
@@ -152,14 +153,11 @@ export default function AdminPayrollDetails() {
   console.log("Pie Data:", pieData);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="max-w-7xl mx-auto py-6">
+    <div className="min-h-screen bg-[var(--color-background)] p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Header */}
         <PayrollDetailsHeader />
-      </div>
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto pb-6">
         {/* Teacher Info Card */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
           <div className="flex items-center gap-3">

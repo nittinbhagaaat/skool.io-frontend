@@ -17,6 +17,7 @@ import {
 import { getAllClasses } from "@/services/class.service";
 import { getStudentsByClass } from "@/services/student.service";
 import AdminReportsHeader from "@/components/admin/reports/AdminReportsHeader";
+import { styles } from "@/theme";
 
 export default function AdminAttendancesReport() {
   const [downloading, setDownloading] = useState(false);
@@ -125,10 +126,7 @@ export default function AdminAttendancesReport() {
             <div className="flex flex-col sm:flex-row gap-4">
               <label
                 className="flex-1 flex items-center p-4 cursor-pointer group border-2 rounded-lg transition-all hover:border-red-700 hover:bg-red-50"
-                style={{
-                  borderColor: reportType === "class" ? "var(--color-primary, #b91c1c)" : "#e5e7eb",
-                  backgroundColor: reportType === "class" ? "var(--color-primary-light, #fef2f2)" : "white",
-                }}
+                style={styles.selectableCard(reportType === "class")}
               >
                 <input
                   type="radio"
@@ -157,11 +155,7 @@ export default function AdminAttendancesReport() {
 
               <label
                 className="flex-1 flex items-center p-4 cursor-pointer group border-2 rounded-lg transition-all hover:border-red-700 hover:bg-red-50"
-                style={{
-                  borderColor: reportType === "student" ? "var(--color-primary, #b91c1c)" : "#e5e7eb",
-                  backgroundColor:
-                    reportType === "student" ? "var(--color-primary-light, #fef2f2)" : "white",
-                }}
+                style={styles.selectableCard(reportType === "student")}
               >
                 <input
                   type="radio"

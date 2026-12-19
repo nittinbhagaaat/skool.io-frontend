@@ -46,7 +46,7 @@ const TeacherCard = ({ teacher, refresh }) => {
         <div className="relative bg-red-700">
           {/* Active/Inactive Status Badge */}
           {teacher?.status !== undefined && (
-            <div className="w-full absolute -top-1">
+            <div className="w-full relative -top-1">
               <Badge
                 variant={
                   teacher?.status === "active" ? "default" : "destructive"
@@ -61,7 +61,7 @@ const TeacherCard = ({ teacher, refresh }) => {
               </Badge>
             </div>
           )}
-          <div className="flex flex-col p-8 items-center">
+          <div className="flex flex-col p-2 items-center">
             <div className="relative mb-3">
               <img
                 src={
@@ -79,9 +79,6 @@ const TeacherCard = ({ teacher, refresh }) => {
                   )}&background=ef4444&color=fff&size=150`;
                 }}
               />
-              <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-red-600 rounded-full flex items-center justify-center">
-                <GraduationCap className="w-3 h-3 text-white" />
-              </div>
             </div>
 
             <h3 className="font-bold text-lg tracking-wide text-white text-center mb-1">
@@ -92,7 +89,7 @@ const TeacherCard = ({ teacher, refresh }) => {
 
         {/* Teacher Details */}
         <CardContent className="p-4 space-y-3">
-          <div className="grid grid-cols-2 gap-3 text-xs">
+          <div className="text-xs">
             <div className="flex items-center gap-2">
               <Hash className="h-3 w-3 text-gray-400" />
               {/* <span className="text-gray-600">Adm:</span> */}

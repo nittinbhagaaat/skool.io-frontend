@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import DataTable from "@/components/common/DataTable";
+import CommonHeader from "@/components/common/CommonHeader";
 import {
   ArrowLeft,
   Search,
@@ -82,35 +83,21 @@ const TeacherMyTasks = () => {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  onClick={() => navigate(-1)}
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">My Tasks</h1>
-                  <p className="text-xs text-gray-500">
-                    View and manage tasks assigned to you
-                  </p>
-                </div>
-              </div>
-              <Button
-                variant="outline"
-                onClick={fetchTasks}
-                className="hover:bg-gray-50"
-              >
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Refresh
-              </Button>
-            </div>
-          </div>
-        </div>
+        <CommonHeader
+          title="My Tasks"
+          elements={[
+            <Button
+              key="refresh"
+              variant="outline"
+              size="sm"
+              onClick={fetchTasks}
+              className="hover:bg-gray-50"
+            >
+              <RefreshCw className="h-4 w-4 mr-1.5" />
+              Refresh
+            </Button>,
+          ]}
+        />
 
         {/* Tasks Table */}
         <DataTable

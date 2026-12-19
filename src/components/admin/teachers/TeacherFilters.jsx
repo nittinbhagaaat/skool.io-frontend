@@ -31,19 +31,14 @@ export function TeacherFilters({ onApply }) {
     });
   };
 
-  const activeCount = [
-    search,
-    status !== "all",
-  ].filter(Boolean).length;
+  const activeCount = [search, status !== "all"].filter(Boolean).length;
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
       <div className="flex justify-between mb-4">
         <div className="flex items-center gap-2">
           <Filter className="h-5 w-5 text-red-700" />
-          <h3 className="font-semibold text-gray-900">
-            Filter Teachers
-          </h3>
+          <h3 className="font-semibold text-gray-900">Filter Teachers</h3>
           {activeCount > 0 && (
             <span className="px-2 py-0.5 text-xs bg-red-100 text-red-700 rounded-full">
               {activeCount} active
@@ -52,11 +47,7 @@ export function TeacherFilters({ onApply }) {
         </div>
 
         {activeCount > 0 && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={clearFilters}
-          >
+          <Button variant="outline" size="sm" onClick={clearFilters}>
             <X className="h-4 w-4 mr-1" />
             Clear
           </Button>

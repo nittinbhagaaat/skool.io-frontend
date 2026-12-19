@@ -8,6 +8,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Calendar, IndianRupee, TrendingDown, TrendingUp } from "lucide-react";
 import React from "react";
+import { colors, styles } from "@/theme";
 import {
   CartesianGrid,
   Legend,
@@ -72,7 +73,7 @@ const RevenueChart = ({ school, formatCurrency, loading }) => {
             <div className="w-full h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={revenueData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                  <CartesianGrid strokeDasharray="3 3" stroke={colors.chart.grid} />
                   <XAxis
                     dataKey="day"
                     label={{
@@ -94,11 +95,7 @@ const RevenueChart = ({ school, formatCurrency, loading }) => {
                   <Tooltip
                     formatter={(value) => [formatCurrency(value), ""]}
                     labelFormatter={(label) => `Day ${label}`}
-                    contentStyle={{
-                      backgroundColor: "white",
-                      border: "1px solid #e5e7eb",
-                      borderRadius: "8px",
-                    }}
+                    contentStyle={styles.chartTooltip}
                   />
                   <Legend
                     wrapperStyle={{ paddingTop: "20px" }}
@@ -107,20 +104,20 @@ const RevenueChart = ({ school, formatCurrency, loading }) => {
                   <Line
                     type="monotone"
                     dataKey="lastMonth"
-                    stroke="#94a3b8"
+                    stroke={colors.chart.axisMuted}
                     strokeWidth={2}
                     name={lastMonthName}
-                    dot={{ fill: "#94a3b8", r: 3 }}
+                    dot={{ fill: colors.chart.axisMuted, r: 3 }}
                     activeDot={{ r: 5 }}
                     className={"mt-5"}
                   />
                   <Line
                     type="monotone"
                     dataKey="currentMonth"
-                    stroke="var(--color-primary, #b91c1c)"
+                    stroke={colors.chart.seriesPrimary}
                     strokeWidth={2}
                     name={currentMonthName}
-                    dot={{ fill: "var(--color-primary, #16a34a)", r: 3 }}
+                    dot={{ fill: colors.chart.seriesPrimary, r: 3 }}
                     activeDot={{ r: 5 }}
                     className={"mt-5 text-red-500"}
                   />

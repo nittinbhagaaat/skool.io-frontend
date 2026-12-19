@@ -4,6 +4,7 @@ import { useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import CommonHeader from "@/components/common/CommonHeader";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -166,57 +167,40 @@ export default function TeacherProfile() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl px-4 sm:px-6 lg:px-8 py-6 mx-auto space-y-6">
+    <div className="min-h-screen bg-[var(--color-background)] p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 shadow-sm rounded-xl">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between py-8 flex-col md:flex-row gap-4">
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="ghost"
-                  className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
-                >
-                  <User className="h-4 w-4" />
-                </Button>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    My Profile
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    View your detailed information
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="outline"
-                  onClick={fetchData}
-                  className="hover:bg-gray-50 flex-1"
-                >
-                  <RefreshCw className="h-4 w-4" />
-                  Refresh
-                </Button>
-                <Button
-                  onClick={() => setShowPasswordModal(true)}
-                  className="bg-red-700 hover:bg-red-800 text-white"
-                >
-                  Change Password
-                </Button>
-                <ChangePasswordModal
-                  isOpen={showPasswordModal}
-                  onClose={() => setShowPasswordModal(false)}
-                  userType="school"
-                  onPasswordChange={handlePasswordChange}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+        <CommonHeader
+          title="My Profile"
+          elements={[
+            <Button
+              key="refresh"
+              variant="outline"
+              size="sm"
+              onClick={fetchData}
+              className="hover:bg-gray-50"
+            >
+              <RefreshCw className="h-4 w-4 mr-1.5" />
+              Refresh
+            </Button>,
+            <Button
+              key="change-pw"
+              size="sm"
+              onClick={() => setShowPasswordModal(true)}
+              className="bg-red-700 hover:bg-red-800 text-white"
+            >
+              Change Password
+            </Button>,
+          ]}
+        />
+        <ChangePasswordModal
+          isOpen={showPasswordModal}
+          onClose={() => setShowPasswordModal(false)}
+          userType="school"
+          onPasswordChange={handlePasswordChange}
+        />
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {/* Main Content */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* LEFT: Profile Card */}
           <div className="lg:col-span-1">

@@ -55,6 +55,7 @@ import AdminCreateDatesheetHeader from "./AdminCreateDatesheetHeader";
 import DataTable from "@/components/common/DataTable";
 import Modal from "@/components/common/Modal";
 import { useTheme } from "@/context/ThemeProvider";
+import { getPrimaryColor } from "@/theme";
 import { Badge } from "@/components/ui/badge";
 import { useReactToPrint } from "react-to-print";
 import { SCHOOL_PATH, getImageUrl } from "@/utils/constants";
@@ -69,7 +70,7 @@ const emptySubjectRow = () => ({
 
 export default function AdminCreateDatesheet() {
   const { theme } = useTheme();
-  const primaryColor = theme?.primaryColor || "#b91c1c";
+  const primaryColor = getPrimaryColor(theme);
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);

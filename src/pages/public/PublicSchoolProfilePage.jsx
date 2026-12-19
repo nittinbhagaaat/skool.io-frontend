@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/button";
 import Modal from "@/components/common/Modal";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { getThemeColors } from "@/theme";
 
 export function PublicSchoolProfilePage() {
   const { slug } = useParams();
@@ -210,8 +211,9 @@ export function PublicSchoolProfilePage() {
 
   const schoolObj = pageData?.school || {};
   const schoolTheme = schoolObj.theme || pageData?.theme || {};
-  const primaryColor = schoolTheme.primaryColor || "#b91c1c";
-  const primaryLight = schoolTheme.primaryLight || "#fef2f2";
+  const resolvedTheme = getThemeColors(schoolTheme);
+  const primaryColor = resolvedTheme.primary;
+  const primaryLight = resolvedTheme.primaryLight;
 
   const schoolName = pageData?.schoolNameData?.name || schoolObj.name || "School Name";
   const tagline = pageData?.schoolNameData?.tagline || "";
@@ -227,7 +229,7 @@ export function PublicSchoolProfilePage() {
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800 font-sans pb-16">
       {/* 1. TOP HERO CARD (MATCHING IMAGE 2 TOP HERO) */}
-      <div className="max-w-6xl mx-auto px-4 pt-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         <div className="bg-white border rounded-2xl p-6 sm:p-10 text-center space-y-4 shadow-sm relative overflow-hidden" style={{ borderColor: primaryColor + '40' }}>
           {/* LOGO */}
           {logo ? (
@@ -325,7 +327,7 @@ export function PublicSchoolProfilePage() {
       </div>
 
       {/* 2. CAMPUS IMAGE & MAIN DETAILS (IMAGE 2 SECTION 2) */}
-      <div className="max-w-6xl mx-auto px-4 pt-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* FEATURED IMAGE ON LEFT */}
           <div className="lg:col-span-5">
@@ -523,7 +525,7 @@ export function PublicSchoolProfilePage() {
 
       {/* 3. FROM PRINCIPAL'S DESK (IMAGE 2 SECTION 3) */}
       {(principal.name || principal.message) && (
-        <div className="max-w-6xl mx-auto px-4 pt-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
           <div className="border-b-2 border-gray-900 pb-2 mb-6">
             <h2 className="text-xl sm:text-2xl font-bold text-gray-900">From Principal's Desk</h2>
           </div>
@@ -559,7 +561,7 @@ export function PublicSchoolProfilePage() {
 
       {/* 4. PHOTO GALLERY SECTION (IMAGE 2 SECTION 4) */}
       <div className="bg-red-200 border-y border-red-500 mt-14 py-12">
-        <div className="max-w-6xl mx-auto px-4 text-center space-y-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
           <div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Photo Gallery</h2>
             <p className="text-xs text-gray-500 font-medium mt-1">Our All School Photos Gallery</p>
@@ -591,7 +593,7 @@ export function PublicSchoolProfilePage() {
       </div>
 
       {/* 5. CONTACT US & ENQUIRY FORM SECTION (MATCHING IMAGE 2 BOTTOM) */}
-      <div id="contact-section" className="max-w-6xl mx-auto px-4 pt-14">
+      <div id="contact-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
         <div className="border-b-2 border-gray-900 pb-2 mb-8">
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Contact Us</h2>
         </div>
