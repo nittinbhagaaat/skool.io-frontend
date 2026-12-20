@@ -1,8 +1,42 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-import React, { useState, useEffect, useMemo } from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import React, { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import {
+  Bell,
+  Calendar,
+  Edit,
+  Eye,
+  LayoutGrid,
+  List,
+  Pin,
+  Plus,
+  RotateCcw,
+  Search,
+  Trash2,
+} from "lucide-react";
+
+import AdminNoticesHeader from "@/components/admin/academics/AdminNoticesHeader";
+import NoticeCard from "@/components/admin/notice/NoticeCard";
+import NoticeForm from "@/components/admin/notice/NoticeForm";
+import NoticeStats from "@/components/admin/notice/NoticeStats";
+import DataTable from "@/components/common/DataTable";
+import LoadingComponent from "@/components/common/LoadingComponent";
+import Modal from "@/components/common/Modal";
+import NoticeDetailsModal from "@/components/common/NoticeDetailsModal";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -10,189 +44,148 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { usePermissions } from "@/hooks/usePermissions";
 import {
-  Plus,
-  Users,
-  X,
-  GraduationCap,
-  UserCheck,
-  Bell,
-  Calendar,
-  User,
-  FileText,
-} from "lucide-react";
-import NoticeForm from "@/components/admin/notice/NoticeForm";
-import DataTable from "@/components/common/DataTable";
+  updateUrlSearchParams,
+  useQueryParam,
+} from "@/hooks/useSearchQueryState";
 import {
   createNewNotice,
   deleteNoticeById,
   getNotices,
   updateNoticeById,
 } from "@/services/notice.service";
-import NoticeStats from "@/components/admin/notice/NoticeStats";
-import LoadingComponent from "@/components/common/LoadingComponent";
-import AdminNoticesHeader from "@/components/admin/academics/AdminNoticesHeader";
-import { usePermissions } from "@/hooks/usePermissions";
-import { useTheme } from "@/context/ThemeProvider";
-import { getPrimaryColor } from "@/theme";
-import Modal from "@/components/common/Modal";
-import { useQueryParam } from "@/hooks/useSearchQueryState";
+import {
+  formatNoticeDate,
+  getAudienceMeta,
+  getCategoryMeta,
+  getPriorityMeta,
+  isNoticeExpired,
+  NOTICE_CATEGORIES,
+  NOTICE_PRIORITIES,
+  sortNoticesPinnedFirst,
+} from "@/utils/noticeMeta";
 
 export default function AdminNotices() {
-  const { theme } = useTheme();
-  const primaryColor = getPrimaryColor(theme);
+  const [, setSearchParams] = useSearchParams();
+  const [audienceFilter, setAudienceFilter] = useQueryParam("audience", "all");
+  const [categoryFilter, setCategoryFilter] = useQueryParam("category", "all");
+  const [priorityFilter, setPriorityFilter] = useQueryParam("priority", "all");
+  const [searchQuery, setSearchQuery] = useQueryParam("q", "");
+  const [viewMode, setViewMode] = useQueryParam("view", "table");
 
   const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingNotice, setEditingNotice] = useState(null);
-  const [audienceFilter, setAudienceFilter] = useQueryParam("audience", "all");
   const [viewingNotice, setViewingNotice] = useState(null);
-  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
 
   const { canAdd, canEdit, canDelete } = usePermissions("academics");
-
-  // API functions
-  const getAllNotices = async () => {
-    try {
-      let notices = await getNotices();
-      if (notices) {
-        return notices;
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  const createNotice = async (noticeData) => {
-    try {
-      let notice = await createNewNotice(noticeData);
-      if (notice) {
-        fetchNotices();
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  const updateNotice = async (id, noticeData) => {
-    try {
-      let updatedNotice = await updateNoticeById(id, noticeData);
-      if (updatedNotice) {
-        fetchNotices();
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  const deleteNotice = async (notice) => {
-    try {
-      let isDel = await deleteNoticeById(notice);
-      if (isDel) {
-        fetchNotices();
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  };
 
   const fetchNotices = async () => {
     try {
       setLoading(true);
-      const data = await getAllNotices();
-      setNotices(data || []);
+      const data = await getNotices();
+      setNotices(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error("Error fetching notices:", error);
+      setNotices([]);
     } finally {
       setLoading(false);
     }
   };
 
-  // Filter notices based on selected audience
-  const filteredNotices = useMemo(() => {
-    if (audienceFilter === "all") {
-      return notices;
-    }
-    return notices.filter((notice) => notice.audience === audienceFilter);
-  }, [notices, audienceFilter]);
-
-  // Statistics for different audiences
-  const statistics = useMemo(() => {
-    return {
-      all: notices.length,
-      teacher: notices.filter((n) => n.audience === "teacher").length,
-      student: notices.filter((n) => n.audience === "student").length,
-    };
-  }, [notices]);
-
   useEffect(() => {
     fetchNotices();
   }, []);
 
-  const handleCreateNotice = () => {
-    setEditingNotice(null);
-    setIsFormModalOpen(true);
+  const createNotice = async (noticeData) => {
+    const created = await createNewNotice(noticeData);
+    if (created) {
+      await fetchNotices();
+    }
   };
 
-  const handleEditNotice = (notice) => {
-    setEditingNotice(notice);
-    setIsFormModalOpen(true);
+  const updateNotice = async (id, noticeData) => {
+    const updated = await updateNoticeById(id, noticeData);
+    if (updated) {
+      await fetchNotices();
+    }
   };
 
-  const handleViewNotice = (notice) => {
-    setViewingNotice(notice);
-    setIsViewDialogOpen(true);
+  const handleTogglePin = async (notice) => {
+    try {
+      await updateNoticeById(notice._id, { isPinned: !notice.isPinned });
+      await fetchNotices();
+    } catch (error) {
+      console.error("Failed to toggle pin:", error);
+    }
   };
 
   const handleDeleteNotice = async (noticeId) => {
     try {
-      await deleteNotice(noticeId);
-      fetchNotices();
+      const deleted = await deleteNoticeById(noticeId);
+      if (deleted) {
+        await fetchNotices();
+      }
     } catch (error) {
       console.error("Error deleting notice:", error);
     }
   };
 
-  const handleFormSuccess = () => {
-    fetchNotices();
-  };
+  const statistics = useMemo(
+    () => ({
+      all: notices.length,
+      everyone: notices.filter((n) => n.audience === "all").length,
+      teacher: notices.filter((n) => n.audience === "teacher").length,
+      student: notices.filter((n) => n.audience === "student").length,
+      pinned: notices.filter((n) => n.isPinned).length,
+    }),
+    [notices]
+  );
 
-  const handleCloseModal = () => {
-    setIsFormModalOpen(false);
-    setEditingNotice(null);
-  };
+  const filteredNotices = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = notices.filter((notice) => {
+      if (audienceFilter === "everyone") {
+        if (notice.audience !== "all") return false;
+      } else if (audienceFilter !== "all" && notice.audience !== audienceFilter) {
+        return false;
+      }
 
-  const getFilterIcon = (filter) => {
-    switch (filter) {
-      case "teacher":
-        return <GraduationCap className="h-4 w-4" />;
-      case "student":
-        return <UserCheck className="h-4 w-4" />;
-      default:
-        return <Users className="h-4 w-4" />;
-    }
-  };
+      if (categoryFilter !== "all" && (notice.category || "general") !== categoryFilter) {
+        return false;
+      }
 
-  const getFilterLabel = (filter) => {
-    switch (filter) {
-      case "teacher":
-        return "Teachers";
-      case "student":
-        return "Students";
-      case "all":
-        return "All Notices";
-      default:
-        return "All Notices";
-    }
-  };
+      if (priorityFilter !== "all" && (notice.priority || "normal") !== priorityFilter) {
+        return false;
+      }
 
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
+      if (q) {
+        const hay = `${notice.title || ""} ${notice.message || ""} ${
+          notice.postedBy || ""
+        }`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+
+      return true;
+    });
+
+    return sortNoticesPinnedFirst(filtered);
+  }, [notices, audienceFilter, categoryFilter, priorityFilter, searchQuery]);
+
+  const hasActiveFilters =
+    audienceFilter !== "all" ||
+    categoryFilter !== "all" ||
+    priorityFilter !== "all" ||
+    Boolean(searchQuery.trim());
+
+  const clearAllFilters = () => {
+    updateUrlSearchParams(setSearchParams, {
+      audience: "",
+      category: "",
+      priority: "",
+      q: "",
     });
   };
 
@@ -201,336 +194,360 @@ export default function AdminNotices() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 space-y-6">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
+    <div className="min-h-screen bg-[var(--color-background)] p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto space-y-5">
         <AdminNoticesHeader
-          statistics={statistics.all}
           elements={[
-            <Select value={audienceFilter} onValueChange={setAudienceFilter}>
-              <SelectTrigger className="w-48 border-gray-300 focus:border-red-400">
-                <SelectValue placeholder="Filter by audience" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">
-                  <div className="flex items-center gap-2">
-                    <Users className="h-4 w-4" />
-                    <span>All Notices ({statistics.all || 0})</span>
-                  </div>
-                </SelectItem>
-                <SelectItem value="teacher">
-                  <div className="flex items-center gap-2">
-                    <GraduationCap className="h-4 w-4" />
-                    <span>Teachers ({statistics.teacher || 0})</span>
-                  </div>
-                </SelectItem>
-                <SelectItem value="student">
-                  <div className="flex items-center gap-2">
-                    <UserCheck className="h-4 w-4" />
-                    <span>Students ({statistics.student || 0})</span>
-                  </div>
-                </SelectItem>
-              </SelectContent>
-            </Select>,
             canAdd && (
               <Button
                 key="create-notice-btn"
-                onClick={handleCreateNotice}
-                style={{ backgroundColor: primaryColor }}
-                className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  setEditingNotice(null);
+                  setIsFormModalOpen(true);
+                }}
               >
-                <Plus className="h-4 w-4 stroke-[3]" /> Create Notice
+                <Plus className="h-4 w-4" />
+                Create Notice
               </Button>
             ),
           ].filter(Boolean)}
         />
 
-        {/* Statistics Cards */}
         <NoticeStats
           audienceFilter={audienceFilter}
           setAudienceFilter={setAudienceFilter}
           statistics={statistics}
         />
 
-        {/* Active Filter Display */}
-        {audienceFilter !== "all" && (
-          <Card className="border border-red-200 bg-red-50">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 flex-1">
-                  <div className="p-2 bg-white rounded-lg border border-red-200">
-                    {getFilterIcon(audienceFilter)}
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-gray-900">
-                      Active Filter
-                    </p>
-                    <p className="text-xs text-gray-600">
-                      Showing {getFilterLabel(audienceFilter)} only
-                    </p>
-                  </div>
-                </div>
-                <Badge variant="secondary" className="px-3 py-1">
-                  {filteredNotices.length} notices
-                </Badge>
+        {/* Filter & Search Bar */}
+        <Card className="border border-gray-200 shadow-xs bg-white rounded-xl">
+          <CardContent className="p-4">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+              <div className="md:col-span-4 relative">
+                <Search className="h-4 w-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search title, message, or author..."
+                  className="pl-9 h-9 text-xs border-gray-300"
+                />
+              </div>
+
+              <div className="md:col-span-2">
+                <Select value={audienceFilter} onValueChange={setAudienceFilter}>
+                  <SelectTrigger className="w-full h-9 text-xs border-gray-300">
+                    <SelectValue placeholder="All Audiences" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Audiences</SelectItem>
+                    <SelectItem value="everyone">Everyone</SelectItem>
+                    <SelectItem value="teacher">Teachers Only</SelectItem>
+                    <SelectItem value="student">Students Only</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="md:col-span-2">
+                <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                  <SelectTrigger className="w-full h-9 text-xs border-gray-300">
+                    <SelectValue placeholder="All Categories" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Categories</SelectItem>
+                    {NOTICE_CATEGORIES.map((cat) => (
+                      <SelectItem key={cat.value} value={cat.value}>
+                        {cat.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="md:col-span-2">
+                <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+                  <SelectTrigger className="w-full h-9 text-xs border-gray-300">
+                    <SelectValue placeholder="All Priorities" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Priorities</SelectItem>
+                    {NOTICE_PRIORITIES.map((pri) => (
+                      <SelectItem key={pri.value} value={pri.value}>
+                        {pri.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="md:col-span-2 flex items-center justify-end gap-1.5">
+                {hasActiveFilters && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={clearAllFilters}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Clear
+                  </Button>
+                )}
                 <Button
+                  type="button"
+                  variant={viewMode === "table" ? "primary" : "outline"}
                   size="sm"
-                  variant="ghost"
-                  onClick={() => setAudienceFilter("all")}
-                  className="h-8 w-8 p-0 text-red-700 hover:text-red-800 hover:bg-red-100 rounded-full"
+                  onClick={() => setViewMode("table")}
+                  aria-label="Table view"
                 >
-                  <X className="h-4 w-4" />
+                  <List className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant={viewMode === "cards" ? "primary" : "outline"}
+                  size="sm"
+                  onClick={() => setViewMode("cards")}
+                  aria-label="Card view"
+                >
+                  <LayoutGrid className="h-4 w-4" />
                 </Button>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </CardContent>
+        </Card>
+
+        {viewMode === "cards" ? (
+          filteredNotices.length === 0 ? (
+            <Card className="border border-gray-200 shadow-xs bg-white rounded-xl">
+              <CardContent className="py-12 text-center space-y-2">
+                <Bell className="h-10 w-10 text-gray-300 mx-auto" />
+                <p className="text-sm font-medium text-gray-700">
+                  No notices match your filters.
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredNotices.map((notice) => (
+                <NoticeCard
+                  key={notice._id}
+                  notice={notice}
+                  onView={setViewingNotice}
+                  onEdit={(n) => {
+                    setEditingNotice(n);
+                    setIsFormModalOpen(true);
+                  }}
+                  onDelete={handleDeleteNotice}
+                  onTogglePin={handleTogglePin}
+                  canEdit={canEdit}
+                  canDelete={canDelete}
+                />
+              ))}
+            </div>
+          )
+        ) : (
+          <DataTable
+            title="School Notices"
+            titleIcon={<Bell className="h-4 w-4 text-[var(--color-primary)]" />}
+            headerBadge={`${filteredNotices.length} Notices`}
+            columns={[
+              {
+                key: "title",
+                label: "Notice",
+                render: (notice) => {
+                  const category = getCategoryMeta(notice.category);
+                  const priority = getPriorityMeta(notice.priority);
+                  const expired = isNoticeExpired(notice);
+                  return (
+                    <div className="space-y-1 max-w-md">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {notice.isPinned && (
+                          <Pin className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+                        )}
+                        <span className="font-semibold text-sm text-gray-900">
+                          {notice.title}
+                        </span>
+                        <Badge
+                          variant="outline"
+                          className={`text-[10px] ${category.badgeClass}`}
+                        >
+                          {category.label}
+                        </Badge>
+                        {notice.priority && notice.priority !== "normal" && (
+                          <Badge
+                            variant="outline"
+                            className={`text-[10px] ${priority.badgeClass}`}
+                          >
+                            {priority.label}
+                          </Badge>
+                        )}
+                        {expired && (
+                          <Badge
+                            variant="outline"
+                            className="bg-gray-100 text-gray-600 border-gray-300 text-[10px]"
+                          >
+                            Expired
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-xs text-gray-500 line-clamp-1">
+                        {notice.message || notice.description}
+                      </p>
+                    </div>
+                  );
+                },
+              },
+              {
+                key: "audience",
+                label: "Audience",
+                render: (notice) => {
+                  const aud = getAudienceMeta(notice.audience);
+                  return (
+                    <Badge variant="outline" className={`text-xs ${aud.badgeClass}`}>
+                      {aud.label}
+                    </Badge>
+                  );
+                },
+              },
+              {
+                key: "createdAt",
+                label: "Posted",
+                render: (notice) => (
+                  <div className="text-xs text-gray-600 space-y-0.5">
+                    <div className="inline-flex items-center gap-1 font-medium">
+                      <Calendar className="h-3 w-3 text-gray-400" />
+                      {formatNoticeDate(notice.createdAt)}
+                    </div>
+                    {notice.expiresAt && (
+                      <p className="text-[11px] text-gray-400">
+                        Exp: {formatNoticeDate(notice.expiresAt)}
+                      </p>
+                    )}
+                  </div>
+                ),
+              },
+              {
+                key: "actions",
+                label: "Actions",
+                headerClassName: "text-right",
+                className: "text-right",
+                render: (notice) => (
+                  <div className="flex justify-end gap-1.5">
+                    {canEdit && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleTogglePin(notice)}
+                        aria-label={
+                          notice.isPinned ? "Unpin notice" : "Pin notice"
+                        }
+                      >
+                        <Pin
+                          className={`h-3.5 w-3.5 ${
+                            notice.isPinned ? "text-amber-600" : "text-gray-400"
+                          }`}
+                        />
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setViewingNotice(notice)}
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      View
+                    </Button>
+                    {canEdit && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setEditingNotice(notice);
+                          setIsFormModalOpen(true);
+                        }}
+                      >
+                        <Edit className="h-3.5 w-3.5" />
+                        Edit
+                      </Button>
+                    )}
+                    {canDelete && (
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="border-red-200 text-red-600 hover:bg-red-50"
+                            aria-label={`Delete ${notice.title}`}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Delete Notice?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Are you sure you want to delete &quot;{notice.title}
+                              &quot;? This action cannot be undone.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => handleDeleteNotice(notice._id)}
+                              className="bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white"
+                            >
+                              Delete
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    )}
+                  </div>
+                ),
+              },
+            ]}
+            data={filteredNotices}
+            itemsPerPage={10}
+            emptyMessage="No notices available for the selected filters."
+            emptyIcon={<Bell className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+            cardWrapper={true}
+          />
         )}
 
-        {/* Notices Table */}
-        <DataTable
-          title={
-            audienceFilter === "all"
-              ? "All Notices"
-              : `${getFilterLabel(audienceFilter)} Notices`
-          }
-          titleIcon={<Bell className="h-4 w-4 text-red-700" />}
-          headerBadge={`${filteredNotices.length} Total`}
-          columns={[
-            {
-              key: "index",
-              label: "#",
-              headerClassName: "w-12 text-center",
-              render: (_, index) => (
-                <span className="font-semibold text-xs text-gray-400 text-center block">
-                  {index + 1}
-                </span>
-              ),
-            },
-            {
-              key: "title",
-              label: "Title",
-              render: (notice) => (
-                <div>
-                  <div className="font-bold text-sm text-gray-900 line-clamp-1">{notice.title}</div>
-                  <div className="text-xs text-gray-500 line-clamp-1 mt-0.5">
-                    {notice.description || notice.message}
-                  </div>
-                </div>
-              ),
-            },
-            {
-              key: "audience",
-              label: "Audience",
-              render: (notice) => (
-                <Badge
-                  className={`${
-                    notice.audience === "teacher"
-                      ? "bg-blue-100 text-blue-800 border-blue-200 text-xs"
-                      : notice.audience === "student"
-                        ? "bg-green-100 text-green-800 border-green-200 text-xs"
-                        : "bg-red-100 text-red-800 border-red-200 text-xs"
-                  }`}
-                >
-                  {notice.audience === "teacher"
-                    ? "Teachers"
-                    : notice.audience === "student"
-                      ? "Students"
-                      : "All"}
-                </Badge>
-              ),
-            },
-            {
-              key: "createdBy",
-              label: "Created By",
-              className: "text-xs text-gray-600 font-medium",
-              render: (notice) => notice.createdBy?.name || "Admin",
-            },
-            {
-              key: "createdAt",
-              label: "Date Posted",
-              className: "text-xs text-gray-500 font-medium",
-              render: (notice) => formatDate(notice.createdAt),
-            },
-            {
-              key: "actions",
-              label: "Actions",
-              headerClassName: "text-right",
-              className: "text-right space-x-1",
-              render: (notice) => (
-                <div className="flex justify-end gap-1.5">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleViewNotice(notice)}
-                    className="h-8 text-xs border-gray-200 text-gray-700 hover:bg-gray-50"
-                  >
-                    View
-                  </Button>
-                  {canEdit && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleEditNotice(notice)}
-                      className="h-8 text-xs border-blue-200 text-blue-600 hover:bg-blue-50"
-                    >
-                      Edit
-                    </Button>
-                  )}
-                  {canDelete && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleDeleteNotice(notice._id)}
-                      className="h-8 text-xs border-red-200 text-red-600 hover:bg-red-50"
-                    >
-                      Delete
-                    </Button>
-                  )}
-                </div>
-              ),
-            },
-          ]}
-          data={filteredNotices}
-          itemsPerPage={10}
-          emptyMessage="No notices available for the selected filter."
-          emptyIcon={<Bell className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
-          cardWrapper={true}
-        />
-
-        {/* NOTICE FORM MODAL */}
         <Modal
           isOpen={isFormModalOpen}
-          onClose={handleCloseModal}
-          title={editingNotice ? "Edit Notice" : "Add New Notice"}
+          onClose={() => {
+            setIsFormModalOpen(false);
+            setEditingNotice(null);
+          }}
+          title={editingNotice ? "Edit Notice" : "Publish New Notice"}
           maxWidth="max-w-2xl"
         >
           <NoticeForm
             notice={editingNotice}
-            onClose={handleCloseModal}
-            onSuccess={handleFormSuccess}
+            onClose={() => {
+              setIsFormModalOpen(false);
+              setEditingNotice(null);
+            }}
+            onSuccess={() => {}}
             createNotice={createNotice}
             updateNotice={updateNotice}
           />
         </Modal>
 
-        {/* View Notice Modal */}
-        <Modal
-          isOpen={isViewDialogOpen}
-          onClose={() => setIsViewDialogOpen(false)}
-          title={
-            <div className="flex items-center gap-2">
-              <Bell className="h-5 w-5 text-red-700" />
-              <span>Notice Details</span>
-            </div>
+        <NoticeDetailsModal
+          notice={viewingNotice}
+          isOpen={Boolean(viewingNotice)}
+          onClose={() => setViewingNotice(null)}
+          onEdit={
+            canEdit
+              ? (notice) => {
+                  setEditingNotice(notice);
+                  setIsFormModalOpen(true);
+                }
+              : null
           }
-          maxWidth="max-w-2xl"
-        >
-          {viewingNotice && (
-              <div className="space-y-6">
-                {/* Title */}
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-600 flex items-center gap-2">
-                    <FileText className="h-4 w-4" />
-                    Title
-                  </label>
-                  <p className="text-lg font-semibold text-gray-900">
-                    {viewingNotice.title}
-                  </p>
-                </div>
-
-                {/* Description */}
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-600 flex items-center gap-2">
-                    <FileText className="h-4 w-4" />
-                    Description
-                  </label>
-                  <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                    <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
-                      {viewingNotice.description || viewingNotice.message}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Metadata Grid */}
-                <div className="grid grid-cols-2 gap-4">
-                  {/* Audience */}
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-600 flex items-center gap-2">
-                      <Users className="h-4 w-4" />
-                      Audience
-                    </label>
-                    <Badge
-                      className={`${
-                        viewingNotice.audience === "teacher"
-                          ? "bg-blue-100 text-blue-700 border-blue-200"
-                          : viewingNotice.audience === "student"
-                            ? "bg-green-100 text-green-700 border-green-200"
-                            : "bg-red-100 text-red-700 border-red-200"
-                      }`}
-                    >
-                      {viewingNotice.audience === "teacher" ? (
-                        <GraduationCap className="h-3 w-3 mr-1" />
-                      ) : viewingNotice.audience === "teacher" ? (
-                        <UserCheck className="h-3 w-3 mr-1" />
-                      ) : (
-                        <Users className="h-3 w-3 mr-1" />
-                      )}
-                      {viewingNotice.audience === "teacher"
-                        ? "Teachers"
-                        : viewingNotice.audience === "student"
-                          ? "Students"
-                          : "All"}
-                    </Badge>
-                  </div>
-
-                  {/* Date */}
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-600 flex items-center gap-2">
-                      <Calendar className="h-4 w-4" />
-                      Date Posted
-                    </label>
-                    <p className="text-sm text-gray-900">
-                      {formatDate(viewingNotice.createdAt)}
-                    </p>
-                  </div>
-
-                  {/* Created By */}
-                  {viewingNotice.createdBy && (
-                    <div className="space-y-2 col-span-2">
-                      <label className="text-sm font-medium text-gray-600 flex items-center gap-2">
-                        <User className="h-4 w-4" />
-                        Created By
-                      </label>
-                      <p className="text-sm text-gray-900">
-                        {viewingNotice.createdBy.name || "Admin"}
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Footer */}
-                <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-                  <Button
-                    variant="outline"
-                    onClick={() => setIsViewDialogOpen(false)}
-                  >
-                    Close
-                  </Button>
-                  {canEdit && (
-                    <Button
-                      className="bg-red-700 hover:bg-red-800 text-white"
-                      onClick={() => {
-                        setIsViewDialogOpen(false);
-                        handleEditNotice(viewingNotice);
-                      }}
-                    >
-                      Edit Notice
-                    </Button>
-                  )}
-                </div>
-              </div>
-            )}
-        </Modal>
+        />
       </div>
     </div>
   );

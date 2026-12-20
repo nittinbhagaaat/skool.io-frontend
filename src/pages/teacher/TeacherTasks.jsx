@@ -1,8 +1,8 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -28,13 +28,13 @@ import {
 import { Badge } from "@/components/ui/badge";
 import {
   BookOpen,
+  ClipboardList,
   Plus,
   Trash2,
   Edit,
   Calendar,
   AlertCircle,
   List,
-  ArrowLeft,
 } from "lucide-react";
 import { getAllClasses } from "../../services/class.service";
 import { getSubjectsByTeacher } from "../../services/subject.service";
@@ -46,9 +46,20 @@ import {
 import TeacherTaskInfoModal from "../../components/teacher/task/TeacherTaskInfoModal";
 import TeacherTaskFormModal from "../../components/teacher/task/TeacherTaskFormModal";
 import LoadingComponent from "@/components/common/LoadingComponent";
-import { useQueryParam } from "@/hooks/useSearchQueryState";
+import { updateUrlSearchParams, useQueryParam } from "@/hooks/useSearchQueryState";
+import { formatClassLabel } from "@/utils/formatClassLabel";
 
 export default function TeacherTasks() {
+  const { type: routeType } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  const resolvedType =
+    routeType === "assignment" || searchParams.get("type") === "assignment"
+      ? "assignment"
+      : "homework";
+  const type = resolvedType;
+
   const [classes, setClasses] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -58,10 +69,6 @@ export default function TeacherTasks() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
 
-  const { type } = useParams();
-  const navigate = useNavigate();
-
-  // Fetch all initial data
   const fetchInitialData = async () => {
     setLoading(true);
     setError(null);
@@ -90,14 +97,10 @@ export default function TeacherTasks() {
     if (selectedClass && type) {
       if (type === "homework") {
         const homeworks = await getTeacherHomeworks(selectedClass);
-        if (homeworks) {
-          setTasks(homeworks);
-        }
-      } else if (type === "assignment") {
+        setTasks(homeworks || []);
+      } else {
         const assignments = await getTeacherAssignments(selectedClass);
-        if (assignments) {
-          setTasks(assignments);
-        }
+        setTasks(assignments || []);
       }
     } else {
       setTasks([]);
@@ -105,13 +108,24 @@ export default function TeacherTasks() {
   };
 
   useEffect(() => {
-    setSelectedClass("");
     fetchInitialData();
-  }, [type]);
+  }, []);
 
   useEffect(() => {
     fetchHomeworksOrAssignments();
   }, [selectedClass, type]);
+
+  const handleTypeSwitch = (nextType) => {
+    if (nextType === type) return;
+    if (routeType) {
+      const query = selectedClass ? `?class=${encodeURIComponent(selectedClass)}` : "";
+      navigate(`/teacher/academics/tasks/${nextType}${query}`);
+    } else {
+      updateUrlSearchParams(setSearchParams, {
+        type: nextType === "homework" ? "" : nextType,
+      });
+    }
+  };
 
   const handleOpenCreateModal = () => {
     if (!selectedClass) {
@@ -179,25 +193,67 @@ export default function TeacherTasks() {
       <div className="max-w-7xl mx-auto space-y-4 md:space-y-6">
         {/* Header */}
         <CommonHeader
-          title={`${formattedType} Management`}
+          title={`Student Tasks — ${formattedType}`}
+          description="Switch between Homework and Assignments and upload tasks for your classes."
           elements={[
             <Button
               key="add-task-btn"
+              variant="primary"
+              size="sm"
               onClick={handleOpenCreateModal}
-              className="bg-red-700 hover:bg-red-800 text-white font-bold px-4 py-2 text-xs flex items-center gap-1.5 shadow-sm"
             >
-              <Plus className="h-4 w-4 stroke-[3]" /> Add New {formattedType}
+              <Plus className="h-4 w-4" /> Upload {formattedType}
             </Button>,
           ]}
         />
 
-        {/* Filter Card Below Header */}
-        <Card className="shadow-sm p-0 pb-4">
-          <CardContent className="pt-6">
-            <div className="flex flex-col sm:flex-row items-end justify-between gap-4">
+        {/* Task Type Tabs & Class Selector */}
+        <Card className="border border-gray-200 shadow-xs bg-white rounded-xl">
+          <CardContent className="p-5">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-gray-600 block">
+                  Task Category
+                </Label>
+                <div
+                  role="tablist"
+                  aria-label="Student task categories"
+                  className="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-1 gap-1"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={type === "homework"}
+                    onClick={() => handleTypeSwitch("homework")}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                      type === "homework"
+                        ? "bg-[var(--color-primary)] text-white shadow-xs"
+                        : "text-gray-700 hover:bg-white"
+                    }`}
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    Homework
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={type === "assignment"}
+                    onClick={() => handleTypeSwitch("assignment")}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                      type === "assignment"
+                        ? "bg-[var(--color-primary)] text-white shadow-xs"
+                        : "text-gray-700 hover:bg-white"
+                    }`}
+                  >
+                    <ClipboardList className="h-3.5 w-3.5" />
+                    Assignments
+                  </button>
+                </div>
+              </div>
+
               <div className="w-full sm:w-72">
-                <Label className="text-sm font-medium text-gray-700 mb-2 block">
-                  Select Class <span className="text-red-700">*</span>
+                <Label className="text-sm font-medium text-gray-700 mb-1.5 block">
+                  Select Class <span className="text-[var(--color-primary)]">*</span>
                 </Label>
                 <Select value={selectedClass} onValueChange={setSelectedClass}>
                   <SelectTrigger className="border-gray-300 w-full">
@@ -206,7 +262,7 @@ export default function TeacherTasks() {
                   <SelectContent>
                     {classes.map((cls) => (
                       <SelectItem key={cls._id} value={cls._id}>
-                        {cls.className} {cls.section?.name ? `(${cls.section.name})` : ""}
+                        {formatClassLabel(cls)}
                       </SelectItem>
                     ))}
                   </SelectContent>

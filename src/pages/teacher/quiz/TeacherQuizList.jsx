@@ -135,7 +135,7 @@ export default function TeacherQuizList() {
               key="create"
               size="sm"
               className={styles.button.primary}
-              onClick={() => navigate("/teacher/quizzes/create")}
+              onClick={() => navigate("/teacher/academics/quizzes/create")}
             >
               <Plus className="h-4 w-4 mr-1.5" />
               Create Quiz
@@ -186,7 +186,7 @@ export default function TeacherQuizList() {
               </p>
               <Button
                 className={styles.button.primary}
-                onClick={() => navigate("/teacher/quizzes/create")}
+                onClick={() => navigate("/teacher/academics/quizzes/create")}
               >
                 <Plus className="h-4 w-4 mr-1.5" />
                 Create Quiz
@@ -315,7 +315,7 @@ export default function TeacherQuizList() {
                             variant="outline"
                             className={styles.button.outline}
                           >
-                            <Link to={`/teacher/quizzes/${quiz._id}/submissions`}>
+                            <Link to={`/teacher/academics/quizzes/${quiz._id}/submissions`}>
                               Grade & Submissions
                             </Link>
                           </Button>
@@ -325,7 +325,7 @@ export default function TeacherQuizList() {
                             variant="outline"
                             aria-label={`Edit ${quiz.title}`}
                           >
-                            <Link to={`/teacher/quizzes/edit/${quiz._id}`}>
+                            <Link to={`/teacher/academics/quizzes/edit/${quiz._id}`}>
                               <Edit className="h-4 w-4" />
                             </Link>
                           </Button>

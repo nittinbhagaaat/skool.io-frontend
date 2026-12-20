@@ -111,10 +111,10 @@ describe("Quiz Module (Teacher Builder, Publish Marks, Student Attempt with Sub-
 
   it("allows teacher to configure settings modal and create a multi-step timed quiz with eligible class/subject & sub-questions", async () => {
     render(
-      <MemoryRouter initialEntries={["/teacher/quizzes/create"]}>
+      <MemoryRouter initialEntries={["/teacher/academics/quizzes/create"]}>
         <Routes>
-          <Route path="/teacher/quizzes/create" element={<TeacherQuizBuilder />} />
-          <Route path="/teacher/quizzes" element={<div>Quiz Directory</div>} />
+          <Route path="/teacher/academics/quizzes/create" element={<TeacherQuizBuilder />} />
+          <Route path="/teacher/academics/quizzes" element={<div>Quiz Directory</div>} />
         </Routes>
       </MemoryRouter>
     );
@@ -218,9 +218,9 @@ describe("Quiz Module (Teacher Builder, Publish Marks, Student Attempt with Sub-
     expect(submitted.questions[0].subQuestions[0].questionText).toBe("Powerhouse of the cell?");
   });
 
-  it("highlights only Create Quiz (not Manage Quizzes) in TeacherSidebar on /teacher/quizzes/create", () => {
+  it("keeps Academics sidebar clean (Student Tasks, Manage Quizzes, My Tasks) and highlights active quiz item", () => {
     render(
-      <MemoryRouter initialEntries={["/teacher/quizzes/create"]}>
+      <MemoryRouter initialEntries={["/teacher/academics/quizzes"]}>
         <ThemeProvider>
           <SidebarProvider>
             <TeacherSidebar />
@@ -229,16 +229,28 @@ describe("Quiz Module (Teacher Builder, Publish Marks, Student Attempt with Sub-
       </MemoryRouter>
     );
 
-    // Open Quizzes accordion
-    fireEvent.click(screen.getByText("Quizzes"));
+    // Open Academics accordion containing Student Tasks, Manage Quizzes, and My Tasks
+    fireEvent.click(screen.getByText("Academics"));
+
+    expect(screen.getByText("Student Tasks")).toBeInTheDocument();
+    expect(screen.getByText("My Tasks")).toBeInTheDocument();
+    expect(screen.queryByText("Create Quiz")).not.toBeInTheDocument();
+    expect(screen.queryByText("Upload Homework")).not.toBeInTheDocument();
+    expect(screen.queryByText("Upload Assignment")).not.toBeInTheDocument();
 
     const manageNode = screen.getByText("Manage Quizzes").closest("div").parentElement;
-    const createNode = screen.getByText("Create Quiz").closest("div").parentElement;
+    expect(manageNode.className).toContain("bg-red-50");
+    expect(manageNode.className).toContain("text-red-700");
+    expect(screen.queryByText(/^Results$/i)).not.toBeInTheDocument();
 
-    expect(createNode.className).toContain("bg-red-50");
-    expect(createNode.className).toContain("text-red-700");
-    expect(manageNode.className).not.toContain("bg-red-50");
-    expect(manageNode.className).not.toContain("text-red-700");
+    fireEvent.click(screen.getByText("Examinations"));
+    expect(screen.getByText("See Examinations")).toBeInTheDocument();
+    expect(screen.getByText("Create Result")).toBeInTheDocument();
+    expect(screen.getByText("See and Edit Result")).toBeInTheDocument();
+    expect(screen.getByText("Student Performance")).toBeInTheDocument();
+
+    expect(screen.queryByText(/v1\.0/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Teacher Panel/i)).not.toBeInTheDocument();
   });
 
   it("lets teacher toggle marks visibility and publish marks from TeacherQuizList", async () => {
@@ -524,5 +536,7 @@ describe("Quiz Module (Teacher Builder, Publish Marks, Student Attempt with Sub-
     expect(quizzesNode.className).toContain("bg-red-50");
     expect(allSubjectsNode.className).not.toContain("bg-red-50");
     expect(tasksNode.className).not.toContain("bg-red-50");
+    expect(screen.queryByText(/v1\.0/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Student Panel/i)).not.toBeInTheDocument();
   });
 });

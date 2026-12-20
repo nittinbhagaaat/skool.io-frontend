@@ -1,9 +1,27 @@
-// pages/teacher/attendance/TeacherSeeAttendance.jsx
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import moment from "moment";
+import { toast } from "sonner";
+import {
+  BarChart3,
+  Calendar,
+  CheckCircle,
+  Clock,
+  Download,
+  Filter,
+  RotateCcw,
+  Search,
+  Users,
+  XCircle,
+} from "lucide-react";
 
-import { useEffect, useState } from "react";
+import CommonHeader from "@/components/common/CommonHeader";
+import DataTable from "@/components/common/DataTable";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -11,50 +29,58 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import DataTable from "@/components/common/DataTable";
-import CommonHeader from "@/components/common/CommonHeader";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import {
-  CheckCircle,
-  XCircle,
-  Users,
-  Calendar,
-  ArrowLeft,
-  Search,
-  Download,
-  Filter,
-  BarChart3,
-  Clock,
-} from "lucide-react";
-import { toast } from "sonner";
-import { getAttendeeClasses } from "@/services/class.service";
-import { getAttendanceByClassAndDate } from "@/services/attendance.service";
-import { useNavigate, useSearchParams } from "react-router-dom";
 import { updateUrlSearchParams, useQueryParam } from "@/hooks/useSearchQueryState";
-import moment from "moment";
+import { getAttendanceByClassAndDate } from "@/services/attendance.service";
+import { getAttendeeClasses } from "@/services/class.service";
+import { formatClassLabel } from "@/utils/formatClassLabel";
+
+const STATUS_BADGE_MAP = {
+  present: {
+    label: "Present",
+    className: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  },
+  absent: {
+    label: "Absent",
+    className: "bg-red-50 text-red-700 border-red-200",
+  },
+  leave: {
+    label: "On Leave",
+    className: "bg-blue-50 text-blue-700 border-blue-200",
+  },
+  half_day: {
+    label: "Half Day",
+    className: "bg-amber-50 text-amber-700 border-amber-200",
+  },
+};
 
 export default function TeacherSeeAttendance() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const maxDate = moment().format("YYYY-MM-DD");
+  const initialClass = searchParams.get("class") || "";
+  const initialDate = searchParams.get("date") || maxDate;
+  const initialSearched = searchParams.get("searched") === "1";
+
   const [classes, setClasses] = useState([]);
-  const [selectedClass, setSelectedClass] = useState(
-    searchParams.get("class") || ""
+  const [selectedClass, setSelectedClass] = useState(initialClass);
+  const [selectedDate, setSelectedDate] = useState(initialDate);
+  const [hasSearched, setHasSearched] = useState(
+    initialSearched && !!initialClass && !!initialDate
   );
-  const [selectedDate, setSelectedDate] = useState(
-    searchParams.get("date") || ""
-  );
+  const [filterStatus, setFilterStatus] = useQueryParam("status", "all");
+  const [searchTerm, setSearchTerm] = useQueryParam("q", "");
   const [attendanceRecords, setAttendanceRecords] = useState([]);
   const [approvedLeaves, setApprovedLeaves] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [filterStatus, setFilterStatus] = useQueryParam("status", "all");
-
-  const navigate = useNavigate();
 
   const fetchClasses = async () => {
     try {
       setLoading(true);
       const data = await getAttendeeClasses();
-      setClasses(data || []);
+      const classList = data || [];
+      setClasses(classList);
+      if (!selectedClass && classList.length === 1) {
+        setSelectedClass(classList[0]._id);
+      }
     } catch (error) {
       console.error("Error fetching classes:", error);
     } finally {
@@ -62,12 +88,20 @@ export default function TeacherSeeAttendance() {
     }
   };
 
+  useEffect(() => {
+    fetchClasses();
+    if (initialSearched && initialClass && initialDate) {
+      fetchAttendanceRecords(initialClass, initialDate, true);
+    }
+  }, []);
+
   const fetchAttendanceRecords = async (
     clsOverride = selectedClass,
-    dateOverride = selectedDate
+    dateOverride = selectedDate,
+    quiet = false
   ) => {
     if (!clsOverride || !dateOverride) {
-      toast.error("Please select both class and date");
+      if (!quiet) toast.error("Please select both class and date");
       return;
     }
 
@@ -79,24 +113,23 @@ export default function TeacherSeeAttendance() {
 
     setLoading(true);
     try {
-      const res = await getAttendanceByClassAndDate(
-        clsOverride,
-        dateOverride
-      );
-
-      const records = res?.data || res || [];
+      const res = await getAttendanceByClassAndDate(clsOverride, dateOverride);
+      const records = res?.data || [];
       const leaveList = res?.approvedLeaves || [];
-
-      if (records.length === 0) {
-        toast.info("No attendance records found for this date");
-      } else {
-        toast.success(`Found ${records.length} attendance records`);
-      }
 
       setAttendanceRecords(records);
       setApprovedLeaves(leaveList);
+      setHasSearched(true);
+
+      if (!quiet) {
+        if (records.length === 0) {
+          toast.info("No attendance records found for this date");
+        } else {
+          toast.success(`Found ${records.length} attendance records`);
+        }
+      }
     } catch (error) {
-      console.error("Error fetching attendance records:", error);
+      console.error("Error fetching attendance:", error);
       setAttendanceRecords([]);
       setApprovedLeaves([]);
     } finally {
@@ -104,357 +137,358 @@ export default function TeacherSeeAttendance() {
     }
   };
 
-  useEffect(() => {
-    fetchClasses();
-    if (
-      searchParams.get("searched") === "1" &&
-      searchParams.get("class") &&
-      searchParams.get("date")
-    ) {
-      fetchAttendanceRecords(
-        searchParams.get("class"),
-        searchParams.get("date")
-      );
-    }
-  }, []);
-
-  const statistics = {
-    total: attendanceRecords.length,
-    present: attendanceRecords.filter((r) => r.status === "present").length,
-    halfDay: attendanceRecords.filter((r) => r.status === "half_day").length,
-    onLeave: attendanceRecords.filter((r) => r.status === "leave").length,
-    absent: attendanceRecords.filter((r) => r.status === "absent").length,
-    presentPercentage:
-      attendanceRecords.length > 0
-        ? (
-            ((attendanceRecords.filter((r) => r.status === "present").length +
-              attendanceRecords.filter((r) => r.status === "half_day").length * 0.5) /
-              attendanceRecords.length) *
-            100
-          ).toFixed(1)
-        : 0,
+  const handleClassChange = (value) => {
+    setSelectedClass(value);
+    setHasSearched(false);
+    setAttendanceRecords([]);
+    setApprovedLeaves([]);
+    updateUrlSearchParams(setSearchParams, {
+      class: value,
+      date: selectedDate,
+      searched: "",
+    });
   };
 
-  const filteredRecords =
-    filterStatus === "all"
-      ? attendanceRecords
-      : attendanceRecords.filter((r) => r.status === filterStatus);
-
-  const getTodayDate = () => {
-    return new Date().toISOString().split("T")[0];
+  const handleDateChange = (value) => {
+    const nextDate = value || maxDate;
+    setSelectedDate(nextDate);
+    setHasSearched(false);
+    setAttendanceRecords([]);
+    setApprovedLeaves([]);
+    updateUrlSearchParams(setSearchParams, {
+      class: selectedClass,
+      date: nextDate,
+      searched: "",
+    });
   };
 
-  const maxDate = getTodayDate();
+  const stats = useMemo(() => {
+    const total = attendanceRecords.length;
+    const present = attendanceRecords.filter((r) => r.status === "present").length;
+    const halfDay = attendanceRecords.filter((r) => r.status === "half_day").length;
+    const leave = attendanceRecords.filter((r) => r.status === "leave").length;
+    const absent = attendanceRecords.filter((r) => r.status === "absent").length;
+    const rate =
+      total > 0 ? (((present + halfDay * 0.5) / total) * 100).toFixed(1) : "0.0";
+    return { total, present, halfDay, leave, absent, rate };
+  }, [attendanceRecords]);
 
-  const currentDate = selectedDate
-    ? new Date(selectedDate).toLocaleDateString("en-IN", {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
-    : "Select a date";
+  const filteredRecords = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return attendanceRecords.filter((rec) => {
+      if (filterStatus !== "all" && rec.status !== filterStatus) return false;
+      if (q) {
+        const hay = `${rec.student?.name || ""} ${rec.student?.username || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [attendanceRecords, filterStatus, searchTerm]);
 
-  const selectedClassName =
-    classes.find((c) => c._id === selectedClass)?.className || "";
+  const selectedClassObj = classes.find((c) => c._id === selectedClass);
 
-  const exportToCSV = () => {
+  const exportCsv = () => {
     if (attendanceRecords.length === 0) {
-      toast.error("No data to export");
+      toast.info("No attendance records to export");
       return;
     }
 
-    const headers = ["Student Name", "Username", "Status"];
-    const rows = attendanceRecords.map((record) => [
-      record.student?.name || "N/A",
-      record.student?.username || "N/A",
+    const headers = ["#", "Student Name", "Username", "Status", "Date"];
+    const rows = filteredRecords.map((record, index) => [
+      index + 1,
+      `"${record.student?.name || "N/A"}"`,
+      `"${record.student?.username || "N/A"}"`,
       record.status,
+      moment(record.date).format("YYYY-MM-DD"),
     ]);
 
-    const csvContent = [
-      headers.join(","),
-      ...rows.map((row) => row.join(",")),
-    ].join("\n");
-
+    const csvContent = [headers.join(","), ...rows.map((row) => row.join(","))].join("\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
     const url = URL.createObjectURL(blob);
-    link.setAttribute("href", url);
-    link.setAttribute(
-      "download",
-      `attendance_${selectedClassName}_${selectedDate}.csv`
-    );
-    link.style.visibility = "hidden";
+    const link = document.createElement("a");
+    link.href = url;
+    const labelSlug = (formatClassLabel(selectedClassObj) || "class").replace(/\s+/g, "_");
+    link.download = `attendance_${labelSlug}_${selectedDate}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-
-    toast.success("Attendance exported successfully");
+    URL.revokeObjectURL(url);
+    toast.success("Attendance exported to CSV");
   };
+
+  const columns = [
+    {
+      key: "index",
+      label: "#",
+      render: (_row, index) => (
+        <span className="text-xs font-medium text-gray-500">{index + 1}</span>
+      ),
+    },
+    {
+      key: "student",
+      label: "Student Name",
+      render: (row) => (
+        <div>
+          <p className="font-semibold text-gray-900 text-sm">
+            {row.student?.name || "Unknown Student"}
+          </p>
+          <p className="text-xs text-gray-500">{row.student?.username || "—"}</p>
+        </div>
+      ),
+    },
+    {
+      key: "status",
+      label: "Status",
+      render: (row) => {
+        const meta = STATUS_BADGE_MAP[row.status] || {
+          label: row.status,
+          className: "bg-gray-100 text-gray-700 border-gray-200",
+        };
+        return (
+          <Badge variant="outline" className={meta.className}>
+            {meta.label}
+          </Badge>
+        );
+      },
+    },
+    {
+      key: "updatedAt",
+      label: "Recorded At",
+      render: (row) => (
+        <span className="text-xs text-gray-600">
+          {moment(row.updatedAt || row.date).format("DD MMM YYYY, hh:mm A")}
+        </span>
+      ),
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-gray-50 p-4 md:p-6">
       <div className="max-w-7xl mx-auto space-y-4 md:space-y-6">
-        {/* Header */}
         <CommonHeader
           title="View Attendance"
+          description="Inspect class attendance logs by date, filter statuses, and export reports."
           elements={[
-            <div
-              key="current-date"
-              className="flex items-center gap-1.5 text-xs font-medium text-gray-600 bg-gray-50 px-2.5 py-1 rounded-md border border-gray-200"
-            >
-              <Calendar className="h-3.5 w-3.5 text-red-700" />
-              <span>{currentDate}</span>
-            </div>,
+            attendanceRecords.length > 0 ? (
+              <Button
+                key="export-csv"
+                variant="outline"
+                size="sm"
+                onClick={exportCsv}
+              >
+                <Download className="h-4 w-4" />
+                Export CSV
+              </Button>
+            ) : (
+              <div
+                key="current-date"
+                className="flex items-center gap-1.5 text-xs font-medium text-gray-600 bg-gray-50 px-2.5 py-1.5 rounded-md border border-gray-200"
+              >
+                <Calendar className="h-3.5 w-3.5 text-red-700" />
+                <span>{moment(selectedDate).format("DD MMM YYYY")}</span>
+              </div>
+            ),
           ]}
         />
 
-        {/* Filters */}
-        <Card className="shadow-sm p-0 overflow-hidden">
-          <CardHeader className="border-b border-gray-200 bg-gray-50 pt-4 pb-4">
-            <CardTitle className="text-base flex items-center gap-2">
+        <Card className="shadow-sm p-0 overflow-hidden border-gray-200">
+          <CardHeader className="border-b border-gray-100 bg-gray-50 py-3.5 px-5">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <Filter className="h-4 w-4 text-red-700" />
-              Select Class and Date
+              Class, Date & Status Filters
             </CardTitle>
           </CardHeader>
-          <CardContent className="py-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div>
-                <Label className="text-sm font-medium text-gray-700 mb-2 block">
-                  Select Class <span className="text-red-700">*</span>
+          <CardContent className="p-5">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+              <div className="md:col-span-4">
+                <Label className="text-sm font-medium text-gray-700 mb-1.5 block">
+                  Select Class <span className="text-[var(--color-primary)]">*</span>
                 </Label>
-                <Select value={selectedClass} onValueChange={setSelectedClass}>
+                <Select value={selectedClass} onValueChange={handleClassChange}>
                   <SelectTrigger className="border-gray-300 w-full">
                     <SelectValue placeholder="Choose a class" />
                   </SelectTrigger>
                   <SelectContent>
                     {classes.map((cls) => (
                       <SelectItem key={cls._id} value={cls._id}>
-                        {cls.className}
+                        {formatClassLabel(cls)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
 
-              <div>
-                <Label className="text-sm font-medium text-gray-700 mb-2 block">
-                  Select Date <span className="text-red-700">*</span>
+              <div className="md:col-span-3">
+                <Label className="text-sm font-medium text-gray-700 mb-1.5 block">
+                  Select Date <span className="text-[var(--color-primary)]">*</span>
                 </Label>
                 <Input
                   type="date"
                   value={selectedDate}
-                  onChange={(e) => setSelectedDate(e.target.value)}
+                  onChange={(e) => handleDateChange(e.target.value)}
                   max={maxDate}
                   className="border-gray-300"
                 />
               </div>
 
-              <div className="flex items-end">
+              <div className="md:col-span-3">
+                <Label className="text-sm font-medium text-gray-700 mb-1.5 block">
+                  Search Student
+                </Label>
+                <div className="relative">
+                  <Search className="h-4 w-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Input
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Name or username..."
+                    className="pl-9 border-gray-300"
+                    disabled={!hasSearched}
+                  />
+                </div>
+              </div>
+
+              <div className="md:col-span-2">
                 <Button
-                  onClick={fetchAttendanceRecords}
-                  className="w-full bg-red-700 hover:bg-red-800 font-semibold"
+                  type="button"
+                  variant="primary"
+                  onClick={() => fetchAttendanceRecords(selectedClass, selectedDate)}
                   disabled={loading || !selectedClass || !selectedDate}
+                  className="w-full"
                 >
-                  {loading ? (
-                    <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
-                      Loading...
-                    </>
-                  ) : (
-                    <>
-                      <Search className="h-4 w-4 mr-2" />
-                      View Attendance
-                    </>
-                  )}
+                  <Search className="h-4 w-4" />
+                  {loading ? "Loading..." : "Search"}
                 </Button>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Statistics Cards */}
         {attendanceRecords.length > 0 && (
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-            <Card className="shadow-sm border-t-4 border-t-blue-500">
-              <CardContent className="pt-4 pb-4">
-                <p className="text-xs font-semibold text-gray-500 uppercase">Total Students</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{statistics.total}</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <Card className="border-gray-200 shadow-sm">
+              <CardContent className="p-4">
+                <p className="text-xs text-gray-500">Total Students</p>
+                <p className="text-xl font-bold text-gray-900 mt-1 flex items-center gap-1.5">
+                  <Users className="h-4 w-4 text-gray-500" />
+                  {stats.total}
+                </p>
               </CardContent>
             </Card>
-
-            <Card className="shadow-sm border-t-4 border-t-emerald-500">
-              <CardContent className="pt-4 pb-4">
-                <p className="text-xs font-semibold text-emerald-700 uppercase">Present</p>
-                <p className="text-2xl font-bold text-emerald-600 mt-1">{statistics.present}</p>
+            <Card className="border-emerald-200 bg-emerald-50/40 shadow-sm">
+              <CardContent className="p-4">
+                <p className="text-xs text-emerald-700">Present</p>
+                <p className="text-xl font-bold text-emerald-800 mt-1 flex items-center gap-1.5">
+                  <CheckCircle className="h-4 w-4" />
+                  {stats.present}
+                </p>
               </CardContent>
             </Card>
-
-            <Card className="shadow-sm border-t-4 border-t-amber-500">
-              <CardContent className="pt-4 pb-4">
-                <p className="text-xs font-semibold text-amber-800 uppercase">On Leave</p>
-                <p className="text-2xl font-bold text-amber-600 mt-1">{statistics.onLeave}</p>
+            <Card className="border-amber-200 bg-amber-50/40 shadow-sm">
+              <CardContent className="p-4">
+                <p className="text-xs text-amber-700">Half Day</p>
+                <p className="text-xl font-bold text-amber-800 mt-1 flex items-center gap-1.5">
+                  <Clock className="h-4 w-4" />
+                  {stats.halfDay}
+                </p>
               </CardContent>
             </Card>
-
-            <Card className="shadow-sm border-t-4 border-t-purple-500">
-              <CardContent className="pt-4 pb-4">
-                <p className="text-xs font-semibold text-purple-700 uppercase">Half Day</p>
-                <p className="text-2xl font-bold text-purple-600 mt-1">{statistics.halfDay}</p>
+            <Card className="border-blue-200 bg-blue-50/40 shadow-sm">
+              <CardContent className="p-4">
+                <p className="text-xs text-blue-700">On Leave</p>
+                <p className="text-xl font-bold text-blue-800 mt-1">{stats.leave}</p>
               </CardContent>
             </Card>
-
-            <Card className="shadow-sm border-t-4 border-t-red-500 col-span-2 md:col-span-1">
-              <CardContent className="pt-4 pb-4">
-                <p className="text-xs font-semibold text-red-700 uppercase">Absent</p>
-                <p className="text-2xl font-bold text-red-600 mt-1">{statistics.absent}</p>
+            <Card className="border-red-200 bg-red-50/40 shadow-sm">
+              <CardContent className="p-4">
+                <p className="text-xs text-red-700">Absent</p>
+                <p className="text-xl font-bold text-red-800 mt-1 flex items-center gap-1.5">
+                  <XCircle className="h-4 w-4" />
+                  {stats.absent}
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="border-gray-200 shadow-sm">
+              <CardContent className="p-4">
+                <p className="text-xs text-gray-500">Attendance Rate</p>
+                <p className="text-xl font-bold text-gray-900 mt-1 flex items-center gap-1.5">
+                  <BarChart3 className="h-4 w-4 text-red-700" />
+                  {stats.rate}%
+                </p>
               </CardContent>
             </Card>
           </div>
         )}
 
-        {/* Attendance Table */}
-        {selectedClass && selectedDate && (
+        {approvedLeaves.length > 0 && (
+          <Card className="border-blue-200 bg-blue-50/50 shadow-sm">
+            <CardContent className="p-4 text-sm text-blue-900">
+              <span className="font-semibold">
+                {approvedLeaves.length} approved leave(s)
+              </span>{" "}
+              for this class on {moment(selectedDate).format("DD MMM YYYY")}:{" "}
+              {approvedLeaves
+                .map((l) => l.applicantStudent?.name)
+                .filter(Boolean)
+                .join(", ")}
+            </CardContent>
+          </Card>
+        )}
+
+        {hasSearched ? (
           <DataTable
-            title="Attendance & Leave Records"
-            titleIcon={<Users className="h-4 w-4 text-red-700" />}
-            headerBadge={
-              attendanceRecords.length > 0
-                ? `${filteredRecords.length} of ${attendanceRecords.length}`
-                : undefined
-            }
+            title="Attendance Register"
+            titleIcon={<Users className="h-4 w-4 text-[var(--color-primary)]" />}
+            headerBadge={`${filteredRecords.length} Records`}
             headerActions={
-              attendanceRecords.length > 0 ? (
-                <div className="flex items-center gap-2">
-                  <Select value={filterStatus} onValueChange={setFilterStatus}>
-                    <SelectTrigger className="w-36 h-8 text-xs bg-white border-gray-200">
-                      <SelectValue placeholder="All Status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Status</SelectItem>
-                      <SelectItem value="present">Present Only</SelectItem>
-                      <SelectItem value="leave">On Leave Only</SelectItem>
-                      <SelectItem value="half_day">Half Day Only</SelectItem>
-                      <SelectItem value="absent">Absent Only</SelectItem>
-                    </SelectContent>
-                  </Select>
+              <div className="flex flex-wrap items-center gap-2">
+                <Select value={filterStatus} onValueChange={setFilterStatus}>
+                  <SelectTrigger className="w-32 h-8 text-xs bg-white border-gray-200">
+                    <SelectValue placeholder="All Statuses" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Statuses</SelectItem>
+                    <SelectItem value="present">Present</SelectItem>
+                    <SelectItem value="half_day">Half Day</SelectItem>
+                    <SelectItem value="leave">On Leave</SelectItem>
+                    <SelectItem value="absent">Absent</SelectItem>
+                  </SelectContent>
+                </Select>
+                {(filterStatus !== "all" || searchTerm) && (
                   <Button
-                    onClick={exportToCSV}
-                    variant="outline"
+                    type="button"
+                    variant="ghost"
                     size="sm"
-                    className="h-8 text-xs border-gray-200"
+                    onClick={() => {
+                      updateUrlSearchParams(setSearchParams, {
+                        status: "",
+                        q: "",
+                      });
+                    }}
                   >
-                    <Download className="h-3.5 w-3.5 mr-1" />
-                    Export CSV
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Reset
                   </Button>
-                </div>
-              ) : null
+                )}
+              </div>
             }
-            columns={[
-              {
-                key: "index",
-                label: "#",
-                headerClassName: "w-12 text-center",
-                render: (_, index) => (
-                  <span className="font-semibold text-xs text-gray-400 text-center block">
-                    {index + 1}
-                  </span>
-                ),
-              },
-              {
-                key: "studentName",
-                label: "Student Name",
-                render: (record) => {
-                  const studentId = record.student?._id || record.student;
-                  const studentLeave = approvedLeaves.find(
-                    (l) => (l.applicantStudent?._id || l.applicantStudent)?.toString() === studentId?.toString()
-                  );
-                  return (
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full bg-linear-to-br from-red-600 to-red-800 flex items-center justify-center text-white font-bold text-xs">
-                          {record.student?.name?.charAt(0)?.toUpperCase() || "?"}
-                        </div>
-                        <span className="font-bold text-sm text-gray-900">
-                          {record.student?.name || "N/A"}
-                        </span>
-                      </div>
-                      {studentLeave && (
-                        <div className="block pl-9">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
-                            <Calendar className="w-3 h-3 text-amber-700" />
-                            {studentLeave.leaveCategory === "half_day"
-                              ? `Half Day (${studentLeave.halfDayTiming?.from} - ${studentLeave.halfDayTiming?.to})`
-                              : `Approved Leave ("${studentLeave.subject}")`}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  );
-                },
-              },
-              {
-                key: "username",
-                label: "Username",
-                headerClassName: "hidden sm:table-cell",
-                className: "hidden sm:table-cell font-mono text-xs text-gray-600 font-medium",
-                render: (record) => record.student?.username || "N/A",
-              },
-              {
-                key: "status",
-                label: "Status",
-                headerClassName: "text-center",
-                className: "text-center",
-                render: (record) => {
-                  if (record.status === "present") {
-                    return (
-                      <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100 text-xs px-2.5 py-0.5 border border-emerald-200 font-bold">
-                        <CheckCircle className="h-3 w-3 mr-1" />
-                        Present
-                      </Badge>
-                    );
-                  }
-                  if (record.status === "leave") {
-                    return (
-                      <Badge className="bg-amber-100 text-amber-900 hover:bg-amber-100 text-xs px-2.5 py-0.5 border border-amber-300 font-bold">
-                        <Calendar className="h-3 w-3 mr-1 text-amber-700" />
-                        On Leave
-                      </Badge>
-                    );
-                  }
-                  if (record.status === "half_day") {
-                    return (
-                      <Badge className="bg-purple-100 text-purple-900 hover:bg-purple-100 text-xs px-2.5 py-0.5 border border-purple-300 font-bold">
-                        <Clock className="h-3 w-3 mr-1 text-purple-700" />
-                        Half Day
-                      </Badge>
-                    );
-                  }
-                  return (
-                    <Badge className="bg-red-100 text-red-800 hover:bg-red-100 text-xs px-2.5 py-0.5 border border-red-200 font-bold">
-                      <XCircle className="h-3 w-3 mr-1" />
-                      Absent
-                    </Badge>
-                  );
-                },
-              },
-              {
-                key: "timeMarked",
-                label: "Time Marked",
-                headerClassName: "text-center hidden sm:table-cell",
-                className: "text-center hidden sm:table-cell text-xs text-gray-600 font-medium",
-                render: (record) =>
-                  new Date(record.date).toLocaleTimeString("en-IN", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }),
-              },
-            ]}
+            columns={columns}
             data={filteredRecords}
             isLoading={loading}
-            emptyMessage="No attendance records found for this class and date."
-            cardWrapper={true}
+            emptyMessage="No attendance records found for the selected class and date"
           />
+        ) : (
+          <Card className="border border-gray-200 shadow-xs bg-white rounded-xl">
+            <CardContent className="py-10 text-center space-y-2">
+              <Users className="h-10 w-10 text-gray-300 mx-auto" />
+              <h3 className="text-base font-semibold text-gray-900">
+                Select Class and Date
+              </h3>
+              <p className="text-sm text-gray-500 max-w-md mx-auto">
+                Choose a class and date above and click <strong>Search</strong>{" "}
+                to view attendance records and statistics.
+              </p>
+            </CardContent>
+          </Card>
         )}
       </div>
     </div>

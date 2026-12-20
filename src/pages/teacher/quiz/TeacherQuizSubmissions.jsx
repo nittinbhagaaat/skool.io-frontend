@@ -151,7 +151,7 @@ export default function TeacherQuizSubmissions() {
               key="back"
               variant="outline"
               size="sm"
-              onClick={() => navigate("/teacher/quizzes")}
+              onClick={() => navigate("/teacher/academics/quizzes")}
             >
               <ArrowLeft className="h-4 w-4 mr-1.5" />
               Back to Quizzes

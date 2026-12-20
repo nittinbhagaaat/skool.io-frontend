@@ -1,15 +1,12 @@
 import {
-  BadgeSwissFranc,
   Bell,
-  Book,
+  BookOpen,
   CheckCheck,
   Coins,
   Home,
   List,
   Pen,
-  TicketPercentIcon,
   Calendar,
-  ClipboardList,
 } from "lucide-react";
 
 export const teacherMenuItems = [
@@ -22,48 +19,28 @@ export const teacherMenuItems = [
     title: "Attendance",
     icon: CheckCheck,
     subItems: [
-      { title: "Mark Attendance", url: "/teacher/attendance/mark-attendance" },
-      { title: "Edit Attendance", url: "/teacher/attendance/edit-attendance" },
+      { title: "Self Attendance", url: "/teacher/attendance/self-attendance" },
+      { title: "Mark & Edit Attendance", url: "/teacher/attendance/mark-attendance" },
       { title: "See Attendance", url: "/teacher/attendance/see-attendance" },
     ],
   },
   {
-    title: "Student tasks",
-    icon: Book,
+    title: "Academics",
+    icon: BookOpen,
     subItems: [
-      { title: "Upload Homework", url: "/teacher/tasks/homework" },
-      { title: "Upload Assignment", url: "/teacher/tasks/assignment" },
+      { title: "Student Tasks", url: "/teacher/academics/tasks" },
+      { title: "Manage Quizzes", url: "/teacher/academics/quizzes" },
+      { title: "My Tasks", url: "/teacher/academics/my-tasks" },
     ],
   },
   {
-    title: "Quizzes",
-    icon: ClipboardList,
-    subItems: [
-      { title: "Manage Quizzes", url: "/teacher/quizzes" },
-      { title: "Create Quiz", url: "/teacher/quizzes/create" },
-    ],
-  },
-  {
-    title: "My tasks",
-    icon: BadgeSwissFranc,
-    subItems: [
-      { title: "List Tasks", url: "/teacher/my-tasks" },
-    ],
-  },
-  {
-    title: "Examination",
+    title: "Examinations",
     icon: Pen,
     subItems: [
       { title: "See Examinations", url: "/teacher/examinations" },
-    ],
-  },
-  {
-    title: "Results",
-    icon: TicketPercentIcon,
-    subItems: [
-      { title: "Create Result", url: "/teacher/results/create-result" },
-      { title: "See and Edit Result", url: "/teacher/results/see-result" },
-      { title: "Student Performance", url: "/teacher/results/performance" },
+      { title: "Create Result", url: "/teacher/examinations/results/create-result" },
+      { title: "See and Edit Result", url: "/teacher/examinations/results/see-result" },
+      { title: "Student Performance", url: "/teacher/examinations/results/performance" },
     ],
   },
   {

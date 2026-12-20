@@ -26,13 +26,19 @@ export const fetchStudentAttendance = async (studentId) => {
   try {
     const response = await axios.get(`${API_URL}/attendance/${studentId}`);
     if (response.data.success) {
-      const attendanceRecords = response.data.data;
+      const attendanceRecords = response.data.data || [];
       const totalClasses = attendanceRecords.length;
+      if (totalClasses === 0) {
+        return { studentId, attendancePercentage: "0.00" };
+      }
       const presentCount = attendanceRecords.filter(
         (record) => record.status === "present"
       ).length;
+      const halfDayCount = attendanceRecords.filter(
+        (record) => record.status === "half_day"
+      ).length;
       const attendancePercentage = (
-        (presentCount / totalClasses) *
+        ((presentCount + halfDayCount * 0.5) / totalClasses) *
         100
       ).toFixed(2);
 
@@ -59,16 +65,31 @@ export const markAttendance = async (attendanceData) => {
   }
 };
 
-export const checkAttendance = async (classId) => {
+export const bulkMarkAttendance = async ({ classId, date, records }) => {
+  try {
+    const response = await axios.post(`${API_URL}/attendance/bulk-mark`, {
+      classId,
+      date,
+      records,
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error bulk marking attendance:", error);
+    toast.error(error.response?.data?.message || "Error saving attendance.");
+    throw error;
+  }
+};
+
+export const checkAttendance = async (classId, date) => {
   try {
     const response = await axios.get(
-      `${API_URL}/attendance/check-attendance/${classId}`
+      `${API_URL}/attendance/check-attendance/${classId}`,
+      date ? { params: { date } } : undefined
     );
-    console.log(response);
     return response.data?.attendanceTaken;
   } catch (error) {
-    console.error("Error marking attendance:", error);
-    toast.error(error.response?.data?.message ||"Error checking attendance.");
+    console.error("Error checking attendance:", error);
+    toast.error(error.response?.data?.message || "Error checking attendance.");
     throw error;
   }
 };
@@ -104,7 +125,10 @@ export const getAttendanceByClassAndDate = async (classId, date) => {
         params: { classId, date },
       }
     );
-    return response.data.data;
+    return {
+      data: response.data?.data || [],
+      approvedLeaves: response.data?.approvedLeaves || [],
+    };
   } catch (error) {
     console.error("Error fetching attendance by class and date:", error);
     toast.error(
@@ -146,6 +170,108 @@ export const bulkUpdateAttendance = async (attendanceUpdates) => {
     toast.error(
       error.response?.data?.message || "Error updating attendance records."
     );
+    throw error;
+  }
+};
+
+// Teacher attendance & RFID endpoints
+export const getTeacherOwnAttendance = async () => {
+  try {
+    const response = await axios.get(`${API_URL}/teacher-attendance/my-attendance`);
+    return response.data.data;
+  } catch (error) {
+    console.error("Error fetching teacher own attendance:", error);
+    toast.error(error.response?.data?.message || "Error fetching your attendance.");
+    throw error;
+  }
+};
+
+export const scanTeacherRfidCard = async ({ rfidCardId, deviceId = "ADMIN-KIOSK" }) => {
+  try {
+    const response = await axios.post(`${API_URL}/teacher-attendance/rfid/scan`, {
+      rfidCardId,
+      deviceId,
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error scanning RFID card:", error);
+    toast.error(error.response?.data?.message || "RFID scan failed.");
+    throw error;
+  }
+};
+
+export const assignTeacherRfidCard = async ({ teacherId, rfidCardId }) => {
+  try {
+    const response = await axios.post(`${API_URL}/teacher-attendance/rfid/assign`, {
+      teacherId,
+      rfidCardId,
+    });
+    toast.success(response.data?.message || "RFID card updated");
+    return response.data.data;
+  } catch (error) {
+    console.error("Error assigning RFID card:", error);
+    toast.error(error.response?.data?.message || "Failed to update RFID card.");
+    throw error;
+  }
+};
+
+export const getTeacherRfidConfig = async () => {
+  try {
+    const response = await axios.get(`${API_URL}/teacher-attendance/rfid/config`);
+    return response.data.data;
+  } catch (error) {
+    console.error("Error fetching RFID configuration:", error);
+    toast.error(error.response?.data?.message || "Failed to load RFID configuration.");
+    throw error;
+  }
+};
+
+export const rotateTeacherRfidKey = async () => {
+  try {
+    const response = await axios.post(`${API_URL}/teacher-attendance/rfid/rotate-key`);
+    toast.success(response.data?.message || "RFID API key rotated");
+    return response.data.data;
+  } catch (error) {
+    console.error("Error rotating RFID key:", error);
+    toast.error(error.response?.data?.message || "Failed to rotate RFID key.");
+    throw error;
+  }
+};
+
+export const getTeacherAttendanceByDate = async (date) => {
+  try {
+    const response = await axios.get(`${API_URL}/teacher-attendance/by-date`, {
+      params: date ? { date } : undefined,
+    });
+    return response.data.data;
+  } catch (error) {
+    console.error("Error fetching teacher attendance by date:", error);
+    toast.error(error.response?.data?.message || "Error fetching teacher attendance.");
+    throw error;
+  }
+};
+
+export const bulkMarkTeacherAttendance = async ({ date, records }) => {
+  try {
+    const response = await axios.post(`${API_URL}/teacher-attendance/bulk-mark`, {
+      date,
+      records,
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error bulk marking teacher attendance:", error);
+    toast.error(error.response?.data?.message || "Error saving teacher attendance.");
+    throw error;
+  }
+};
+
+export const getAttendanceForTeacher = async (teacherId) => {
+  try {
+    const response = await axios.get(`${API_URL}/teacher-attendance/${teacherId}`);
+    return response.data.data;
+  } catch (error) {
+    console.error("Error fetching teacher attendance:", error);
+    toast.error(error.response?.data?.message || "Error fetching teacher attendance.");
     throw error;
   }
 };

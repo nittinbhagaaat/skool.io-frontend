@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import PublicLayout from "./layouts/public/PublicLayout";
 import AdminLayout from "./layouts/admin/AdminLayout";
 import { AdminDashboard } from "./pages/admin/AdminDashboard";
@@ -90,6 +90,7 @@ import { AdminTeacherIds } from "./pages/admin/ids/AdminTeacherIds";
 import { AdminStudentIds } from "./pages/admin/ids/AdminStudentIds";
 import AdminIdCardDesigner from "./pages/admin/ids/AdminIdCardDesigner";
 import TeacherMyTasks from "./pages/teacher/TeacherMyTasks";
+import TeacherAcademics from "./pages/teacher/TeacherAcademics";
 import TeacherPayroll from "./pages/teacher/TeacherPayroll";
 import TeacherCalendar from "./pages/teacher/TeacherCalendar";
 import StudentCalendar from "./pages/student/StudentCalendar";
@@ -102,7 +103,6 @@ import AdminSections from "./pages/admin/academics/AdminSections";
 import VerifyProfile from "./pages/public/VerifyProfile";
 import AddBulkStudents from "./pages/admin/frontdesk/AddBulkStudents";
 import AddBulkTeachers from "./pages/admin/hr/AddBulkTeachers";
-import TeacherEditAttendance from "./components/teacher/attendance/TeacherEditAttendance";
 import TeacherSeeAttendance from "./components/teacher/attendance/TeacherSeeAttendance";
 import TeacherCreateResult from "./components/teacher/result/TeacherCreateResult";
 import TeacherViewResult from "./components/teacher/result/TeacherViewResult";
@@ -336,27 +336,84 @@ const App = () => (
         <Route path="attendance" element={<TeacherAttendance />}>
           <Route path="self-attendance" element={<TeacherSelfAttendance />} />
           <Route path="mark-attendance" element={<TeacherMarkAttendance />} />
-          <Route path="edit-attendance" element={<TeacherEditAttendance />} />
+          <Route
+            path="edit-attendance"
+            element={<Navigate to="/teacher/attendance/mark-attendance" replace />}
+          />
           <Route path="see-attendance" element={<TeacherSeeAttendance />} />
         </Route>
-        <Route path="my-tasks" element={<TeacherMyTasks />} />
-        <Route path="tasks/:type">
-          <Route index element={<TeacherTasks />} />
+        <Route path="academics">
+          <Route index element={<TeacherAcademics />} />
+          <Route path="tasks" element={<TeacherTasks />} />
+          <Route path="tasks/:type">
+            <Route index element={<TeacherTasks />} />
+          </Route>
+          <Route path="quizzes">
+            <Route index element={<TeacherQuizList />} />
+            <Route path="create" element={<TeacherQuizBuilder />} />
+            <Route path="edit/:quizId" element={<TeacherQuizBuilder />} />
+            <Route path=":quizId/submissions" element={<TeacherQuizSubmissions />} />
+          </Route>
+          <Route path="my-tasks" element={<TeacherMyTasks />} />
         </Route>
-        <Route path="quizzes">
-          <Route index element={<TeacherQuizList />} />
-          <Route path="create" element={<TeacherQuizBuilder />} />
-          <Route path="edit/:quizId" element={<TeacherQuizBuilder />} />
-          <Route path=":quizId/submissions" element={<TeacherQuizSubmissions />} />
-        </Route>
+        <Route
+          path="my-tasks"
+          element={<Navigate to="/teacher/academics/my-tasks" replace />}
+        />
+        <Route
+          path="tasks"
+          element={<Navigate to="/teacher/academics/tasks" replace />}
+        />
+        <Route
+          path="tasks/homework"
+          element={<Navigate to="/teacher/academics/tasks/homework" replace />}
+        />
+        <Route
+          path="tasks/assignment"
+          element={<Navigate to="/teacher/academics/tasks/assignment" replace />}
+        />
+        <Route
+          path="quizzes"
+          element={<Navigate to="/teacher/academics/quizzes" replace />}
+        />
+        <Route
+          path="quizzes/create"
+          element={<Navigate to="/teacher/academics/quizzes/create" replace />}
+        />
         <Route path="examinations">
           <Route index element={<TeacherExaminations />} />
           <Route path="datesheets" element={<TeacherExaminationDetails />} />
+          <Route path="results">
+            <Route path="create-result" element={<TeacherCreateResult />} />
+            <Route path="see-result" element={<TeacherViewResult />} />
+            <Route path="performance" element={<TeacherStudentPerformance />} />
+          </Route>
         </Route>
         <Route path="results">
-          <Route path="create-result" element={<TeacherCreateResult />} />
-          <Route path="see-result" element={<TeacherViewResult />} />
-          <Route path="performance" element={<TeacherStudentPerformance />} />
+          <Route
+            path="create-result"
+            element={
+              <Navigate
+                to="/teacher/examinations/results/create-result"
+                replace
+              />
+            }
+          />
+          <Route
+            path="see-result"
+            element={
+              <Navigate to="/teacher/examinations/results/see-result" replace />
+            }
+          />
+          <Route
+            path="performance"
+            element={
+              <Navigate
+                to="/teacher/examinations/results/performance"
+                replace
+              />
+            }
+          />
         </Route>
         <Route path="calendar" element={<TeacherCalendar />} />
         <Route path="payroll" element={<TeacherPayroll />} />

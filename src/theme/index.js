@@ -88,6 +88,8 @@ export const syncThemeToDOM = (themeObj = DEFAULT_THEME) => {
 
   const cssVariables = {
     // Semantic project tokens
+    "--primary": resolved.primary,
+    "--primary-foreground": resolved.textInverse,
     "--color-primary": resolved.primary,
     "--color-primary-light": resolved.primaryLight,
     "--color-primary-hover": resolved.primaryHover,

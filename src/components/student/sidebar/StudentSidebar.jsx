@@ -162,7 +162,7 @@ export function StudentSidebar() {
 
                 {hasSubItems && (
                   <CollapsibleContent className="transition-all duration-200 ease-in-out">
-                    <SidebarMenuSub className="ml-8 mt-1 space-y-1 pb-2">
+                    <SidebarMenuSub className="ml-2 mt-1 space-y-1 pb-2">
                       {(() => {
                         const activeSubUrl = getActiveSubItemUrl(item.subItems);
                         return item.subItems.map((subItem, subIndex) => {
@@ -206,16 +206,10 @@ export function StudentSidebar() {
         </SidebarMenu>
       </SidebarContent>
 
-      <SidebarFooter className="p-4 bg-white border-t border-gray-200">
-        <div className="text-center mb-3">
-          <span className="text-sm font-medium text-gray-700">
-            Student Panel
-          </span>
-          <span className="block text-xs text-red-700 font-semibold">v1.0</span>
-        </div>
+      <SidebarFooter className="p-6 bg-white border-t border-gray-200">
         <Button
           variant="outline"
-          className="w-full border-red-700 text-red-700 hover:bg-red-700 hover:text-white transition-all duration-200 font-medium"
+          className="w-full border-red-700 text-red-700 hover:bg-red-700 hover:text-white! transition-all duration-200 font-medium"
           onClick={() => {
             localStorage.removeItem("token");
             localStorage.removeItem("user");

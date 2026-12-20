@@ -1,8 +1,36 @@
-import React, { useState, useEffect, useMemo } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import moment from "moment";
+import { toast } from "sonner";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Calendar,
+  CalendarDays,
+  Clock,
+  Download,
+  Phone,
+  RotateCcw,
+  TrendingDown,
+  TrendingUp,
+  UserCheck,
+  UserX,
+} from "lucide-react";
+import {
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+} from "recharts";
+
+import CommonHeader from "@/components/common/CommonHeader";
+import DataTable from "@/components/common/DataTable";
+import LoadingComponent from "@/components/common/LoadingComponent";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -11,131 +39,156 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import DataTable from "@/components/common/DataTable";
-import CommonHeader from "@/components/common/CommonHeader";
 import {
-  ArrowLeft,
-  Calendar,
-  Phone,
-  TrendingUp,
-  TrendingDown,
-  Download,
-  UserCheck,
-  UserX,
-  CalendarDays,
-  AlertCircle,
-  Loader2,
-} from "lucide-react";
+  updateUrlSearchParams,
+  useQueryParam,
+} from "@/hooks/useSearchQueryState";
 import {
-  PieChart,
-  Pie,
-  Cell,
-  ResponsiveContainer,
-  Legend,
-  Tooltip,
-} from "recharts";
-import { toast } from "sonner";
+  getAttendanceForStudent,
+  getAttendanceForTeacher,
+} from "@/services/attendance.service";
 import { getStudent } from "@/services/student.service";
-import { getAttendanceForStudent } from "@/services/attendance.service";
-import LoadingComponent from "@/components/common/LoadingComponent";
+import { getTeacher } from "@/services/teacher.service";
 import { colors } from "@/theme";
+import { formatClassLabel } from "@/utils/formatClassLabel";
 
 const COLORS = colors.attendance;
+
+const STATUS_BADGE = {
+  present: {
+    label: "Present",
+    className: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    icon: UserCheck,
+  },
+  half_day: {
+    label: "Half Day",
+    className: "bg-amber-50 text-amber-700 border-amber-200",
+    icon: Clock,
+  },
+  leave: {
+    label: "On Leave",
+    className: "bg-blue-50 text-blue-700 border-blue-200",
+    icon: Calendar,
+  },
+  absent: {
+    label: "Absent",
+    className: "bg-red-50 text-red-700 border-red-200",
+    icon: UserX,
+  },
+};
 
 export default function AttendanceDetails() {
   const { type, id } = useParams();
   const navigate = useNavigate();
+  const [, setSearchParams] = useSearchParams();
 
-  // State management
-  const [state, setState] = useState({
-    isLoading: true,
-    student: null,
-    attendanceRecords: [],
-    statusFilter: "all",
-    monthFilter: "all",
-  });
+  const [sessionFilter, setSessionFilter] = useQueryParam("session", "all");
+  const [statusFilter, setStatusFilter] = useQueryParam("status", "all");
+  const [monthFilter, setMonthFilter] = useQueryParam("month", "all");
 
-  // Fetch student and attendance data
+  const [isLoading, setIsLoading] = useState(true);
+  const [person, setPerson] = useState(null);
+  const [attendanceRecords, setAttendanceRecords] = useState([]);
+
+  const isTeacher = type === "teacher";
+
   useEffect(() => {
     const fetchData = async () => {
-      setState((prev) => ({ ...prev, isLoading: true }));
-
+      setIsLoading(true);
       try {
-        if (type === "student") {
-          const studentData = await getStudent(id);
-          const attendanceData = await getAttendanceForStudent(id);
-          console.log(attendanceData);
-          setState((prev) => ({
-            ...prev,
-            student: studentData,
-            attendanceRecords: Array.isArray(attendanceData.data)
-              ? attendanceData.data
-              : [],
-            isLoading: false,
-          }));
+        if (isTeacher) {
+          const [teacherData, records] = await Promise.all([
+            getTeacher(id),
+            getAttendanceForTeacher(id),
+          ]);
+          setPerson(teacherData || null);
+          setAttendanceRecords(Array.isArray(records) ? records : []);
+        } else {
+          const [studentData, attendanceRes] = await Promise.all([
+            getStudent(id),
+            getAttendanceForStudent(id),
+          ]);
+          setPerson(studentData || null);
+          setAttendanceRecords(
+            Array.isArray(attendanceRes?.data) ? attendanceRes.data : []
+          );
         }
       } catch (error) {
-        console.error("Error fetching data:", error);
+        console.error("Error fetching attendance details:", error);
         toast.error("Failed to load attendance data");
-        setState((prev) => ({ ...prev, isLoading: false }));
+      } finally {
+        setIsLoading(false);
       }
     };
 
     if (id) {
       fetchData();
     }
-  }, [id, type]);
+  }, [id, type, isTeacher]);
+
+  const availableSessions = useMemo(() => {
+    const set = new Set();
+    attendanceRecords.forEach((r) => {
+      if (r?.session) set.add(r.session);
+    });
+    return Array.from(set).sort();
+  }, [attendanceRecords]);
+
+  const availableMonths = useMemo(() => {
+    const months = new Set();
+    attendanceRecords.forEach((record) => {
+      if (record?.date) {
+        months.add(new Date(record.date).getMonth() + 1);
+      }
+    });
+    return Array.from(months).sort((a, b) => a - b);
+  }, [attendanceRecords]);
 
   const filteredRecords = useMemo(() => {
-    let filtered = Array.isArray(state.attendanceRecords)
-      ? [...state.attendanceRecords]
-      : [];
+    return attendanceRecords
+      .filter((record) => {
+        if (sessionFilter !== "all" && record.session !== sessionFilter) {
+          return false;
+        }
+        if (statusFilter !== "all" && record.status !== statusFilter) {
+          return false;
+        }
+        if (monthFilter !== "all") {
+          const recordMonth = new Date(record.date).getMonth() + 1;
+          if (recordMonth !== parseInt(monthFilter, 10)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+  }, [attendanceRecords, sessionFilter, statusFilter, monthFilter]);
 
-    // Filter by status
-    if (state.statusFilter !== "all") {
-      filtered = filtered.filter(
-        (record) => record.status === state.statusFilter
-      );
-    }
-
-    // Filter by month
-    if (state.monthFilter !== "all") {
-      const targetMonth = parseInt(state.monthFilter);
-      filtered = filtered.filter((record) => {
-        const recordDate = new Date(record.date);
-        return recordDate.getMonth() + 1 === targetMonth;
-      });
-    }
-
-    return filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
-  }, [state?.attendanceRecords, state?.statusFilter, state?.monthFilter]);
-
-  // Calculate statistics
   const statistics = useMemo(() => {
-    const total = state?.attendanceRecords?.length;
-    const present = state?.attendanceRecords?.filter(
-      (r) => r.status === "present"
-    ).length;
-    const absent = state?.attendanceRecords?.filter(
-      (r) => r.status === "absent"
-    ).length;
-    const percentage = total > 0 ? ((present / total) * 100).toFixed(1) : 0;
+    const source = filteredRecords;
+    const total = source.length;
+    const present = source.filter((r) => r.status === "present").length;
+    const halfDay = source.filter((r) => r.status === "half_day").length;
+    const leave = source.filter((r) => r.status === "leave").length;
+    const absent = source.filter((r) => r.status === "absent").length;
+    const percentage =
+      total > 0 ? (((present + halfDay * 0.5) / total) * 100).toFixed(1) : "0.0";
 
     return {
       total,
       present,
+      halfDay,
+      leave,
       absent,
       percentage: parseFloat(percentage),
     };
-  }, [state.attendanceRecords]);
+  }, [filteredRecords]);
 
-  // Pie chart data
   const pieData = [
     { name: "Present", value: statistics.present, color: COLORS.present },
+    { name: "Half Day", value: statistics.halfDay, color: COLORS.half_day },
+    { name: "Leave", value: statistics.leave, color: COLORS.leave || colors.accent },
     { name: "Absent", value: statistics.absent, color: COLORS.absent },
-  ];
+  ].filter((item) => item.value > 0);
 
-  // Custom pie chart label
   const renderCustomLabel = ({
     cx,
     cy,
@@ -148,15 +201,14 @@ export default function AttendanceDetails() {
     const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
     const x = cx + radius * Math.cos(-midAngle * RADIAN);
     const y = cy + radius * Math.sin(-midAngle * RADIAN);
-
     return (
       <text
         x={x}
         y={y}
-        fill="white"
+        fill={colors.white}
         textAnchor={x > cx ? "start" : "end"}
         dominantBaseline="central"
-        fontSize="14"
+        fontSize="12"
         fontWeight="600"
       >
         {`${(percent * 100).toFixed(0)}%`}
@@ -164,62 +216,56 @@ export default function AttendanceDetails() {
     );
   };
 
-  // Event handlers
-  const updateState = (updates) => {
-    setState((prev) => ({ ...prev, ...updates }));
-  };
+  const handleBack = () => navigate(-1);
 
-  const handleBack = () => {
-    navigate(-1);
+  const handlePhoneCall = (phoneNumber) => {
+    if (phoneNumber) window.location.href = `tel:${phoneNumber}`;
   };
 
   const handleExport = () => {
-    toast.info("Export functionality coming soon!");
-  };
-
-  const handlePhoneCall = (phoneNumber) => {
-    if (phoneNumber) {
-      window.location.href = `tel:${phoneNumber}`;
+    if (filteredRecords.length === 0) {
+      toast.info("No attendance records to export");
+      return;
     }
-  };
 
-  // Format date for display
-  const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
-      weekday: "short",
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
-
-  // Get months for filter
-  const availableMonths = useMemo(() => {
-    const months = new Set();
-    state.attendanceRecords.forEach((record) => {
-      const month = new Date(record.date).getMonth() + 1;
-      months.add(month);
-    });
-    return Array.from(months).sort((a, b) => a - b);
-  }, [state.attendanceRecords]);
-
-  if (state.isLoading) {
-    return (
-      <LoadingComponent />
+    const headers = ["Date", "Status", "Session"];
+    const rows = filteredRecords.map((record) => [
+      `"${moment(record.date).format("ddd, DD MMM YYYY")}"`,
+      record.status,
+      record.session || "-",
+    ]);
+    const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    const slug = (person?.username || person?.name || "attendance").replace(
+      /\s+/g,
+      "_"
     );
+    link.download = `attendance_${slug}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.success("Attendance exported to CSV");
+  };
+
+  if (isLoading) {
+    return <LoadingComponent />;
   }
 
-  if (!state.student) {
+  if (!person) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <Card className="max-w-md w-full">
-          <CardContent className="p-6 text-center">
-            <AlertCircle className="h-12 w-12 text-red-700 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">
-              Student Not Found
+      <div className="min-h-screen bg-[var(--color-background)] flex items-center justify-center p-4">
+        <Card className="max-w-md w-full border border-gray-200 shadow-xs bg-white rounded-xl">
+          <CardContent className="p-6 text-center space-y-4">
+            <AlertCircle className="h-12 w-12 text-[var(--color-primary)] mx-auto" />
+            <h2 className="text-xl font-semibold text-gray-900">
+              {isTeacher ? "Teacher Not Found" : "Student Not Found"}
             </h2>
-            <Button onClick={handleBack} className="mt-4 bg-red-700 hover:bg-red-800">
-              <ArrowLeft className="h-4 w-4 mr-2" />
+            <Button variant="primary" onClick={handleBack}>
+              <ArrowLeft className="h-4 w-4" />
               Back to Attendance
             </Button>
           </CardContent>
@@ -229,132 +275,179 @@ export default function AttendanceDetails() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
+    <div className="min-h-screen bg-[var(--color-background)] p-4 md:p-6">
+      <div className="max-w-7xl mx-auto space-y-5">
         <CommonHeader
-          title={`Attendance (${state.student?.name || "Student"})`}
+          title={`${isTeacher ? "Faculty" : "Student"} Attendance — ${person.name}`}
+          description={
+            isTeacher
+              ? "Detailed faculty attendance log, monthly statistics, and CSV export."
+              : "Detailed student attendance history, analytics, and CSV export."
+          }
           elements={[
+            <Button key="back" variant="outline" size="sm" onClick={handleBack}>
+              <ArrowLeft className="h-4 w-4" />
+              Back
+            </Button>,
             <Button
               key="export"
+              variant="primary"
               size="sm"
               onClick={handleExport}
-              className="bg-red-700 hover:bg-red-800 text-white"
             >
-              <Download className="h-4 w-4 mr-1.5" />
-              Export
+              <Download className="h-4 w-4" />
+              Export CSV
             </Button>,
           ]}
         />
 
-        {/* Content */}
-        <div className="flex flex-col lg:flex-row gap-6">
+        <div className="flex flex-col lg:flex-row gap-5">
           {/* Left Sidebar */}
-          <div className="lg:w-1/3">
-            <div className="sticky top-6 space-y-6">
-              {/* Student Info Card */}
-              <Card className="shadow-lg border-0">
-                <CardHeader className="pb-4">
-                  <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center text-white text-2xl font-bold">
-                      {state.student?.name?.charAt(0)}
+          <div className="lg:w-1/3 space-y-5">
+            <Card className="border border-gray-200 shadow-xs bg-white rounded-xl">
+              <CardHeader className="pb-3">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-14 h-14 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary)] border border-[var(--color-primary-border)] flex items-center justify-center text-xl font-bold shrink-0">
+                    {person.name?.charAt(0)?.toUpperCase() || "?"}
+                  </div>
+                  <div className="min-w-0">
+                    <CardTitle className="text-lg font-bold truncate">
+                      {person.name}
+                    </CardTitle>
+                    <p className="text-xs text-gray-500 truncate">
+                      @{person.username || "—"}
+                    </p>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4 text-xs">
+                {isTeacher ? (
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="p-2.5 bg-gray-50 rounded-lg">
+                      <Label className="text-gray-500 text-[11px]">Qualification</Label>
+                      <p className="font-semibold text-gray-900 mt-0.5">
+                        {person.qualification || "N/A"}
+                      </p>
                     </div>
-                    <div>
-                      <CardTitle className="text-xl">
-                        {state.student.name}
-                      </CardTitle>
-                      <p className="text-gray-600">
-                        #{state.student?.username}
+                    <div className="p-2.5 bg-gray-50 rounded-lg">
+                      <Label className="text-gray-500 text-[11px]">Email</Label>
+                      <p className="font-semibold text-[var(--color-primary)] truncate mt-0.5">
+                        {person.email || "N/A"}
                       </p>
                     </div>
                   </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <Label className="text-gray-600">Admission No.</Label>
-                      <p className="font-medium">
-                        {state.student?.admissionNumber}
+                ) : (
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="p-2.5 bg-gray-50 rounded-lg">
+                      <Label className="text-gray-500 text-[11px]">Admission No.</Label>
+                      <p className="font-semibold text-gray-900 mt-0.5">
+                        {person.admissionNumber || "N/A"}
                       </p>
                     </div>
-                    <div>
-                      <Label className="text-gray-600">Roll No.</Label>
-                      <p className="font-medium">{state.student?.rollNumber}</p>
-                    </div>
-                    <div>
-                      <Label className="text-gray-600">Class</Label>
-                      <p className="font-medium">
-                        {state.student.studentClass?.className}
+                    <div className="p-2.5 bg-gray-50 rounded-lg">
+                      <Label className="text-gray-500 text-[11px]">Roll No.</Label>
+                      <p className="font-semibold text-gray-900 mt-0.5">
+                        {person.rollNumber || "N/A"}
                       </p>
                     </div>
-                    <div>
-                      <Label className="text-gray-600">Email</Label>
-                      <p className="font-medium text-red-700 truncate">
-                        {state.student?.email}
+                    <div className="p-2.5 bg-gray-50 rounded-lg">
+                      <Label className="text-gray-500 text-[11px]">Class</Label>
+                      <p className="font-semibold text-gray-900 mt-0.5">
+                        {formatClassLabel(person.studentClass) || "N/A"}
+                      </p>
+                    </div>
+                    <div className="p-2.5 bg-gray-50 rounded-lg">
+                      <Label className="text-gray-500 text-[11px]">Email</Label>
+                      <p className="font-semibold text-[var(--color-primary)] truncate mt-0.5">
+                        {person.email || "N/A"}
                       </p>
                     </div>
                   </div>
+                )}
 
-                  {/* Guardian Info */}
-                  <div className="pt-4 border-t">
-                    <Label className="text-gray-600 mb-2 block">
-                      Guardian Contact
+                {(isTeacher ? person.phone : person.guardian?.phone) && (
+                  <div className="pt-3 border-t border-gray-100 space-y-2">
+                    <Label className="text-gray-500 text-[11px] block">
+                      {isTeacher ? "Contact Number" : "Guardian Contact"}
                     </Label>
-                    <div className="space-y-2">
-                      <p className="font-medium">
-                        {state.student?.guardian?.name}
-                      </p>
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() =>
-                            handlePhoneCall(state.student?.guardian?.phone)
-                          }
-                          className="flex-1 border-red-700 hover:bg-red-50"
-                        >
-                          <Phone className="h-3 w-3 mr-1" />
-                          {state.student?.guardian?.phone}
-                        </Button>
-                      </div>
+                    <div className="flex items-center justify-between gap-2">
+                      {!isTeacher && person.guardian?.name && (
+                        <span className="font-semibold text-gray-800 truncate">
+                          {person.guardian.name}
+                        </span>
+                      )}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          handlePhoneCall(
+                            isTeacher ? person.phone : person.guardian?.phone
+                          )
+                        }
+                        className="ml-auto"
+                      >
+                        <Phone className="h-3.5 w-3.5 text-[var(--color-primary)]" />
+                        {isTeacher ? person.phone : person.guardian?.phone}
+                      </Button>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+                )}
+              </CardContent>
+            </Card>
 
-              {/* Pie Chart Card */}
-              <Card className="shadow-lg border-0">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <CalendarDays className="h-5 w-5 text-red-700" />
-                    Attendance Overview
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {/* Statistics */}
-                  <div className="grid grid-cols-3 gap-4 mb-6">
-                    <div className="text-center">
-                      <p className="text-2xl font-bold text-gray-900">
-                        {statistics.total}
-                      </p>
-                      <p className="text-xs text-gray-600">Total Days</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-2xl font-bold text-green-600">
-                        {statistics.present}
-                      </p>
-                      <p className="text-xs text-gray-600">Present</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-2xl font-bold text-red-600">
-                        {statistics.absent}
-                      </p>
-                      <p className="text-xs text-gray-600">Absent</p>
-                    </div>
+            <Card className="border border-gray-200 shadow-xs bg-white rounded-xl">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base font-semibold flex items-center gap-2">
+                  <CalendarDays className="h-4 w-4 text-[var(--color-primary)]" />
+                  Attendance Overview
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-5 gap-1.5 text-center">
+                  <div className="p-2 bg-gray-50 rounded-lg">
+                    <p className="text-base font-bold text-gray-900">
+                      {statistics.total}
+                    </p>
+                    <p className="text-[10px] text-gray-500 uppercase font-semibold">
+                      Total
+                    </p>
                   </div>
+                  <div className="p-2 bg-emerald-50 rounded-lg">
+                    <p className="text-base font-bold text-emerald-700">
+                      {statistics.present}
+                    </p>
+                    <p className="text-[10px] text-emerald-700 uppercase font-semibold">
+                      Present
+                    </p>
+                  </div>
+                  <div className="p-2 bg-amber-50 rounded-lg">
+                    <p className="text-base font-bold text-amber-700">
+                      {statistics.halfDay}
+                    </p>
+                    <p className="text-[10px] text-amber-700 uppercase font-semibold">
+                      Half
+                    </p>
+                  </div>
+                  <div className="p-2 bg-blue-50 rounded-lg">
+                    <p className="text-base font-bold text-blue-700">
+                      {statistics.leave}
+                    </p>
+                    <p className="text-[10px] text-blue-700 uppercase font-semibold">
+                      Leave
+                    </p>
+                  </div>
+                  <div className="p-2 bg-red-50 rounded-lg">
+                    <p className="text-base font-bold text-red-700">
+                      {statistics.absent}
+                    </p>
+                    <p className="text-[10px] text-red-700 uppercase font-semibold">
+                      Absent
+                    </p>
+                  </div>
+                </div>
 
-                  {/* Pie Chart */}
-                  <div className="h-64">
+                {statistics.total > 0 ? (
+                  <div className="h-56">
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie
@@ -363,95 +456,119 @@ export default function AttendanceDetails() {
                           cy="50%"
                           labelLine={false}
                           label={renderCustomLabel}
-                          outerRadius={80}
-                          fill={colors.chart.seriesPurpleAlt}
+                          outerRadius={76}
                           dataKey="value"
                         >
-                          {pieData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
+                          {pieData.map((entry, idx) => (
+                            <Cell key={`cell-${idx}`} fill={entry.color} />
                           ))}
                         </Pie>
-                        <Tooltip
-                          formatter={(value, name) => [`${value} days`, name]}
-                        />
-                        <Legend />
+                        <Tooltip formatter={(v, name) => [`${v} days`, name]} />
+                        <Legend wrapperStyle={{ fontSize: "12px" }} />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
-
-                  {/* Attendance Percentage */}
-                  <div className="mt-6 text-center">
-                    <div
-                      className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-lg font-bold ${
-                        statistics.percentage >= 90
-                          ? "bg-green-100 text-green-800"
-                          : statistics.percentage >= 80
-                          ? "bg-yellow-100 text-yellow-800"
-                          : statistics.percentage >= 75
-                          ? "bg-orange-100 text-orange-800"
-                          : "bg-red-100 text-red-800"
-                      }`}
-                    >
-                      {statistics.percentage >= 75 ? (
-                        <TrendingUp className="h-5 w-5" />
-                      ) : (
-                        <TrendingDown className="h-5 w-5" />
-                      )}
-                      {statistics.percentage}%
-                    </div>
-                    <p className="text-sm text-gray-600 mt-2">
-                      Overall Attendance
-                    </p>
+                ) : (
+                  <div className="h-44 flex items-center justify-center text-xs text-gray-400">
+                    No attendance records for the selected filters
                   </div>
-                </CardContent>
-              </Card>
-            </div>
+                )}
+
+                <div className="text-center pt-1">
+                  <div
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-bold ${
+                      statistics.percentage >= 90
+                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                        : statistics.percentage >= 75
+                        ? "bg-amber-50 text-amber-700 border border-amber-200"
+                        : "bg-red-50 text-red-700 border border-red-200"
+                    }`}
+                  >
+                    {statistics.percentage >= 75 ? (
+                      <TrendingUp className="h-4 w-4" />
+                    ) : (
+                      <TrendingDown className="h-4 w-4" />
+                    )}
+                    {statistics.percentage}% Overall Attendance
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
-          {/* Right Content - Attendance Table */}
+          {/* Right Column: Attendance Table */}
           <div className="lg:w-2/3">
             <DataTable
               title="Attendance Records"
-              titleIcon={<Calendar className="h-4 w-4 text-red-700" />}
+              titleIcon={
+                <Calendar className="h-4 w-4 text-[var(--color-primary)]" />
+              }
               headerBadge={`${filteredRecords.length} Records`}
               headerActions={
-                <div className="flex items-center gap-2">
-                  <Select
-                    value={state.statusFilter}
-                    onValueChange={(value) =>
-                      updateState({ statusFilter: value })
-                    }
-                  >
+                <div className="flex flex-wrap items-center gap-2">
+                  {availableSessions.length > 0 && (
+                    <Select value={sessionFilter} onValueChange={setSessionFilter}>
+                      <SelectTrigger className="w-28 h-8 text-xs bg-white border-gray-200">
+                        <SelectValue placeholder="All Sessions" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Sessions</SelectItem>
+                        {availableSessions.map((session) => (
+                          <SelectItem key={session} value={session}>
+                            {session}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
                     <SelectTrigger className="w-28 h-8 text-xs bg-white border-gray-200">
                       <SelectValue placeholder="All Status" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Status</SelectItem>
                       <SelectItem value="present">Present</SelectItem>
+                      <SelectItem value="half_day">Half Day</SelectItem>
+                      <SelectItem value="leave">Leave</SelectItem>
                       <SelectItem value="absent">Absent</SelectItem>
                     </SelectContent>
                   </Select>
-                  <Select
-                    value={state.monthFilter}
-                    onValueChange={(value) =>
-                      updateState({ monthFilter: value })
-                    }
-                  >
+
+                  <Select value={monthFilter} onValueChange={setMonthFilter}>
                     <SelectTrigger className="w-28 h-8 text-xs bg-white border-gray-200">
                       <SelectValue placeholder="All Months" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Months</SelectItem>
                       {availableMonths.map((month) => (
-                        <SelectItem key={month} value={month.toString()}>
-                          {new Date(2024, month - 1).toLocaleDateString(
-                            "en-US",
-                            { month: "short" }
-                          )}
+                        <SelectItem key={month} value={String(month)}>
+                          {moment().month(month - 1).format("MMM")}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
+
+                  {(sessionFilter !== "all" ||
+                    statusFilter !== "all" ||
+                    monthFilter !== "all") && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 text-xs"
+                      onClick={() => {
+                        updateUrlSearchParams(setSearchParams, {
+                          session: "",
+                          status: "",
+                          month: "",
+                        });
+                      }}
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      Clear
+                    </Button>
+                  )}
                 </div>
               }
               columns={[
@@ -461,45 +578,53 @@ export default function AttendanceDetails() {
                   render: (record) => (
                     <div className="flex items-center gap-2 text-xs font-semibold text-gray-900">
                       <Calendar className="h-3.5 w-3.5 text-gray-400" />
-                      {formatDate(record.date)}
+                      {moment(record.date).format("ddd, DD MMM YYYY")}
                     </div>
                   ),
+                },
+                {
+                  key: "session",
+                  label: "Session",
+                  headerClassName: "hidden sm:table-cell",
+                  className: "hidden sm:table-cell text-xs font-mono text-gray-600",
+                  render: (record) => record.session || "—",
                 },
                 {
                   key: "status",
                   label: "Status",
                   headerClassName: "text-center",
                   className: "text-center",
-                  render: (record) => (
-                    <Badge
-                      className={`text-xs px-2.5 py-0.5 ${
-                        record.status === "present"
-                          ? "bg-green-100 text-green-800 border-green-200"
-                          : "bg-red-100 text-red-800 border-red-200"
-                      }`}
-                    >
-                      <div className="flex items-center gap-1">
-                        {record.status === "present" ? (
-                          <UserCheck className="h-3 w-3" />
-                        ) : (
-                          <UserX className="h-3 w-3" />
-                        )}
-                        {record.status.charAt(0).toUpperCase() +
-                          record.status.slice(1)}
-                      </div>
-                    </Badge>
-                  ),
+                  render: (record) => {
+                    const meta = STATUS_BADGE[record.status] || {
+                      label: record.status,
+                      className: "bg-gray-100 text-gray-700 border-gray-200",
+                      icon: Calendar,
+                    };
+                    const Icon = meta.icon;
+                    return (
+                      <Badge
+                        variant="outline"
+                        className={`text-xs px-2.5 py-0.5 ${meta.className}`}
+                      >
+                        <span className="flex items-center gap-1">
+                          <Icon className="h-3 w-3" />
+                          {meta.label}
+                        </span>
+                      </Badge>
+                    );
+                  },
                 },
               ]}
               data={filteredRecords}
-              isLoading={state.isLoading}
-              itemsPerPage={10}
+              isLoading={isLoading}
+              itemsPerPage={12}
               emptyMessage={
-                state.statusFilter !== "all" || state.monthFilter !== "all"
+                sessionFilter !== "all" ||
+                statusFilter !== "all" ||
+                monthFilter !== "all"
                   ? "No attendance records match your filters."
                   : "No attendance records available."
               }
-              emptyIcon={<Calendar className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
               cardWrapper={true}
             />
           </div>

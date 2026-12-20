@@ -1,97 +1,88 @@
 import axios from "axios";
 import { toast } from "sonner";
+
 const API_URL = import.meta.env.VITE_API_URL;
+const getErrorMessage = (error, fallback) =>
+  error?.response?.data?.message || error?.message || fallback;
+
+export const getAllSchedules = async () => {
+  try {
+    const response = await axios.get(`${API_URL}/schedule/`);
+    if (!response.data?.success) {
+      toast.error(response.data?.message || "Failed to fetch schedules");
+      return [];
+    }
+    return response.data.schedules || [];
+  } catch (error) {
+    toast.error(getErrorMessage(error, "Failed to fetch schedules"));
+    return [];
+  }
+};
+
+export const getSchedules = getAllSchedules;
+
+export const getCalendarSchedules = async () => {
+  try {
+    const response = await axios.get(`${API_URL}/schedule/calendar`);
+    if (!response.data?.success) {
+      toast.error(response.data?.message || "Failed to fetch calendar events");
+      return [];
+    }
+    return response.data.events || [];
+  } catch (error) {
+    toast.error(getErrorMessage(error, "Failed to fetch calendar events"));
+    return [];
+  }
+};
 
 export const createSchedule = async (scheduleData) => {
-  // Simulate API call
-  console.log(scheduleData);
   try {
-    console.log(scheduleData);
     const response = await axios.post(
       `${API_URL}/schedule/create-schedule`,
       scheduleData
     );
-    if (response.data.success) {
-      console.log("Schedule created successfully:", response.data);
-      toast.success(response.data.message || "Schedule has been created.");
-      return true;
-    }else{
-      toast.error(response.data.message || "Failed to create schedule.");
-      return true;
+    if (!response.data?.success) {
+      toast.error(response.data?.message || "Failed to add schedule");
+      return false;
     }
+    return response.data.schedule || true;
   } catch (error) {
-    console.error("Error creating schedule:", error);
-    toast.error(error.response?.data?.message || "Failed to create schedule.");
-    throw error;
+    toast.error(getErrorMessage(error, "Failed to add schedule"));
+    return false;
   }
 };
 
-export const updateScheduleById = async (id, scheduleData) => {
-  // Simulate API call
+export const updateScheduleById = async (id, updatedData) => {
   try {
-    const response = await axios.patch(
+    const response = await axios.put(
       `${API_URL}/schedule/update-schedule/${id}`,
-      scheduleData
+      updatedData
     );
-    if (response.data.success) {
-      const updatedSchedule = response.data.data;
-      console.log(updatedSchedule);
-      toast.success(response.data.message || "Schedule updated successfully!");
-      return true;
+    if (!response.data?.success) {
+      toast.error(response.data?.message || "Failed to update schedule");
+      return false;
     }
+    toast.success("Schedule updated successfully!");
+    return response.data.schedule || true;
   } catch (error) {
-    console.log(error);
-    toast.error(error.response.data.message || "Failed to update schedule.");
-    throw error;
+    toast.error(getErrorMessage(error, "Failed to update schedule"));
+    return false;
   }
 };
 
-export const deleteScheduleById = async (scheduleId) => {
-  // Simulate API call
+export const deleteScheduleById = async (id) => {
   try {
     const response = await axios.delete(
-      `${API_URL}/schedule/delete-schedule/${scheduleId}`
+      `${API_URL}/schedule/delete-schedule/${id}`
     );
-    if (response.data.success) {
-      toast.success(response.data.message || "Schedule deleted successfully!");
-      return true;
+    if (!response.data?.success) {
+      toast.error(response.data?.message || "Failed to delete schedule");
+      return false;
     }
+    toast.success("Schedule deleted successfully!");
+    return true;
   } catch (error) {
-    toast.error(error.response?.data?.message || "Error deleting schedule.");
-    console.error("Error deleting schedule:", error);
-  }
-};
-
-export const getAllSchedules = async () => {
-  // Simulate API call
-  try {
-    const response = await axios.get(`${API_URL}/schedule`);
-    console.log(response);
-    if (response.data.success) {
-      return response.data.data;
-    } else {
-      toast.error(response.data.message || "Failed to fetch schedules.");
-    }
-  } catch (error) {
-    toast.error(error.response.data.message || "Failed to fetch schedules.");
-    console.error("Error fetching all schedules:", error);
-    throw error;
-  }
-};
-
-export const getCalendarSchedules = async () => {
-  // Simulate API call
-  try {
-    const response = await axios.get(`${API_URL}/schedule/calendar`);
-    console.log(response);
-    if (response.data.success) {
-      return response.data.data;
-    } else {
-      toast.error(response.data.message || "Failed to fetch schedules.");
-    }
-  } catch (error) {
-    toast.error(error.response.data.message || "Failed to fetch schedules.");
-    console.error("Error fetching all schedules:", error);
-    throw error;
+    toast.error(getErrorMessage(error, "Failed to delete schedule"));
+    return false;
   }
 };

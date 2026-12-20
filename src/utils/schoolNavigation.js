@@ -96,6 +96,7 @@ export const schoolMenuItems = [
     icon: CheckCheck,
     subItems: [
       { title: "Student Attendance", url: "/school/attendance/student" },
+      { title: "Teacher Attendance", url: "/school/attendance/teacher" },
     ],
   },
   // TIME TABLE

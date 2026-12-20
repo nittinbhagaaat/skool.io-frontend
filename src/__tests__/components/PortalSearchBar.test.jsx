@@ -84,7 +84,7 @@ describe("PortalSearchBar & role-scoped feature index", () => {
       getSearchableFeaturesForUser({ role: "TEACHER" }),
       "homework"
     );
-    expect(teacherMatches.some((m) => m.url === "/teacher/tasks/homework")).toBe(true);
+    expect(teacherMatches.some((m) => m.url === "/teacher/academics/tasks/homework")).toBe(true);
 
     const studentMatches = filterPortalFeatures(
       getSearchableFeaturesForUser({ role: "STUDENT" }),

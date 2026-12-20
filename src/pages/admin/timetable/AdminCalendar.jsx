@@ -1,47 +1,28 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import { useState, useEffect, useRef } from "react";
-import FullCalendar from "@fullcalendar/react";
-import dayGridPlugin from "@fullcalendar/daygrid";
-import timeGridPlugin from "@fullcalendar/timegrid";
-import interactionPlugin from "@fullcalendar/interaction";
-import rrulePlugin from "@fullcalendar/rrule";
-import { Card, CardContent } from "@/components/ui/card";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Calendar, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { ArrowLeft, Calendar as CalendarIcon, X } from "lucide-react";
-import { getAllClasses } from "@/services/class.service";
-import "@/styles/AdminCalendar.css";
-import { getCalendarSchedules } from "../../../services/schedule.service";
-import { getPeriodsCalendar } from "../../../services/period.service";
-import LoadingComponent from "@/components/common/LoadingComponent";
+import SchoolCalendarBoard from "@/components/common/SchoolCalendarBoard";
 import AdminCalendarHeader from "@/components/admin/timetable/calendar/AdminCalendarHeader";
+import { getAllClasses } from "@/services/class.service";
+import { getCalendarSchedules } from "@/services/schedule.service";
+import { getPeriodsCalendar } from "@/services/period.service";
+import { useQueryParam } from "@/hooks/useSearchQueryState";
 
 export default function AdminCalendar() {
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [classes, setClasses] = useState([]);
-  const [selectedClass, setSelectedClass] = useState("");
   const [events, setEvents] = useState([]);
-  const calendarRef = useRef(null);
+  const [selectedClass, setSelectedClass] = useQueryParam("class", "");
 
   useEffect(() => {
     fetchClasses();
-    fetchSchedules(); // Load schedules by default
   }, []);
 
   useEffect(() => {
-    if (selectedClass) {
-      fetchMergedEvents();
-    } else {
-      fetchSchedules();
-    }
+    fetchEvents();
   }, [selectedClass]);
 
   const fetchClasses = async () => {
@@ -50,168 +31,59 @@ export default function AdminCalendar() {
       setClasses(classesData || []);
     } catch (error) {
       console.error("Error fetching classes:", error);
-    } finally {
-      setLoading(false);
     }
   };
 
-  const fetchSchedules = async () => {
+  const fetchEvents = async () => {
     setLoading(true);
-
     try {
-      const calendarEvents = await getCalendarSchedules();
-      setEvents(calendarEvents || []);
-    } catch (error) {
-      console.error("Error fetching schedules:", error);
-      setEvents([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchMergedEvents = async () => {
-    setLoading(true);
-
-    try {
-      // Fetch both schedules and periods in parallel
-      const [scheduleEvents, periodEvents] = await Promise.all([
+      const [schedulesData, periodsData] = await Promise.all([
         getCalendarSchedules(),
-        getPeriodsCalendar(selectedClass),
+        selectedClass ? getPeriodsCalendar(selectedClass) : Promise.resolve([]),
       ]);
-
-      // Merge both arrays
-      const mergedEvents = [...(scheduleEvents || []), ...(periodEvents || [])];
-
-      setEvents(mergedEvents);
+      setEvents([...(schedulesData || []), ...(periodsData || [])]);
     } catch (error) {
-      console.error("Error fetching merged events:", error);
-      setEvents([]);
+      console.error("Error fetching calendar events:", error);
     } finally {
       setLoading(false);
     }
   };
-
-  const handleEventClick = (info) => {
-    const calendarApi = calendarRef.current?.getApi();
-    if (!calendarApi) return;
-
-    const eventDate = info.event.start;
-    calendarApi.changeView("timeGridDay", eventDate);
-  };
-
-  const handleResetClass = () => {
-    setSelectedClass("");
-  };
-
-  if (loading && events.length === 0) {
-    return <LoadingComponent />;
-  }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-6">
-      <div className="max-w-7xl mx-auto space-y-4 md:space-y-6">
-        {/* Header */}
-        <AdminCalendarHeader />
-
-        {/* Filters */}
-        <Card className="shadow-sm p-0">
-          <CardContent className="p-4 md:p-6">
-            <div className="flex items-end gap-4">
-              <div className="flex-1 space-y-2">
-                <Label className="text-sm font-medium">
-                  Filter by Class (Optional)
-                </Label>
-                <Select value={selectedClass} onValueChange={setSelectedClass}>
-                  <SelectTrigger className="h-11">
-                    <SelectValue placeholder="All schedules (no class filter)" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {classes.length > 0 ? (
-                      classes.map((cls) => (
-                        <SelectItem key={cls._id} value={cls._id}>
-                          {cls.className}
-                        </SelectItem>
-                      ))
-                    ) : (
-                      <div className="px-3 py-2 text-sm text-muted-foreground">
-                        No classes available
-                      </div>
-                    )}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {selectedClass && (
-                <Button
-                  variant="outline"
-                  onClick={handleResetClass}
-                  className="h-11"
-                >
-                  <X className="h-4 w-4 mr-2" />
-                  Reset Filter
-                </Button>
-              )}
-            </div>
-
-            <div className="mt-4 pt-4 border-t">
-              <Label className="text-xs font-medium text-gray-600 mb-2 block">
-                Legend
-              </Label>
-              <div className="flex flex-wrap gap-2">
-                <Badge className="bg-orange-500">Holiday</Badge>
-                <Badge className="bg-purple-500">Event</Badge>
-                <Badge className="bg-blue-500">Meeting</Badge>
-                <Badge className="bg-green-500">Exam</Badge>
-                {selectedClass && (
-                  <Badge className="bg-red-700">Class Period</Badge>
-                )}
-              </div>
-            </div>
-
-            {selectedClass && (
-              <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                <p className="text-sm text-blue-900">
-                  <span className="font-semibold">📚 Showing:</span> All
-                  schedules + periods for{" "}
-                  {classes.find((c) => c._id === selectedClass)?.className}
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Calendar */}
-        <Card className="shadow-sm p-0">
-          <CardContent className="p-3 md:p-6">
-            <div className="schedule-calendar">
-              <FullCalendar
-                ref={calendarRef}
-                plugins={[
-                  dayGridPlugin,
-                  timeGridPlugin,
-                  interactionPlugin,
-                  rrulePlugin,
-                ]}
-                initialView="timeGridWeek"
-                headerToolbar={{
-                  left: "prev,next today",
-                  center: "title",
-                  right: "dayGridMonth,timeGridWeek,timeGridDay",
-                }}
-                events={events}
-                slotMinTime="06:00:00"
-                slotMaxTime="22:00:00"
-                allDaySlot={true}
-                height="auto"
-                nowIndicator={true}
-                editable={false}
-                selectable={false}
-                eventClick={handleEventClick}
-              />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+    <SchoolCalendarBoard
+      header={
+        <AdminCalendarHeader
+          elements={[
+            <Button
+              key="schedules"
+              variant="outline"
+              onClick={() => navigate("/school/timetable/view-schedules")}
+              className="gap-2"
+            >
+              <Calendar className="h-4 w-4" />
+              Schedules
+            </Button>,
+            <Button
+              key="periods"
+              variant="primary"
+              onClick={() => navigate("/school/timetable/view-periods")}
+              className="gap-2"
+            >
+              <Clock className="h-4 w-4" />
+              Class Periods
+            </Button>,
+          ]}
+        />
+      }
+      mode="admin"
+      events={events}
+      classes={classes}
+      selectedClass={selectedClass}
+      onClassChange={setSelectedClass}
+      showClassFilter={true}
+      classFilterLabel="Overlay Class Timetable (Optional)"
+      classFilterPlaceholder="All school schedules (select class to overlay periods)"
+      loading={loading}
+    />
   );
 }

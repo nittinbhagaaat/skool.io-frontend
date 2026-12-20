@@ -83,7 +83,7 @@ export const getAllTeacherTasks = async () => {
 // GET MY TASKS
 export const getMyTasks = async () => {
   try {
-    const response = await axios.get(`${API_URL}/teacher-task/my-tasks`);
+    const response = await axios.get(`${API_URL}/teacher/academics/my-tasks`);
     if(!response.data.success){
       toast.success(response.data.message || "Failed to fetch my tasks")
     }

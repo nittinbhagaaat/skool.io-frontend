@@ -1,13 +1,14 @@
 import CommonHeader from '@/components/common/CommonHeader';
 import React from 'react'
 
-const AdminViewPeriodsHeader = () => {
+const AdminViewPeriodsHeader = ({ elements }) => {
   return (
     <CommonHeader
       title={"Manage Class Periods"}
-      description={"View, edit, and delete class periods"}
+      description={"View weekly class timetables, edit slots, and manage periods"}
+      elements={elements}
     />
   );
-}
+};
 
 export default AdminViewPeriodsHeader

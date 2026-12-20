@@ -344,7 +344,7 @@ export default function TeacherQuizBuilder() {
       } else {
         await createQuiz(payload);
       }
-      navigate("/teacher/quizzes");
+      navigate("/teacher/academics/quizzes");
     } catch {
       // Service displays exact error toast
     } finally {
@@ -854,7 +854,7 @@ export default function TeacherQuizBuilder() {
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => navigate("/teacher/quizzes")}
+              onClick={() => navigate("/teacher/academics/quizzes")}
             >
               <ArrowLeft className="h-4 w-4 mr-1.5" />
               All Quizzes

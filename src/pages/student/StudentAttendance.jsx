@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +26,7 @@ import {
   Clock,
   PlusCircle,
   FileText,
+  RotateCcw,
 } from "lucide-react";
 import {
   PieChart,
@@ -39,6 +40,11 @@ import { toast } from "sonner";
 import { getStudentOwnAttendance } from "../../services/attendance.service";
 import { getStudentProfile } from "../../services/student.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import {
+  updateUrlSearchParams,
+  useQueryParam,
+} from "@/hooks/useSearchQueryState";
+import { formatClassLabel } from "@/utils/formatClassLabel";
 import moment from "moment";
 import { colors } from "@/theme";
 
@@ -46,6 +52,7 @@ const COLORS = colors.attendance;
 
 export default function StudentAttendance() {
   const navigate = useNavigate();
+  const [, setSearchParams] = useSearchParams();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -59,9 +66,9 @@ export default function StudentAttendance() {
     absentDays: 0,
     leaveCount: 0,
   });
-  const [sessionFilter, setSessionFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [monthFilter, setMonthFilter] = useState("all");
+  const [sessionFilter, setSessionFilter] = useQueryParam("session", "all");
+  const [statusFilter, setStatusFilter] = useQueryParam("status", "all");
+  const [monthFilter, setMonthFilter] = useQueryParam("month", "all");
 
   const fetchStudentAttendanceData = async () => {
     setLoading(true);
@@ -122,7 +129,11 @@ export default function StudentAttendance() {
       if (statusFilter === "leave") {
         filtered = filtered.filter((record) => {
           const leave = getLeaveForDate(record.date);
-          return record.status === "half_day" || !!leave;
+          return (
+            record.status === "leave" ||
+            record.status === "half_day" ||
+            !!leave
+          );
         });
       } else {
         filtered = filtered.filter((record) => record.status === statusFilter);
@@ -144,6 +155,7 @@ export default function StudentAttendance() {
     const total = filteredRecords.length;
     const present = filteredRecords.filter((r) => r.status === "present").length;
     const halfDay = filteredRecords.filter((r) => r.status === "half_day").length;
+    const leave = filteredRecords.filter((r) => r.status === "leave").length;
     const absent = filteredRecords.filter((r) => r.status === "absent").length;
     const percentage = total > 0 ? (((present + halfDay * 0.5) / total) * 100).toFixed(1) : 0;
 
@@ -151,6 +163,7 @@ export default function StudentAttendance() {
       total,
       present,
       halfDay,
+      leave,
       absent,
       percentage: parseFloat(percentage),
     };
@@ -159,6 +172,7 @@ export default function StudentAttendance() {
   const pieData = [
     { name: "Present", value: statistics.present, color: COLORS.present },
     { name: "Half Day", value: statistics.halfDay, color: COLORS.half_day },
+    { name: "Leave", value: statistics.leave, color: COLORS.leave || colors.accent },
     { name: "Absent", value: statistics.absent, color: COLORS.absent },
   ].filter((d) => d.value > 0);
 
@@ -227,7 +241,7 @@ export default function StudentAttendance() {
               {error || "Attendance data could not be loaded"}
             </p>
             <div className="flex gap-3 justify-center">
-              <Button onClick={fetchStudentAttendanceData} className="bg-red-700 hover:bg-red-800">
+              <Button onClick={fetchStudentAttendanceData} variant="primary">
                 Retry
               </Button>
               <Button variant="outline" onClick={() => navigate(-1)}>
@@ -250,9 +264,10 @@ export default function StudentAttendance() {
           elements={[
             <Button
               key="apply-leave"
+              variant="primary"
               size="sm"
               onClick={() => navigate("/student/leave")}
-              className="bg-red-700 hover:bg-red-800 text-white font-semibold flex items-center gap-1.5 text-xs"
+              className="font-semibold flex items-center gap-1.5 text-xs"
             >
               <PlusCircle className="h-4 w-4" /> Apply / View Leaves
             </Button>,
@@ -312,7 +327,9 @@ export default function StudentAttendance() {
                     </div>
                     <div className="p-2.5 bg-gray-50 rounded-lg">
                       <Label className="text-gray-500 text-[11px]">Class</Label>
-                      <p className="font-bold text-gray-900">{student.studentClass?.className || "N/A"}</p>
+                      <p className="font-bold text-gray-900">
+                        {formatClassLabel(student.studentClass) || "N/A"}
+                      </p>
                     </div>
                   </div>
 
@@ -345,21 +362,25 @@ export default function StudentAttendance() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-4 gap-2 mb-4 text-center">
+                  <div className="grid grid-cols-5 gap-1.5 mb-4 text-center">
                     <div className="p-2 bg-gray-50 rounded-lg">
-                      <p className="text-lg font-bold text-gray-900">{statistics.total}</p>
+                      <p className="text-base font-bold text-gray-900">{statistics.total}</p>
                       <p className="text-[10px] text-gray-500 uppercase font-semibold">Total</p>
                     </div>
                     <div className="p-2 bg-emerald-50 rounded-lg">
-                      <p className="text-lg font-bold text-emerald-600">{statistics.present}</p>
+                      <p className="text-base font-bold text-emerald-600">{statistics.present}</p>
                       <p className="text-[10px] text-emerald-700 uppercase font-semibold">Present</p>
                     </div>
                     <div className="p-2 bg-purple-50 rounded-lg">
-                      <p className="text-lg font-bold text-purple-600">{statistics.halfDay}</p>
-                      <p className="text-[10px] text-purple-700 uppercase font-semibold">Half Day</p>
+                      <p className="text-base font-bold text-purple-600">{statistics.halfDay}</p>
+                      <p className="text-[10px] text-purple-700 uppercase font-semibold">Half</p>
+                    </div>
+                    <div className="p-2 bg-blue-50 rounded-lg">
+                      <p className="text-base font-bold text-blue-600">{statistics.leave}</p>
+                      <p className="text-[10px] text-blue-700 uppercase font-semibold">Leave</p>
                     </div>
                     <div className="p-2 bg-red-50 rounded-lg">
-                      <p className="text-lg font-bold text-red-600">{statistics.absent}</p>
+                      <p className="text-base font-bold text-red-600">{statistics.absent}</p>
                       <p className="text-[10px] text-red-700 uppercase font-semibold">Absent</p>
                     </div>
                   </div>
@@ -464,6 +485,27 @@ export default function StudentAttendance() {
                       ))}
                     </SelectContent>
                   </Select>
+
+                  {(sessionFilter !== "all" ||
+                    statusFilter !== "all" ||
+                    monthFilter !== "all") && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 text-xs"
+                      onClick={() => {
+                        updateUrlSearchParams(setSearchParams, {
+                          session: "",
+                          status: "",
+                          month: "",
+                        });
+                      }}
+                    >
+                      <RotateCcw className="h-3 w-3 mr-1" />
+                      Clear
+                    </Button>
+                  )}
                 </div>
               }
               columns={[
@@ -519,10 +561,11 @@ export default function StudentAttendance() {
                       );
                     }
 
-                    if (leave && leave.leaveCategory === "full_day") {
+                    if (record.status === "leave" || (leave && leave.leaveCategory === "full_day")) {
                       return (
-                        <Badge className="text-xs px-2.5 py-0.5 bg-amber-100 text-amber-800 border-amber-200">
-                          <Calendar className="h-3 w-3 mr-1" /> On Approved Leave
+                        <Badge className="text-xs px-2.5 py-0.5 bg-blue-100 text-blue-800 border-blue-200">
+                          <Calendar className="h-3 w-3 mr-1" />{" "}
+                          {leave ? "On Approved Leave" : "On Leave"}
                         </Badge>
                       );
                     }

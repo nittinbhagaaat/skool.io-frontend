@@ -30,6 +30,7 @@ import { createPeriod } from "@/services/period.service";
 import { useNavigate } from "react-router-dom";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import AdminPeriodsHeader from "@/components/admin/timetable/periods/AdminPeriodsHeader";
+import { formatClassLabel } from "@/utils/formatClassLabel";
 
 const DAYS = [
   "Monday",
@@ -142,6 +143,14 @@ export default function AdminPeriods() {
       return;
     }
 
+    const invalidTimeSlot = periods.find(
+      (period) => period.endTime <= period.startTime
+    );
+    if (invalidTimeSlot) {
+      toast.error("End time must be after start time for every period");
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -189,14 +198,24 @@ export default function AdminPeriods() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-[var(--color-background)] p-4 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <AdminPeriodsHeader
           elements={[
             <Button
+              key="calendar"
+              variant="outline"
+              onClick={() => navigate("/school/timetable/calendar")}
+              className="gap-2"
+            >
+              <Calendar className="h-4 w-4" /> Calendar
+            </Button>,
+            <Button
+              key="view"
+              variant="primary"
               onClick={() => navigate("/school/timetable/view-periods")}
-              className="bg-red-700 hover:bg-red-800"
+              className="gap-2"
             >
               <Eye className="h-4 w-4" /> View Periods
             </Button>,
@@ -204,30 +223,30 @@ export default function AdminPeriods() {
         />
 
         {/* Add Periods Form */}
-        <Card className="shadow-sm p-0">
+        <Card className="shadow-sm border border-[var(--color-border)] p-0">
           <CardContent className="p-6">
             <div className="mb-6">
               <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <List className="h-5 w-5 text-red-700" />
+                <List className="h-5 w-5 text-[var(--color-primary)]" />
                 Add New Periods
               </h2>
               <p className="text-sm text-gray-600 mt-1">
-                Select class and day, then add one or more periods
+                Select class and day, then add one or more non-overlapping periods
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Shared Selects: Class, Day and Validity Dates */}
-              <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-5">
+              <div className="bg-gray-50 border border-gray-200 rounded-xl p-5">
                 <h3 className="font-medium text-gray-900 mb-4 flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-blue-700" />
+                  <Calendar className="h-4 w-4 text-[var(--color-primary)]" />
                   Common Settings for All Periods
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Class Selection */}
                   <div className="space-y-2">
                     <Label className="text-sm font-medium flex items-center gap-2">
-                      <Users className="h-4 w-4 text-blue-700" />
+                      <Users className="h-4 w-4 text-[var(--color-primary)]" />
                       Class *
                     </Label>
                     <Select
@@ -242,7 +261,7 @@ export default function AdminPeriods() {
                         {classes.length > 0 ? (
                           classes.map((cls) => (
                             <SelectItem key={cls._id} value={cls._id}>
-                              {cls.className}
+                              {formatClassLabel(cls)}
                             </SelectItem>
                           ))
                         ) : (
@@ -257,7 +276,7 @@ export default function AdminPeriods() {
                   {/* Day Selection */}
                   <div className="space-y-2">
                     <Label className="text-sm font-medium flex items-center gap-2">
-                      <Calendar className="h-4 w-4 text-blue-700" />
+                      <Calendar className="h-4 w-4 text-[var(--color-primary)]" />
                       Day *
                     </Label>
                     <Select
@@ -281,7 +300,7 @@ export default function AdminPeriods() {
                   {/* Valid From Date */}
                   <div className="space-y-2">
                     <Label className="text-sm font-medium flex items-center gap-2">
-                      <CalendarCheck className="h-4 w-4 text-blue-700" />
+                      <CalendarCheck className="h-4 w-4 text-[var(--color-primary)]" />
                       Valid From *
                     </Label>
                     <Input
@@ -296,7 +315,7 @@ export default function AdminPeriods() {
                   {/* Valid Till Date */}
                   <div className="space-y-2">
                     <Label className="text-sm font-medium flex items-center gap-2">
-                      <CalendarCheck className="h-4 w-4 text-blue-700" />
+                      <CalendarCheck className="h-4 w-4 text-[var(--color-primary)]" />
                       Valid Till *
                     </Label>
                     <Input
@@ -308,7 +327,7 @@ export default function AdminPeriods() {
                     />
                   </div>
                 </div>
-                <p className="text-xs text-blue-700 mt-3">
+                <p className="text-xs text-gray-500 mt-3">
                   These settings will apply to all periods below
                 </p>
               </div>
@@ -450,7 +469,7 @@ export default function AdminPeriods() {
                 variant="outline"
                 onClick={handleAddPeriod}
                 disabled={submitting}
-                className="w-full border-dashed border-2 hover:border-red-700 hover:bg-red-50"
+                className="w-full border-dashed border-2 hover:border-[var(--color-primary)] hover:bg-gray-50"
               >
                 <Plus className="h-4 w-4 mr-2" />
                 Add Another Period
@@ -460,8 +479,9 @@ export default function AdminPeriods() {
               <div className="flex gap-3 pt-4 border-t">
                 <Button
                   type="submit"
+                  variant="primary"
                   disabled={submitting}
-                  className="flex-1 bg-red-700 hover:bg-red-800 h-11 font-semibold"
+                  className="flex-1 h-11 font-semibold"
                 >
                   {submitting ? (
                     <>
@@ -492,13 +512,12 @@ export default function AdminPeriods() {
         </Card>
 
         {/* Info Card */}
-        <Card className="shadow-sm bg-blue-50 border-blue-200 p-0">
+        <Card className="shadow-sm bg-gray-50 border border-[var(--color-border)] p-0">
           <CardContent className="p-4">
-            <p className="text-sm text-blue-900">
-              <span className="font-semibold">💡 Tip:</span> Select the class,
+            <p className="text-sm text-gray-700">
+              <span className="font-semibold text-gray-900">Tip:</span> Select the class,
               day, and validity period first, then add multiple periods with
-              different subjects, teachers, and times. All periods will share
-              the same class, day, and validity dates.
+              different subjects, teachers, and times. Overlap checks run automatically.
             </p>
           </CardContent>
         </Card>

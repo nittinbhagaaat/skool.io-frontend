@@ -1,10 +1,29 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { useSearchParams } from "react-router-dom";
-import { Card, CardContent } from "@/components/ui/card";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import axios from "axios";
+import { toast } from "sonner";
+import {
+  BookOpen,
+  CalendarDays,
+  Download,
+  Filter,
+  Loader2,
+  RotateCcw,
+  Search,
+  TrendingUp,
+  UserCheck,
+  Users,
+  UserX,
+} from "lucide-react";
+
+import AttendanceStudentsCard from "@/components/admin/attendance/AttendanceStudentsCard";
+import StudentAttendanceHeader from "@/components/admin/attendance/student/StudentAttendanceHeader";
+import LoadingComponent from "@/components/common/LoadingComponent";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -12,59 +31,47 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  UserCheck,
-  Search,
-  Users,
-  Filter,
-  RefreshCw,
-  UserX,
-  Loader2,
-  BookOpen,
-  CalendarDays,
-  TrendingUp,
-  Download,
-  ArrowLeft,
-} from "lucide-react";
-import { toast } from "sonner";
-import { API_URL } from "@/utils/constants";
-import axios from "axios";
+import { updateUrlSearchParams, useQueryParam } from "@/hooks/useSearchQueryState";
 import { getAllClasses } from "@/services/class.service";
 import { getStudentsWithQuery } from "@/services/student.service";
-import AttendanceStudentsCard from "@/components/admin/attendance/AttendanceStudentsCard";
-import LoadingComponent from "@/components/common/LoadingComponent";
-import StudentAttendanceHeader from "@/components/admin/attendance/student/StudentAttendanceHeader";
-import { updateUrlSearchParams } from "@/hooks/useSearchQueryState";
+import { API_URL } from "@/utils/constants";
+import { formatClassLabel } from "@/utils/formatClassLabel";
+
+const INITIAL_STUDENT_STATS = {
+  percentage: 0,
+  totalDays: 0,
+  presentDays: 0,
+  halfDayDays: 0,
+  leaveDays: 0,
+  absentDays: 0,
+};
 
 export default function AdminStudentAttendance() {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialClass = searchParams.get("class") || "";
   const initialSearch = searchParams.get("search") || "";
-  const initialSearched =
-    searchParams.get("searched") === "1" && Boolean(initialClass);
+  const initialSearched = searchParams.get("searched") === "1";
 
+  const [tierFilter, setTierFilter] = useQueryParam("tier", "all");
   const [classes, setClasses] = useState([]);
   const [students, setStudents] = useState([]);
-
-  // State management
+  const [attendanceData, setAttendanceData] = useState({});
   const [state, setState] = useState({
+    isLoading: false,
+    attendanceLoading: false,
     selectedClass: initialClass,
     searchQuery: initialSearch,
-    isLoading: true,
-    attendanceLoading: false,
-    hasSearched: initialSearched,
+    hasSearched: initialSearched && !!initialClass,
   });
 
-  const [attendanceData, setAttendanceData] = useState({});
-
-  // Fetch Classes Data on mount
   useEffect(() => {
     async function fetchClasses() {
       try {
         setState((prev) => ({ ...prev, isLoading: true }));
-        let classes = await getAllClasses();
-        if (classes) {
-          setClasses(classes);
+        const data = await getAllClasses();
+        if (data) {
+          setClasses(data);
         }
       } catch (err) {
         console.error("Failed to fetch classes:", err);
@@ -77,122 +84,71 @@ export default function AdminStudentAttendance() {
 
   const fetchStudentAttendance = useCallback(async (studentId) => {
     try {
-      console.log(`📋 Fetching attendance for student: ${studentId}`);
-
       const response = await axios.get(`${API_URL}/attendance/${studentId}`);
-
-      if (response.data.success) {
-        const attendanceRecords = response.data.data;
-        console.log(attendanceRecords);
-        const totalClasses = attendanceRecords.length;
-        const presentCount = attendanceRecords.filter(
-          (record) => record.status === "present",
-        ).length;
-        const attendancePercentage =
-          totalClasses > 0 ? (presentCount / totalClasses) * 100 : 0;
-
-        console.log(
-          `✅ Student ${studentId}: ${presentCount}/${totalClasses} = ${attendancePercentage}%`,
-        );
-
-        return {
-          studentId,
-          attendancePercentage,
-          totalClasses,
-          presentCount,
-        };
-      } else {
-        console.warn(`⚠️ No successful response for student ${studentId}`);
-        return {
-          studentId,
-          attendancePercentage: 0,
-          totalClasses: 0,
-          presentCount: 0,
-        };
+      if (!response.data?.success) {
+        return { studentId, ...INITIAL_STUDENT_STATS };
       }
-    } catch (error) {
-      console.error(
-        `❌ Error fetching student attendance for ${studentId}:`,
-        error,
-      );
+
+      const records = Array.isArray(response.data.data) ? response.data.data : [];
+      const totalDays = records.length;
+      const presentDays = records.filter((r) => r.status === "present").length;
+      const halfDayDays = records.filter((r) => r.status === "half_day").length;
+      const leaveDays = records.filter((r) => r.status === "leave").length;
+      const absentDays = records.filter((r) => r.status === "absent").length;
+      const percentage =
+        totalDays > 0
+          ? ((presentDays + halfDayDays * 0.5) / totalDays) * 100
+          : 0;
 
       return {
         studentId,
-        attendancePercentage: 0,
-        totalClasses: 0,
-        presentCount: 0,
+        percentage,
+        totalDays,
+        presentDays,
+        halfDayDays,
+        leaveDays,
+        absentDays,
       };
+    } catch (error) {
+      console.error(`Error fetching attendance for student ${studentId}:`, error);
+      return { studentId, ...INITIAL_STUDENT_STATS };
     }
   }, []);
 
   const fetchAttendanceForStudents = useCallback(
     async (studentList) => {
-      if (!studentList || studentList.length === 0) {
-        return {};
-      }
+      if (!studentList || studentList.length === 0) return {};
 
+      setState((prev) => ({ ...prev, attendanceLoading: true }));
       try {
-        console.log(
-          `🔍 Fetching attendance for ${studentList.length} students...`,
+        const results = await Promise.all(
+          studentList.map((student) => fetchStudentAttendance(student._id))
         );
 
-        setState((prev) => ({ ...prev, attendanceLoading: true }));
-
-        const attendancePromises = studentList.map((student) =>
-          fetchStudentAttendance(student._id),
-        );
-
-        const results = await Promise.all(attendancePromises);
-        console.log(results);
-        const updatedAttendanceData = {};
-
-        results.forEach(
-          ({ studentId, attendancePercentage, totalClasses, presentCount }) => {
-            updatedAttendanceData[studentId] = {
-              percentage: parseFloat(attendancePercentage),
-              totalDays: totalClasses,
-              presentDays: presentCount,
-            };
-          },
-        );
-
-        console.log(
-          `✅ Successfully processed attendance for ${
-            Object.keys(updatedAttendanceData).length
-          } students`,
-        );
-
-        setAttendanceData(updatedAttendanceData);
-        setState((prev) => ({ ...prev, attendanceLoading: false }));
-
-        toast.success(`Loaded attendance for ${studentList.length} students`, {
-          duration: 3000,
+        const nextData = {};
+        results.forEach(({ studentId, ...metrics }) => {
+          nextData[studentId] = metrics;
         });
 
-        return updatedAttendanceData;
+        setAttendanceData(nextData);
+        return nextData;
       } catch (error) {
-        console.error("❌ Error fetching attendances:", error);
-        setState((prev) => ({ ...prev, attendanceLoading: false }));
-        toast.error("Error fetching attendances.", {
-          description:
-            error.response?.data?.message ||
-            "An error occurred while fetching attendances.",
-        });
+        console.error("Error fetching attendances:", error);
+        toast.error("Error loading student attendance summaries.");
         throw error;
+      } finally {
+        setState((prev) => ({ ...prev, attendanceLoading: false }));
       }
     },
-    [fetchStudentAttendance],
+    [fetchStudentAttendance]
   );
 
   const runClassAttendanceFetch = useCallback(
     async (classIdToFetch) => {
       if (!classIdToFetch) return;
+      setState((prev) => ({ ...prev, attendanceLoading: true }));
       try {
-        setState((prev) => ({ ...prev, attendanceLoading: true }));
-        const query = {};
-        if (classIdToFetch !== "all") {
-          query.classId = classIdToFetch;
-        }
+        const query = classIdToFetch !== "all" ? { classId: classIdToFetch } : {};
         const fetchedStudents = await getStudentsWithQuery(query);
         if (fetchedStudents && fetchedStudents.length > 0) {
           setStudents(fetchedStudents);
@@ -209,7 +165,7 @@ export default function AdminStudentAttendance() {
         setState((prev) => ({ ...prev, attendanceLoading: false }));
       }
     },
-    [fetchAttendanceForStudents],
+    [fetchAttendanceForStudents]
   );
 
   useEffect(() => {
@@ -235,60 +191,65 @@ export default function AdminStudentAttendance() {
 
   const CLASSES_LIST = useMemo(
     () => [{ _id: "all", className: "All Classes" }, ...classes],
-    [classes],
+    [classes]
   );
 
   const filteredStudents = useMemo(() => {
-    let filtered = students;
+    let list = students;
 
-    if (state.selectedClass !== "all") {
-      filtered = filtered.filter(
+    if (state.selectedClass && state.selectedClass !== "all") {
+      list = list.filter(
         (student) =>
           student.studentClass &&
           (student.studentClass._id === state.selectedClass ||
-            student.studentClass === state.selectedClass),
+            student.studentClass === state.selectedClass)
       );
     }
 
     if (state.searchQuery.trim()) {
-      const query = state.searchQuery.toLowerCase().trim();
-      filtered = filtered.filter(
+      const q = state.searchQuery.toLowerCase().trim();
+      list = list.filter(
         (student) =>
-          student.name?.toLowerCase().includes(query) ||
-          student.username?.toLowerCase().includes(query) ||
-          student.admissionNumber?.toLowerCase().includes(query),
+          student.name?.toLowerCase().includes(q) ||
+          student.username?.toLowerCase().includes(q) ||
+          student.admissionNumber?.toLowerCase().includes(q)
       );
     }
 
-    return filtered;
-  }, [students, state.selectedClass, state.searchQuery]);
+    if (tierFilter !== "all" && !state.attendanceLoading) {
+      list = list.filter((student) => {
+        const pct = attendanceData[student._id]?.percentage ?? 0;
+        if (tierFilter === "excellent") return pct >= 90;
+        if (tierFilter === "good") return pct >= 75 && pct < 90;
+        if (tierFilter === "attention") return pct < 75;
+        return true;
+      });
+    }
+
+    return list;
+  }, [students, state.selectedClass, state.searchQuery, tierFilter, attendanceData, state.attendanceLoading]);
 
   const statistics = useMemo(() => {
     const totalStudents = filteredStudents.length;
-    const studentsWithAttendance = filteredStudents.filter(
-      (student) => attendanceData[student._id],
-    );
+    const withData = filteredStudents.filter((s) => attendanceData[s._id]);
 
-    const excellentAttendance = studentsWithAttendance.filter(
-      (student) => attendanceData[student._id]?.percentage >= 90,
+    const excellentAttendance = withData.filter(
+      (s) => (attendanceData[s._id]?.percentage || 0) >= 90
     ).length;
-
-    const goodAttendance = studentsWithAttendance.filter((student) => {
-      const percentage = attendanceData[student._id]?.percentage || 0;
-      return percentage >= 80 && percentage < 90;
+    const goodAttendance = withData.filter((s) => {
+      const pct = attendanceData[s._id]?.percentage || 0;
+      return pct >= 75 && pct < 90;
     }).length;
-
-    const poorAttendance = studentsWithAttendance.filter(
-      (student) => (attendanceData[student._id]?.percentage || 0) < 75,
+    const poorAttendance = withData.filter(
+      (s) => (attendanceData[s._id]?.percentage || 0) < 75
     ).length;
 
     const averageAttendance =
-      studentsWithAttendance.length > 0
-        ? studentsWithAttendance.reduce(
-            (sum, student) =>
-              sum + (attendanceData[student._id]?.percentage || 0),
-            0,
-          ) / studentsWithAttendance.length
+      withData.length > 0
+        ? withData.reduce(
+            (sum, s) => sum + (attendanceData[s._id]?.percentage || 0),
+            0
+          ) / withData.length
         : 0;
 
     return {
@@ -306,7 +267,6 @@ export default function AdminStudentAttendance() {
 
   const handleClassChange = useCallback(
     (value) => {
-      console.log(`🎯 Class filter changed to: ${value}`);
       updateState({ selectedClass: value, hasSearched: false });
       updateUrlSearchParams(setSearchParams, {
         class: value,
@@ -315,7 +275,7 @@ export default function AdminStudentAttendance() {
       setStudents([]);
       setAttendanceData({});
     },
-    [updateState, setSearchParams],
+    [updateState, setSearchParams]
   );
 
   const handleSearchChange = useCallback(
@@ -324,52 +284,102 @@ export default function AdminStudentAttendance() {
       updateState({ searchQuery: nextVal });
       updateUrlSearchParams(setSearchParams, { search: nextVal });
     },
-    [updateState, setSearchParams],
+    [updateState, setSearchParams]
   );
 
   const handleSearchClear = useCallback(() => {
     updateState({ searchQuery: "" });
-    updateUrlSearchParams(setSearchParams, { search: "" });
+    updateUrlSearchParams(setSearchParams, { search: "", tier: "" });
   }, [updateState, setSearchParams]);
 
   const getClassName = useCallback(
     (classId) => {
       const cls = CLASSES_LIST.find((c) => c._id === classId);
-      return cls?.className || "Unknown Class";
+      if (!cls) return "Unknown Class";
+      return cls._id === "all" ? cls.className : formatClassLabel(cls);
     },
-    [CLASSES_LIST],
+    [CLASSES_LIST]
   );
 
-  const stats = [
+  const handleExportSummary = () => {
+    if (filteredStudents.length === 0) {
+      toast.info("No student attendance records to export");
+      return;
+    }
+
+    const headers = [
+      "Name",
+      "Username",
+      "Class",
+      "Present",
+      "Half Day",
+      "Leave",
+      "Absent",
+      "Total Days",
+      "Attendance %",
+    ];
+    const rows = filteredStudents.map((student) => {
+      const stats = attendanceData[student._id] || INITIAL_STUDENT_STATS;
+      const clsName =
+        typeof student.studentClass === "object"
+          ? formatClassLabel(student.studentClass)
+          : getClassName(student.studentClass);
+      return [
+        `"${student.name || ""}"`,
+        `"${student.username || ""}"`,
+        `"${clsName || ""}"`,
+        stats.presentDays,
+        stats.halfDayDays,
+        stats.leaveDays,
+        stats.absentDays,
+        stats.totalDays,
+        `${Math.round(stats.percentage)}%`,
+      ];
+    });
+
+    const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `student_attendance_summary_${state.selectedClass || "all"}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.success("Student attendance summary exported");
+  };
+
+  const kpiCards = [
     {
       title: "Total Students",
       value: statistics.totalStudents,
       icon: Users,
-      gradient: "from-red-700 to-red-800",
+      iconWrap: "bg-[var(--color-primary-light)] text-[var(--color-primary)]",
     },
     {
       title: "Excellent (≥90%)",
       value: statistics.excellentAttendance,
       icon: TrendingUp,
-      gradient: "from-red-700 to-red-800",
+      iconWrap: "bg-emerald-50 text-emerald-700",
     },
     {
-      title: "Good (80-89%)",
+      title: "Good (75–89%)",
       value: statistics.goodAttendance,
       icon: UserCheck,
-      gradient: "from-red-700 to-red-800",
+      iconWrap: "bg-blue-50 text-blue-700",
     },
     {
-      title: "Poor (<75%)",
+      title: "Needs Attention (<75%)",
       value: statistics.poorAttendance,
       icon: UserX,
-      gradient: "from-red-700 to-red-800",
+      iconWrap: "bg-amber-50 text-amber-700",
     },
     {
-      title: "Average",
+      title: "Class Average",
       value: `${statistics.averageAttendance}%`,
       icon: CalendarDays,
-      gradient: "from-red-700 to-red-800",
+      iconWrap: "bg-[var(--color-primary-light)] text-[var(--color-primary)]",
     },
   ];
 
@@ -378,190 +388,181 @@ export default function AdminStudentAttendance() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
-        <StudentAttendanceHeader state={state} getClassName={getClassName} />
+    <div className="min-h-screen bg-[var(--color-background)] p-4 md:p-6">
+      <div className="max-w-7xl mx-auto space-y-5">
+        <StudentAttendanceHeader
+          state={state}
+          getClassName={getClassName}
+          elements={[
+            state.hasSearched && filteredStudents.length > 0 ? (
+              <Button
+                key="export-summary"
+                variant="outline"
+                size="sm"
+                onClick={handleExportSummary}
+              >
+                <Download className="h-4 w-4" />
+                Export CSV
+              </Button>
+            ) : null,
+            <Button
+              key="teacher-attendance-nav"
+              variant="primary"
+              size="sm"
+              onClick={() => navigate("/school/attendance/teacher")}
+            >
+              <UserCheck className="h-4 w-4" />
+              Teacher Attendance
+            </Button>,
+          ].filter(Boolean)}
+        />
 
         {/* Filters */}
-        <Card className="shadow-sm border-l-4 border-l-red-700">
-          <CardContent className="p-4">
-            <div className="flex flex-col xl:flex-row xl:items-center gap-4">
-              <div className="flex items-center gap-2 min-w-0">
-                <Filter className="h-5 w-5 text-red-700 shrink-0" />
-                <Label className="font-semibold text-gray-700 whitespace-nowrap">
-                  Filters:
+        <Card className="border border-gray-200 shadow-xs bg-white rounded-xl">
+          <CardContent className="p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
+                <Filter className="h-4 w-4 text-[var(--color-primary)]" />
+                <span>Filter Student Attendance</span>
+              </div>
+              {(state.searchQuery || tierFilter !== "all") && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleSearchClear}
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Clear Filters
+                </Button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+              <div className="md:col-span-4">
+                <Label className="text-xs font-medium text-gray-600 mb-1.5 block">
+                  Class <span className="text-[var(--color-primary)]">*</span>
                 </Label>
+                <Select value={state.selectedClass} onValueChange={handleClassChange}>
+                  <SelectTrigger className="w-full border-gray-300 bg-white">
+                    <SelectValue placeholder="Select a class" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CLASSES_LIST.map((cls) => (
+                      <SelectItem key={cls._id} value={cls._id}>
+                        <div className="flex items-center gap-2">
+                          {cls._id === "all" ? (
+                            <Users className="h-4 w-4 text-[var(--color-primary)]" />
+                          ) : (
+                            <BookOpen className="h-4 w-4 text-gray-500" />
+                          )}
+                          {cls._id === "all" ? cls.className : formatClassLabel(cls)}
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
-              <div className="flex flex-col md:flex-row gap-3 flex-1 items-end">
-                {/* Class Filter */}
-                <div className="flex-1 max-w-sm">
-                  <Label className="text-sm text-gray-600 mb-1 block font-medium">
-                    Class
-                  </Label>
-                  <Select
-                    value={state.selectedClass}
-                    onValueChange={handleClassChange}
-                  >
-                    <SelectTrigger className="w-full transition-colors">
-                      <SelectValue placeholder="Select a class" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {CLASSES_LIST.map((cls) => (
-                        <SelectItem key={cls._id} value={cls._id}>
-                          <div className="flex items-center gap-2">
-                            {cls._id === "all" ? (
-                              <Users className="h-4 w-4 text-red-700" />
-                            ) : (
-                              <BookOpen className="h-4 w-4 text-gray-600" />
-                            )}
-                            {cls.className}
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Search Input */}
-                <div className="flex-1 max-w-md">
-                  <Label className="text-sm text-gray-600 mb-1 block font-medium">
-                    Search Student
-                  </Label>
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                    <Input
-                      value={state.searchQuery}
-                      onChange={handleSearchChange}
-                      placeholder="Search by name, username, admission number..."
-                      className="pl-10 pr-10"
-                    />
-                    {state.searchQuery && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={handleSearchClear}
-                        className="absolute right-1 top-1/2 transform -translate-y-1/2 h-6 w-6 p-0"
-                      >
-                        <RefreshCw className="h-3 w-3" />
-                      </Button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Search Button */}
-                <div className="w-full md:w-auto">
-                  <Button
-                    onClick={handleSearchSubmit}
-                    disabled={!state.selectedClass || state.attendanceLoading}
-                    className="w-full md:w-auto bg-red-700 hover:bg-red-800 text-white font-semibold flex items-center justify-center gap-2 h-10 px-6 shadow-sm hover:shadow-md transition-all duration-200"
-                  >
-                    {state.attendanceLoading ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Search className="h-4 w-4" />
-                    )}
-                    Search
-                  </Button>
+              <div className="md:col-span-4">
+                <Label className="text-xs font-medium text-gray-600 mb-1.5 block">
+                  Search Student
+                </Label>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Input
+                    value={state.searchQuery}
+                    onChange={handleSearchChange}
+                    placeholder="Search by name, username, admission number..."
+                    className="pl-9 border-gray-300 bg-white"
+                  />
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <Badge variant="secondary" className="bg-gray-100">
-                  {filteredStudents.length} students
+              <div className="md:col-span-2">
+                <Label className="text-xs font-medium text-gray-600 mb-1.5 block">
+                  Attendance Tier
+                </Label>
+                <Select value={tierFilter} onValueChange={setTierFilter}>
+                  <SelectTrigger className="w-full border-gray-300 bg-white">
+                    <SelectValue placeholder="All Tiers" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Students</SelectItem>
+                    <SelectItem value="excellent">Excellent (≥90%)</SelectItem>
+                    <SelectItem value="good">Good (75–89%)</SelectItem>
+                    <SelectItem value="attention">Needs Attention (&lt;75%)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="md:col-span-2">
+                <Button
+                  variant="primary"
+                  onClick={handleSearchSubmit}
+                  disabled={!state.selectedClass || state.attendanceLoading}
+                  className="w-full"
+                >
+                  {state.attendanceLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Search className="h-4 w-4" />
+                  )}
+                  Search
+                </Button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
+              <Badge variant="outline" className="bg-gray-50 text-gray-700 border-gray-200">
+                {filteredStudents.length} students
+              </Badge>
+              {state.selectedClass && state.selectedClass !== "all" && (
+                <Badge
+                  variant="outline"
+                  className="bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary-border)]"
+                >
+                  {getClassName(state.selectedClass)}
                 </Badge>
-                {state.selectedClass && state.selectedClass !== "all" && (
-                  <Badge className="bg-red-100 text-red-800 border-red-200">
-                    {getClassName(state.selectedClass)}
-                  </Badge>
-                )}
-                {state.attendanceLoading && (
-                  <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">
-                    <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                    Loading...
-                  </Badge>
-                )}
-              </div>
+              )}
+              {state.attendanceLoading && (
+                <Badge variant="outline" className="bg-amber-50 text-amber-800 border-amber-200">
+                  <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                  Loading attendance...
+                </Badge>
+              )}
             </div>
           </CardContent>
         </Card>
 
         {state.hasSearched ? (
           <>
-            {/* Class Info Card */}
-            {state.selectedClass !== "all" && (
-              <Card className="shadow-sm border-l-4 border-l-red-700 bg-linear-to-r from-transparent to-red-50">
-                <CardContent className="p-4">
-                  <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center text-white">
-                        <BookOpen className="h-6 w-6" />
-                      </div>
-                      <div>
-                        <h3 className="font-semibold text-gray-900 text-lg">
-                          {getClassName(state.selectedClass)}
-                        </h3>
-                        <p className="text-sm text-gray-600">
-                          Attendance overview for this class
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                      <div className="text-center">
-                        <p className="text-xl font-bold text-red-700">
-                          {filteredStudents.length}
-                        </p>
-                        <p className="text-xs text-gray-600">Students</p>
-                      </div>
-                      <div className="text-center">
-                        <p className="text-xl font-bold text-green-600">
-                          {statistics.averageAttendance}%
-                        </p>
-                        <p className="text-xs text-gray-600">Avg Attendance</p>
-                      </div>
-                      {state.attendanceLoading && (
-                        <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">
-                          <Loader2 className="h-3 w-3 mr-1 animate-spin" />
-                          Loading...
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Statistics Cards */}
-            <div className="flex flex-col sm:flex-row gap-4 flex-wrap">
-              {stats?.map((stat) => (
+            {/* KPI Summary Row */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              {kpiCards.map((stat) => (
                 <Card
                   key={stat.title}
-                  className="flex-1 shadow-md hover:shadow-lg transition-all duration-200 hover:-translate-y-1"
+                  className="border border-gray-200 shadow-xs bg-white rounded-xl"
                 >
-                  <CardContent className="p-4 lg:p-6 h-full">
-                    <div className="flex items-center gap-3 h-full">
-                      <div
-                        className={`w-10 h-10 lg:w-12 lg:h-12 bg-linear-to-r ${stat.gradient} rounded-lg flex items-center justify-center shrink-0`}
-                      >
-                        <stat.icon className="h-5 w-5 lg:h-6 lg:w-6 text-white" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs lg:text-sm font-medium text-gray-500 uppercase tracking-wide truncate">
-                          {stat.title}
-                        </p>
-                        <p className="text-xl lg:text-2xl font-bold text-gray-900">
-                          {stat.value}
-                        </p>
-                      </div>
+                  <CardContent className="p-4 flex items-center gap-3">
+                    <div
+                      className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${stat.iconWrap}`}
+                    >
+                      <stat.icon className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-gray-500 truncate">
+                        {stat.title}
+                      </p>
+                      <p className="text-xl font-bold text-gray-900 mt-0.5">
+                        {stat.value}
+                      </p>
                     </div>
                   </CardContent>
                 </Card>
               ))}
             </div>
 
-            {/* Students Display */}
             <AttendanceStudentsCard
               attendanceData={attendanceData}
               filteredStudents={filteredStudents}
@@ -571,14 +572,18 @@ export default function AdminStudentAttendance() {
             />
           </>
         ) : (
-          <Card className="shadow-sm border-l-4 border-l-red-700 bg-white">
-            <CardContent className="p-8 text-center flex flex-col items-center justify-center space-y-3">
-              <Users className="h-12 w-12 text-gray-400 animate-pulse" />
-              <h3 className="font-semibold text-gray-800 text-lg">
-                No Class Selected
+          <Card className="border border-gray-200 shadow-xs bg-white rounded-xl">
+            <CardContent className="py-12 px-6 text-center flex flex-col items-center justify-center space-y-3">
+              <div className="w-12 h-12 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary)] flex items-center justify-center">
+                <Users className="h-6 w-6" />
+              </div>
+              <h3 className="font-semibold text-gray-900 text-base">
+                Select a Class to View Student Attendance
               </h3>
-              <p className="text-sm text-gray-500 max-w-sm">
-                Please select a class from the dropdown and click the **Search** button to retrieve the list of students and calculate their attendance records.
+              <p className="text-sm text-gray-500 max-w-md">
+                Choose a specific class or All Classes above and click{" "}
+                <strong>Search</strong> to view attendance rates, breakdowns, and
+                per-student details.
               </p>
             </CardContent>
           </Card>

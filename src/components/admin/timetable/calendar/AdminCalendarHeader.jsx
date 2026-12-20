@@ -1,13 +1,14 @@
 import CommonHeader from '@/components/common/CommonHeader';
 import React from 'react'
 
-const AdminCalendarHeader = () => {
+const AdminCalendarHeader = ({ elements }) => {
   return (
     <CommonHeader
       title={"School Calendar"}
-      description={"View schedules and class periods"}
+      description={"View schedules, holidays, exams, and class timetables"}
+      elements={elements}
     />
   );
-}
+};
 
 export default AdminCalendarHeader

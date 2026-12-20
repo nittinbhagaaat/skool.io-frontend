@@ -5,7 +5,7 @@ const API_URL = import.meta.env.VITE_API_URL;
 export const createTask = async (taskData) => {
   // Simulate API call
   try {
-    const response = await axios.post(`${API_URL}/task/create-task`, taskData);
+    const response = await axios.post(`${API_URL}/teacher/academics/tasks`, taskData);
     if (response.data.success) {
       //   console.log("Task created successfully:", response.data.data);
       toast.success(response?.data?.message || "Task created successfully!");
@@ -25,7 +25,7 @@ export const updateTaskById = async (id, taskData) => {
   // Simulate API call
   try {
     const response = await axios.patch(
-      `${API_URL}/task/update-task/${id}`,
+      `${API_URL}/teacher/academics/tasks/${id}`,
       taskData
     );
     if (response.data.success) {
@@ -44,7 +44,7 @@ export const updateTaskById = async (id, taskData) => {
 export const deleteTaskById = async (id) => {
   // Simulate API call
   try {
-    const response = await axios.delete(`${API_URL}/task/delete-task/${id}`);
+    const response = await axios.delete(`${API_URL}/teacher/academics/tasks/${id}`);
     if (response.data.success) {
       toast.success(response?.data?.message || "Task deleted successfully!");
       return true;
@@ -62,7 +62,7 @@ export const getTeacherHomeworks = async (classId) => {
   // Simulate API call
   console.log(classId)
   try {
-    const response = await axios.get(`${API_URL}/task/homeworks/teacher/${classId}`);
+    const response = await axios.get(`${API_URL}/teacher/academics/tasks/homeworks/${classId}`);
     if (response.data.success) {
       console.log(response);
       return response.data.data;
@@ -81,7 +81,7 @@ export const getTeacherAssignments = async (classId) => {
   console.log(classId)
   try {
     const response = await axios.get(
-      `${API_URL}/task/assignments/teacher/${classId}`
+      `${API_URL}/teacher/academics/tasks/assignments/${classId}`
     );
     if (response.data.success) {
       console.log(response);

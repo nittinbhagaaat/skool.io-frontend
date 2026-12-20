@@ -169,7 +169,16 @@ export default function AdminSchedules() {
   };
 
   const handleAddSchedule = () => {
-    setSchedules([...schedules, { ...initialScheduleState }]);
+    setSchedules([
+      ...schedules,
+      {
+        ...initialScheduleState,
+        recurrence: {
+          ...initialScheduleState.recurrence,
+          byweekday: [],
+        },
+      },
+    ]);
   };
 
   const handleRemoveSchedule = (index) => {
@@ -208,6 +217,14 @@ export default function AdminSchedules() {
 
     if (invalidSchedules.length > 0) {
       toast.error("Please fill all required fields for each schedule");
+      return;
+    }
+
+    const invalidTimeSchedule = schedules.find(
+      (schedule) => !schedule.allDay && schedule.endTime <= schedule.startTime
+    );
+    if (invalidTimeSchedule) {
+      toast.error("End time must be after start time for timed schedules");
       return;
     }
 
@@ -324,14 +341,24 @@ export default function AdminSchedules() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-[var(--color-background)] p-4 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <AdminScheduleHeader
           elements={[
             <Button
+              key="calendar"
+              variant="outline"
+              onClick={() => navigate("/school/timetable/calendar")}
+              className="gap-2"
+            >
+              <Calendar className="h-4 w-4" /> Calendar
+            </Button>,
+            <Button
+              key="view"
+              variant="primary"
               onClick={() => navigate("/school/timetable/view-schedules")}
-              className="bg-red-700 hover:bg-red-800"
+              className="gap-2"
             >
               <Eye className="h-4 w-4" /> View Schedules
             </Button>,
@@ -339,11 +366,11 @@ export default function AdminSchedules() {
         />
 
         {/* Add Schedules Form */}
-        <Card className="shadow-sm p-0">
+        <Card className="shadow-sm border border-[var(--color-border)] p-0">
           <CardContent className="p-6">
             <div className="mb-6">
               <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <Plus className="h-5 w-5 text-purple-700" />
+                <Plus className="h-5 w-5 text-[var(--color-primary)]" />
                 Add New Schedules
               </h2>
               <p className="text-sm text-gray-600 mt-1">
@@ -353,7 +380,7 @@ export default function AdminSchedules() {
 
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Recurring Options - Moved to top */}
-              <div className="border-2 border-blue-200 rounded-lg p-5 bg-blue-50">
+              <div className="border border-gray-200 rounded-xl p-5 bg-gray-50">
                 <div className="flex items-center space-x-2">
                   <Checkbox
                     id="isRecurring"
@@ -364,7 +391,7 @@ export default function AdminSchedules() {
                     htmlFor="isRecurring"
                     className="text-sm font-medium cursor-pointer flex items-center gap-2"
                   >
-                    <Repeat className="h-4 w-4" />
+                    <Repeat className="h-4 w-4 text-[var(--color-primary)]" />
                     Recurring Schedules
                   </Label>
                 </div>
@@ -375,7 +402,7 @@ export default function AdminSchedules() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label className="text-sm font-medium flex items-center gap-2">
-                          <CalendarCheck className="h-4 w-4 text-blue-700" />
+                          <CalendarCheck className="h-4 w-4 text-[var(--color-primary)]" />
                           Valid From *
                         </Label>
                         <Input
@@ -388,7 +415,7 @@ export default function AdminSchedules() {
                       </div>
                       <div className="space-y-2">
                         <Label className="text-sm font-medium flex items-center gap-2">
-                          <CalendarCheck className="h-4 w-4 text-blue-700" />
+                          <CalendarCheck className="h-4 w-4 text-[var(--color-primary)]" />
                           Valid Till *
                         </Label>
                         <Input
@@ -486,17 +513,10 @@ export default function AdminSchedules() {
                                     globalRecurrence.byweekday.includes(
                                       day.value,
                                     )
-                                      ? "default"
+                                      ? "primary"
                                       : "outline"
                                   }
                                   onClick={() => toggleGlobalWeekday(day.value)}
-                                  className={
-                                    globalRecurrence.byweekday.includes(
-                                      day.value,
-                                    )
-                                      ? "bg-orange-700 hover:bg-orange-800"
-                                      : ""
-                                  }
                                 >
                                   {day.label}
                                 </Button>
@@ -834,19 +854,13 @@ export default function AdminSchedules() {
                                     schedule.recurrence.byweekday?.includes(
                                       day.value,
                                     )
-                                      ? "default"
+                                      ? "primary"
                                       : "outline"
                                   }
                                   onClick={() =>
                                     toggleScheduleWeekday(index, day.value)
                                   }
-                                  className={
-                                    schedule.recurrence.byweekday?.includes(
-                                      day.value,
-                                    )
-                                      ? "bg-orange-700 hover:bg-orange-800 h-8 text-xs"
-                                      : "h-8 text-xs"
-                                  }
+                                  className="h-8 text-xs"
                                 >
                                   {day.label}
                                 </Button>
@@ -900,7 +914,7 @@ export default function AdminSchedules() {
                 variant="outline"
                 onClick={handleAddSchedule}
                 disabled={submitting}
-                className="w-full border-dashed border-2 hover:border-purple-700 hover:bg-purple-50"
+                className="w-full border-dashed border-2 hover:border-[var(--color-primary)] hover:bg-gray-50"
               >
                 <Plus className="h-4 w-4 mr-2" />
                 Add Another Schedule
@@ -909,8 +923,9 @@ export default function AdminSchedules() {
               <div className="flex gap-3 pt-4 border-t">
                 <Button
                   type="submit"
+                  variant="primary"
                   disabled={submitting}
-                  className="flex-1 bg-red-700 hover:bg-red-800 h-11 font-semibold"
+                  className="flex-1 h-11 font-semibold"
                 >
                   {submitting ? (
                     <>
@@ -940,10 +955,10 @@ export default function AdminSchedules() {
           </CardContent>
         </Card>
 
-        <Card className="shadow-sm bg-purple-50 border-purple-200 p-0">
+        <Card className="shadow-sm bg-gray-50 border border-[var(--color-border)] p-0">
           <CardContent className="p-4">
-            <p className="text-sm text-purple-900">
-              <span className="font-semibold">💡 Tip:</span> For recurring
+            <p className="text-sm text-gray-700">
+              <span className="font-semibold text-gray-900">Tip:</span> For recurring
               schedules, set validity dates to define when the recurrence is
               active. For non-recurring schedules, just select a specific date.
             </p>

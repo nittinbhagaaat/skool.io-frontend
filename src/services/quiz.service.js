@@ -13,7 +13,7 @@ const handleServiceError = (error, fallbackMessage) => {
 export const getTeacherEligibleClassesAndSubjects = async () => {
   try {
     const response = await axios.get(
-      `${API_URL}/quiz/teacher/eligible-classes-subjects`
+      `${API_URL}/teacher/academics/quizzes/eligible-classes-subjects`
     );
     return response.data.data || [];
   } catch (error) {
@@ -23,7 +23,7 @@ export const getTeacherEligibleClassesAndSubjects = async () => {
 
 export const createQuiz = async (quizData) => {
   try {
-    const response = await axios.post(`${API_URL}/quiz`, quizData);
+    const response = await axios.post(`${API_URL}/teacher/academics/quizzes`, quizData);
     toast.success(response?.data?.message || "Quiz created successfully!");
     return response.data.data;
   } catch (error) {
@@ -33,7 +33,7 @@ export const createQuiz = async (quizData) => {
 
 export const getTeacherQuizzes = async (params = {}) => {
   try {
-    const response = await axios.get(`${API_URL}/quiz/teacher`, { params });
+    const response = await axios.get(`${API_URL}/teacher/academics/quizzes`, { params });
     return response.data.data || [];
   } catch (error) {
     handleServiceError(error, "Failed to load quizzes");
@@ -42,7 +42,7 @@ export const getTeacherQuizzes = async (params = {}) => {
 
 export const getTeacherQuizById = async (quizId) => {
   try {
-    const response = await axios.get(`${API_URL}/quiz/teacher/${quizId}`);
+    const response = await axios.get(`${API_URL}/teacher/academics/quizzes/${quizId}`);
     return response.data.data;
   } catch (error) {
     handleServiceError(error, "Failed to load quiz details");
@@ -52,7 +52,7 @@ export const getTeacherQuizById = async (quizId) => {
 export const updateQuiz = async (quizId, quizData) => {
   try {
     const response = await axios.patch(
-      `${API_URL}/quiz/teacher/${quizId}`,
+      `${API_URL}/teacher/academics/quizzes/${quizId}`,
       quizData
     );
     toast.success(response?.data?.message || "Quiz updated successfully!");
@@ -65,7 +65,7 @@ export const updateQuiz = async (quizId, quizData) => {
 export const updateQuizMarksSettings = async (quizId, settings) => {
   try {
     const response = await axios.patch(
-      `${API_URL}/quiz/teacher/${quizId}/marks-settings`,
+      `${API_URL}/teacher/academics/quizzes/${quizId}/marks-settings`,
       settings
     );
     toast.success(response?.data?.message || "Marks settings updated");
@@ -77,7 +77,7 @@ export const updateQuizMarksSettings = async (quizId, settings) => {
 
 export const deleteQuiz = async (quizId) => {
   try {
-    const response = await axios.delete(`${API_URL}/quiz/teacher/${quizId}`);
+    const response = await axios.delete(`${API_URL}/teacher/academics/quizzes/${quizId}`);
     toast.success(response?.data?.message || "Quiz deleted");
     return true;
   } catch (error) {
@@ -88,7 +88,7 @@ export const deleteQuiz = async (quizId) => {
 export const getQuizSubmissions = async (quizId) => {
   try {
     const response = await axios.get(
-      `${API_URL}/quiz/teacher/${quizId}/submissions`
+      `${API_URL}/teacher/academics/quizzes/${quizId}/submissions`
     );
     return response.data.data;
   } catch (error) {
@@ -99,7 +99,7 @@ export const getQuizSubmissions = async (quizId) => {
 export const gradeQuizSubmission = async (quizId, submissionId, grades) => {
   try {
     const response = await axios.patch(
-      `${API_URL}/quiz/teacher/${quizId}/submissions/${submissionId}/grade`,
+      `${API_URL}/teacher/academics/quizzes/${quizId}/submissions/${submissionId}/grade`,
       { grades }
     );
     toast.success(response?.data?.message || "Grades saved successfully!");
