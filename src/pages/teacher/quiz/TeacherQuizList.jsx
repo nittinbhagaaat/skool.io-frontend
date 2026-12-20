@@ -45,6 +45,7 @@ import {
   updateQuizMarksSettings,
 } from "@/services/quiz.service";
 import { formatClassLabel } from "@/utils/formatClassLabel";
+import { useQueryParam } from "@/hooks/useSearchQueryState";
 import styles from "@/theme/styles";
 
 export default function TeacherQuizList() {
@@ -52,7 +53,7 @@ export default function TeacherQuizList() {
   const [loading, setLoading] = useState(true);
   const [quizzes, setQuizzes] = useState([]);
   const [classes, setClasses] = useState([]);
-  const [classFilter, setClassFilter] = useState("all");
+  const [classFilter, setClassFilter] = useQueryParam("class", "all");
   const [busyId, setBusyId] = useState(null);
 
   const loadData = async () => {

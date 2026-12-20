@@ -5,7 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import DataTable from "@/components/common/DataTable";
+import Modal from "@/components/common/Modal";
 import MultiStepForm from "@/components/common/MultiStepForm";
+import { useQueryParam } from "@/hooks/useSearchQueryState";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -81,8 +83,8 @@ const initialFormState = {
 export default function AdminOperators() {
   const [operators, setOperators] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [searchQuery, setSearchQuery] = useQueryParam("search", "");
+  const [statusFilter, setStatusFilter] = useQueryParam("status", "ALL");
 
   // Form States
   const [form, setForm] = useState(initialFormState);
@@ -383,7 +385,22 @@ export default function AdminOperators() {
   return (
     <div className="min-h-screen bg-linear-to-br from-gray-50 via-red-50/10 to-indigo-50/10 p-4 md:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
-        <AdminUserManagementOperatorHeader />
+        <AdminUserManagementOperatorHeader
+          elements={[
+            <Button
+              key="add-operator"
+              onClick={() => {
+                setIsEditing(false);
+                setForm(initialFormState);
+                setIsModalOpen(true);
+              }}
+              className="h-9 text-xs bg-red-700 hover:bg-red-800 text-white shadow-2xs shrink-0"
+            >
+              <Plus className="h-3.5 w-3.5 mr-1.5" />
+              Add Operator
+            </Button>,
+          ]}
+        />
 
         {/* Operators Table */}
         <DataTable
@@ -417,18 +434,6 @@ export default function AdminOperators() {
                   </button>
                 ))}
               </div>
-
-              <Button
-                onClick={() => {
-                  setIsEditing(false);
-                  setForm(initialFormState);
-                  setIsModalOpen(true);
-                }}
-                className="h-9 text-xs bg-red-700 hover:bg-red-800 text-white shadow-2xs shrink-0"
-              >
-                <Plus className="h-3.5 w-3.5 mr-1.5" />
-                Add Operator
-              </Button>
             </div>
           }
           columns={columns}
@@ -441,48 +446,34 @@ export default function AdminOperators() {
         />
       </div>
 
-      {/* Add/Edit Modal (Custom overlay with glassmorphism) */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs overflow-y-auto">
-          <div className="relative w-full max-w-4xl bg-white rounded-xl shadow-2xl border border-gray-100 flex flex-col my-8 max-h-[90vh]">
-            {/* Header */}
-            <div className="flex justify-between items-center px-6 py-4 border-b border-gray-100 bg-linear-to-r from-red-800 to-red-700 text-white rounded-t-xl">
-              <div>
-                <h3 className="text-lg font-bold">
-                  {isEditing ? "Edit Operator Account" : "Add Operator Account"}
-                </h3>
-                <p className="text-xs text-red-100 mt-1">
-                  Credentials and permission matrix for school operators
-                </p>
-              </div>
-              <button
-                onClick={closeModal}
-                className="p-1 rounded-full text-red-100 hover:bg-white/10 hover:text-white transition-all duration-200"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <MultiStepForm
-              variant="modal"
-              bodyHeightClass="h-[370px] sm:h-[400px]"
-              currentStep={operatorStep}
-              onStepChange={setOperatorStep}
-              onSubmit={handleSubmit}
-              allowFreeNavigation={isEditing}
-              submitLabel={isEditing ? "Save Changes" : "Create Operator"}
-              submittingLabel={isEditing ? "Saving..." : "Creating..."}
-              footerExtra={
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={closeModal}
-                  className="border-gray-200"
-                >
-                  Cancel
-                </Button>
-              }
-              steps={[
+      {/* Add/Edit Modal */}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={closeModal}
+        title={isEditing ? "Edit Operator Account" : "Add Operator Account"}
+        subtitle="Credentials and permission matrix for school operators"
+        maxWidth="max-w-4xl"
+      >
+        <MultiStepForm
+          variant="modal"
+          bodyHeightClass="h-[370px] sm:h-[400px]"
+          currentStep={operatorStep}
+          onStepChange={setOperatorStep}
+          onSubmit={handleSubmit}
+          allowFreeNavigation={isEditing}
+          submitLabel={isEditing ? "Save Changes" : "Create Operator"}
+          submittingLabel={isEditing ? "Saving..." : "Creating..."}
+          footerExtra={
+            <Button
+              type="button"
+              variant="outline"
+              onClick={closeModal}
+              className="border-gray-200"
+            >
+              Cancel
+            </Button>
+          }
+          steps={[
                 {
                   id: "account",
                   title: "Account Details",
@@ -733,9 +724,7 @@ export default function AdminOperators() {
                 },
               ]}
             />
-          </div>
-        </div>
-      )}
+      </Modal>
 
       {/* Delete Confirmation Alert Dialog */}
       <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>

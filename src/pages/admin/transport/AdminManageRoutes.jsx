@@ -227,6 +227,15 @@ export default function AdminManageRoutes() {
         <AdminTransportHeader
           title="Manage Routes"
           description="Define transport routes"
+          elements={[
+            <Button
+              key="add-route"
+              onClick={handleOpenAddModal}
+              className="bg-red-700 hover:bg-red-800 text-white font-bold text-xs flex items-center gap-1.5 px-3.5 py-2 shadow-sm"
+            >
+              <Plus className="h-4 w-4" /> Add Route
+            </Button>,
+          ]}
         />
 
         {/* DataTable */}
@@ -235,22 +244,14 @@ export default function AdminManageRoutes() {
           titleIcon={<RouteIcon className="h-4 w-4 text-red-700" />}
           headerBadge={`${filteredRoutes.length} Routes`}
           headerActions={
-            <div className="flex items-center gap-3 w-full sm:w-auto">
-              <div className="relative flex-1 min-w-[220px]">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
-                <Input
-                  placeholder="Search route name, points or bus no..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 h-9 text-xs bg-white border-gray-200"
-                />
-              </div>
-              <Button
-                onClick={handleOpenAddModal}
-                className="bg-red-700 hover:bg-red-800 text-white font-bold text-xs flex items-center gap-1.5 px-3.5 py-2 shadow-sm"
-              >
-                <Plus className="h-4 w-4" /> Add Route
-              </Button>
+            <div className="relative flex-1 min-w-[220px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+              <Input
+                placeholder="Search route name, points or bus no..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 h-9 text-xs bg-white border-gray-200"
+              />
             </div>
           }
           columns={columns}

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { getStudentExaminations } from "../../services/examination.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import { useQueryParam } from "@/hooks/useSearchQueryState";
 
 const fetchAllExaminations = async () => {
   try {
@@ -40,7 +41,7 @@ export default function StudentExaminations() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [examinations, setExaminations] = useState([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useQueryParam("search", "");
 
   const fetchData = async () => {
     setLoading(true);

@@ -18,6 +18,7 @@ import LoadingComponent from "@/components/common/LoadingComponent";
 import FeesDetailsHeader from "@/components/admin/accounts/fees/feesdetails/FeesDetailsHeader";
 import { getFeesByStudentId } from "@/services/fees.service";
 import { colors } from "@/theme";
+import { useQueryParam } from "@/hooks/useSearchQueryState";
 
 const fetchStudentFeesDetails = async (studentId) => {
   try {
@@ -81,7 +82,7 @@ export default function AdminFeesDetails() {
   const { studentId } = useParams();
   const [loading, setLoading] = useState(true);
   const [fees, setFees] = useState([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useQueryParam("search", "");
 
   const fetchData = async () => {
     setLoading(true);

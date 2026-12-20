@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Select,
   SelectContent,
@@ -15,21 +16,39 @@ import { StudentFilters } from "@/components/admin/students/StudentFilters";
 
 import { getStudentsWithQuery } from "@/services/student.service";
 import AdminUserManagementStudentHeader from "@/components/admin/user-management/AdminUserManagementStudentHeader";
+import { updateUrlSearchParams } from "@/hooks/useSearchQueryState";
 
 /* ---------------- COMPONENT ---------------- */
 
 export default function AdminStudents() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const initialFilters = {
+    search: searchParams.get("search") || "",
+    class: searchParams.get("class") || "all",
+    section: searchParams.get("section") || "all",
+    status: searchParams.get("status") || "all",
+  };
+  const shouldRestoreSearch =
+    searchParams.get("searched") === "1" ||
+    Boolean(initialFilters.search) ||
+    initialFilters.class !== "all" ||
+    initialFilters.section !== "all" ||
+    initialFilters.status !== "all";
 
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const [sortBy, setSortBy] = useState("name");
+  const [sortBy, setSortBy] = useState(searchParams.get("sort") || "name");
+  const [filterMeta, setFilterMeta] = useState({ classList: [], sectionList: [] });
 
   // 🔥 Applied filters (only set after clicking Search)
-  const [appliedFilters, setAppliedFilters] = useState(null);
+  const [appliedFilters, setAppliedFilters] = useState(
+    shouldRestoreSearch ? initialFilters : null
+  );
 
   // 🔥 To control initial empty state
-  const [hasSearched, setHasSearched] = useState(false);
+  const [hasSearched, setHasSearched] = useState(shouldRestoreSearch);
 
   /* ---------------- FETCH STUDENTS ---------------- */
 
@@ -58,17 +77,46 @@ export default function AdminStudents() {
     }
   };
 
+  /* ---------------- AUTO-RESTORE FROM URL ---------------- */
+  useEffect(() => {
+    if (shouldRestoreSearch) {
+      fetchStudents(initialFilters);
+    }
+  }, []);
+
   /* ---------------- SORT CHANGE ---------------- */
   useEffect(() => {
     if (appliedFilters) {
+      updateUrlSearchParams(setSearchParams, { sort: sortBy }, { sort: "name" });
       fetchStudents(appliedFilters);
     }
   }, [sortBy]);
 
   /* ---------------- APPLY FILTERS ---------------- */
   const handleApplyFilters = (filters) => {
+    updateUrlSearchParams(
+      setSearchParams,
+      {
+        search: filters.search,
+        class: filters.class,
+        section: filters.section,
+        status: filters.status,
+        sort: sortBy,
+        searched: filters.cleared ? "" : "1",
+      },
+      { search: "", class: "all", section: "all", status: "all", sort: "name" }
+    );
     fetchStudents(filters);
   };
+
+  const resolvedClassName =
+    appliedFilters?.className ||
+    filterMeta.classList.find((c) => c._id === appliedFilters?.class)?.className ||
+    "Selected Class";
+  const resolvedSectionName =
+    appliedFilters?.sectionName ||
+    filterMeta.sectionList.find((s) => s._id === appliedFilters?.section)?.name ||
+    "Selected";
 
   return (
     <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 p-4 sm:p-6">
@@ -77,7 +125,11 @@ export default function AdminStudents() {
         <AdminUserManagementStudentHeader studentsLength={students?.length} />
 
         {/* ================= FILTERS ================= */}
-        <StudentFilters onApply={handleApplyFilters} />
+        <StudentFilters
+          initialFilters={initialFilters}
+          onApply={handleApplyFilters}
+          onMetadataLoaded={(meta) => setFilterMeta(meta)}
+        />
 
         {/* ================= INITIAL EMPTY STATE ================= */}
         {!hasSearched && !loading && (
@@ -112,10 +164,10 @@ export default function AdminStudents() {
               Showing students from{" "}
               <span className="font-medium">
                 {appliedFilters?.class !== "all"
-                  ? `${appliedFilters.className}`
+                  ? `${resolvedClassName}`
                   : "All Classes"}
                 {appliedFilters?.section !== "all" &&
-                  ` | Section ${appliedFilters.sectionName}`}
+                  ` | Section ${resolvedSectionName}`}
                 {appliedFilters?.status !== "all" &&
                   ` | (${appliedFilters.status})`}
               </span>

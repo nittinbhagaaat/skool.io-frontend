@@ -1,12 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect, useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import Modal from "@/components/common/Modal";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -22,9 +16,7 @@ import {
 } from "lucide-react";
 import { getClass } from "@/services/class.service";
 
-export default function ClassInfoModal({
-  classData,
-}) {
+export default function ClassInfoModal({ classData }) {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState(null);
 
@@ -57,45 +49,33 @@ export default function ClassInfoModal({
   }, [open]);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant={"outline"} size="sm">
-          <Eye className="h-4 w-4" />
-        </Button>
-      </DialogTrigger>
+    <>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+        <Eye className="h-4 w-4" />
+      </Button>
 
-      <DialogContent className="sm:max-w-3xl sm:min-w-3xl  max-h-[90vh] overflow-y-auto [&>button]:hidden p-0">
-        {/* Header */}
-        <DialogHeader
-          className={
-            "px-6 py-5 bg-linear-to-r from-red-50 to-orange-50 border-b"
-          }
-        >
-          <div className="flex items-center justify-between">
-            <DialogTitle className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-linear-to-br from-red-700 to-red-800 flex items-center justify-center text-white font-bold">
-                {data?.className?.charAt(0)}
-              </div>
-              <div>
-                <span>{data?.className}</span>
-                <p className="text-sm font-normal text-gray-500 mt-1">
-                  Class Information
-                </p>
-              </div>
-            </DialogTitle>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleClose}
-              className="text-gray-500 hover:text-gray-700"
-            >
-              <X className="h-5 w-5" />
-            </Button>
+      <Modal
+        isOpen={open}
+        onClose={handleClose}
+        title={
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-red-700 flex items-center justify-center text-white font-bold">
+              {data?.className?.charAt(0) || "C"}
+            </div>
+            <div>
+              <span className="text-lg font-bold text-gray-900">
+                {data?.className || classData?.className || "Class Details"}
+              </span>
+              <p className="text-xs font-normal text-gray-500">
+                Class Information
+              </p>
+            </div>
           </div>
-        </DialogHeader>
-
+        }
+        maxWidth="max-w-3xl"
+      >
         {/* Content */}
-        <div className="space-y-6 mt-4 px-4 pb-4">
+        <div className="space-y-6">
           {/* Quick Stats */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
@@ -219,7 +199,7 @@ export default function ClassInfoModal({
             </div>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </Modal>
+    </>
   );
 }

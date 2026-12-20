@@ -16,12 +16,24 @@ import {
   MapPin,
   MoreVertical,
   GraduationCap,
-  Hash,
+  AtSign,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import DeleteModal from "./DeleteModal";
 import { TEACHER_PATH, getImageUrl } from "@/utils/constants";
 import { usePermissions } from "@/hooks/usePermissions";
+
+const formatDob = (dob) => {
+  if (!dob) return "N/A";
+  const parsed = new Date(dob);
+  return Number.isNaN(parsed.getTime())
+    ? "N/A"
+    : parsed.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+};
 
 const TeacherCard = ({ teacher, refresh }) => {
   const navigate = useNavigate();
@@ -34,163 +46,152 @@ const TeacherCard = ({ teacher, refresh }) => {
   const handleProfileNavigate = () => {
     navigate(`/school/teachers/profile/${teacher._id}`);
   };
-  console.log(TEACHER_PATH);
+
+  const locationText = [teacher?.address?.city, teacher?.address?.state]
+    .filter(Boolean)
+    .join(", ");
 
   return (
-    <div>
-      <Card
-        key={teacher?._id}
-        className="group hover:shadow-2xl bg-red-100/20 transition-all duration-300 p-0 overflow-hidden"
-      >
-        {/* Teacher Image & Status */}
-        <div className="relative bg-red-700">
-          {/* Active/Inactive Status Badge */}
-          {teacher?.status !== undefined && (
-            <div className="w-full relative -top-1">
-              <Badge
-                variant={
-                  teacher?.status === "active" ? "default" : "destructive"
-                }
-                className={`text-[10px] px-4 py-0.5 m-0 w-full rounded-none ${
-                  teacher?.status === "active"
-                    ? "bg-green-600"
-                    : "bg-gray-600"
-                }`}
-              >
-                {teacher?.status === "active" ? "Active" : "Inactive"}
-              </Badge>
-            </div>
-          )}
-          <div className="flex flex-col p-2 items-center">
-            <div className="relative mb-3">
-              <img
-                src={
-                  teacher?.teacherImage
-                    ? getImageUrl(teacher?.teacherImage, TEACHER_PATH)
-                    : `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                        teacher?.name
-                      )}&background=ef4444&color=fff&size=200`
-                }
-                alt={teacher?.name}
-                className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border-4 border-white shadow-lg"
-                onError={(e) => {
-                  e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                    teacher?.name
-                  )}&background=ef4444&color=fff&size=150`;
-                }}
-              />
-            </div>
+    <Card
+      key={teacher?._id}
+      className="group flex flex-col h-full rounded-xl border border-gray-200/90 bg-white shadow-xs hover:shadow-lg transition-all duration-200 p-0 overflow-hidden"
+    >
+      {/* Card Header */}
+      <div className="relative bg-[var(--color-primary)] px-4 pt-5 pb-4 text-white">
+        {teacher?.status !== undefined && (
+          <Badge
+            variant="outline"
+            className={`absolute top-3 right-3 text-[10px] font-semibold uppercase tracking-wide border-0 px-2 py-0.5 ${
+              teacher?.status === "active"
+                ? "bg-emerald-500 text-white"
+                : "bg-gray-700 text-gray-100"
+            }`}
+          >
+            {teacher?.status === "active" ? "Active" : "Inactive"}
+          </Badge>
+        )}
 
-            <h3 className="font-bold text-lg tracking-wide text-white text-center mb-1">
-              {teacher?.name || "N/A"}
-            </h3>
-          </div>
+        <div className="flex flex-col items-center text-center">
+          <img
+            src={
+              teacher?.teacherImage
+                ? getImageUrl(teacher?.teacherImage, TEACHER_PATH)
+                : `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                    teacher?.name || "T"
+                  )}&background=991b1b&color=fff&size=200`
+            }
+            alt={teacher?.name}
+            className="w-20 h-20 rounded-full object-cover border-3 border-white/90 shadow-md mb-2.5"
+            onError={(e) => {
+              e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                teacher?.name || "T"
+              )}&background=991b1b&color=fff&size=150`;
+            }}
+          />
+          <h3 className="font-bold text-base tracking-tight text-white line-clamp-1">
+            {teacher?.name || "N/A"}
+          </h3>
+          {teacher?.qualification && (
+            <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white/95">
+              <GraduationCap className="h-3 w-3 shrink-0" />
+              {teacher.qualification}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Teacher Details */}
+      <CardContent className="p-4 flex-1 flex flex-col justify-between gap-3">
+        <div className="rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 text-slate-500 font-medium">
+            <AtSign className="h-3.5 w-3.5 text-[var(--color-primary)] shrink-0" />
+            Username
+          </span>
+          <span className="font-semibold text-slate-900 truncate">
+            {teacher?.username || "N/A"}
+          </span>
         </div>
 
-        {/* Teacher Details */}
-        <CardContent className="p-4 space-y-3">
-          <div className="text-xs">
-            <div className="flex items-center gap-2">
-              <Hash className="h-3 w-3 text-gray-400" />
-              {/* <span className="text-gray-600">Adm:</span> */}
-              <span className="font-medium text-gray-900 truncate">
-                {teacher?.username}
-              </span>
-            </div>
+        <div className="space-y-2 text-xs">
+          <div className="flex items-center gap-2 text-slate-700">
+            <Phone className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+            <span className="text-slate-500 w-12 shrink-0">Phone:</span>
+            <span className="font-semibold text-slate-900 truncate">
+              {teacher?.phone || "N/A"}
+            </span>
           </div>
-
-          <div className="space-y-2 text-xs">
-            <div className="flex items-center gap-2">
-              <Mail className="h-3 w-3 text-gray-400 shrink-0" />
-              <span className="text-gray-900 truncate font-medium">
-                {teacher?.email || "N/A"}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Phone className="h-3 w-3 text-gray-400 shrink-0" />
-              <span className="text-gray-900 font-medium">
-                {teacher?.phone || "N/A"}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <MapPin className="h-3 w-3 text-gray-400 shrink-0" />
-              <span className="text-gray-600 truncate">
-                {teacher?.address?.city || "N/A"},{" "}
-                {teacher?.address?.state || "N/A"}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Calendar className="h-3 w-3 text-gray-400 shrink-0" />
-              <span className="text-gray-600">
-                DOB: {new Date(teacher?.dob || "N/A").toLocaleDateString()}
-              </span>
-            </div>
+          <div className="flex items-center gap-2 text-slate-700">
+            <Calendar className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+            <span className="text-slate-500 w-12 shrink-0">DOB:</span>
+            <span className="font-medium text-slate-900">
+              {formatDob(teacher?.dob)}
+            </span>
           </div>
+          <div className="flex items-center gap-2 text-slate-700">
+            <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+            <span className="text-slate-500 w-12 shrink-0">Email:</span>
+            <span className="font-medium text-slate-900 truncate">
+              {teacher?.email || "N/A"}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 text-slate-600">
+            <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+            <span className="text-slate-500 w-12 shrink-0">City:</span>
+            <span className="truncate">{locationText || "N/A"}</span>
+          </div>
+        </div>
+      </CardContent>
 
-          {/* Guardian Info
-          <div className="bg-gray-50 rounded-lg p-3 mt-3">
-            <div className="text-xs text-gray-600 mb-1">Guardian</div>
-            <div className="font-medium text-sm text-gray-900">
-              {teacher.guardian.name || "N/A"}
-            </div>
-            <div className="text-xs text-gray-600">
-              {teacher.guardian.relation || "N/A"} • {teacher.guardian.phone || "N/A"}
-            </div>
-          </div> */}
-        </CardContent>
+      {/* Action Buttons */}
+      <CardFooter className="px-4 py-3 border-t border-gray-100 bg-gray-50/40 flex items-center gap-2">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={handleProfileNavigate}
+          className="flex-1 text-xs"
+        >
+          <Eye className="h-3.5 w-3.5" />
+          View
+        </Button>
+        {canEdit && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handleEditNavigate}
+            className="flex-1 text-xs"
+          >
+            <Edit className="h-3.5 w-3.5" />
+            Edit
+          </Button>
+        )}
 
-        {/* Action Buttons */}
-        <CardFooter className="p-4 pt-0 flex items-center justify-between">
-          <div className="flex gap-2 flex-1">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
             <Button
-              size="sm"
+              size="icon"
               variant="outline"
-              onClick={handleProfileNavigate}
-              className="flex-1 border-gray-200 text-gray-700 hover:border-blue-500 hover:text-blue-700 hover:bg-blue-50"
+              aria-label="More options"
+              className="h-8 w-8 shrink-0 text-gray-500 hover:text-[var(--color-primary)]"
             >
-              <Eye className="h-3 w-3 mr-1" />
-              View
+              <MoreVertical className="h-4 w-4" />
             </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-40">
+            <DropdownMenuItem onClick={handleProfileNavigate}>
+              <Eye className="h-4 w-4 mr-2" />
+              View Profile
+            </DropdownMenuItem>
             {canEdit && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={handleEditNavigate}
-                className="flex-1 border-gray-200 text-gray-700 hover:border-green-500 hover:text-green-700 hover:bg-green-50"
-              >
-                <Edit className="h-3 w-3 mr-1" />
-                Edit
-              </Button>
-            )}
-          </div>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="ml-2 h-8 w-8 p-0 text-gray-500 hover:text-red-700 hover:bg-red-50"
-              >
-                <MoreVertical className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-36">
-              <DropdownMenuItem onClick={handleProfileNavigate}>
-                <Eye className="h-4 w-4 mr-2" />
-                View Profile
+              <DropdownMenuItem onClick={handleEditNavigate}>
+                <Edit className="h-4 w-4 mr-2" />
+                Edit Teacher
               </DropdownMenuItem>
-              {canEdit && (
-                <DropdownMenuItem onClick={handleEditNavigate}>
-                  <Edit className="h-4 w-4 mr-2" />
-                  Edit Teacher
-                </DropdownMenuItem>
-              )}
-              {canDelete && <DeleteModal teacher={teacher} refresh={refresh} />}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </CardFooter>
-      </Card>
-    </div>
+            )}
+            {canDelete && <DeleteModal teacher={teacher} refresh={refresh} />}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </CardFooter>
+    </Card>
   );
 };
 

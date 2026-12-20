@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Select,
   SelectContent,
@@ -15,6 +16,7 @@ import { TeacherFilters } from "@/components/admin/teachers/TeacherFilters";
 
 import { getTeachersWithQuery } from "@/services/teacher.service";
 import AdminUserManagementTeacherHeader from "@/components/admin/user-management/AdminUserManagementTeacherHeader";
+import { updateUrlSearchParams } from "@/hooks/useSearchQueryState";
 
 /* ---------------- CONSTANTS ---------------- */
 
@@ -28,14 +30,27 @@ const sortOptions = [
 /* ---------------- COMPONENT ---------------- */
 
 export default function AdminTeachers() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const initialFilters = {
+    search: searchParams.get("search") || "",
+    status: searchParams.get("status") || "all",
+  };
+  const shouldRestoreSearch =
+    searchParams.get("searched") === "1" ||
+    Boolean(initialFilters.search) ||
+    initialFilters.status !== "all";
+
   const [teachers, setTeachers] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const [sortBy, setSortBy] = useState("name");
+  const [sortBy, setSortBy] = useState(searchParams.get("sort") || "name");
 
   // 🔥 applied only after clicking Search
-  const [appliedFilters, setAppliedFilters] = useState(null);
-  const [hasSearched, setHasSearched] = useState(false);
+  const [appliedFilters, setAppliedFilters] = useState(
+    shouldRestoreSearch ? initialFilters : null
+  );
+  const [hasSearched, setHasSearched] = useState(shouldRestoreSearch);
 
   /* ---------------- FETCH TEACHERS ---------------- */
 
@@ -66,15 +81,33 @@ export default function AdminTeachers() {
     }
   };
 
+  /* ---------------- AUTO-RESTORE FROM URL ---------------- */
+  useEffect(() => {
+    if (shouldRestoreSearch) {
+      fetchTeachers(initialFilters);
+    }
+  }, []);
+
   /* ---------------- SORT CHANGE ---------------- */
   useEffect(() => {
     if (appliedFilters) {
+      updateUrlSearchParams(setSearchParams, { sort: sortBy }, { sort: "name" });
       fetchTeachers(appliedFilters);
     }
   }, [sortBy]);
 
   /* ---------------- APPLY FILTERS ---------------- */
   const handleApplyFilters = (filters) => {
+    updateUrlSearchParams(
+      setSearchParams,
+      {
+        search: filters.search,
+        status: filters.status,
+        sort: sortBy,
+        searched: filters.cleared ? "" : "1",
+      },
+      { search: "", status: "all", sort: "name" }
+    );
     fetchTeachers(filters);
   };
 
@@ -85,7 +118,10 @@ export default function AdminTeachers() {
         <AdminUserManagementTeacherHeader teachersLength={teachers?.length} />
 
         {/* ================= FILTERS ================= */}
-        <TeacherFilters onApply={handleApplyFilters} />
+        <TeacherFilters
+          initialFilters={initialFilters}
+          onApply={handleApplyFilters}
+        />
 
         {/* ================= INITIAL EMPTY STATE ================= */}
         {!hasSearched && !loading && (

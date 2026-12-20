@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 export default function Modal({
@@ -32,19 +33,21 @@ export default function Modal({
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto whitespace-normal text-left"
       onClick={handleBackdropClick}
     >
       <div
-        className={`bg-white rounded-2xl w-full shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150 my-8 ${maxWidth} ${className}`}
+        role="dialog"
+        aria-modal="true"
+        className={`bg-white rounded-2xl w-full shadow-2xl overflow-hidden whitespace-normal text-left animate-in zoom-in-95 duration-150 my-4 max-h-[90vh] flex flex-col ${maxWidth} ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* MODAL HEADER */}
         {title && (
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gray-50/50">
-            <div>
+          <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-gray-100 bg-gray-50/50 shrink-0">
+            <div className="min-w-0 flex-1">
               {typeof title === "string" ? (
                 <h3 className="text-xl font-bold text-gray-900">{title}</h3>
               ) : (
@@ -55,24 +58,26 @@ export default function Modal({
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center hover:bg-gray-300 transition-colors"
+              aria-label="Close"
+              className="w-8 h-8 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center hover:bg-gray-200 transition-colors shrink-0"
               title="Close"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         )}
 
         {/* MODAL BODY */}
-        <div className="p-6">{children}</div>
+        <div className="p-6 min-w-0 overflow-y-auto flex-1">{children}</div>
 
         {/* OPTIONAL MODAL FOOTER */}
         {footer && (
-          <div className="px-6 py-4 border-t border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row items-center justify-end gap-3">
+          <div className="px-6 py-4 border-t border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row items-center justify-end gap-3 shrink-0">
             {footer}
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -162,25 +162,20 @@ export default function AdminIncome() {
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6 space-y-6">
       <div className="max-w-7xl mx-auto space-y-6">
-        <IncomeHeader />
-
-        {/* TOP ACTION BAR */}
-        <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-          <div>
-            <h2 className="text-lg font-bold text-gray-900">Income Ledger</h2>
-            <p className="text-xs text-gray-500">Record and track school revenue entries.</p>
-          </div>
-
-          {canAdd && (
-            <Button
-              onClick={handleOpenAddModal}
-              style={{ backgroundColor: primaryColor }}
-              className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
-            >
-              <Plus className="w-4 h-4 stroke-[3]" /> Add Income
-            </Button>
-          )}
-        </div>
+        <IncomeHeader
+          elements={[
+            canAdd && (
+              <Button
+                key="add-income"
+                onClick={handleOpenAddModal}
+                style={{ backgroundColor: primaryColor }}
+                className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
+              >
+                <Plus className="w-4 h-4 stroke-[3]" /> Add Income
+              </Button>
+            ),
+          ].filter(Boolean)}
+        />
 
         {/* FULL WIDTH INCOME TABLE */}
         <DataTable

@@ -108,25 +108,20 @@ export default function AdminSessions() {
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6 space-y-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <AdminSessionsHeader />
-
-        {/* TOP ACTION BAR */}
-        <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-          <div>
-            <h2 className="text-lg font-bold text-gray-900">Academic Sessions</h2>
-            <p className="text-xs text-gray-500 font-medium">Define active school years (e.g. 2025-2026).</p>
-          </div>
-
-          {canAdd && (
-            <Button
-              onClick={handleOpenAddModal}
-              style={{ backgroundColor: primaryColor }}
-              className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
-            >
-              <Plus className="w-4 h-4 stroke-3" /> Add Session
-            </Button>
-          )}
-        </div>
+        <AdminSessionsHeader
+          elements={[
+            canAdd && (
+              <Button
+                key="add-session"
+                onClick={handleOpenAddModal}
+                style={{ backgroundColor: primaryColor }}
+                className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
+              >
+                <Plus className="w-4 h-4 stroke-3" /> Add Session
+              </Button>
+            ),
+          ].filter(Boolean)}
+        />
 
         {/* FULL WIDTH SESSIONS TABLE */}
         <DataTable

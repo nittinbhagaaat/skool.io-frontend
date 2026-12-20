@@ -46,6 +46,7 @@ import {
 import TeacherTaskInfoModal from "../../components/teacher/task/TeacherTaskInfoModal";
 import TeacherTaskFormModal from "../../components/teacher/task/TeacherTaskFormModal";
 import LoadingComponent from "@/components/common/LoadingComponent";
+import { useQueryParam } from "@/hooks/useSearchQueryState";
 
 export default function TeacherTasks() {
   const [classes, setClasses] = useState([]);
@@ -53,7 +54,7 @@ export default function TeacherTasks() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [tasks, setTasks] = useState([]);
-  const [selectedClass, setSelectedClass] = useState("");
+  const [selectedClass, setSelectedClass] = useQueryParam("class", "");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
 
@@ -176,8 +177,19 @@ export default function TeacherTasks() {
   return (
     <div className="min-h-screen bg-gray-50 p-4 md:p-6">
       <div className="max-w-7xl mx-auto space-y-4 md:space-y-6">
-        {/* Header - Clean */}
-        <CommonHeader title={`${formattedType} Management`} />
+        {/* Header */}
+        <CommonHeader
+          title={`${formattedType} Management`}
+          elements={[
+            <Button
+              key="add-task-btn"
+              onClick={handleOpenCreateModal}
+              className="bg-red-700 hover:bg-red-800 text-white font-bold px-4 py-2 text-xs flex items-center gap-1.5 shadow-sm"
+            >
+              <Plus className="h-4 w-4 stroke-[3]" /> Add New {formattedType}
+            </Button>,
+          ]}
+        />
 
         {/* Filter Card Below Header */}
         <Card className="shadow-sm p-0 pb-4">
@@ -200,13 +212,6 @@ export default function TeacherTasks() {
                   </SelectContent>
                 </Select>
               </div>
-
-              <Button
-                onClick={handleOpenCreateModal}
-                className="bg-red-700 hover:bg-red-800 text-white font-bold h-10 px-5 text-xs flex items-center gap-1.5 shadow-sm"
-              >
-                <Plus className="h-4 w-4 stroke-[3]" /> Add New {formattedType}
-              </Button>
             </div>
           </CardContent>
         </Card>

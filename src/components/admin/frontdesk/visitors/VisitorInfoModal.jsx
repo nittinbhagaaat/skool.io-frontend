@@ -1,10 +1,4 @@
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import Modal from "@/components/common/Modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,18 +37,14 @@ export default function VisitorInfoModal({ visitor, isOpen, onClose }) {
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle className="text-2xl font-bold">
-            Visitor Details
-          </DialogTitle>
-          <DialogDescription>
-            Complete information about the visitor
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-4 mt-4">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Visitor Details"
+      subtitle="Complete information about the visitor"
+      maxWidth="max-w-lg"
+    >
+      <div className="space-y-4">
           <div className="grid md:grid-cols-2 gap-2">
             {/* Name */}
             <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
@@ -149,12 +139,11 @@ export default function VisitorInfoModal({ visitor, isOpen, onClose }) {
         <div className="mt-6">
           <Button
             onClick={onClose}
-            className="w-full bg-red-700 hover:bg-red-800"
+            className="w-full bg-red-700 hover:bg-red-800 text-white"
           >
             Close
           </Button>
         </div>
-      </DialogContent>
-    </Dialog>
+    </Modal>
   );
 }

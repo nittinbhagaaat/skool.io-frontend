@@ -4,7 +4,7 @@ import { Eye } from "lucide-react";
 import React from "react";
 import { useNavigate } from "react-router-dom";
 
-const AdminCreateDatesheetHeader = () => {
+const AdminCreateDatesheetHeader = ({ elements = [] }) => {
   const navigate = useNavigate();
   return (
     <CommonHeader
@@ -12,12 +12,15 @@ const AdminCreateDatesheetHeader = () => {
       description={"Add and manage examination datesheet entries"}
       elements={[
         <Button
-          className="bg-red-700 hover:bg-red-800 text-white max-sm:flex-1"
+          key="view-datesheet"
+          variant="outline"
+          className="max-sm:flex-1"
           onClick={() => navigate("/school/academics/examinations/view-datesheet")}
         >
           <Eye className="w-4 h-4" />
           View Datesheet
         </Button>,
+        ...elements,
       ]}
     />
   );

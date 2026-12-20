@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
+import { CalendarCheck, Users, UserCheck, AlertCircle } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import {
-  ArrowLeft,
-  Download,
-  FileText,
-  CalendarCheck,
-  Loader2,
-  Users,
-  UserCheck,
-} from "lucide-react";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
 import {
   downloadClassAttendanceReport,
@@ -16,52 +16,54 @@ import {
 } from "@/services/report.service";
 import { getAllClasses } from "@/services/class.service";
 import { getStudentsByClass } from "@/services/student.service";
-import AdminReportsHeader from "@/components/admin/reports/AdminReportsHeader";
-import { styles } from "@/theme";
+import ReportPageLayout from "@/components/admin/reports/ReportPageLayout";
+import { formatClassLabel } from "@/utils/formatClassLabel";
+import { useQueryParam } from "@/hooks/useSearchQueryState";
 
 export default function AdminAttendancesReport() {
   const [downloading, setDownloading] = useState(false);
-  const [reportType, setReportType] = useState("class");
+  const [reportType, setReportType] = useQueryParam("type", "class");
+  const [selectedClass, setSelectedClass] = useQueryParam("class", "");
+  const [selectedStudent, setSelectedStudent] = useQueryParam("student", "");
+  const [startDate, setStartDate] = useQueryParam("startDate", "");
+  const [endDate, setEndDate] = useQueryParam("endDate", "");
+
   const [classes, setClasses] = useState([]);
   const [students, setStudents] = useState([]);
-  const [selectedClass, setSelectedClass] = useState("");
-  const [selectedStudent, setSelectedStudent] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
   const [loadingClasses, setLoadingClasses] = useState(false);
   const [loadingStudents, setLoadingStudents] = useState(false);
 
   useEffect(() => {
+    const fetchClasses = async () => {
+      try {
+        setLoadingClasses(true);
+        const response = await getAllClasses();
+        setClasses(response || []);
+      } finally {
+        setLoadingClasses(false);
+      }
+    };
     fetchClasses();
   }, []);
 
   useEffect(() => {
     if (selectedClass && reportType === "student") {
-      fetchStudents(selectedClass);
+      const fetchStudents = async () => {
+        try {
+          setLoadingStudents(true);
+          const response = await getStudentsByClass(selectedClass);
+          setStudents(response || []);
+        } catch (error) {
+          console.error("Error fetching students:", error);
+        } finally {
+          setLoadingStudents(false);
+        }
+      };
+      fetchStudents();
+    } else {
+      setStudents([]);
     }
   }, [selectedClass, reportType]);
-
-  const fetchClasses = async () => {
-    try {
-      setLoadingClasses(true);
-      const response = await getAllClasses();
-      setClasses(response || []);
-    } finally {
-      setLoadingClasses(false);
-    }
-  };
-
-  const fetchStudents = async (classId) => {
-    try {
-      setLoadingStudents(true);
-      const response = await getStudentsByClass(classId);
-      setStudents(response || []);
-    } catch (error) {
-      console.error("Error fetching students:", error);
-    } finally {
-      setLoadingStudents(false);
-    }
-  };
 
   const handleDownloadReport = async () => {
     if (!selectedClass) {
@@ -76,7 +78,6 @@ export default function AdminAttendancesReport() {
 
     try {
       setDownloading(true);
-
       if (reportType === "class") {
         await downloadClassAttendanceReport(selectedClass, startDate, endDate);
         toast.success("Class attendance report downloaded successfully!");
@@ -95,291 +96,179 @@ export default function AdminAttendancesReport() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
-        <AdminReportsHeader />
+  const isDisabled =
+    !selectedClass || (reportType === "student" && !selectedStudent);
 
-        {/* Main Content */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-          {/* Info Banner */}
-          <div className="mb-8 flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <FileText className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+  return (
+    <ReportPageLayout
+      title="Attendance Reports"
+      subtitle="Export class-level or individual student attendance logs, percentages, and dashboard charts."
+      icon={CalendarCheck}
+      onDownload={handleDownloadReport}
+      downloading={downloading}
+      downloadDisabled={isDisabled}
+      downloadLabel={
+        reportType === "class"
+          ? "Download Class Report"
+          : "Download Student Report"
+      }
+      includes={[
+        "Dashboard summary with attendance charts",
+        "Present / Absent / Half-day / Leave breakdowns",
+        "Attendance percentage calculations",
+        "Date-wise attendance audit logs",
+        "Optional custom start & end date filtering",
+      ]}
+    >
+      {/* Report Type Selector */}
+      <div className="space-y-2">
+        <Label className="text-xs font-semibold text-gray-700">
+          Report Scope
+        </Label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setReportType("class");
+              setSelectedStudent("");
+            }}
+            className={`flex items-center gap-3 p-3.5 rounded-lg border text-left transition-all ${
+              reportType === "class"
+                ? "border-[var(--color-primary)] bg-red-50/70"
+                : "border-gray-200 bg-white hover:border-gray-300"
+            }`}
+          >
+            <Users className="h-5 w-5 text-[var(--color-primary)] shrink-0" />
             <div>
-              <h3 className="font-semibold text-blue-900 mb-1">
-                About Attendance Reports
-              </h3>
-              <p className="text-sm text-blue-700">
-                Generate detailed Excel reports with attendance records,
-                analytics charts, and comprehensive statistics for classes or
-                individual students.
+              <p className="text-sm font-semibold text-gray-900">
+                Class Attendance Report
+              </p>
+              <p className="text-xs text-gray-500">
+                All students in the selected class
               </p>
             </div>
-          </div>
+          </button>
 
-          {/* Report Type Selection */}
-          <div className="mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
-            <label className="block text-sm font-semibold text-gray-900 mb-3">
-              📊 Select Report Type
-            </label>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <label
-                className="flex-1 flex items-center p-4 cursor-pointer group border-2 rounded-lg transition-all hover:border-red-700 hover:bg-red-50"
-                style={styles.selectableCard(reportType === "class")}
-              >
-                <input
-                  type="radio"
-                  name="reportType"
-                  value="class"
-                  checked={reportType === "class"}
-                  onChange={(e) => {
-                    setReportType(e.target.value);
-                    setSelectedStudent("");
-                    setStudents([]);
-                  }}
-                  className="mr-3 h-4 w-4 text-red-700 focus:ring-red-700"
-                />
-                <div className="flex items-center gap-3">
-                  <Users className="h-6 w-6 text-red-700" />
-                  <div>
-                    <span className="font-medium text-gray-900 block">
-                      Class Attendance Report
-                    </span>
-                    <span className="text-xs text-gray-600">
-                      All students with statistics & charts
-                    </span>
-                  </div>
-                </div>
-              </label>
-
-              <label
-                className="flex-1 flex items-center p-4 cursor-pointer group border-2 rounded-lg transition-all hover:border-red-700 hover:bg-red-50"
-                style={styles.selectableCard(reportType === "student")}
-              >
-                <input
-                  type="radio"
-                  name="reportType"
-                  value="student"
-                  checked={reportType === "student"}
-                  onChange={(e) => {
-                    setReportType(e.target.value);
-                  }}
-                  className="mr-3 h-4 w-4 text-red-700 focus:ring-red-700"
-                />
-                <div className="flex items-center gap-3">
-                  <UserCheck className="h-6 w-6 text-red-700" />
-                  <div>
-                    <span className="font-medium text-gray-900 block">
-                      Student Attendance Report
-                    </span>
-                    <span className="text-xs text-gray-600">
-                      Individual student detailed records
-                    </span>
-                  </div>
-                </div>
-              </label>
-            </div>
-          </div>
-
-          {/* Selection Section */}
-          <div className="space-y-4 mb-6">
-            {/* Class Selection */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Select Class <span className="text-red-600">*</span>
-              </label>
-              <select
-                value={selectedClass}
-                onChange={(e) => {
-                  setSelectedClass(e.target.value);
-                  setSelectedStudent("");
-                  setStudents([]);
-                }}
-                disabled={loadingClasses}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-700 focus:border-red-700 disabled:bg-gray-100 disabled:cursor-not-allowed"
-              >
-                <option value="">-- Select Class --</option>
-                {classes.map((cls) => (
-                  <option key={cls._id} value={cls._id}>
-                    {cls.className}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Student Selection (Only for Student Report) */}
-            {reportType === "student" && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Select Student <span className="text-red-600">*</span>
-                </label>
-                <select
-                  value={selectedStudent}
-                  onChange={(e) => setSelectedStudent(e.target.value)}
-                  disabled={!selectedClass || loadingStudents}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-700 focus:border-red-700 disabled:bg-gray-100 disabled:cursor-not-allowed"
-                >
-                  <option value="">
-                    {loadingStudents
-                      ? "Loading students..."
-                      : !selectedClass
-                        ? "Please select a class first"
-                        : "-- Select Student --"}
-                  </option>
-                  {students.map((student) => (
-                    <option key={student._id} value={student._id}>
-                      {student.name} ({student.admissionNumber})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            {/* Date Range (Optional) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Start Date (Optional)
-                </label>
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-700 focus:border-red-700"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  End Date (Optional)
-                </label>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-700 focus:border-red-700"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Download Button */}
-          <Button
-            onClick={handleDownloadReport}
-            disabled={
-              downloading ||
-              !selectedClass ||
-              (reportType === "student" && !selectedStudent)
-            }
-            className="w-full bg-red-700 hover:bg-red-800 text-white px-8 py-4 h-auto text-base font-medium disabled:bg-gray-400 disabled:cursor-not-allowed"
+          <button
+            type="button"
+            onClick={() => setReportType("student")}
+            className={`flex items-center gap-3 p-3.5 rounded-lg border text-left transition-all ${
+              reportType === "student"
+                ? "border-[var(--color-primary)] bg-red-50/70"
+                : "border-gray-200 bg-white hover:border-gray-300"
+            }`}
           >
-            {downloading ? (
-              <>
-                <Loader2 className="h-5 w-5 animate-spin" />
-                Generating Report...
-              </>
-            ) : (
-              <>
-                <Download className="h-5 w-5" />
-                Download {reportType === "class" ? "Class" : "Student"} Report
-              </>
-            )}
-          </Button>
-
-          <p className="text-xs text-gray-500 mt-3 text-center">
-            The report will be downloaded as an Excel file with Dashboard and
-            Data sheets
-          </p>
-
-          {/* Report Features */}
-          <div className="mt-8 pt-8 border-t border-gray-200">
-            <h4 className="text-sm font-semibold text-gray-900 mb-4">
-              Report Includes:
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Professional Dashboard with charts
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Attendance statistics & analytics
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Present/Absent/Leave breakdowns
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Attendance percentage calculations
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Date-wise attendance records
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Color-coded status indicators
-              </div>
+            <UserCheck className="h-5 w-5 text-[var(--color-primary)] shrink-0" />
+            <div>
+              <p className="text-sm font-semibold text-gray-900">
+                Student Attendance Report
+              </p>
+              <p className="text-xs text-gray-500">
+                Detailed records for one student
+              </p>
             </div>
-          </div>
-
-          {/* Summary Cards */}
-          <div className="mt-8 pt-8 border-t border-gray-200">
-            <h4 className="text-sm font-semibold text-gray-900 mb-4">
-              Report Benefits:
-            </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 bg-linear-to-r from-green-50 to-teal-50 rounded-lg border border-green-200">
-                <div className="flex items-start gap-3">
-                  <CalendarCheck className="h-5 w-5 text-green-600 shrink-0 mt-0.5" />
-                  <div>
-                    <h5 className="font-semibold text-green-900 mb-1">
-                      Track Student Presence
-                    </h5>
-                    <p className="text-sm text-green-800">
-                      Monitor attendance patterns with visual charts and
-                      identify irregular attendance trends easily.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-4 bg-linear-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-200">
-                <div className="flex items-start gap-3">
-                  <FileText className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
-                  <div>
-                    <h5 className="font-semibold text-blue-900 mb-1">
-                      Compliance & Records
-                    </h5>
-                    <p className="text-sm text-blue-800">
-                      Maintain accurate attendance records with professional
-                      formatting for regulatory compliance.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Info Notice */}
-          <div className="mt-6 p-4 bg-purple-50 border border-purple-200 rounded-lg">
-            <div className="flex items-start gap-3">
-              <CalendarCheck className="h-5 w-5 text-purple-600 shrink-0 mt-0.5" />
-              <div>
-                <h5 className="font-semibold text-purple-900 mb-1">
-                  Comprehensive Tracking
-                </h5>
-                <p className="text-sm text-purple-800">
-                  Reports include visual charts, summary cards, and detailed
-                  statistics to help you analyze attendance patterns
-                  effectively.
-                </p>
-              </div>
-            </div>
-          </div>
+          </button>
         </div>
       </div>
-    </div>
+
+      {/* Class & Optional Student Selectors */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="space-y-1.5">
+          <Label className="text-xs font-semibold text-gray-700">
+            Class <span className="text-red-600">*</span>
+          </Label>
+          <Select
+            value={selectedClass}
+            disabled={loadingClasses}
+            onValueChange={(val) => {
+              setSelectedClass(val);
+              setSelectedStudent("");
+            }}
+          >
+            <SelectTrigger className="h-10">
+              <SelectValue
+                placeholder={loadingClasses ? "Loading classes..." : "Select class"}
+              />
+            </SelectTrigger>
+            <SelectContent>
+              {classes.map((cls) => (
+                <SelectItem key={cls._id} value={cls._id}>
+                  {formatClassLabel(cls)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {reportType === "student" && (
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold text-gray-700">
+              Student <span className="text-red-600">*</span>
+            </Label>
+            <Select
+              value={selectedStudent}
+              disabled={!selectedClass || loadingStudents}
+              onValueChange={setSelectedStudent}
+            >
+              <SelectTrigger className="h-10">
+                <SelectValue
+                  placeholder={
+                    loadingStudents
+                      ? "Loading students..."
+                      : !selectedClass
+                      ? "Select class first"
+                      : "Select student"
+                  }
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {students.map((stu) => (
+                  <SelectItem key={stu._id} value={stu._id}>
+                    {stu.name} ({stu.admissionNumber || stu.username})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+      </div>
+
+      {/* Optional Date Range */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="space-y-1.5">
+          <Label className="text-xs font-semibold text-gray-700">
+            Start Date (Optional)
+          </Label>
+          <Input
+            type="date"
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+            className="h-10"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs font-semibold text-gray-700">
+            End Date (Optional)
+          </Label>
+          <Input
+            type="date"
+            value={endDate}
+            onChange={(e) => setEndDate(e.target.value)}
+            className="h-10"
+          />
+        </div>
+      </div>
+
+      {isDisabled && (
+        <div className="flex items-center gap-2 p-3.5 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
+          <AlertCircle className="h-4 w-4 text-amber-600 shrink-0" />
+          <span>
+            {!selectedClass
+              ? "Please select a class to generate the attendance report."
+              : "Please select a student to generate their individual attendance report."}
+          </span>
+        </div>
+      )}
+    </ReportPageLayout>
   );
 }

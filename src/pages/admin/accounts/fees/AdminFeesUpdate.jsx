@@ -111,7 +111,7 @@ export const AdminFeesUpdate = ({ fees, fetchData }) => {
         maxWidth="max-w-md"
       >
         <form onSubmit={handleUpdateFees} className="space-y-4">
-          <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 leading-relaxed">
+          <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 leading-relaxed whitespace-normal break-words">
             <strong className="font-bold">Notice:</strong> Confirming this payment will record the payment amount and update the student's fee balance.
           </div>
 

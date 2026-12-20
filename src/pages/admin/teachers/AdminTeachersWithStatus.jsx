@@ -13,15 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import DataTable from "@/components/common/DataTable";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import Modal from "@/components/common/Modal";
 import {
   ArrowLeft,
   Users,
@@ -180,97 +172,95 @@ export default function AdminTeachersWithStatus() {
         <AdminTeachersHeader
           currentStatus={currentStatus}
           elements={[
-            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-              <DialogTrigger asChild>
-                <Button
-                  style={{ backgroundColor: primaryColor }}
-                  className="text-white hover:opacity-90 disabled:bg-gray-400 font-bold text-xs"
-                  disabled={selectedTeachers?.length === 0}
-                >
-                  <Save className="h-4 w-4 mr-1" />
-                  Change Status ({selectedTeachers.length})
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-md">
-                <DialogHeader>
-                  <DialogTitle>Update Teacher Status</DialogTitle>
-                  <DialogDescription>
-                    Change status for {selectedTeachers.length} selected teacher(s)
-                  </DialogDescription>
-                </DialogHeader>
-
-                <div className="py-6">
-                  <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2">
-                        <div
-                          className={`w-10 h-10 rounded-full ${STATUS_CONFIG[currentStatus].color} flex items-center justify-center`}
-                        >
-                          <Icon className="h-5 w-5" />
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium text-gray-900">
-                            Current Status
-                          </p>
-                          <Badge className={STATUS_CONFIG[currentStatus].color}>
-                            {currentStatus}
-                          </Badge>
-                        </div>
-                      </div>
-                      <ArrowLeft className="h-6 w-6 text-gray-400 rotate-180" />
-                      <div className="flex items-center gap-2">
-                        <div>
-                          <p className="text-sm font-medium text-gray-900 text-right">
-                            New Status
-                          </p>
-                          <Badge className={STATUS_CONFIG[newStatus].color}>
-                            {newStatus}
-                          </Badge>
-                        </div>
-                        <div
-                          className={`w-10 h-10 rounded-full ${STATUS_CONFIG[newStatus].color} flex items-center justify-center`}
-                        >
-                          {newStatus === "active" ? (
-                            <UserCheck className="h-5 w-5" />
-                          ) : (
-                            <UserX className="h-5 w-5" />
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <p className="text-xs text-gray-600 text-center mt-3">
-                      {newStatus === "active"
-                        ? "Teachers will be marked as active and can resume teaching duties."
-                        : "Teachers will be temporarily deactivated but remain in the system."}
-                    </p>
-                  </div>
-                </div>
-
-                <DialogFooter>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setDialogOpen(false);
-                    }}
-                    disabled={updating}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    onClick={handleBulkUpdate}
-                    disabled={updating}
-                    style={{ backgroundColor: primaryColor }}
-                    className="text-white font-bold text-xs"
-                  >
-                    {updating
-                      ? "Updating..."
-                      : `Mark as ${newStatus.charAt(0).toUpperCase() + newStatus.slice(1)}`}
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>,
+            <Button
+              key="change-status-btn"
+              onClick={() => setDialogOpen(true)}
+              style={{ backgroundColor: primaryColor }}
+              className="text-white hover:opacity-90 disabled:bg-gray-400 font-bold text-xs"
+              disabled={selectedTeachers?.length === 0}
+            >
+              <Save className="h-4 w-4 mr-1" />
+              Change Status ({selectedTeachers.length})
+            </Button>,
           ]}
         />
+
+        <Modal
+          isOpen={dialogOpen}
+          onClose={() => !updating && setDialogOpen(false)}
+          title="Update Teacher Status"
+          subtitle={`Change status for ${selectedTeachers.length} selected teacher(s)`}
+          maxWidth="max-w-md"
+        >
+          <div className="space-y-5">
+            <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <div
+                    className={`w-10 h-10 rounded-full ${STATUS_CONFIG[currentStatus].color} flex items-center justify-center`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-gray-900">
+                      Current Status
+                    </p>
+                    <Badge className={STATUS_CONFIG[currentStatus].color}>
+                      {currentStatus}
+                    </Badge>
+                  </div>
+                </div>
+                <ArrowLeft className="h-6 w-6 text-gray-400 rotate-180" />
+                <div className="flex items-center gap-2">
+                  <div>
+                    <p className="text-sm font-medium text-gray-900 text-right">
+                      New Status
+                    </p>
+                    <Badge className={STATUS_CONFIG[newStatus].color}>
+                      {newStatus}
+                    </Badge>
+                  </div>
+                  <div
+                    className={`w-10 h-10 rounded-full ${STATUS_CONFIG[newStatus].color} flex items-center justify-center`}
+                  >
+                    {newStatus === "active" ? (
+                      <UserCheck className="h-5 w-5" />
+                    ) : (
+                      <UserX className="h-5 w-5" />
+                    )}
+                  </div>
+                </div>
+              </div>
+              <p className="text-xs text-gray-600 text-center mt-3">
+                {newStatus === "active"
+                  ? "Teachers will be marked as active and can resume teaching duties."
+                  : "Teachers will be temporarily deactivated but remain in the system."}
+              </p>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setDialogOpen(false);
+                }}
+                disabled={updating}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleBulkUpdate}
+                disabled={updating}
+                style={{ backgroundColor: primaryColor }}
+                className="text-white font-bold text-xs"
+              >
+                {updating
+                  ? "Updating..."
+                  : `Mark as ${newStatus.charAt(0).toUpperCase() + newStatus.slice(1)}`}
+              </Button>
+            </div>
+          </div>
+        </Modal>
 
         {/* STATUS FILTER DROPDOWN BAR */}
         <Card className="shadow-sm border border-gray-200">

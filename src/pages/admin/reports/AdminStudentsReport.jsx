@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -7,43 +6,36 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  ArrowLeft,
-  Download,
-  FileText,
-  GraduationCap,
-  AlertCircle,
-  Loader2,
-} from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { GraduationCap, Loader2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { getAllClasses } from "@/services/class.service";
 import { downloadStudentReport } from "@/services/report.service";
-import AdminReportsHeader from "@/components/admin/reports/AdminReportsHeader";
+import ReportPageLayout from "@/components/admin/reports/ReportPageLayout";
+import { formatClassLabel } from "@/utils/formatClassLabel";
+import { useQueryParam } from "@/hooks/useSearchQueryState";
 
 export default function AdminStudentsReport() {
   const [classes, setClasses] = useState([]);
-  const [selectedClass, setSelectedClass] = useState("");
+  const [selectedClass, setSelectedClass] = useQueryParam("class", "");
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
 
-  // Fetch classes
-  const fetchClasses = async () => {
-    try {
-      setLoading(true);
-      const classesData = await getAllClasses();
-      setClasses(classesData || []);
-    } catch (error) {
-      console.error("Error fetching classes:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
+    const fetchClasses = async () => {
+      try {
+        setLoading(true);
+        const classesData = await getAllClasses();
+        setClasses(classesData || []);
+      } catch (error) {
+        console.error("Error fetching classes:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
     fetchClasses();
   }, []);
 
-  // Handle download report
   const handleDownloadReport = async () => {
     if (!selectedClass) {
       toast.error("Please select a class first");
@@ -52,10 +44,7 @@ export default function AdminStudentsReport() {
 
     try {
       setDownloading(true);
-      
-      // Call the download service
       await downloadStudentReport(selectedClass);
-      
       toast.success("Report downloaded successfully!");
     } finally {
       setDownloading(false);
@@ -63,149 +52,60 @@ export default function AdminStudentsReport() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
-        <AdminReportsHeader />
-
-        {/* Main Content */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-          {/* Info Banner */}
-          <div className="mb-8 flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <FileText className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
-            <div>
-              <h3 className="font-semibold text-blue-900 mb-1">
-                About Student Reports
-              </h3>
-              <p className="text-sm text-blue-700">
-                Generate detailed Excel reports containing student information,
-                status and academic information for the selected class.
-              </p>
-            </div>
+    <ReportPageLayout
+      title="Student Reports"
+      subtitle="Generate class-wise student roster, academic, fee, and guardian Excel reports."
+      icon={GraduationCap}
+      onDownload={handleDownloadReport}
+      downloading={downloading}
+      downloadDisabled={!selectedClass}
+      downloadLabel="Download Student Report"
+      includes={[
+        "Student personal & enrollment details",
+        "Contact details & residential address",
+        "Guardian name, relation & phone",
+        "Fee structure & payment status",
+        "Admission metadata & session",
+        "Assigned transport route information",
+      ]}
+    >
+      <div className="space-y-2">
+        <Label className="text-xs font-semibold text-gray-700">
+          Select Target Class <span className="text-red-600">*</span>
+        </Label>
+        {loading ? (
+          <div className="flex items-center gap-2 py-3 text-xs text-gray-500">
+            <Loader2 className="h-4 w-4 animate-spin text-[var(--color-primary)]" />
+            Loading classes...
           </div>
-
-          {/* Class Selection Section */}
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                Select Class
-              </h3>
-              <p className="text-sm text-gray-600 mb-4">
-                Choose a class to generate and download its student report
-              </p>
-
-              {loading ? (
-                <div className="flex items-center justify-center py-12">
-                  <Loader2 className="h-8 w-8 animate-spin text-red-700" />
-                </div>
+        ) : (
+          <Select value={selectedClass} onValueChange={setSelectedClass}>
+            <SelectTrigger className="w-full max-w-md h-10">
+              <SelectValue placeholder="Select a class (Required)" />
+            </SelectTrigger>
+            <SelectContent>
+              {classes.length > 0 ? (
+                classes.map((cls) => (
+                  <SelectItem key={cls._id} value={cls._id}>
+                    {formatClassLabel(cls)} ({cls.studentsCount || 0} students)
+                  </SelectItem>
+                ))
               ) : (
-                <Select value={selectedClass} onValueChange={setSelectedClass}>
-                  <SelectTrigger
-                    className={`w-full max-w-md h-12 ${
-                      !selectedClass
-                        ? "border-red-400 focus:border-red-500"
-                        : "focus:border-red-400"
-                    }`}
-                  >
-                    <SelectValue placeholder="Select a class (Required)" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {classes.length > 0 ? (
-                      classes.map((cls) => (
-                        <SelectItem key={cls._id} value={cls._id}>
-                          <div className="flex items-center gap-2">
-                            <GraduationCap className="h-4 w-4 text-gray-500" />
-                            <span className="font-medium">{cls.className}</span>
-                            <span className="text-xs text-gray-500">
-                              ({cls.studentsCount || 0} students)
-                            </span>
-                          </div>
-                        </SelectItem>
-                      ))
-                    ) : (
-                      <SelectItem value="no-classes" disabled>
-                        No classes available
-                      </SelectItem>
-                    )}
-                  </SelectContent>
-                </Select>
+                <SelectItem value="no-classes" disabled>
+                  No classes available
+                </SelectItem>
               )}
-            </div>
-
-            {/* Warning if no class selected */}
-            {!selectedClass && (
-              <div className="flex items-center gap-2 p-4 bg-amber-50 border border-amber-200 rounded-lg">
-                <AlertCircle className="h-5 w-5 text-amber-600 shrink-0" />
-                <p className="text-sm text-amber-800">
-                  <strong>Please select a class</strong> to enable the download
-                  button
-                </p>
-              </div>
-            )}
-
-            {/* Download Button */}
-            <div className="pt-4 border-t border-gray-200">
-              <Button
-                onClick={handleDownloadReport}
-                disabled={!selectedClass || downloading}
-                className="w-full sm:w-auto bg-red-700 hover:bg-red-800 text-white px-8 py-3 h-auto"
-              >
-                {downloading ? (
-                  <>
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                    Generating Report...
-                  </>
-                ) : (
-                  <>
-                    <Download className="h-5 w-5" />
-                    Download Student Report
-                  </>
-                )}
-              </Button>
-
-              {selectedClass && (
-                <p className="text-xs text-gray-500 mt-3">
-                  The report will be downloaded as an Excel file containing all
-                  student information for the selected class.
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Report Features */}
-          <div className="mt-8 pt-8 border-t border-gray-200">
-            <h4 className="text-sm font-semibold text-gray-900 mb-4">
-              Report Includes:
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Student personal information
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Contact details
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Guardian information
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Fee structure & status
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Admission details
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Transport information
-              </div>
-            </div>
-          </div>
-        </div>
+            </SelectContent>
+          </Select>
+        )}
       </div>
-    </div>
+
+      {!selectedClass && (
+        <div className="flex items-center gap-2 p-3.5 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
+          <AlertCircle className="h-4 w-4 text-amber-600 shrink-0" />
+          <span>Please select a class to enable report generation.</span>
+        </div>
+      )}
+    </ReportPageLayout>
   );
 }

@@ -1,12 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import Modal from "@/components/common/Modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -114,20 +107,37 @@ export default function QuizSettingsDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-slate-900">
-            <Settings className="h-5 w-5 text-[var(--color-primary)]" />
-            Quiz Timing, Schedule & Marks Settings
-          </DialogTitle>
-          <DialogDescription>
-            Configure attempt duration, open/close schedule constraints, and
-            when students can view their scores.
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-5 py-2">
+    <Modal
+      isOpen={open}
+      onClose={() => onOpenChange(false)}
+      title={
+        <div className="flex items-center gap-2 text-slate-900">
+          <Settings className="h-5 w-5 text-[var(--color-primary)]" />
+          <span className="text-lg font-bold">Quiz Timing, Schedule &amp; Marks Settings</span>
+        </div>
+      }
+      subtitle="Configure attempt duration, open/close schedule constraints, and when students can view their scores."
+      maxWidth="max-w-xl"
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            className={styles.button.primary}
+            onClick={handleSaveSettings}
+          >
+            Apply Settings
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-5">
           {error && <div className={styles.alert.error}>{error}</div>}
 
           {/* Attempt Timer */}
@@ -301,24 +311,6 @@ export default function QuizSettingsDialog({
             )}
           </div>
         </div>
-
-        <DialogFooter className="gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            className={styles.button.primary}
-            onClick={handleSaveSettings}
-          >
-            Apply Settings
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    </Modal>
   );
 }

@@ -1,26 +1,16 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import {
-  Download,
-  FileText,
-  Loader2,
-  IndianRupee,
-} from "lucide-react";
+import { IndianRupee } from "lucide-react";
 import { toast } from "sonner";
 import { downloadAccountsReport } from "@/services/report.service";
-import AdminReportsHeader from "@/components/admin/reports/AdminReportsHeader";
+import ReportPageLayout from "@/components/admin/reports/ReportPageLayout";
 
 export default function AdminAccountsReport() {
   const [downloading, setDownloading] = useState(false);
 
-  // Handle download report
   const handleDownloadReport = async () => {
     try {
       setDownloading(true);
-      
-      // Call the download service
       await downloadAccountsReport();
-      
       toast.success("Accounts report downloaded successfully!");
     } finally {
       setDownloading(false);
@@ -28,125 +18,23 @@ export default function AdminAccountsReport() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
-        <AdminReportsHeader />
-
-        {/* Main Content */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-          {/* Info Banner */}
-          <div className="mb-8 flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <FileText className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
-            <div>
-              <h3 className="font-semibold text-blue-900 mb-1">
-                About Accounts Reports
-              </h3>
-              <p className="text-sm text-blue-700">
-                Generate detailed Excel reports containing all accounts-related
-                information, including payment status, due amounts, payment
-                history, and outstanding balances for all students.
-              </p>
-            </div>
-          </div>
-
-          {/* Download Section */}
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                Download Accounts Report
-              </h3>
-              <p className="text-sm text-gray-600 mb-6">
-                Click the button below to generate and download a comprehensive
-                financial report of all accounts information.
-              </p>
-
-              {/* Download Button */}
-              <Button
-                onClick={handleDownloadReport}
-                disabled={downloading}
-                className="w-full sm:w-auto bg-red-700 hover:bg-red-800 text-white px-8 py-3 h-auto"
-              >
-                {downloading ? (
-                  <>
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                    Generating Report...
-                  </>
-                ) : (
-                  <>
-                    <Download className="h-5 w-5" />
-                    Download Accounts Report
-                  </>
-                )}
-              </Button>
-
-              <p className="text-xs text-gray-500 mt-3">
-                The report will be downloaded as an Excel file containing all
-                fee and payment information.
-              </p>
-            </div>
-          </div>
-
-          {/* Report Features */}
-          <div className="mt-8 pt-8 border-t border-gray-200">
-            <h4 className="text-sm font-semibold text-gray-900 mb-4">
-              Report Includes:
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Enhanced Charts and Analytics
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Income Details
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Expense Details
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Fees Details
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Payroll Details
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Payment mode & date
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Payment transaction details
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                New Balance: Profit/Loss
-              </div>
-            </div>
-          </div>
-
-          {/* Financial Summary Card */}
-          <div className="mt-6 p-4 bg-linear-to-r from-green-50 to-blue-50 rounded-lg border border-green-200">
-            <div className="flex items-start gap-3">
-              <IndianRupee className="h-5 w-5 text-green-600 shrink-0 mt-0.5" />
-              <div>
-                <h4 className="font-semibold text-green-900 mb-1">
-                  Complete Financial Overview
-                </h4>
-                <p className="text-sm text-green-800">
-                  This report provides a complete overview of all accounts
-                  transactions, helping you track payments, identify pending
-                  dues, and maintain accurate financial records. Perfect for
-                  auditing and reconciliation.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <ReportPageLayout
+      title="Accounts Reports"
+      subtitle="Download a complete financial workbook covering income, expenses, fees, payroll, and net profit/loss."
+      icon={IndianRupee}
+      onDownload={handleDownloadReport}
+      downloading={downloading}
+      downloadLabel="Download Accounts Report"
+      includes={[
+        "Charts and financial summary analytics",
+        "Income & revenue ledger entries",
+        "Expense & expenditure entries",
+        "Student fee collections & dues",
+        "Staff payroll disbursements",
+        "Payment modes & transaction dates",
+        "Net balance (Profit / Loss) summary",
+      ]}
+      notice="Ideal for monthly auditing, ledger reconciliation, and institutional accounting reviews."
+    />
   );
 }

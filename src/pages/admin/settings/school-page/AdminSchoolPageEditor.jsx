@@ -216,7 +216,7 @@ export default function AdminSchoolPageEditor() {
             variant="outline"
             size="sm"
             onClick={() => window.open(`/school-profile/${pageData?.slug}?preview=true`, "_blank")}
-            className="flex items-center gap-1.5 text-gray-700 border-gray-300 hover:bg-gray-50 rounded-full"
+            className="flex items-center gap-1.5 text-gray-700 border-gray-300 hover:bg-gray-50"
           >
             <Eye className="w-4 h-4 text-gray-600" />
             <span>Visit Page</span>

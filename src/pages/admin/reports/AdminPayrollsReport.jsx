@@ -1,27 +1,16 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import {
-  ArrowLeft,
-  Download,
-  FileText,
-  Wallet,
-  Loader2,
-} from "lucide-react";
+import { Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { downloadPayrollsReport } from "@/services/report.service";
-import AdminReportsHeader from "@/components/admin/reports/AdminReportsHeader";
+import ReportPageLayout from "@/components/admin/reports/ReportPageLayout";
 
 export default function AdminPayrollsReport() {
   const [downloading, setDownloading] = useState(false);
 
-  // Handle download report
   const handleDownloadReport = async () => {
     try {
       setDownloading(true);
-      
-      // Call the download service
       await downloadPayrollsReport();
-      
       toast.success("Payroll report downloaded successfully!");
     } finally {
       setDownloading(false);
@@ -29,163 +18,22 @@ export default function AdminPayrollsReport() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
-        <AdminReportsHeader />
-
-        {/* Main Content */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-          {/* Info Banner */}
-          <div className="mb-8 flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <FileText className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
-            <div>
-              <h3 className="font-semibold text-blue-900 mb-1">
-                About Payroll Reports
-              </h3>
-              <p className="text-sm text-blue-700">
-                Generate detailed Excel reports containing complete payroll
-                information including teacher salaries, allowances, deductions,
-                net pay, payment status, and transaction history.
-              </p>
-            </div>
-          </div>
-
-          {/* Download Section */}
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                Download Payroll Report
-              </h3>
-              <p className="text-sm text-gray-600 mb-6">
-                Click the button below to generate and download a comprehensive
-                report of all staff salaries and payroll transactions.
-              </p>
-
-              {/* Download Button */}
-              <Button
-                onClick={handleDownloadReport}
-                disabled={downloading}
-                className="w-full sm:w-auto bg-red-700 hover:bg-red-800 text-white px-8 py-3 h-auto"
-              >
-                {downloading ? (
-                  <>
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                    Generating Report...
-                  </>
-                ) : (
-                  <>
-                    <Download className="h-5 w-5" />
-                    Download Payroll Report
-                  </>
-                )}
-              </Button>
-
-              <p className="text-xs text-gray-500 mt-3">
-                The report will be downloaded as an Excel file with complete
-                salary breakdown and payment details.
-              </p>
-            </div>
-          </div>
-
-          {/* Report Features */}
-          <div className="mt-8 pt-8 border-t border-gray-200">
-            <h4 className="text-sm font-semibold text-gray-900 mb-4">
-              Report Includes:
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Teacher/Staff details
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Employee ID
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Basic salary
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Transaction Date
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Net payable amount
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Payment status & dates
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Payment mode & transaction ID
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Month & year information
-              </div>
-            </div>
-          </div>
-
-          {/* Summary Cards */}
-          <div className="mt-8 pt-8 border-t border-gray-200">
-            <h4 className="text-sm font-semibold text-gray-900 mb-4">
-              Report Benefits:
-            </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 bg-linear-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-200">
-                <div className="flex items-start gap-3">
-                  <Wallet className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
-                  <div>
-                    <h5 className="font-semibold text-blue-900 mb-1">
-                      Complete Payroll Overview
-                    </h5>
-                    <p className="text-sm text-blue-800">
-                      Track total payroll expenses, individual salaries, and
-                      maintain accurate salary records.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-4 bg-linear-to-r from-green-50 to-emerald-50 rounded-lg border border-green-200">
-                <div className="flex items-start gap-3">
-                  <FileText className="h-5 w-5 text-green-600 shrink-0 mt-0.5" />
-                  <div>
-                    <h5 className="font-semibold text-green-900 mb-1">
-                      Compliance & Auditing
-                    </h5>
-                    <p className="text-sm text-green-800">
-                      Perfect for auditing and maintaining
-                      transparent payroll records.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Warning Notice */}
-          <div className="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-lg">
-            <div className="flex items-start gap-3">
-              <div className="w-5 h-5 rounded-full bg-amber-400 flex items-center justify-center shrink-0 mt-0.5">
-                <span className="text-white text-xs font-bold">!</span>
-              </div>
-              <div>
-                <h5 className="font-semibold text-amber-900 mb-1">
-                  Confidential Information
-                </h5>
-                <p className="text-sm text-amber-800">
-                  This report contains sensitive salary information. Please
-                  handle with care and ensure proper access controls.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <ReportPageLayout
+      title="Payroll Reports"
+      subtitle="Generate staff salary disbursement records, net payable totals, and monthly payment histories."
+      icon={Wallet}
+      onDownload={handleDownloadReport}
+      downloading={downloading}
+      downloadLabel="Download Payroll Report"
+      includes={[
+        "Teacher / staff profile details",
+        "Employee ID & designation",
+        "Basic salary & net payable amount",
+        "Payment status (Paid / Pending / Overdue)",
+        "Disbursement mode & transaction dates",
+        "Month & academic year summary",
+      ]}
+      notice="Confidential: This workbook contains staff salary details. Handle securely and restrict file sharing to authorized personnel."
+    />
   );
 }

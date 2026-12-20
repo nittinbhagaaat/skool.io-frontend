@@ -61,7 +61,7 @@ export default FrontdeskDashboardHeader;
             <Button
               variant="ghost"
               onClick={() => navigate(-1)}
-              className="mr-2 bg-red-700 rounded-md hover:bg-red-800 text-white hover:text-white"
+              className="mr-2 bg-red-700 hover:bg-red-800 text-white hover:text-white"
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>

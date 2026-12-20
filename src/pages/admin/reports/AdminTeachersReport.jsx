@@ -1,26 +1,16 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import {
-  Download,
-  FileText,
-  Users,
-  Loader2,
-} from "lucide-react";
+import { Users } from "lucide-react";
 import { toast } from "sonner";
 import { downloadTeacherReport } from "@/services/report.service";
-import AdminReportsHeader from "@/components/admin/reports/AdminReportsHeader";
+import ReportPageLayout from "@/components/admin/reports/ReportPageLayout";
 
 export default function AdminTeachersReport() {
   const [downloading, setDownloading] = useState(false);
 
-  // Handle download report
   const handleDownloadReport = async () => {
     try {
       setDownloading(true);
-      
-      // Call the download service
       await downloadTeacherReport();
-      
       toast.success("Teachers report downloaded successfully!");
     } finally {
       setDownloading(false);
@@ -28,121 +18,23 @@ export default function AdminTeachersReport() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
-        <AdminReportsHeader />
-
-        {/* Main Content */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-          {/* Info Banner */}
-          <div className="mb-8 flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <FileText className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
-            <div>
-              <h3 className="font-semibold text-blue-900 mb-1">
-                About Teacher Reports
-              </h3>
-              <p className="text-sm text-blue-700">
-                Generate detailed Excel reports containing all teacher
-                information, including personal details, contact information,
-                qualifications, assigned subjects count, and employment status.
-              </p>
-            </div>
-          </div>
-
-          {/* Download Section */}
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                Download Teacher Report
-              </h3>
-              <p className="text-sm text-gray-600 mb-6">
-                Click the button below to generate and download a comprehensive
-                report of all teachers in your school.
-              </p>
-
-              {/* Download Button */}
-              <Button
-                onClick={handleDownloadReport}
-                disabled={downloading}
-                className="w-full sm:w-auto bg-red-700 hover:bg-red-800 text-white px-8 py-3 h-auto"
-              >
-                {downloading ? (
-                  <>
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                    Generating Report...
-                  </>
-                ) : (
-                  <>
-                    <Download className="h-5 w-5" />
-                    Download Teacher Report
-                  </>
-                )}
-              </Button>
-
-              <p className="text-xs text-gray-500 mt-3">
-                The report will be downloaded as an Excel file containing all
-                teacher information.
-              </p>
-            </div>
-          </div>
-
-          {/* Report Features */}
-          <div className="mt-8 pt-8 border-t border-gray-200">
-            <h4 className="text-sm font-semibold text-gray-900 mb-4">
-              Report Includes:
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Teacher personal information
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Contact details (email & phone)
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Date of birth & blood group
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Qualification & experience
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Assigned subjects
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Salary & employment status
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Address information
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <div className="w-2 h-2 bg-red-700 rounded-full" />
-                Joining date
-              </div>
-            </div>
-          </div>
-
-          {/* Info Card */}
-          <div className="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
-            <div className="flex items-start gap-3">
-              <Users className="h-5 w-5 text-gray-600 shrink-0 mt-0.5" />
-              <div>
-                <p className="text-sm text-gray-700">
-                  This report includes all active and inactive teachers
-                  registered in your school system. The data is exported in
-                  Excel format for easy analysis and record-keeping.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <ReportPageLayout
+      title="Teacher Reports"
+      subtitle="Export comprehensive faculty details including qualifications, subjects, salary, and status."
+      icon={Users}
+      onDownload={handleDownloadReport}
+      downloading={downloading}
+      downloadLabel="Download Teacher Report"
+      includes={[
+        "Teacher personal & username details",
+        "Contact details (email & phone)",
+        "Date of birth & blood group",
+        "Qualification & teaching experience",
+        "Assigned subjects count",
+        "Salary grade & employment status",
+        "Address & joining date",
+      ]}
+      notice="Includes all active and inactive teachers registered in your school system."
+    />
   );
 }

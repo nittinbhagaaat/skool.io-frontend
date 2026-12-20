@@ -30,17 +30,23 @@ import {
 import { toast } from "sonner";
 import { getAttendeeClasses } from "@/services/class.service";
 import { getAttendanceByClassAndDate } from "@/services/attendance.service";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { updateUrlSearchParams, useQueryParam } from "@/hooks/useSearchQueryState";
 import moment from "moment";
 
 export default function TeacherSeeAttendance() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [classes, setClasses] = useState([]);
-  const [selectedClass, setSelectedClass] = useState("");
-  const [selectedDate, setSelectedDate] = useState("");
+  const [selectedClass, setSelectedClass] = useState(
+    searchParams.get("class") || ""
+  );
+  const [selectedDate, setSelectedDate] = useState(
+    searchParams.get("date") || ""
+  );
   const [attendanceRecords, setAttendanceRecords] = useState([]);
   const [approvedLeaves, setApprovedLeaves] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [filterStatus, setFilterStatus] = useState("all");
+  const [filterStatus, setFilterStatus] = useQueryParam("status", "all");
 
   const navigate = useNavigate();
 
@@ -56,17 +62,26 @@ export default function TeacherSeeAttendance() {
     }
   };
 
-  const fetchAttendanceRecords = async () => {
-    if (!selectedClass || !selectedDate) {
+  const fetchAttendanceRecords = async (
+    clsOverride = selectedClass,
+    dateOverride = selectedDate
+  ) => {
+    if (!clsOverride || !dateOverride) {
       toast.error("Please select both class and date");
       return;
     }
 
+    updateUrlSearchParams(setSearchParams, {
+      class: clsOverride,
+      date: dateOverride,
+      searched: "1",
+    });
+
     setLoading(true);
     try {
       const res = await getAttendanceByClassAndDate(
-        selectedClass,
-        selectedDate
+        clsOverride,
+        dateOverride
       );
 
       const records = res?.data || res || [];
@@ -91,6 +106,16 @@ export default function TeacherSeeAttendance() {
 
   useEffect(() => {
     fetchClasses();
+    if (
+      searchParams.get("searched") === "1" &&
+      searchParams.get("class") &&
+      searchParams.get("date")
+    ) {
+      fetchAttendanceRecords(
+        searchParams.get("class"),
+        searchParams.get("date")
+      );
+    }
   }, []);
 
   const statistics = {

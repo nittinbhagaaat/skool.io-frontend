@@ -1,14 +1,6 @@
 import { useState } from "react";
+import Modal from "@/components/common/Modal";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -30,48 +22,40 @@ export function SubjectInfoModal({ subject }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-2">
-          <Eye className="h-4 w-4" />
-        </Button>
-      </DialogTrigger>
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setIsOpen(true)}
+        className="gap-2"
+      >
+        <Eye className="h-4 w-4" />
+      </Button>
 
-      <DialogContent className="sm:max-w-3xl sm:min-w-3xl  max-h-[90vh] overflow-y-auto [&>button]:hidden p-0">
-        {/* Header Section - Fixed */}
-        <DialogHeader className="px-6 py-5 bg-gradient-to-r from-red-50 to-orange-50 border-b">
+      <Modal
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        title={
           <div className="flex items-center justify-between gap-4">
-            <div className="flex gap-3 items-center">
-              <div className="p-3 bg-gradient-to-br from-red-700 to-red-800 rounded-xl shadow-lg">
-                <BookOpen className="h-6 w-6 text-white" />
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-red-700 rounded-lg">
+                <BookOpen className="h-5 w-5 text-white" />
               </div>
-              <div className="sm:flex-1">
-                <DialogTitle className="text-2xl font-bold text-gray-900 mb-1">
-                  {subject?.subjectName || "Subject Details"}
-                </DialogTitle>
-              </div>
+              <span className="text-xl font-bold text-gray-900">
+                {subject?.subjectName || "Subject Details"}
+              </span>
             </div>
-
-            <div className="flex gap-3">
-              <Badge
-                variant="outline"
-                className="font-mono text-sm px-3 py-1 bg-white border-red-300 text-red-700 hidden sm:inline"
-              >
-                {subject?.subjectCode || "N/A"}
-              </Badge>
-              <div
-                className="p-2 hover:bg-gray-100 rounded-full cursor-pointer"
-                onClick={() => setIsOpen(false)}
-              >
-                <X className="h-4 w-4" />
-              </div>
-            </div>
+            <Badge
+              variant="outline"
+              className="font-mono text-xs px-2.5 py-0.5 bg-white border-red-300 text-red-700"
+            >
+              {subject?.subjectCode || "N/A"}
+            </Badge>
           </div>
-        </DialogHeader>
-
-        {/* Scrollable Content */}
-        <ScrollArea className="flex-1 max-h-[calc(90vh-140px)]">
-          <div className="px-6 py-6 space-y-6">
+        }
+        maxWidth="max-w-3xl"
+      >
+        <div className="space-y-6">
             {/* Quick Stats Section */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-lg p-4">
@@ -312,9 +296,8 @@ export function SubjectInfoModal({ subject }) {
                 </div>
               </div>
             </div>
-          </div>
-        </ScrollArea>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </Modal>
+    </>
   );
 }

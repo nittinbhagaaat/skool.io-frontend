@@ -13,25 +13,30 @@ import {
 import {
   Search,
   Eye,
-  RefreshCw,
-  ArrowLeft,
-  Phone,
-  Mail,
   Users,
   Briefcase,
-  UserPlus,
+  PlusIcon,
+  Phone,
+  Mail,
 } from "lucide-react";
 import DataTable from "@/components/common/DataTable";
+import Modal from "@/components/common/Modal";
 import { useNavigate } from "react-router-dom";
 import { getTeachersWithQuery } from "@/services/teacher.service";
+import { generatePayrolls } from "@/services/payroll.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import PayrollHeader from "@/components/admin/accounts/payroll/PayrollHeader";
+import { useQueryParam } from "@/hooks/useSearchQueryState";
 
 export default function AdminPayrollList() {
   const navigate = useNavigate();
   const [teachers, setTeachers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useQueryParam("search", "");
+  const [isGenerateModalOpen, setIsGenerateModalOpen] = useState(false);
+  const [generateMonth, setGenerateMonth] = useState("");
+  const [generateDueDate, setGenerateDueDate] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
 
   // Fetch teachers
   const fetchTeachersData = async () => {
@@ -69,6 +74,27 @@ export default function AdminPayrollList() {
     navigate(`/school/accounts/payroll/details/${teacherId}`);
   };
 
+  const handleGeneratePayrollSubmit = async (e) => {
+    e.preventDefault();
+    if (!generateMonth || !generateDueDate) return;
+
+    try {
+      setIsGenerating(true);
+      await generatePayrolls({
+        month: generateMonth,
+        dueDate: generateDueDate,
+      });
+      setIsGenerateModalOpen(false);
+      setGenerateMonth("");
+      setGenerateDueDate("");
+      fetchTeachersData();
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   if (loading) {
     return <LoadingComponent />;
   }
@@ -77,7 +103,18 @@ export default function AdminPayrollList() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <PayrollHeader />
+        <PayrollHeader
+          elements={[
+            <Button
+              key="generate-payroll"
+              variant="outline"
+              onClick={() => setIsGenerateModalOpen(true)}
+            >
+              <PlusIcon className="w-4 h-4 mr-1.5" />
+              Generate Payroll
+            </Button>,
+          ]}
+        />
 
         {/* Search */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
@@ -190,6 +227,57 @@ export default function AdminPayrollList() {
           cardWrapper={true}
         />
       </div>
+
+      {/* Generate Monthly Payroll Modal */}
+      <Modal
+        isOpen={isGenerateModalOpen}
+        onClose={() => !isGenerating && setIsGenerateModalOpen(false)}
+        title="Generate Monthly Payroll"
+        subtitle="Create pending salary payroll records for active teachers for the selected month."
+        maxWidth="max-w-md"
+      >
+        <form onSubmit={handleGeneratePayrollSubmit} className="space-y-4">
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900 leading-relaxed whitespace-normal break-words">
+            <strong className="font-bold">Automatic Salary Lookup:</strong>{" "}
+            Payroll amounts are calculated directly from each active staff member&apos;s stored salary record in the database. Existing entries for the selected month are skipped.
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium block">Month (e.g., 2026-08)</label>
+            <Input
+              type="month"
+              value={generateMonth}
+              onChange={(e) => setGenerateMonth(e.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium block">Due Date</label>
+            <Input
+              type="date"
+              value={generateDueDate}
+              onChange={(e) => setGenerateDueDate(e.target.value)}
+              required
+            />
+          </div>
+          <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsGenerateModalOpen(false)}
+              disabled={isGenerating}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              className="bg-red-700 hover:bg-red-800 text-white"
+              disabled={isGenerating}
+            >
+              {isGenerating ? "Generating..." : "Generate"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

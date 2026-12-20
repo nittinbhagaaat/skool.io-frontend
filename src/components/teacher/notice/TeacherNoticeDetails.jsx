@@ -1,16 +1,9 @@
 import { useState } from "react";
+import Modal from "@/components/common/Modal";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Clock,
   User,
@@ -59,26 +52,23 @@ export default function TeacherNoticeDetailsModal({ notice }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="w-full mt-4 bg-red-700 hover:bg-red-800 hover:text-white text-white"
-        >
-          <Eye className="h-4 w-4" />
-          View Details
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-6xl max-h-[90vh] p-0">
-        <DialogHeader className="px-4 sm:px-6 py-4 border-b border-gray-200">
-          <DialogTitle className="text-lg sm:text-xl font-bold text-gray-900">
-            Notice Details
-          </DialogTitle>
-        </DialogHeader>
+    <>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => setOpen(true)}
+        className="w-full mt-4 bg-red-700 hover:bg-red-800 hover:text-white text-white"
+      >
+        <Eye className="h-4 w-4" />
+        View Details
+      </Button>
 
-        <ScrollArea className="max-h-[calc(90vh-80px)]">
-          <div className="p-4 sm:p-6">
+      <Modal
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        title="Notice Details"
+        maxWidth="max-w-5xl"
+      >
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
               {/* Main Notice Content - Left Side */}
               <div className="lg:col-span-2">
@@ -168,9 +158,7 @@ export default function TeacherNoticeDetailsModal({ notice }) {
                 </Card>
               </div>
             </div>
-          </div>
-        </ScrollArea>
-      </DialogContent>
-    </Dialog>
+      </Modal>
+    </>
   );
 }

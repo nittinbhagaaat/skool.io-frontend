@@ -10,9 +10,9 @@ import {
 } from "@/components/ui/select";
 import { Search, Filter, X } from "lucide-react";
 
-export function TeacherFilters({ onApply }) {
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("all");
+export function TeacherFilters({ initialFilters = {}, onApply }) {
+  const [search, setSearch] = useState(initialFilters.search || "");
+  const [status, setStatus] = useState(initialFilters.status || "all");
 
   const applyFilters = () => {
     onApply({
@@ -28,6 +28,7 @@ export function TeacherFilters({ onApply }) {
     onApply({
       search: "",
       status: "all",
+      cleared: true,
     });
   };
 
@@ -62,6 +63,7 @@ export function TeacherFilters({ onApply }) {
             placeholder="Search by name, username, email or phone"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && applyFilters()}
             className="pl-9"
           />
         </div>

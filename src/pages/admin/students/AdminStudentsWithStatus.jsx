@@ -13,15 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import DataTable from "@/components/common/DataTable";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import Modal from "@/components/common/Modal";
 import {
   ArrowLeft,
   Users,
@@ -215,88 +207,85 @@ export default function AdminStudentsWithStatus() {
         <AdminStudentsHeader
           currentStatus={currentStatus}
           elements={[
-            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-              <DialogTrigger asChild>
-                <Button
-                  style={{ backgroundColor: primaryColor }}
-                  className="text-white hover:opacity-90 disabled:bg-gray-400 font-bold text-xs"
-                  disabled={selectedStudents?.length === 0}
-                >
-                  <Save className="h-4 w-4 mr-1" />
-                  Change Status ({selectedStudents.length})
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-md">
-                <DialogHeader>
-                  <DialogTitle>Update Student Status</DialogTitle>
-                  <DialogDescription>
-                    Change status for {selectedStudents.length} selected
-                    student(s)
-                  </DialogDescription>
-                </DialogHeader>
-
-                <div className="space-y-4 py-4">
-                  <div className="space-y-2">
-                    <Label>New Status</Label>
-                    <Select value={bulkStatus} onValueChange={setBulkStatus}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select status" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {Object.keys(STATUS_CONFIG).map((st) => (
-                          <SelectItem key={st} value={st}>
-                            {st.charAt(0).toUpperCase() + st.slice(1)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  {["withdrawn", "passout", "transferred"].includes(currentStatus) &&
-                    bulkStatus === "active" && (
-                      <div className="space-y-2">
-                        <Label>Select Class for Readmission</Label>
-                        <Select value={bulkClass} onValueChange={setBulkClass}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select class" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {classes.map((cls) => (
-                              <SelectItem key={cls._id} value={cls._id}>
-                                {cls.className}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    )}
-                </div>
-
-                <DialogFooter>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setDialogOpen(false);
-                      setBulkStatus("");
-                      setBulkClass("");
-                    }}
-                    disabled={updating}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    onClick={handleBulkUpdate}
-                    disabled={updating}
-                    style={{ backgroundColor: primaryColor }}
-                    className="text-white font-bold text-xs"
-                  >
-                    {updating ? "Updating..." : "Update Status"}
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>,
+            <Button
+              key="change-status-btn"
+              onClick={() => setDialogOpen(true)}
+              style={{ backgroundColor: primaryColor }}
+              className="text-white hover:opacity-90 disabled:bg-gray-400 font-bold text-xs"
+              disabled={selectedStudents?.length === 0}
+            >
+              <Save className="h-4 w-4 mr-1" />
+              Change Status ({selectedStudents.length})
+            </Button>,
           ]}
         />
+
+        <Modal
+          isOpen={dialogOpen}
+          onClose={() => !updating && setDialogOpen(false)}
+          title="Update Student Status"
+          subtitle={`Change status for ${selectedStudents.length} selected student(s)`}
+          maxWidth="max-w-md"
+        >
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>New Status</Label>
+              <Select value={bulkStatus} onValueChange={setBulkStatus}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select status" />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.keys(STATUS_CONFIG).map((st) => (
+                    <SelectItem key={st} value={st}>
+                      {st.charAt(0).toUpperCase() + st.slice(1)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {["withdrawn", "passout", "transferred"].includes(currentStatus) &&
+              bulkStatus === "active" && (
+                <div className="space-y-2">
+                  <Label>Select Class for Readmission</Label>
+                  <Select value={bulkClass} onValueChange={setBulkClass}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select class" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {classes.map((cls) => (
+                        <SelectItem key={cls._id} value={cls._id}>
+                          {cls.className}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+            <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setDialogOpen(false);
+                  setBulkStatus("");
+                  setBulkClass("");
+                }}
+                disabled={updating}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleBulkUpdate}
+                disabled={updating}
+                style={{ backgroundColor: primaryColor }}
+                className="text-white font-bold text-xs"
+              >
+                {updating ? "Updating..." : "Update Status"}
+              </Button>
+            </div>
+          </div>
+        </Modal>
 
         {/* STATUS FILTER DROPDOWN BAR */}
         <Card className="shadow-sm border border-gray-200">

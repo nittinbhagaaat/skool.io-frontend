@@ -4,7 +4,7 @@ import { CalendarDaysIcon, Eye } from "lucide-react";
 import React from "react";
 import { useNavigate } from "react-router-dom";
 
-const AdminExaminationsHeader = () => {
+const AdminExaminationsHeader = ({ elements = [] }) => {
   const navigate = useNavigate();
   return (
     <CommonHeader
@@ -12,7 +12,9 @@ const AdminExaminationsHeader = () => {
       description={"Manage school examinations"}
       elements={[
         <Button
-          className="bg-red-700 hover:bg-red-800 text-white flex-1"
+          key="create-datesheet"
+          variant="outline"
+          className="flex-1"
           onClick={() =>
             navigate("/school/academics/examinations/create-datesheet")
           }
@@ -21,7 +23,9 @@ const AdminExaminationsHeader = () => {
           Create Datesheet
         </Button>,
         <Button
-          className="bg-red-700 hover:bg-red-800 text-white flex-1"
+          key="view-datesheet"
+          variant="outline"
+          className="flex-1"
           onClick={() =>
             navigate("/school/academics/examinations/view-datesheet")
           }
@@ -29,6 +33,7 @@ const AdminExaminationsHeader = () => {
           <Eye className="w-4 h-4" />
           View Datesheet
         </Button>,
+        ...elements,
       ]}
     />
   );

@@ -19,11 +19,11 @@ const STATUS_OPTIONS = [
   { value: "inactive", label: "Inactive", icon: UserX },
 ];
 
-export function StudentFilters({ onApply }) {
-  const [search, setSearch] = useState("");
-  const [studentClass, setStudentClass] = useState("all");
-  const [section, setSection] = useState("all");
-  const [status, setStatus] = useState("all");
+export function StudentFilters({ initialFilters = {}, onApply, onMetadataLoaded }) {
+  const [search, setSearch] = useState(initialFilters.search || "");
+  const [studentClass, setStudentClass] = useState(initialFilters.class || "all");
+  const [section, setSection] = useState(initialFilters.section || "all");
+  const [status, setStatus] = useState(initialFilters.status || "all");
 
   const [classList, setClassList] = useState([]);
   const [sectionList, setSectionList] = useState([]);
@@ -35,8 +35,11 @@ export function StudentFilters({ onApply }) {
         getAllClasses(),
         getAllSections(),
       ]);
-      setClassList(classes || []);
-      setSectionList(sections || []);
+      const safeClasses = classes || [];
+      const safeSections = sections || [];
+      setClassList(safeClasses);
+      setSectionList(safeSections);
+      onMetadataLoaded?.({ classList: safeClasses, sectionList: safeSections });
     })();
   }, []);
 
@@ -62,6 +65,7 @@ export function StudentFilters({ onApply }) {
       class: "all",
       section: "all",
       status: "all",
+      cleared: true,
     });
   };
 
@@ -101,6 +105,7 @@ export function StudentFilters({ onApply }) {
             placeholder="Search students..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && applyFilters()}
             className="pl-9"
           />
         </div>

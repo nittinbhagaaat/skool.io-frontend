@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -12,10 +11,8 @@ import {
 } from "@/components/ui/select";
 import {
   CreditCard,
-  Download,
   Loader2,
   Users,
-  CheckCircle2,
   AlertCircle,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -23,20 +20,27 @@ import axios from "axios";
 import { getAllClasses } from "@/services/class.service";
 import { API_URL } from "@/utils/constants";
 import AdminStudentIdsHeader from "@/components/admin/ids/AdminStudentIdsHeader";
+import GeneratedIdCardsGrid from "@/components/admin/ids/GeneratedIdCardsGrid";
+import { formatClassLabel } from "@/utils/formatClassLabel";
+import { useQueryParam } from "@/hooks/useSearchQueryState";
 
 export function AdminStudentIds() {
-  const [selectedClass, setSelectedClass] = useState("");
+  const [selectedClass, setSelectedClass] = useQueryParam("class", "");
   const [classes, setClasses] = useState([]);
+  const [loadingClasses, setLoadingClasses] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedIds, setGeneratedIds] = useState([]);
   const [isDownloading, setIsDownloading] = useState(false);
 
   const fetchClasses = async () => {
     try {
+      setLoadingClasses(true);
       const clsData = await getAllClasses();
       setClasses(clsData || []);
     } catch (error) {
       console.error("Error fetching classes:", error);
+    } finally {
+      setLoadingClasses(false);
     }
   };
 
@@ -56,10 +60,9 @@ export function AdminStudentIds() {
         classId: selectedClass,
       });
 
-      setGeneratedIds(response.data.idCards || []);
-      toast.success(
-        `Generated ${response.data.idCards?.length || 0} ID cards successfully!`
-      );
+      const cards = response.data.idCards || [];
+      setGeneratedIds(cards);
+      toast.success(`Generated ${cards.length} ID card(s) successfully!`);
     } catch (error) {
       console.error("Error generating ID cards:", error);
       toast.error(
@@ -104,49 +107,74 @@ export function AdminStudentIds() {
   const selectedClassObj = classes.find((c) => c._id === selectedClass);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
-        <AdminStudentIdsHeader />
+        <AdminStudentIdsHeader
+          elements={[
+            <Button
+              key="generate-student-ids"
+              variant="primary"
+              onClick={handleGenerateIds}
+              disabled={!selectedClass || isGenerating}
+            >
+              {isGenerating ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Generating...
+                </>
+              ) : (
+                <>
+                  <CreditCard className="h-4 w-4" />
+                  Generate ID Cards
+                </>
+              )}
+            </Button>,
+          ]}
+        />
 
         {/* Class Selection Card */}
-        <Card className="shadow-sm">
-          <CardHeader>
+        <Card className="shadow-xs border border-gray-200">
+          <CardHeader className="pb-4">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-lg bg-red-50 text-red-700">
-                <Users className="h-6 w-6" />
+              <div className="p-2.5 rounded-lg bg-red-50 text-[var(--color-primary)]">
+                <Users className="h-5 w-5" />
               </div>
               <div>
-                <CardTitle className="text-lg font-bold text-gray-900">
+                <CardTitle className="text-base font-bold text-gray-900">
                   Select Target Class
                 </CardTitle>
                 <CardDescription>
-                  Choose a class to generate student ID cards in bulk
+                  Choose a class to generate, preview, and download student ID cards in bulk
                 </CardDescription>
               </div>
             </div>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-              <div className="space-y-2 md:col-span-2">
-                <Label className="text-sm font-medium">
-                  Class <span className="text-red-700">*</span>
+              <div className="space-y-1.5 md:col-span-2">
+                <Label className="text-xs font-semibold text-gray-700">
+                  Class <span className="text-red-600">*</span>
                 </Label>
                 <Select
                   value={selectedClass}
+                  disabled={loadingClasses}
                   onValueChange={(val) => {
                     setSelectedClass(val);
                     setGeneratedIds([]);
                   }}
                 >
                   <SelectTrigger className="h-10">
-                    <SelectValue placeholder="Select a class" />
+                    <SelectValue
+                      placeholder={
+                        loadingClasses ? "Loading classes..." : "Select a class"
+                      }
+                    />
                   </SelectTrigger>
                   <SelectContent>
                     {classes.length > 0 ? (
                       classes.map((cls) => (
                         <SelectItem key={cls._id} value={cls._id}>
-                          {cls.className}
+                          {formatClassLabel(cls)}
                         </SelectItem>
                       ))
                     ) : (
@@ -159,18 +187,19 @@ export function AdminStudentIds() {
               </div>
 
               <Button
+                variant="primary"
                 onClick={handleGenerateIds}
                 disabled={!selectedClass || isGenerating}
-                className="h-10 bg-red-700 hover:bg-red-800 text-white font-semibold shadow-sm w-full"
+                className="h-10 w-full"
               >
                 {isGenerating ? (
                   <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                     Generating...
                   </>
                 ) : (
                   <>
-                    <CreditCard className="h-4 w-4 mr-2" />
+                    <CreditCard className="h-4 w-4" />
                     Generate ID Cards
                   </>
                 )}
@@ -178,82 +207,24 @@ export function AdminStudentIds() {
             </div>
 
             {selectedClassObj && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-md flex items-center gap-2 text-red-800 text-sm">
-                <AlertCircle className="h-4 w-4 shrink-0" />
+              <div className="p-3 bg-red-50/70 border border-red-200 rounded-lg flex items-center gap-2 text-red-900 text-xs">
+                <AlertCircle className="h-4 w-4 shrink-0 text-[var(--color-primary)]" />
                 <span>
-                  Selected Class: <strong>{selectedClassObj.className}</strong>
+                  Target Class:{" "}
+                  <strong>{formatClassLabel(selectedClassObj)}</strong>
                 </span>
               </div>
             )}
           </CardContent>
         </Card>
 
-        {/* Generated IDs Display */}
         {generatedIds.length > 0 ? (
-          <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-gray-200 shadow-2xs">
-              <div className="flex items-center gap-3">
-                <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4" />
-                  {generatedIds.length} ID Cards Generated
-                </Badge>
-              </div>
-              <Button
-                onClick={handleDownloadZip}
-                disabled={isDownloading}
-                className="bg-red-700 hover:bg-red-800 text-white font-semibold text-xs shadow-sm"
-              >
-                {isDownloading ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Downloading ZIP...
-                  </>
-                ) : (
-                  <>
-                    <Download className="h-4 w-4 mr-2" />
-                    Download All (ZIP)
-                  </>
-                )}
-              </Button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {generatedIds.map((idCard, index) => {
-                const isPortrait = idCard.orientation === "portrait";
-                return (
-                  <Card
-                    key={index}
-                    className="border border-gray-200 shadow-sm hover:shadow-md transition-all overflow-hidden bg-white rounded-xl flex flex-col justify-between"
-                  >
-                    <div className="p-3 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
-                      <span className="font-bold text-xs text-gray-800 truncate">
-                        {idCard.name || `Student #${index + 1}`}
-                      </span>
-                      <Badge variant="outline" className="text-[10px] uppercase font-mono bg-white text-gray-600">
-                        {idCard.orientation || "Landscape"}
-                      </Badge>
-                    </div>
-                    <CardContent className="p-4 flex items-center justify-center bg-slate-50/80">
-                      <div
-                        className="w-full relative shadow-md rounded-xl overflow-hidden border border-gray-300 bg-white"
-                        style={{
-                          aspectRatio: isPortrait ? "265 / 420" : "420 / 265",
-                          maxWidth: isPortrait ? "265px" : "420px",
-                          margin: "0 auto",
-                        }}
-                      >
-                        <iframe
-                          srcDoc={idCard.html}
-                          className="w-full h-full border-0 select-none pointer-events-none"
-                          title={`Student ID Card ${index + 1}`}
-                        />
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          </div>
+          <GeneratedIdCardsGrid
+            cards={generatedIds}
+            entityLabel="Student ID Card"
+            onDownloadZip={handleDownloadZip}
+            isDownloading={isDownloading}
+          />
         ) : (
           !isGenerating && (
             <Card className="border border-dashed border-gray-300 bg-white">
@@ -263,7 +234,7 @@ export function AdminStudentIds() {
                   No Student ID Cards Generated
                 </h3>
                 <p className="text-sm text-gray-500 max-w-sm mx-auto">
-                  Select a class above and click "Generate ID Cards" to create bulk cards.
+                  Select a class above and click &ldquo;Generate ID Cards&rdquo; to preview, print, or download bulk student cards.
                 </p>
               </CardContent>
             </Card>

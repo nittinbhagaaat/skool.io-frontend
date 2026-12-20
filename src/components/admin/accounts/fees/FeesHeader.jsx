@@ -4,14 +4,16 @@ import { PlusIcon } from 'lucide-react';
 import React from 'react'
 import { useNavigate } from 'react-router-dom';
 
-const FeesHeader = () => {
+const FeesHeader = ({ elements = [] }) => {
   const navigate = useNavigate();
   return (
     <CommonHeader
       title={"Student Fees Management"}
       description={"View and manage student fees by class"}
       elements={[
+        ...elements,
         <Button
+          key="create-fee-structure"
           variant="outline"
           onClick={() => {
             navigate("/school/accounts/fees/create");

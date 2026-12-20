@@ -18,13 +18,14 @@ import {
 } from "lucide-react";
 import { getStudentClassroomSubjects } from "@/services/quiz.service";
 import { formatClassLabel } from "@/utils/formatClassLabel";
+import { useQueryParam } from "@/hooks/useSearchQueryState";
 import styles from "@/theme/styles";
 
 export default function StudentClassroom({ defaultTab = "quizzes" }) {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [classroom, setClassroom] = useState({ classInfo: null, subjects: [] });
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useQueryParam("search", "");
 
   const fetchSubjects = async () => {
     setLoading(true);

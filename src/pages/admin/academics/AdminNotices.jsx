@@ -11,13 +11,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
   Plus,
   Users,
   X,
@@ -43,6 +36,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { useTheme } from "@/context/ThemeProvider";
 import { getPrimaryColor } from "@/theme";
 import Modal from "@/components/common/Modal";
+import { useQueryParam } from "@/hooks/useSearchQueryState";
 
 export default function AdminNotices() {
   const { theme } = useTheme();
@@ -52,7 +46,7 @@ export default function AdminNotices() {
   const [loading, setLoading] = useState(true);
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingNotice, setEditingNotice] = useState(null);
-  const [audienceFilter, setAudienceFilter] = useState("all");
+  const [audienceFilter, setAudienceFilter] = useQueryParam("audience", "all");
   const [viewingNotice, setViewingNotice] = useState(null);
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
 
@@ -419,20 +413,19 @@ export default function AdminNotices() {
           />
         </Modal>
 
-        {/* View Notice Dialog */}
-        <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
-          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <Bell className="h-6 w-6 text-red-700" />
-                Notice Details
-              </DialogTitle>
-              <DialogDescription className="sr-only">
-                View complete notice information
-              </DialogDescription>
-            </DialogHeader>
-
-            {viewingNotice && (
+        {/* View Notice Modal */}
+        <Modal
+          isOpen={isViewDialogOpen}
+          onClose={() => setIsViewDialogOpen(false)}
+          title={
+            <div className="flex items-center gap-2">
+              <Bell className="h-5 w-5 text-red-700" />
+              <span>Notice Details</span>
+            </div>
+          }
+          maxWidth="max-w-2xl"
+        >
+          {viewingNotice && (
               <div className="space-y-6">
                 {/* Title */}
                 <div className="space-y-2">
@@ -525,7 +518,7 @@ export default function AdminNotices() {
                   </Button>
                   {canEdit && (
                     <Button
-                      className="bg-red-700 hover:bg-red-800"
+                      className="bg-red-700 hover:bg-red-800 text-white"
                       onClick={() => {
                         setIsViewDialogOpen(false);
                         handleEditNotice(viewingNotice);
@@ -537,8 +530,7 @@ export default function AdminNotices() {
                 </div>
               </div>
             )}
-          </DialogContent>
-        </Dialog>
+        </Modal>
       </div>
     </div>
   );

@@ -1,13 +1,7 @@
 // components/modals/ChangePasswordModal.jsx
 
 import { useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import Modal from "@/components/common/Modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -144,19 +138,19 @@ export default function ChangePasswordModal({
   const passwordStrength = getPasswordStrength(formData.newPassword);
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md p-0 overflow-hidden [&>button]:text-white [&>button]:hover:text-red-800 [&>button]:hover:bg-gray-100/40 [&>button]:rounded-full [&>button]:p-1 [&>button]:cursor-pointer">
-        <DialogHeader className={"bg-red-700 p-4"}>
-          <DialogTitle className="flex items-center text-white gap-2 text-xl">
-            <Shield className="h-5 w-5 text-white" />
-            Change Password
-          </DialogTitle>
-          <p className="text-sm text-white mt-1">
-            Update your {userType} account password
-          </p>
-        </DialogHeader>
-
-        <form onSubmit={handleSubmit} className="space-y-4 p-4">
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title={
+        <div className="flex items-center gap-2 text-gray-900">
+          <Shield className="h-5 w-5 text-red-700" />
+          <span className="text-lg font-bold">Change Password</span>
+        </div>
+      }
+      subtitle={`Update your ${userType} account password`}
+      maxWidth="max-w-md"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
           {/* Current Password */}
           <div className="space-y-2">
             <Label htmlFor="currentPassword" className="text-sm font-medium">
@@ -310,13 +304,12 @@ export default function ChangePasswordModal({
             <Button
               type="submit"
               disabled={loading}
-              className="flex-1 bg-red-700 hover:bg-red-800"
+              className="flex-1 bg-red-700 hover:bg-red-800 text-white"
             >
               {loading ? "Changing..." : "Change Password"}
             </Button>
           </div>
         </form>
-      </DialogContent>
-    </Dialog>
+    </Modal>
   );
 }

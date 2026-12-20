@@ -4,14 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import DataTable from "@/components/common/DataTable";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import Modal from "@/components/common/Modal";
 import {
   Plus,
   Edit2,
@@ -31,7 +24,6 @@ import AdminSectionsHeader from "@/components/admin/academics/AdminSectionsHeade
 import { usePermissions } from "@/hooks/usePermissions";
 import { useTheme } from "@/context/ThemeProvider";
 import { getPrimaryColor } from "@/theme";
-import Modal from "@/components/common/Modal";
 
 export default function AdminSections() {
   const { theme } = useTheme();
@@ -158,25 +150,21 @@ export default function AdminSections() {
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6 space-y-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <AdminSectionsHeader sectionsLength={sections?.length} />
-
-        {/* TOP ACTION BAR */}
-        <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-          <div>
-            <h2 className="text-lg font-bold text-gray-900">Academic Sections</h2>
-            <p className="text-xs text-gray-500">Define and manage class division sections.</p>
-          </div>
-
-          {canAdd && (
-            <Button
-              onClick={handleOpenAddModal}
-              style={{ backgroundColor: primaryColor }}
-              className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
-            >
-              <Plus className="w-4 h-4 stroke-[3]" /> Add Section
-            </Button>
-          )}
-        </div>
+        <AdminSectionsHeader
+          sectionsLength={sections?.length}
+          elements={[
+            canAdd && (
+              <Button
+                key="add-section"
+                onClick={handleOpenAddModal}
+                style={{ backgroundColor: primaryColor }}
+                className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
+              >
+                <Plus className="w-4 h-4 stroke-3" /> Add Section
+              </Button>
+            ),
+          ].filter(Boolean)}
+        />
 
         {/* FULL WIDTH SECTIONS TABLE */}
         <DataTable
@@ -335,17 +323,23 @@ export default function AdminSections() {
           </form>
         </Modal>
 
-        {/* Delete Confirmation Dialog */}
-        <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Delete Section</DialogTitle>
-              <DialogDescription>
-                Are you sure you want to delete section "{sectionToDelete?.name}
-                "? This action cannot be undone.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
+        {/* Delete Confirmation Modal */}
+        <Modal
+          isOpen={deleteDialogOpen}
+          onClose={() => {
+            setDeleteDialogOpen(false);
+            setSectionToDelete(null);
+          }}
+          title="Delete Section"
+          maxWidth="max-w-md"
+        >
+          <div className="space-y-4">
+            <p className="text-sm text-gray-600">
+              Are you sure you want to delete section{" "}
+              <strong className="text-gray-900">"{sectionToDelete?.name}"</strong>?
+              This action cannot be undone.
+            </p>
+            <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
               <Button
                 variant="outline"
                 onClick={() => {
@@ -357,13 +351,13 @@ export default function AdminSections() {
               </Button>
               <Button
                 onClick={handleDelete}
-                className="bg-red-700 hover:bg-red-800"
+                className="bg-red-700 hover:bg-red-800 text-white"
               >
                 Delete Section
               </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+            </div>
+          </div>
+        </Modal>
       </div>
     </div>
   );

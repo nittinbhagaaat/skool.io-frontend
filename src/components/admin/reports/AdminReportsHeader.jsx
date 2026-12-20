@@ -2,15 +2,23 @@ import CommonHeader from "@/components/common/CommonHeader";
 import React from "react";
 import { useLocation } from "react-router-dom";
 
-const AdminReportsHeader = () => {
+const TITLE_MAP = {
+  students: "Student Reports",
+  teachers: "Teacher Reports",
+  accounts: "Accounts Reports",
+  fees: "Fees Reports",
+  payroll: "Payroll Reports",
+  attendance: "Attendance Reports",
+  transport: "Transport Reports",
+};
+
+const AdminReportsHeader = ({ title: customTitle, description: customDesc, elements = [] }) => {
   const location = useLocation();
-  const title =
-    location.pathname.split("/").pop()[0]?.toUpperCase() +
-    location.pathname.split("/").pop().slice(1) +
-    " Reports";
-  const description =
-    "Download " + location.pathname.split("/").pop() + " reports";
-  return <CommonHeader title={title} description={description} />;
+  const slug = location.pathname.split("/").pop() || "";
+  const title = customTitle || TITLE_MAP[slug] || "Reports";
+  const description = customDesc || `Download ${slug || "school"} Excel report`;
+
+  return <CommonHeader title={title} description={description} elements={elements} />;
 };
 
 export default AdminReportsHeader;

@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect } from "react";
+import { useQueryParam } from "@/hooks/useSearchQueryState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -75,13 +76,13 @@ export default function AdminBonafideCertificate() {
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useQueryParam("search", "");
 
   // Delete dialog state
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [deletingEntry, setDeletingEntry] = useState(null);
 
-  const [sessionFilter, setSessionFilter] = useState("ALL");
+  const [sessionFilter, setSessionFilter] = useQueryParam("session", "ALL");
 
   useEffect(() => {
     fetchAllData();
@@ -242,7 +243,17 @@ export default function AdminBonafideCertificate() {
     <div className="min-h-screen p-6 bg-gray-50">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <AdminBonafideCertificateHeader />
+        <AdminBonafideCertificateHeader
+          elements={[
+            <Button
+              key="add-certificate"
+              onClick={handleOpenAddModal}
+              className="bg-red-700 hover:bg-red-800 text-white font-bold text-xs flex items-center gap-1.5 px-3.5 py-2 shadow-sm"
+            >
+              <Plus className="h-4 w-4" /> Add Certificate
+            </Button>,
+          ]}
+        />
 
         {/* Table Card */}
         <DataTable
@@ -274,13 +285,6 @@ export default function AdminBonafideCertificate() {
                   ))}
                 </SelectContent>
               </Select>
-
-              <Button
-                onClick={handleOpenAddModal}
-                className="bg-red-700 hover:bg-red-800 text-white font-bold text-xs flex items-center gap-1.5 px-3.5 py-2 shadow-sm"
-              >
-                <Plus className="h-4 w-4" /> Add Certificate
-              </Button>
             </div>
           }
           columns={[

@@ -20,6 +20,7 @@ import {
 } from "@/services/discountStructure.service";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import FeesStructureHeader from "@/components/admin/accounts/fees/feestructure/FeesStructureHeader";
+import { useQueryParam } from "@/hooks/useSearchQueryState";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -54,14 +55,14 @@ export default function FeeStructurePage() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const [itemsPerPage] = useState(8);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [searchQuery, setSearchQuery] = useQueryParam("search", "");
+  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
 
   // Delete dialog
   const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null });
 
   // Active tab
-  const [activeTab, setActiveTab] = useState("fees");
+  const [activeTab, setActiveTab] = useQueryParam("tab", "fees");
 
   // Discount Structures state
   const [discountForm, setDiscountForm] = useState({
@@ -307,7 +308,31 @@ export default function FeeStructurePage() {
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6 space-y-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <FeesStructureHeader totalItems={totalItems} />
+        <FeesStructureHeader
+          totalItems={totalItems}
+          elements={[
+            canAdd && activeTab === "fees" && (
+              <Button
+                key="add-fee-structure"
+                onClick={handleOpenAddModal}
+                style={{ backgroundColor: primaryColor }}
+                className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
+              >
+                <Plus className="w-4 h-4 stroke-[3]" /> Add Fee Structure
+              </Button>
+            ),
+            canAdd && activeTab === "discounts" && (
+              <Button
+                key="add-discount-structure"
+                onClick={handleOpenAddDiscountModal}
+                style={{ backgroundColor: primaryColor }}
+                className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
+              >
+                <Plus className="w-4 h-4 stroke-[3]" /> Add Discount Structure
+              </Button>
+            ),
+          ].filter(Boolean)}
+        />
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="bg-white border border-gray-200 p-1 rounded-xl shadow-xs">
@@ -328,24 +353,6 @@ export default function FeeStructurePage() {
           </TabsList>
 
           <TabsContent value="fees" className="space-y-6 mt-0">
-            {/* TOP ACTION BAR */}
-            <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-              <div>
-                <h2 className="text-lg font-bold text-gray-900">Fee Structures</h2>
-                <p className="text-xs text-gray-500">Configure and manage tuition & activity fee heads.</p>
-              </div>
-
-              {canAdd && (
-                <Button
-                  onClick={handleOpenAddModal}
-                  style={{ backgroundColor: primaryColor }}
-                  className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
-                >
-                  <Plus className="w-4 h-4 stroke-[3]" /> Add Fee Structure
-                </Button>
-              )}
-            </div>
-
         {/* FULL WIDTH FEE STRUCTURES TABLE */}
         <DataTable
           title={`Fee Structures (${totalItems.toLocaleString()})`}
@@ -442,25 +449,6 @@ export default function FeeStructurePage() {
           </TabsContent>
 
           <TabsContent value="discounts" className="space-y-6 mt-0">
-            <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-              <div>
-                <h2 className="text-lg font-bold text-gray-900">Discount Structures</h2>
-                <p className="text-xs text-gray-500">
-                  Create percentage-based fee discounts (e.g., Sibling Discount, Scholarship) for students.
-                </p>
-              </div>
-
-              {canAdd && (
-                <Button
-                  onClick={handleOpenAddDiscountModal}
-                  style={{ backgroundColor: primaryColor }}
-                  className="text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm opacity-95 hover:opacity-100 transition-opacity"
-                >
-                  <Plus className="w-4 h-4 stroke-[3]" /> Add Discount Structure
-                </Button>
-              )}
-            </div>
-
             <DataTable
               title={`Discount Structures (${discountTotalItems.toLocaleString()})`}
               headerActions={

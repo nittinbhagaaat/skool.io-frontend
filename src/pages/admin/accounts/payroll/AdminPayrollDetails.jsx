@@ -18,6 +18,7 @@ import { TeacherPayrollUpdate } from "../../../../components/admin/payroll/Teach
 import { getPayrollByTeacherId } from "../../../../services/payroll.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import PayrollDetailsHeader from "@/components/admin/accounts/payroll/payrolldetails/PayrollDetails";
+import { useQueryParam } from "@/hooks/useSearchQueryState";
 import { colors } from "@/theme";
 
 const fetchTeacherPayrollDetails = async (teacherId) => {
@@ -77,7 +78,7 @@ export default function AdminPayrollDetails() {
   const { teacherId } = useParams();
   const [loading, setLoading] = useState(true);
   const [payrolls, setPayrolls] = useState([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useQueryParam("search", "");
 
   const fetchData = async () => {
     setLoading(true);

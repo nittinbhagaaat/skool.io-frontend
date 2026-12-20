@@ -12,14 +12,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
   ArrowLeft,
   Search,
   Eye,
@@ -35,6 +27,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import DataTable from "@/components/common/DataTable";
+import Modal from "@/components/common/Modal";
 import { getAllClasses } from "@/services/class.service";
 import { getStudentsByClass } from "@/services/student.service";
 import { generateFees } from "@/services/fees.service";
@@ -48,23 +41,20 @@ import {
 } from "@/components/ui/table";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import FeesHeader from "@/components/admin/accounts/fees/FeesHeader";
-import {
-  calculateStudentFeeBreakdown,
-  getClassFeeStructuresTotal,
-} from "@/utils/feeCalculator";
+import { calculateStudentFeeBreakdown } from "@/utils/feeCalculator";
+import { useQueryParam } from "@/hooks/useSearchQueryState";
 
 export default function AdminFeesList() {
   const navigate = useNavigate();
   const [students, setStudents] = useState([]);
   const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [classFilter, setClassFilter] = useState("");
+  const [searchQuery, setSearchQuery] = useQueryParam("search", "");
+  const [classFilter, setClassFilter] = useQueryParam("class", "");
   
   // Generate Fees State
   const [isGenerateModalOpen, setIsGenerateModalOpen] = useState(false);
   const [generateMonth, setGenerateMonth] = useState("");
-  const [generateAmount, setGenerateAmount] = useState("");
   const [generateDueDate, setGenerateDueDate] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -104,11 +94,6 @@ export default function AdminFeesList() {
   useEffect(() => {
     if (classFilter) {
       fetchStudentsData();
-      const selectedCls = classes.find((c) => c._id === classFilter);
-      const classDefaultAmount = getClassFeeStructuresTotal(selectedCls);
-      if (classDefaultAmount > 0) {
-        setGenerateAmount(String(classDefaultAmount));
-      }
     } else {
       setStudents([]);
     }
@@ -146,19 +131,17 @@ export default function AdminFeesList() {
 
   const handleGenerateFeesSubmit = async (e) => {
     e.preventDefault();
-    if (!classFilter || !generateMonth || !generateAmount || !generateDueDate) return;
+    if (!classFilter || !generateMonth || !generateDueDate) return;
     
     try {
       setIsGenerating(true);
       await generateFees({
         classId: classFilter,
         month: generateMonth,
-        amount: Number(generateAmount),
         dueDate: generateDueDate
       });
       setIsGenerateModalOpen(false);
       setGenerateMonth("");
-      setGenerateAmount("");
       setGenerateDueDate("");
       fetchStudentsData(); // Refresh the list
     } catch (error) {
@@ -190,7 +173,20 @@ export default function AdminFeesList() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <FeesHeader />
+        <FeesHeader
+          elements={[
+            classFilter && (
+              <Button
+                key="generate-fees"
+                variant="outline"
+                onClick={() => setIsGenerateModalOpen(true)}
+              >
+                <PlusIcon className="w-4 h-4 mr-1.5" />
+                Generate Fees
+              </Button>
+            ),
+          ].filter(Boolean)}
+        />
 
         {/* Search and Filter */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
@@ -241,17 +237,6 @@ export default function AdminFeesList() {
               <Badge variant="secondary" className="px-3 py-2 self-center">
                 {filteredStudents.length} student(s)
               </Badge>
-            )}
-            
-            {/* Generate Fees Button */}
-            {classFilter && (
-              <Button 
-                onClick={() => setIsGenerateModalOpen(true)}
-                className="bg-red-700 hover:bg-red-800 text-white"
-              >
-                <PlusIcon className="w-4 h-4 mr-2" />
-                Generate Fees
-              </Button>
             )}
           </div>
 
@@ -412,66 +397,57 @@ export default function AdminFeesList() {
       </div>
       
       {/* Generate Fees Modal */}
-      <Dialog open={isGenerateModalOpen} onOpenChange={setIsGenerateModalOpen}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>Generate Fees for Class</DialogTitle>
-            <DialogDescription>
-              Create pending fee records for all students in the selected class.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleGenerateFeesSubmit}>
-            <div className="grid gap-4 py-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Month (e.g., 2026-08)</label>
-                <Input
-                  type="month"
-                  value={generateMonth}
-                  onChange={(e) => setGenerateMonth(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Fee Amount</label>
-                <Input
-                  type="number"
-                  min="0"
-                  placeholder="e.g., 5000"
-                  value={generateAmount}
-                  onChange={(e) => setGenerateAmount(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Due Date</label>
-                <Input
-                  type="date"
-                  value={generateDueDate}
-                  onChange={(e) => setGenerateDueDate(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button 
-                type="button" 
-                variant="outline" 
-                onClick={() => setIsGenerateModalOpen(false)}
-                disabled={isGenerating}
-              >
-                Cancel
-              </Button>
-              <Button 
-                type="submit" 
-                className="bg-red-700 hover:bg-red-800"
-                disabled={isGenerating}
-              >
-                {isGenerating ? "Generating..." : "Generate"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <Modal
+        isOpen={isGenerateModalOpen}
+        onClose={() => !isGenerating && setIsGenerateModalOpen(false)}
+        title="Generate Fees for Class"
+        subtitle="Create pending fee records for all students in the selected class."
+        maxWidth="max-w-md"
+      >
+        <form onSubmit={handleGenerateFeesSubmit} className="space-y-4">
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900 leading-relaxed whitespace-normal break-words">
+            <strong className="font-bold">Automatic Fee Calculation:</strong>{" "}
+            Each student&apos;s fee is calculated automatically from their stored DB fee records (class fee structures, transport/additional services, and applied discounts) across{" "}
+            <strong className="font-semibold">{students.length}</strong>{" "}
+            {students.length === 1 ? "student" : "students"} in this class.
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium block">Month (e.g., 2026-08)</label>
+            <Input
+              type="month"
+              value={generateMonth}
+              onChange={(e) => setGenerateMonth(e.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium block">Due Date</label>
+            <Input
+              type="date"
+              value={generateDueDate}
+              onChange={(e) => setGenerateDueDate(e.target.value)}
+              required
+            />
+          </div>
+          <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsGenerateModalOpen(false)}
+              disabled={isGenerating}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              className="bg-red-700 hover:bg-red-800 text-white"
+              disabled={isGenerating}
+            >
+              {isGenerating ? "Generating..." : "Generate"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

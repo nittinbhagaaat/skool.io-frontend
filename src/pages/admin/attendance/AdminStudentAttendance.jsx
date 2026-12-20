@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,18 +34,25 @@ import { getStudentsWithQuery } from "@/services/student.service";
 import AttendanceStudentsCard from "@/components/admin/attendance/AttendanceStudentsCard";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import StudentAttendanceHeader from "@/components/admin/attendance/student/StudentAttendanceHeader";
+import { updateUrlSearchParams } from "@/hooks/useSearchQueryState";
 
 export default function AdminStudentAttendance() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialClass = searchParams.get("class") || "";
+  const initialSearch = searchParams.get("search") || "";
+  const initialSearched =
+    searchParams.get("searched") === "1" && Boolean(initialClass);
+
   const [classes, setClasses] = useState([]);
   const [students, setStudents] = useState([]);
 
   // State management
   const [state, setState] = useState({
-    selectedClass: "",
-    searchQuery: "",
+    selectedClass: initialClass,
+    searchQuery: initialSearch,
     isLoading: true,
     attendanceLoading: false,
-    hasSearched: false,
+    hasSearched: initialSearched,
   });
 
   const [attendanceData, setAttendanceData] = useState({});
@@ -176,34 +184,53 @@ export default function AdminStudentAttendance() {
     [fetchStudentAttendance],
   );
 
+  const runClassAttendanceFetch = useCallback(
+    async (classIdToFetch) => {
+      if (!classIdToFetch) return;
+      try {
+        setState((prev) => ({ ...prev, attendanceLoading: true }));
+        const query = {};
+        if (classIdToFetch !== "all") {
+          query.classId = classIdToFetch;
+        }
+        const fetchedStudents = await getStudentsWithQuery(query);
+        if (fetchedStudents && fetchedStudents.length > 0) {
+          setStudents(fetchedStudents);
+          await fetchAttendanceForStudents(fetchedStudents);
+        } else {
+          setStudents([]);
+          setAttendanceData({});
+          toast.info("No students found in the selected class.");
+        }
+        setState((prev) => ({ ...prev, hasSearched: true }));
+      } catch (error) {
+        console.error("Error fetching class students and attendance:", error);
+      } finally {
+        setState((prev) => ({ ...prev, attendanceLoading: false }));
+      }
+    },
+    [fetchAttendanceForStudents],
+  );
+
+  useEffect(() => {
+    if (initialSearched && initialClass) {
+      runClassAttendanceFetch(initialClass);
+    }
+  }, []);
+
   const handleSearchSubmit = async () => {
     if (!state.selectedClass) {
       toast.error("Please select a class first.");
       return;
     }
 
-    try {
-      setState((prev) => ({ ...prev, attendanceLoading: true }));
-      const query = {};
-      if (state.selectedClass !== "all") {
-        query.classId = state.selectedClass;
-      }
-      console.log(`🔍 Fetching students for class: ${state.selectedClass}`);
-      const fetchedStudents = await getStudentsWithQuery(query);
-      if (fetchedStudents && fetchedStudents.length > 0) {
-        setStudents(fetchedStudents);
-        await fetchAttendanceForStudents(fetchedStudents);
-      } else {
-        setStudents([]);
-        setAttendanceData({});
-        toast.info("No students found in the selected class.");
-      }
-      updateState({ hasSearched: true });
-    } catch (error) {
-      console.error("Error fetching class students and attendance:", error);
-    } finally {
-      setState((prev) => ({ ...prev, attendanceLoading: false }));
-    }
+    updateUrlSearchParams(setSearchParams, {
+      class: state.selectedClass,
+      search: state.searchQuery,
+      searched: "1",
+    });
+
+    await runClassAttendanceFetch(state.selectedClass);
   };
 
   const CLASSES_LIST = useMemo(
@@ -281,22 +308,29 @@ export default function AdminStudentAttendance() {
     (value) => {
       console.log(`🎯 Class filter changed to: ${value}`);
       updateState({ selectedClass: value, hasSearched: false });
+      updateUrlSearchParams(setSearchParams, {
+        class: value,
+        searched: "",
+      });
       setStudents([]);
       setAttendanceData({});
     },
-    [updateState],
+    [updateState, setSearchParams],
   );
 
   const handleSearchChange = useCallback(
     (e) => {
-      updateState({ searchQuery: e.target.value });
+      const nextVal = e.target.value;
+      updateState({ searchQuery: nextVal });
+      updateUrlSearchParams(setSearchParams, { search: nextVal });
     },
-    [updateState],
+    [updateState, setSearchParams],
   );
 
   const handleSearchClear = useCallback(() => {
     updateState({ searchQuery: "" });
-  }, [updateState]);
+    updateUrlSearchParams(setSearchParams, { search: "" });
+  }, [updateState, setSearchParams]);
 
   const getClassName = useCallback(
     (classId) => {
@@ -421,7 +455,7 @@ export default function AdminStudentAttendance() {
                   <Button
                     onClick={handleSearchSubmit}
                     disabled={!state.selectedClass || state.attendanceLoading}
-                    className="w-full md:w-auto bg-red-700 hover:bg-red-800 text-white font-semibold flex items-center justify-center gap-2 h-10 px-6 rounded-md shadow-sm hover:shadow-md transition-all duration-200"
+                    className="w-full md:w-auto bg-red-700 hover:bg-red-800 text-white font-semibold flex items-center justify-center gap-2 h-10 px-6 shadow-sm hover:shadow-md transition-all duration-200"
                   >
                     {state.attendanceLoading ? (
                       <Loader2 className="h-4 w-4 animate-spin" />

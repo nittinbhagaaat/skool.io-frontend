@@ -1,13 +1,7 @@
 // components/admin/task/AdminTaskViewModal.jsx
 
 import React, { useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import Modal from "@/components/common/Modal";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -55,46 +49,34 @@ export default function AdminTaskViewModal({ task, displayTeacherName }) {
   const teacherInfo = getTeacherInfo();
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          className="border-gray-300 hover:bg-gray-50"
-        >
-          <Eye className="h-4 w-4" />
-        </Button>
-      </DialogTrigger>
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setIsOpen(true)}
+        className="border-gray-300 hover:bg-gray-50"
+      >
+        <Eye className="h-4 w-4" />
+      </Button>
 
-      <DialogContent className="max-w-3xl w-[95vw] sm:w-full max-h-[90vh] p-0 gap-0 overflow-hidden [&>button]:hidden">
-        {/* Header */}
-        <DialogHeader className="bg-linear-to-r from-red-700 to-red-800 border-b border-red-900 px-6 py-5">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex-1">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="bg-white/20 p-2 rounded-lg backdrop-blur-sm">
-                  <FileText className="h-5 w-5 text-white" />
-                </div>
-                <DialogTitle className="text-2xl font-bold text-white">
-                  Task Details
-                </DialogTitle>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge className="bg-white/20 hover:bg-white/30 text-white border-white/30 backdrop-blur-sm">
-                  <User className="h-3.5 w-3.5 mr-1" />
-                  {teacherInfo.name}
-                </Badge>
-              </div>
+      <Modal
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        title={
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <FileText className="h-5 w-5 text-red-700" />
+              <span className="text-xl font-bold text-gray-900">Task Details</span>
             </div>
-            <X
-              className="h-5 w-5 mt-2 cursor-pointer text-white"
-              onClick={() => setIsOpen(false)}
-            />
+            <Badge variant="outline" className="text-xs">
+              <User className="h-3 w-3 mr-1" />
+              {teacherInfo.name}
+            </Badge>
           </div>
-        </DialogHeader>
-
-        {/* Scrollable Content */}
-        <div className="overflow-y-auto px-6 py-6 space-y-6 max-h-[calc(90vh-140px)] bg-gray-50">
+        }
+        maxWidth="max-w-3xl"
+      >
+        <div className="space-y-6">
           {/* Assigned To Section */}
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
             <div className="bg-linear-to-r from-purple-50 to-pink-50 px-4 py-3 border-b border-gray-200">
@@ -226,7 +208,7 @@ export default function AdminTaskViewModal({ task, displayTeacherName }) {
             </div>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </Modal>
+    </>
   );
 }

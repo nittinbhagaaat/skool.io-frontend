@@ -68,3 +68,19 @@ export const getMyPayrolls = async () => {
     throw error;
   }
 };
+
+export const generatePayrolls = async (data) => {
+  try {
+    const response = await axios.post(`${API_URL}/payroll/generate`, data);
+    if (response.data.success) {
+      toast.success(response.data.message || "Payrolls generated successfully");
+      return response.data;
+    } else {
+      toast.error(response.data.message || "Failed to generate payrolls.");
+    }
+  } catch (error) {
+    console.error("Error generating payrolls: ", error);
+    toast.error(error.response?.data?.message || "Failed to generate payrolls");
+    throw error;
+  }
+};
