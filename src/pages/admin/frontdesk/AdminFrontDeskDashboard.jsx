@@ -6,6 +6,7 @@ import FrontdeskQuickActions from "@/components/admin/frontdesk/dashboard/Frontd
 import FrontdeskKpiCards from "@/components/admin/frontdesk/dashboard/FrontdeskKpiCards";
 import FrontdeskChartsRow from "@/components/admin/frontdesk/dashboard/FrontdeskChartsRow";
 import FrontdeskRecentAdmissions from "@/components/admin/frontdesk/dashboard/FrontdeskRecentAdmissions";
+import FrontdeskRecentEnquiries from "@/components/admin/frontdesk/dashboard/FrontdeskRecentEnquiries";
 import FrontdeskRecentVisitors from "@/components/admin/frontdesk/dashboard/FrontdeskRecentVisitors";
 import FrontdeskAverageDuration from "@/components/admin/frontdesk/dashboard/FrontdeskAverageDuration";
 
@@ -37,30 +38,27 @@ export default function AdminFrontDeskDashboard() {
   return (
     <div className="min-h-screen bg-[var(--color-background)] p-4 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
         <FrontdeskDashboardHeader
           fetchDashboard={fetchDashboard}
           setRefreshing={setRefreshing}
           refreshing={refreshing}
         />
 
-        {/* Quick Actions */}
-        <FrontdeskQuickActions />
+        <FrontdeskQuickActions dashboardData={dashboardData} />
 
-        {/* Enhanced KPI Cards */}
         <FrontdeskKpiCards dashboardData={dashboardData} />
 
-        {/* Charts Row */}
         <FrontdeskChartsRow dashboardData={dashboardData} />
 
-        {/* Recent Admissions Table */}
-        <FrontdeskRecentAdmissions dashboardData={dashboardData} />
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-stretch">
+          <FrontdeskRecentAdmissions dashboardData={dashboardData} />
+          <FrontdeskRecentEnquiries dashboardData={dashboardData} />
+        </div>
 
-        {/* Recent Visitors */}
-        <FrontdeskRecentVisitors dashboardData={dashboardData} />
-
-        {/* Average Duration */}
-        <FrontdeskAverageDuration dashboardData={dashboardData} />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+          <FrontdeskRecentVisitors dashboardData={dashboardData} />
+          <FrontdeskAverageDuration dashboardData={dashboardData} />
+        </div>
       </div>
     </div>
   );

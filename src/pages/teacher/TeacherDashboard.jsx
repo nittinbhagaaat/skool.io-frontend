@@ -1,62 +1,74 @@
-import React, { useState, useEffect, useRef } from "react";
-import { Card, CardContent } from "@/components/ui/card";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  User,
+  AlertCircle,
+  ArrowRight,
+  Award,
+  Bell,
+  BookOpen,
+  Calendar,
+  CheckCheck,
+  CheckCircle2,
+  ClipboardList,
+  Clock,
+  Compass,
+  CreditCard,
+  GraduationCap,
+  IndianRupee,
+  ListTodo,
   Mail,
   Phone,
-  MapPin,
-  Calendar,
-  Briefcase,
-  Award,
-  BookOpen,
-  Users,
-  FileText,
-  LogOut,
-  Bell,
   Settings,
-  Clock,
-  TrendingUp,
-  CheckCircle,
-  AlertCircle,
-  CircleUserRound,
-  Compass,
+  User,
+  UserCheck,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 import { getTeacherProfile } from "@/services/teacher.service";
-import { TEACHER_PATH, getImageUrl } from "../../utils/constants";
+import { getTeacherNotices } from "@/services/notice.service";
+import { getTeacherOwnLeaves } from "@/services/leave.service";
+import { getTeacherQuizzes } from "@/services/quiz.service";
+import { getMyTasks } from "@/services/teacherTask.service";
+import { TEACHER_PATH, getImageUrl } from "@/utils/constants";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import PortalDashboardHeader from "@/components/common/PortalDashboardHeader";
 import { hasCompletedDashboardTour, startDashboardTour } from "@/utils/dashboardTour";
+import { formatDisplayDate, formatInr, getSectionLabel } from "@/utils/profileFormatters";
 
-const quickActions = [
-  {
-    title: "Mark Attendance",
-    url: "/teacher/attendance/mark-attendance",
-  },
-  {
-    title: "Notifications",
-    url: "/teacher/notices",
-  },
-  {
-    title: "View Schedule",
-    url: "/teacher/schedule",
-  },
-  {
-    title: "Profile",
-    url: "/teacher/profile",
-  },
+const WEEKDAYS = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
 ];
+
+function getPeriodLiveStatus(startTime, endTime, isToday) {
+  if (!isToday || !startTime || !endTime) return "Scheduled";
+  const now = new Date();
+  const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(
+    now.getMinutes()
+  ).padStart(2, "0")}`;
+  if (hhmm > endTime) return "Completed";
+  if (hhmm >= startTime && hhmm <= endTime) return "In Progress";
+  return "Upcoming";
+}
 
 export default function TeacherDashboard() {
   const navigate = useNavigate();
   const [teacher, setTeacher] = useState(null);
+  const [notices, setNotices] = useState([]);
+  const [leaves, setLeaves] = useState([]);
+  const [quizzes, setQuizzes] = useState([]);
+  const [myTasks, setMyTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const tourRef = useRef(null);
 
   useEffect(() => {
-    fetchTeacherData();
+    fetchDashboardData();
   }, []);
 
   useEffect(() => {
@@ -76,46 +88,71 @@ export default function TeacherDashboard() {
     };
   }, [loading, teacher]);
 
-  const fetchTeacherData = async () => {
+  const fetchDashboardData = async () => {
+    setLoading(true);
     try {
-      setLoading(true);
-      const data = await getTeacherProfile();
-      setTeacher(data);
+      const [profileRes, noticesRes, leavesRes, quizzesRes, tasksRes] =
+        await Promise.allSettled([
+          getTeacherProfile(),
+          getTeacherNotices(),
+          getTeacherOwnLeaves(),
+          getTeacherQuizzes(),
+          getMyTasks(),
+        ]);
+
+      if (profileRes.status === "fulfilled" && profileRes.value) {
+        setTeacher(profileRes.value);
+      }
+      if (noticesRes.status === "fulfilled" && Array.isArray(noticesRes.value)) {
+        setNotices(noticesRes.value);
+      }
+      if (leavesRes.status === "fulfilled" && Array.isArray(leavesRes.value)) {
+        setLeaves(leavesRes.value);
+      }
+      if (quizzesRes.status === "fulfilled" && Array.isArray(quizzesRes.value)) {
+        setQuizzes(quizzesRes.value);
+      }
+      if (tasksRes.status === "fulfilled" && Array.isArray(tasksRes.value)) {
+        setMyTasks(tasksRes.value);
+      }
     } catch (error) {
-      console.error("Error fetching teacher data:", error);
+      console.error("Error loading teacher dashboard:", error);
     } finally {
       setLoading(false);
     }
   };
 
-  const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString("en-IN", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
-  };
+  const todayName = WEEKDAYS[new Date().getDay()];
+  const summary = teacher?.profileSummary || {};
+  const weeklySchedule = summary.weeklySchedule || [];
+
+  const todaySchedule = useMemo(
+    () => weeklySchedule.filter((p) => p.day === todayName),
+    [weeklySchedule, todayName]
+  );
+
+  const displayedSchedule =
+    todaySchedule.length > 0 ? todaySchedule : weeklySchedule.slice(0, 6);
+  const showingToday = todaySchedule.length > 0;
 
   if (loading) {
-    return (
-      <LoadingComponent />
-    );
+    return <LoadingComponent />;
   }
 
   if (!teacher) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Card className="max-w-md w-full">
+      <div className="min-h-screen bg-[var(--color-background)] flex items-center justify-center p-4">
+        <Card className="max-w-md w-full border border-[var(--color-border)]">
           <CardContent className="p-6 text-center">
-            <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+            <AlertCircle className="h-12 w-12 text-[var(--color-primary)] mx-auto mb-3" />
             <h2 className="text-xl font-semibold text-gray-900 mb-2">
-              Profile Not Found
+              Dashboard Unavailable
             </h2>
-            <Button
-              onClick={() => navigate("/")}
-              className="mt-4 bg-red-700 hover:bg-red-800"
-            >
-              Go to Home
+            <p className="text-sm text-gray-500 mb-4">
+              Could not load your faculty dashboard details.
+            </p>
+            <Button variant="primary" onClick={fetchDashboardData}>
+              Retry
             </Button>
           </CardContent>
         </Card>
@@ -123,392 +160,448 @@ export default function TeacherDashboard() {
     );
   }
 
+  const attendance = summary.attendance || {};
+  const payroll = summary.payroll || {};
+  const classTeacherOf = summary.classTeacherOf || [];
+  const assignedSubjects = summary.assignedSubjects || [];
+  const pendingTasks = myTasks.filter((t) => t.status !== "completed");
+  const pendingLeavesCount = leaves.filter((l) => l.status === "pending").length;
+
+  const initials = (teacher.name || "T")
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+
+  const statCards = [
+    {
+      label: "Subjects & Periods",
+      value: teacher.totalSubjects ?? assignedSubjects.length,
+      sub: `${summary.periodsCount ?? weeklySchedule.length} period(s) / week`,
+      icon: BookOpen,
+      iconBg: "bg-blue-50 text-blue-700",
+      to: "/teacher/calendar",
+    },
+    {
+      label: "My Attendance",
+      value: `${attendance.ratePercent ?? 0}%`,
+      sub: `${attendance.present ?? 0}/${attendance.totalMarked ?? 0} marked days`,
+      icon: UserCheck,
+      iconBg: "bg-emerald-50 text-emerald-700",
+      to: "/teacher/attendance/self-attendance",
+    },
+    {
+      label: "Quizzes & Tasks",
+      value: `${quizzes.length} / ${pendingTasks.length}`,
+      sub: `${quizzes.length} quiz(zes) • ${pendingTasks.length} pending task(s)`,
+      icon: ClipboardList,
+      iconBg: "bg-violet-50 text-violet-700",
+      to: "/teacher/academics/quizzes",
+    },
+    {
+      label: "Payroll & Leaves",
+      value: formatInr(payroll.latestAmount ?? teacher.salary),
+      sub: `${pendingLeavesCount} pending leave(s) • ${
+        payroll.latestStatus ? `Pay: ${payroll.latestStatus}` : "Monthly base"
+      }`,
+      icon: IndianRupee,
+      iconBg: "bg-amber-50 text-amber-700",
+      to: "/teacher/payroll",
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-[var(--color-background)] p-4 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
-        <PortalDashboardHeader role="teacher" user={teacher} />
+        <PortalDashboardHeader role="teacher" school={summary.school} />
 
-        {/* Welcome Banner */}
-        <Card data-tour="teacher-welcome" className="bg-linear-to-r from-red-700 to-red-800 text-white overflow-hidden">
-          <CardContent className="p-6">
-            <div className="flex gap-4 items-center justify-between">
-              <div>
-                <h1 className="text-2xl font-bold mb-2">
-                  Welcome back, {teacher.name}! 👋
-                </h1>
-                <p className="text-red-100">
-                  Here's what's happening in your dashboard
-                </p>
-              </div>
-              {teacher.teacherImage && (
-                <div className="w-28 h-28 rounded-full border-4 border-white/30 overflow-hidden">
+        {/* Welcome Hero Card */}
+        <Card
+          data-tour="teacher-welcome"
+          className="border border-[var(--color-border)] bg-white shadow-sm overflow-hidden p-0"
+        >
+          <div className="h-2 bg-[var(--color-primary)]" />
+          <CardContent className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-gray-200 bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center font-bold text-xl shrink-0">
+                {teacher.teacherImage ? (
                   <img
                     src={getImageUrl(teacher.teacherImage, TEACHER_PATH)}
                     alt={teacher.name}
-                    className="w-full h-full object-cover object-center"
+                    className="w-full h-full object-cover"
                   />
+                ) : (
+                  initials
+                )}
+              </div>
+
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
+                    Welcome back, {teacher.name}
+                  </h1>
+                  <Badge
+                    variant="outline"
+                    className="bg-gray-50 text-gray-700 font-mono text-xs"
+                  >
+                    <CreditCard className="h-3 w-3 mr-1 text-[var(--color-primary)]" />
+                    {teacher.rfidCardId ? `RFID: ${teacher.rfidCardId}` : "RFID Unassigned"}
+                  </Badge>
                 </div>
-              )}
+
+                <p className="text-xs sm:text-sm text-gray-600">
+                  {teacher.designation || teacher.qualification || "Faculty Member"} • ID:{" "}
+                  <span className="font-mono font-semibold text-gray-800">
+                    {teacher.username}
+                  </span>
+                </p>
+
+                {classTeacherOf.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {classTeacherOf.map((cls) => {
+                      const sec = getSectionLabel(cls.section);
+                      return (
+                        <Badge
+                          key={cls._id}
+                          variant="outline"
+                          className="bg-red-50 text-[var(--color-primary)] border-red-200 text-xs"
+                        >
+                          Class Teacher: {cls.className}
+                          {sec ? ` (${sec})` : ""}
+                        </Badge>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate("/teacher/attendance/self-attendance")}
+              >
+                <UserCheck className="h-4 w-4" />
+                My Attendance
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => navigate("/teacher/attendance/mark-attendance")}
+              >
+                <CheckCheck className="h-4 w-4" />
+                Mark Student Attendance
+              </Button>
             </div>
           </CardContent>
         </Card>
 
-        {/* Quick Stats */}
-        <div data-tour="teacher-stats" className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">Total Students</p>
-                  <p className="text-2xl font-bold text-gray-900">156</p>
-                </div>
-                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                  <Users className="h-6 w-6 text-blue-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">Classes Today</p>
-                  <p className="text-2xl font-bold text-gray-900">5</p>
-                </div>
-                <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                  <BookOpen className="h-6 w-6 text-green-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">Attendance</p>
-                  <p className="text-2xl font-bold text-gray-900">94%</p>
-                </div>
-                <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
-                  <TrendingUp className="h-6 w-6 text-purple-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">Pending Tasks</p>
-                  <p className="text-2xl font-bold text-gray-900">8</p>
-                </div>
-                <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
-                  <Clock className="h-6 w-6 text-orange-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Profile Information */}
-          <div data-tour="teacher-profile-card" className="lg:col-span-1 space-y-6">
-            {/* Personal Info Card */}
-            <Card>
-              <CardContent className="p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <User className="h-5 w-5 text-red-700" />
-                  Personal Information
-                </h3>
-
-                <div className="space-y-4">
-                  <div className="flex items-start gap-3">
-                    <Mail className="h-4 w-4 text-gray-400 mt-0.5" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs text-gray-500">Email</p>
-                      <p className="text-sm font-medium text-gray-900 truncate">
-                        {teacher.email}
-                      </p>
-                    </div>
+        {/* Real Faculty KPI Strip */}
+        <div
+          data-tour="teacher-stats"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+        >
+          {statCards.map((stat) => {
+            const Icon = stat.icon;
+            return (
+              <Card
+                key={stat.label}
+                onClick={() => navigate(stat.to)}
+                className="cursor-pointer border border-[var(--color-border)] bg-white hover:border-[var(--color-primary)]/40 hover:shadow-md transition-all p-0 rounded-xl group"
+              >
+                <CardContent className="p-5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                      {stat.label}
+                    </p>
+                    <p className="text-2xl font-extrabold text-gray-900 mt-1">
+                      {stat.value}
+                    </p>
+                    <p className="text-xs text-gray-500 mt-1 truncate">
+                      {stat.sub}
+                    </p>
                   </div>
-
-                  <div className="flex items-start gap-3">
-                    <Phone className="h-4 w-4 text-gray-400 mt-0.5" />
-                    <div>
-                      <p className="text-xs text-gray-500">Phone</p>
-                      <p className="text-sm font-medium text-gray-900">
-                        {teacher.phone}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <MapPin className="h-4 w-4 text-gray-400 mt-0.5" />
-                    <div>
-                      <p className="text-xs text-gray-500">Address</p>
-                      <p className="text-sm font-medium text-gray-900">
-                        {teacher.address?.street}, {teacher.address?.city}
-                      </p>
-                      <p className="text-xs text-gray-600">
-                        {teacher.address?.state} - {teacher.address?.pincode}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <Calendar className="h-4 w-4 text-gray-400 mt-0.5" />
-                    <div>
-                      <p className="text-xs text-gray-500">Date of Birth</p>
-                      <p className="text-sm font-medium text-gray-900">
-                        {formatDate(teacher.dob)}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-xs text-gray-500">Gender</p>
-                      <Badge variant="secondary" className="mt-1">
-                        {teacher.gender}
-                      </Badge>
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-500">Blood Group</p>
-                      <Badge variant="secondary" className="mt-1">
-                        {teacher.bloodGroup}
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Professional Details */}
-            <Card>
-              <CardContent className="p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <Briefcase className="h-5 w-5 text-red-700" />
-                  Professional Details
-                </h3>
-
-                <div className="space-y-4">
-                  <div className="flex items-start gap-3">
-                    <Award className="h-4 w-4 text-gray-400 mt-0.5" />
-                    <div>
-                      <p className="text-xs text-gray-500">Qualification</p>
-                      <p className="text-sm font-medium text-gray-900">
-                        {teacher.qualification}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <Briefcase className="h-4 w-4 text-gray-400 mt-0.5" />
-                    <div>
-                      <p className="text-xs text-gray-500">Experience</p>
-                      <p className="text-sm font-medium text-gray-900">
-                        {teacher.experience} years
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <Calendar className="h-4 w-4 text-gray-400 mt-0.5" />
-                    <div>
-                      <p className="text-xs text-gray-500">Joining Date</p>
-                      <p className="text-sm font-medium text-gray-900">
-                        {formatDate(teacher.joiningDate)}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <FileText className="h-4 w-4 text-gray-400 mt-0.5" />
-                    <div>
-                      <p className="text-xs text-gray-500">Aadhar Number</p>
-                      <p className="text-sm font-medium text-gray-900">
-                        {teacher.aadharNumber}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-gray-500 mb-2">Status</p>
-                    <Badge
-                      className={
-                        teacher.status === "Active"
-                          ? "bg-green-100 text-green-800"
-                          : "bg-red-100 text-red-800"
-                      }
-                    >
-                      {teacher.status}
-                    </Badge>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Documents */}
-            {teacher.documents && teacher.documents.length > 0 && (
-              <Card>
-                <CardContent className="p-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                    <FileText className="h-5 w-5 text-red-700" />
-                    Documents
-                  </h3>
-                  <div className="space-y-2">
-                    {teacher.documents.map((doc, index) => (
-                      <div
-                        key={index}
-                        className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-                      >
-                        <div className="flex items-center gap-3">
-                          <FileText className="h-4 w-4 text-gray-600" />
-                          <span className="text-sm font-medium text-gray-900">
-                            {doc.name}
-                          </span>
-                        </div>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => window.open(doc.file, "_blank")}
-                        >
-                          View
-                        </Button>
-                      </div>
-                    ))}
+                  <div
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${stat.iconBg}`}
+                  >
+                    <Icon className="h-5 w-5" />
                   </div>
                 </CardContent>
               </Card>
-            )}
-          </div>
+            );
+          })}
+        </div>
 
-          {/* Main Content Area */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Quick Actions */}
-            <Card>
-              <CardContent className="p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                  Quick Actions
-                </h3>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {quickActions.map((action, i) => (
-                    <Button
-                      key={i}
-                      variant="outline"
-                      className="flex flex-col items-center gap-2 h-20 justify-center"
-                      onClick={() => navigate(action?.url)}
-                    >
-                      <CheckCircle className="h-6 w-6 text-red-700" />
-                      <span className="text-sm">{action?.title}</span>
-                    </Button>
-                  ))}
+        {/* Workspace Content */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          {/* Left Rail: Profile Card & Shortcuts */}
+          <div data-tour="teacher-profile-card" className="space-y-5">
+            <Card className="border border-[var(--color-border)] bg-white shadow-xs p-0 rounded-xl">
+              <CardHeader className="px-5 py-4 border-b border-gray-100 flex flex-row items-center justify-between">
+                <CardTitle className="text-sm font-bold flex items-center gap-2">
+                  <User className="h-4 w-4 text-[var(--color-primary)]" />
+                  Faculty Summary
+                </CardTitle>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => navigate("/teacher/settings/profile")}
+                  className="h-7 text-xs gap-1"
+                >
+                  <Settings className="h-3.5 w-3.5" />
+                  Profile
+                </Button>
+              </CardHeader>
+              <CardContent className="p-5 space-y-3 text-sm">
+                <div className="flex items-center gap-2.5 text-gray-700">
+                  <Mail className="h-4 w-4 text-gray-400 shrink-0" />
+                  <span className="truncate">{teacher.email || "Not specified"}</span>
                 </div>
-              </CardContent>
-            </Card>
+                <div className="flex items-center gap-2.5 text-gray-700">
+                  <Phone className="h-4 w-4 text-gray-400 shrink-0" />
+                  <span>{teacher.phone || "Not specified"}</span>
+                </div>
+                <div className="flex items-center gap-2.5 text-gray-700">
+                  <Award className="h-4 w-4 text-gray-400 shrink-0" />
+                  <span>
+                    {teacher.qualification || "N/A"} • {teacher.experience || 0} yrs exp
+                  </span>
+                </div>
 
-            {/* Today's Schedule */}
-            <Card data-tour="teacher-schedule">
-              <CardContent className="p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <Clock className="h-5 w-5 text-red-700" />
-                  Today's Schedule
-                </h3>
-                <div className="space-y-3">
-                  {[
-                    {
-                      time: "09:00 - 10:00 AM",
-                      subject: "Mathematics",
-                      class: "Class 10-A",
-                      status: "completed",
-                    },
-                    {
-                      time: "10:15 - 11:15 AM",
-                      subject: "Physics",
-                      class: "Class 10-B",
-                      status: "completed",
-                    },
-                    {
-                      time: "11:30 AM - 12:30 PM",
-                      subject: "Chemistry",
-                      class: "Class 10-A",
-                      status: "ongoing",
-                    },
-                    {
-                      time: "01:30 - 02:30 PM",
-                      subject: "Mathematics",
-                      class: "Class 9-A",
-                      status: "upcoming",
-                    },
-                    {
-                      time: "02:45 - 03:45 PM",
-                      subject: "Physics",
-                      class: "Class 9-B",
-                      status: "upcoming",
-                    },
-                  ].map((schedule, index) => (
-                    <div
-                      key={index}
-                      className={`flex items-center justify-between p-4 rounded-lg border-2 ${
-                        schedule.status === "ongoing"
-                          ? "bg-red-50 border-red-200"
-                          : schedule.status === "completed"
-                          ? "bg-gray-50 border-gray-200"
-                          : "bg-blue-50 border-blue-200"
-                      }`}
-                    >
-                      <div className="flex items-center gap-4">
-                        <div
-                          className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                            schedule.status === "ongoing"
-                              ? "bg-red-100"
-                              : schedule.status === "completed"
-                              ? "bg-gray-200"
-                              : "bg-blue-100"
-                          }`}
+                <div className="pt-3 border-t border-gray-100">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">
+                    Assigned Subjects ({assignedSubjects.length})
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {assignedSubjects.length > 0 ? (
+                      assignedSubjects.map((sub) => (
+                        <Badge
+                          key={sub._id}
+                          variant="outline"
+                          className="bg-gray-50 text-gray-800 text-xs"
                         >
-                          <Clock
-                            className={`h-5 w-5 ${
-                              schedule.status === "ongoing"
-                                ? "text-red-700"
-                                : schedule.status === "completed"
-                                ? "text-gray-600"
-                                : "text-blue-600"
-                            }`}
-                          />
-                        </div>
-                        <div>
-                          <p className="font-semibold text-gray-900">
-                            {schedule.subject}
-                          </p>
-                          <p className="text-sm text-gray-600">
-                            {schedule.class} • {schedule.time}
-                          </p>
-                        </div>
-                      </div>
-                      <Badge
-                        className={
-                          schedule.status === "ongoing"
-                            ? "bg-red-700 text-white"
-                            : schedule.status === "completed"
-                            ? "bg-gray-500 text-white"
-                            : "bg-blue-600 text-white"
-                        }
-                      >
-                        {schedule.status === "ongoing"
-                          ? "In Progress"
-                          : schedule.status === "completed"
-                          ? "Completed"
-                          : "Upcoming"}
-                      </Badge>
-                    </div>
-                  ))}
+                          {sub.subjectName}
+                        </Badge>
+                      ))
+                    ) : (
+                      <span className="text-xs text-gray-500">
+                        No subjects assigned yet
+                      </span>
+                    )}
+                  </div>
                 </div>
               </CardContent>
             </Card>
+
+            <Card className="border border-[var(--color-border)] bg-white shadow-xs p-0 rounded-xl">
+              <CardHeader className="px-5 py-4 border-b border-gray-100">
+                <CardTitle className="text-sm font-bold">Quick Actions</CardTitle>
+              </CardHeader>
+              <CardContent className="p-4 grid grid-cols-2 gap-2">
+                {[
+                  { label: "Student Tasks", url: "/teacher/academics/tasks", Icon: BookOpen },
+                  { label: "Manage Quizzes", url: "/teacher/academics/quizzes", Icon: ClipboardList },
+                  { label: "Examinations", url: "/teacher/examinations", Icon: GraduationCap },
+                  { label: "Apply Leave", url: "/teacher/leave", Icon: Calendar },
+                ].map(({ label, url, Icon }) => (
+                  <Button
+                    key={url}
+                    variant="outline"
+                    size="sm"
+                    onClick={() => navigate(url)}
+                    className="h-10 justify-start gap-2 text-xs"
+                  >
+                    <Icon className="h-3.5 w-3.5 text-[var(--color-primary)] shrink-0" />
+                    <span className="truncate">{label}</span>
+                  </Button>
+                ))}
+              </CardContent>
+            </Card>
           </div>
+
+          {/* Right Rail: Today's Schedule + Pending Tasks & Notices */}
+          <div className="lg:col-span-2 space-y-5">
+            <Card
+              data-tour="teacher-schedule"
+              className="border border-[var(--color-border)] bg-white shadow-xs p-0 rounded-xl"
+            >
+              <CardHeader className="px-5 py-4 border-b border-gray-100 flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle className="text-base font-bold flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-[var(--color-primary)]" />
+                    {showingToday
+                      ? `Today's Classes (${todayName})`
+                      : "Weekly Teaching Timetable"}
+                  </CardTitle>
+                  <CardDescription className="text-xs mt-0.5">
+                    {showingToday
+                      ? `${todaySchedule.length} period(s) scheduled today`
+                      : weeklySchedule.length > 0
+                      ? `No classes scheduled on ${todayName} — showing weekly slots`
+                      : "Your class timetable slots"}
+                  </CardDescription>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => navigate("/teacher/calendar")}
+                  className="h-8 text-xs gap-1"
+                >
+                  Full Calendar <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
+              </CardHeader>
+              <CardContent className="p-5 space-y-2.5">
+                {displayedSchedule.length > 0 ? (
+                  displayedSchedule.map((slot) => {
+                    const liveStatus = getPeriodLiveStatus(
+                      slot.startTime,
+                      slot.endTime,
+                      showingToday
+                    );
+                    return (
+                      <div
+                        key={slot._id}
+                        className="p-3.5 rounded-xl border border-gray-200 bg-gray-50/60 flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-semibold text-sm text-gray-900 truncate">
+                            {slot.subject?.subjectName || "Subject"}{" "}
+                            <span className="font-normal text-gray-500">
+                              — {slot.class?.className || "Class"}
+                            </span>
+                          </p>
+                          <p className="text-xs text-gray-500 mt-0.5">
+                            {slot.day} • {slot.startTime} – {slot.endTime}
+                          </p>
+                        </div>
+                        <Badge
+                          variant="outline"
+                          className={
+                            liveStatus === "In Progress"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : liveStatus === "Completed"
+                              ? "bg-gray-100 text-gray-600"
+                              : "bg-white text-[var(--color-primary)] border-red-200"
+                          }
+                        >
+                          {liveStatus}
+                        </Badge>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <p className="text-sm text-gray-500 text-center py-8 border border-dashed rounded-xl">
+                    No timetable slots assigned yet.
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* Assigned Tasks */}
+              <Card className="border border-[var(--color-border)] bg-white shadow-xs p-0 rounded-xl">
+                <CardHeader className="px-5 py-4 border-b border-gray-100 flex flex-row items-center justify-between">
+                  <CardTitle className="text-sm font-bold flex items-center gap-2">
+                    <ListTodo className="h-4 w-4 text-[var(--color-primary)]" />
+                    My Assigned Tasks ({pendingTasks.length})
+                  </CardTitle>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => navigate("/teacher/academics/my-tasks")}
+                    className="h-7 text-xs gap-1"
+                  >
+                    Open <ArrowRight className="h-3 w-3" />
+                  </Button>
+                </CardHeader>
+                <CardContent className="p-4 space-y-2.5">
+                  {myTasks.length > 0 ? (
+                    myTasks.slice(0, 4).map((task) => (
+                      <div
+                        key={task._id}
+                        className="p-3 rounded-lg border border-gray-200 bg-gray-50/60 flex items-center justify-between gap-2 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-semibold text-gray-900 truncate">
+                            {task.title || task.description || "Assigned Task"}
+                          </p>
+                          {task.dueDate && (
+                            <p className="text-gray-500">
+                              Due {formatDisplayDate(task.dueDate)}
+                            </p>
+                          )}
+                        </div>
+                        <Badge
+                          variant="outline"
+                          className={
+                            task.status === "completed"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : "bg-amber-50 text-amber-700 border-amber-200"
+                          }
+                        >
+                          {task.status === "completed" ? (
+                            <CheckCircle2 className="h-3 w-3 mr-1" />
+                          ) : null}
+                          {task.status || "pending"}
+                        </Badge>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-xs text-gray-500 text-center py-6">
+                      No tasks assigned by admin.
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* School Notices */}
+              <Card className="border border-[var(--color-border)] bg-white shadow-xs p-0 rounded-xl">
+                <CardHeader className="px-5 py-4 border-b border-gray-100 flex flex-row items-center justify-between">
+                  <CardTitle className="text-sm font-bold flex items-center gap-2">
+                    <Bell className="h-4 w-4 text-[var(--color-primary)]" />
+                    Latest Notices ({notices.length})
+                  </CardTitle>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => navigate("/teacher/notices")}
+                    className="h-7 text-xs gap-1"
+                  >
+                    All Notices <ArrowRight className="h-3 w-3" />
+                  </Button>
+                </CardHeader>
+                <CardContent className="p-4 space-y-2.5">
+                  {notices.length > 0 ? (
+                    notices.slice(0, 4).map((notice) => (
+                      <div
+                        key={notice._id}
+                        className="p-3 rounded-lg border border-gray-200 bg-gray-50/60 space-y-1 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-semibold text-gray-900 truncate">
+                            {notice.title}
+                          </p>
+                          <Badge variant="outline" className="text-[10px] capitalize bg-white shrink-0">
+                            {notice.priority || "normal"}
+                          </Badge>
+                        </div>
+                        <p className="text-gray-500">
+                          {formatDisplayDate(notice.createdAt || notice.updatedAt)}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-xs text-gray-500 text-center py-6">
+                      No school notices right now.
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </div>
       </div>
 
       <button
@@ -517,7 +610,7 @@ export default function TeacherDashboard() {
           tourRef.current?.destroy();
           tourRef.current = startDashboardTour({ role: "TEACHER", force: true });
         }}
-        className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full bg-red-700 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition-all hover:bg-red-800 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+        className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition-all hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
         title="Replay Dashboard Tour"
       >
         <Compass className="h-4 w-4" />

@@ -1,7 +1,8 @@
 import { Navigate } from "react-router-dom";
+import { isDualTeacherOperator } from "@/utils/operatorPermissions";
 
-const ProtectedRoute = ({ children, roles = [] }) => {
-  const user = JSON.parse(localStorage.getItem("user"));
+const ProtectedRoute = ({ children, roles = [], allowOperator = true }) => {
+  const user = JSON.parse(localStorage.getItem("user") || "null");
   const token = localStorage.getItem("token");
   const authenticated = !!user && !!token;
 
@@ -11,10 +12,15 @@ const ProtectedRoute = ({ children, roles = [] }) => {
   }
 
   const userRole = user?.role;
+  const isAuthorizedOperator =
+    allowOperator &&
+    (userRole === "OPERATOR" || isDualTeacherOperator(user)) &&
+    (roles.includes("SCHOOL") || roles.includes("OPERATOR"));
+
   const isAuthorized =
     roles.length === 0 ||
     roles.includes(userRole) ||
-    (userRole === "OPERATOR" && (roles.includes("SCHOOL") || roles.includes("OPERATOR")));
+    isAuthorizedOperator;
 
   // Logged in, but not authorized
   if (!isAuthorized) {
@@ -26,4 +32,3 @@ const ProtectedRoute = ({ children, roles = [] }) => {
 };
 
 export default ProtectedRoute;
-

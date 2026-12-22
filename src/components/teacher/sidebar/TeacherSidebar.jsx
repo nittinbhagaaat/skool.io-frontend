@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronDown, LogOut } from "lucide-react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "@/context/ThemeProvider";
 import { getPrimaryColor } from "@/theme";
 
@@ -23,6 +23,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
+import PortalSwitch from "@/components/common/PortalSwitch";
 import { teacherMenuItems } from "@/utils/teacherNavigation";
 
 export function TeacherSidebar() {
@@ -43,11 +44,11 @@ export function TeacherSidebar() {
     setOpenItem((prev) => (prev === index ? null : index));
   };
 
-  // Check if current path matches exactly (for Dashboard)
   const isExactPath = (path) => {
     if (path === "/teacher") {
       return location.pathname === path || location.pathname === "/teacher/";
     }
+    return false;
   };
 
   const isPathActive = (path) => {
@@ -71,12 +72,16 @@ export function TeacherSidebar() {
 
   return (
     <Sidebar className="w-64 h-screen bg-white border-r border-gray-200">
-      <SidebarHeader 
+      <SidebarHeader
         className="py-6 px-6 border-b border-black/10 flex flex-col items-center justify-center gap-2"
         style={{ backgroundColor: primaryBg }}
       >
         {logoUrl ? (
-          <img src={logoUrl} alt="School Logo" className="h-10 max-w-[140px] object-contain rounded bg-white/10 p-1" />
+          <img
+            src={logoUrl}
+            alt="School Logo"
+            className="h-10 max-w-[140px] object-contain rounded bg-white/10 p-1"
+          />
         ) : null}
         <h1 className="text-xl font-bold text-white text-center">
           Hello, Teacher
@@ -87,11 +92,9 @@ export function TeacherSidebar() {
         <SidebarMenu className="space-y-1">
           {teacherMenuItems.map((item, index) => {
             const hasSubItems = item.subItems && item.subItems.length > 0;
-
-            // Fixed active state logic
             const isActive = hasSubItems
               ? item.subItems.some((subItem) => isPathActive(subItem.url))
-              : isExactPath("/teacher"); // Only exact match for Dashboard
+              : isExactPath("/teacher");
 
             const isOpen = openItem === index;
 
@@ -103,7 +106,6 @@ export function TeacherSidebar() {
               >
                 <CollapsibleTrigger asChild>
                   <SidebarMenuItem>
-                    {/* If item has no sub-items (Dashboard), wrap in Link */}
                     {!hasSubItems ? (
                       <div
                         onClick={() => handleMenuClick("/teacher")}
@@ -174,34 +176,34 @@ export function TeacherSidebar() {
                         return item.subItems.map((subItem, subIndex) => {
                           const isSubActive = subItem.url === activeSubUrl;
 
-                        return (
-                          <SidebarMenuSubItem key={subIndex}>
-                            <div
-                              onClick={() => handleMenuClick(subItem.url)}
-                              className="block cursor-pointer"
-                            >
+                          return (
+                            <SidebarMenuSubItem key={subIndex}>
                               <div
-                                className={`px-4 py-2.5 text-xs rounded-md transition-all duration-200 ease-in-out hover:bg-gray-100 hover:text-gray-900 hover:translate-x-1
-                                  ${
-                                    isSubActive
-                                      ? "bg-red-50 text-red-700 border-l-2 border-red-700"
-                                      : "text-gray-600"
-                                  }
-                                `}
+                                onClick={() => handleMenuClick(subItem.url)}
+                                className="block cursor-pointer"
                               >
-                                <div className="flex items-center gap-2">
-                                  <div
-                                    className={`w-1.5 h-1.5 rounded-full transition-colors duration-200 ${
-                                      isSubActive ? "bg-red-700" : "bg-gray-400"
-                                    }`}
-                                  ></div>
-                                  {subItem.title}
+                                <div
+                                  className={`px-4 py-2.5 text-xs rounded-md transition-all duration-200 ease-in-out hover:bg-gray-100 hover:text-gray-900 hover:translate-x-1
+                                    ${
+                                      isSubActive
+                                        ? "bg-red-50 text-red-700 border-l-2 border-red-700"
+                                        : "text-gray-600"
+                                    }
+                                  `}
+                                >
+                                  <div className="flex items-center gap-2">
+                                    <div
+                                      className={`w-1.5 h-1.5 rounded-full transition-colors duration-200 ${
+                                        isSubActive ? "bg-red-700" : "bg-gray-400"
+                                      }`}
+                                    ></div>
+                                    {subItem.title}
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-                          </SidebarMenuSubItem>
-                        );
-                      });
+                            </SidebarMenuSubItem>
+                          );
+                        });
                       })()}
                     </SidebarMenuSub>
                   </CollapsibleContent>
@@ -212,7 +214,8 @@ export function TeacherSidebar() {
         </SidebarMenu>
       </SidebarContent>
 
-      <SidebarFooter className="p-6 bg-white border-t border-gray-200">
+      <SidebarFooter className="p-4 sm:p-5 bg-white border-t border-gray-200 space-y-2.5">
+        <PortalSwitch variant="sidebar" />
         <Button
           variant="outline"
           className="w-full border-red-700 text-red-700 hover:bg-red-700 hover:text-white! transition-all duration-200 font-medium"

@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import PublicLayout from "./layouts/public/PublicLayout";
 import AdminLayout from "./layouts/admin/AdminLayout";
 import { AdminDashboard } from "./pages/admin/AdminDashboard";
@@ -37,6 +37,7 @@ import AdminPayrollDetails from "./pages/admin/accounts/payroll/AdminPayrollDeta
 import AdminPayrollList from "./pages/admin/accounts/payroll/AdminPayrollList";
 import AdminSalary from "./pages/admin/accounts/payroll/AdminSalary";
 import AdminOperators from "./pages/admin/user-management/AdminOperators";
+import AdminOperatorLogs from "./pages/admin/user-management/AdminOperatorLogs";
 import AdminSchoolProfilePage from "./pages/admin/settings/profile/AdminSchoolProfilePage";
 import AdminSchoolQuery from "./pages/admin/settings/query/AdminSchoolQuery";
 import ThemeSettings from "./components/admin/settings/ThemeSettings";
@@ -130,6 +131,7 @@ import AddSchoolPage from "./pages/superadmin/AddSchoolPage";
 import SchoolDetailsPage from "./pages/superadmin/SchoolDetailsPage";
 import EditSchoolPage from "./pages/superadmin/EditSchoolPage";
 import StudentDashboard from "./pages/student/StudentDashboard";
+import TeacherDashboard from "./pages/teacher/TeacherDashboard";
 import TeacherQuizList from "./pages/teacher/quiz/TeacherQuizList";
 import TeacherQuizBuilder from "./pages/teacher/quiz/TeacherQuizBuilder";
 import TeacherQuizSubmissions from "./pages/teacher/quiz/TeacherQuizSubmissions";
@@ -137,6 +139,132 @@ import StudentClassroom from "./pages/student/classroom/StudentClassroom";
 import StudentClassroomSubject from "./pages/student/classroom/StudentClassroomSubject";
 import StudentQuizAttempt from "./pages/student/quiz/StudentQuizAttempt";
 
+
+const renderSharedOperatorModuleRoutes = (includeUserManagement = false) => (
+  <>
+    <Route path="frontdesk" element={<AdminFrontDesk />}>
+      <Route index element={<AdminFrontDeskDashboard />} />
+      <Route path="admission" element={<AdminStudentAdmission edit={false} />} />
+      <Route path="add-bulk-students" element={<AddBulkStudents />} />
+      <Route path="visitors" element={<AdminVisitors />} />
+      <Route path="enquiry" element={<AdminEnquiry />} />
+      <Route path="website-contacts" element={<AdminWebsiteContacts />} />
+      <Route
+        path="edit-student/:studentId"
+        element={<AdminStudentAdmission edit={true} />}
+      />
+    </Route>
+    <Route path="hr" element={<AdminHR />}>
+      <Route index element={<AdminHRDashboard />} />
+      <Route path="recruit" element={<AdminHRRecruit />} />
+      <Route path="add-bulk-teachers" element={<AddBulkTeachers />} />
+      <Route path="tasks" element={<AdminTeacherTasks />} />
+      <Route path="leave" element={<AdminLeaveManagement />} />
+      <Route
+        path="edit-teacher/:teacherId"
+        element={<AdminHRRecruit edit={true} />}
+      />
+    </Route>
+    <Route path="accounts" element={<AdminAccounts />}>
+      <Route index element={<AdminAccountsDashboard />} />
+      <Route path="payroll" element={<AdminPayrollList />} />
+      <Route path="payroll/details/:teacherId" element={<AdminPayrollDetails />} />
+      <Route path="salaries" element={<AdminSalary />} />
+      <Route path="fees" element={<AdminFeesList />} />
+      <Route path="fees/create" element={<FeeStructurePage />} />
+      <Route path="fees/details/:studentId" element={<AdminFeesDetails />} />
+      <Route path="income" element={<AdminIncome />} />
+      <Route path="expense" element={<AdminExpense />} />
+    </Route>
+    <Route path="attendance" element={<AdminAttendance />}>
+      <Route path="student" element={<AdminStudentAttendance />} />
+      <Route path="teacher" element={<AdminTeacherAttendance />} />
+      <Route path=":type/details/:id" element={<AttendanceDetails />} />
+    </Route>
+    {includeUserManagement && (
+      <Route path="user-management" element={<AdminUserManagement />}>
+        <Route path="students">
+          <Route index element={<AdminStudents />} />
+          <Route path=":status" element={<AdminStudentsWithStatus />} />
+          <Route path="profile/:studentId" element={<AdminStudentProfile />} />
+        </Route>
+        <Route path="students-status" element={<AdminStudentsWithStatus />} />
+        <Route path="students-status/:status" element={<AdminStudentsWithStatus />} />
+        <Route path="teachers">
+          <Route index element={<AdminTeachers />} />
+          <Route path=":status" element={<AdminTeachersWithStatus />} />
+          <Route path="profile/:teacherId" element={<AdminTeacherProfile />} />
+        </Route>
+        <Route path="teachers-status" element={<AdminTeachersWithStatus />} />
+        <Route path="teachers-status/:status" element={<AdminTeachersWithStatus />} />
+      </Route>
+    )}
+    <Route path="academics" element={<AdminAcademics />}>
+      <Route path="sessions" element={<AdminSessions />} />
+      <Route path="classes" element={<AdminClasses />} />
+      <Route path="sections" element={<AdminSections />} />
+      <Route path="subjects" element={<AdminSubjects />} />
+      <Route path="examinations">
+        <Route index element={<AdminExaminations />} />
+        <Route path="create-datesheet" element={<AdminCreateDatesheet />} />
+        <Route path="view-datesheet" element={<AdminViewDatesheet />} />
+      </Route>
+      <Route path="promotions" element={<AdminPromotions />} />
+      <Route path="notices" element={<AdminNotices />} />
+    </Route>
+    <Route path="students">
+      <Route index element={<AdminStudentsWithStatus />} />
+      <Route path="status" element={<AdminStudentsWithStatus />} />
+      <Route path=":status" element={<AdminStudentsWithStatus />} />
+      <Route path="profile/:studentId" element={<AdminStudentProfile />} />
+    </Route>
+    <Route path="teachers">
+      <Route index element={<AdminTeachersWithStatus />} />
+      <Route path="status" element={<AdminTeachersWithStatus />} />
+      <Route path=":status" element={<AdminTeachersWithStatus />} />
+      <Route path="profile/:teacherId" element={<AdminTeacherProfile />} />
+    </Route>
+    <Route path="timetable" element={<AdminTimeTable />}>
+      <Route path="schedules" element={<AdminSchedules />} />
+      <Route path="view-schedules" element={<AdminViewSchedules />} />
+      <Route path="periods" element={<AdminPeriods />} />
+      <Route path="view-periods" element={<AdminViewPeriods />} />
+      <Route path="calendar" element={<AdminCalendar />} />
+    </Route>
+    <Route path="results">
+      <Route index element={<AdminResults />} />
+      <Route path="create-result" element={<AdminCreateResult />} />
+      <Route path="view-result" element={<AdminViewResult />} />
+      <Route path="performance" element={<AdminStudentPerformance />} />
+    </Route>
+    <Route path="transport" element={<AdminTransport />}>
+      <Route index element={<AdminManageRoutes />} />
+      <Route path="vehicles" element={<AdminManageVehicles />} />
+      <Route path="routes" element={<AdminManageRoutes />} />
+    </Route>
+    <Route path="certificates">
+      <Route index element={<AdminCertificates />} />
+      <Route path="transfer-certificate" element={<AdminTransferCertificate />} />
+      <Route path="bonafide-certificate" element={<AdminBonafideCertificate />} />
+    </Route>
+    <Route path="id-cards">
+      <Route index element={<AdminIdCards />} />
+      <Route path="designer" element={<AdminIdCardDesigner />} />
+      <Route path="students" element={<AdminStudentIds />} />
+      <Route path="teachers" element={<AdminTeacherIds />} />
+    </Route>
+    <Route path="reports">
+      <Route index element={<AdminReports />} />
+      <Route path="students" element={<AdminStudentsReport />} />
+      <Route path="teachers" element={<AdminTeachersReport />} />
+      <Route path="accounts" element={<AdminAccountsReport />} />
+      <Route path="fees" element={<AdminFeesReport />} />
+      <Route path="payroll" element={<AdminPayrollsReport />} />
+      <Route path="attendance" element={<AdminAttendancesReport />} />
+      <Route path="transport" element={<AdminTransportsReport />} />
+    </Route>
+  </>
+);
 
 const App = () => (
   <>
@@ -157,66 +285,17 @@ const App = () => (
       </Route>
 
 
-      {/* School Admin Routes */}
+      {/* School Admin & Dual Teacher-Operator Routes */}
       <Route
         path="/school"
         element={
           <ProtectedRoute roles={["SCHOOL", "OPERATOR"]}>
             <AdminLayout />
           </ProtectedRoute>
-
         }
       >
         <Route index element={<AdminDashboard />} />
-        <Route path="frontdesk" element={<AdminFrontDesk />}>
-          <Route index element={<AdminFrontDeskDashboard />} />
-          <Route
-            path="admission"
-            element={<AdminStudentAdmission edit={false} />}
-          />
-          <Route path="add-bulk-students" element={<AddBulkStudents />} />
-          <Route path="visitors" element={<AdminVisitors />} />
-          <Route path="enquiry" element={<AdminEnquiry />} />
-          <Route path="website-contacts" element={<AdminWebsiteContacts />} />
-          <Route
-
-            path="edit-student/:studentId"
-            element={<AdminStudentAdmission edit={true} />}
-          />
-        </Route>
-        <Route path="hr" element={<AdminHR />}>
-          <Route index element={<AdminHRDashboard />} />
-          <Route path="recruit" element={<AdminHRRecruit />} />
-          <Route path="add-bulk-teachers" element={<AddBulkTeachers />} />
-          <Route path="tasks" element={<AdminTeacherTasks />} />
-          <Route path="leave" element={<AdminLeaveManagement />} />
-          <Route
-            path="edit-teacher/:teacherId"
-            element={<AdminHRRecruit edit={true} />}
-          />
-        </Route>
-        <Route path="accounts" element={<AdminAccounts />}>
-          <Route index element={<AdminAccountsDashboard />} />
-          <Route path="payroll" element={<AdminPayrollList />} />
-          <Route
-            path="payroll/details/:teacherId"
-            element={<AdminPayrollDetails />}
-          />
-          <Route path="salaries" element={<AdminSalary />} />
-          <Route path="fees" element={<AdminFeesList />} />
-          <Route path="fees/create" element={<FeeStructurePage />} />
-          <Route
-            path="fees/details/:studentId"
-            element={<AdminFeesDetails />}
-          />
-          <Route path="income" element={<AdminIncome />} />
-          <Route path="expense" element={<AdminExpense />} />
-        </Route>
-        <Route path="attendance" element={<AdminAttendance />}>
-          <Route path="student" element={<AdminStudentAttendance />} />
-          <Route path="teacher" element={<AdminTeacherAttendance />} />
-          <Route path=":type/details/:id" element={<AttendanceDetails />} />
-        </Route>
+        {renderSharedOperatorModuleRoutes()}
         <Route path="user-management" element={<AdminUserManagement />}>
           <Route path="students">
             <Route index element={<AdminStudents />} />
@@ -238,79 +317,31 @@ const App = () => (
           </Route>
           <Route path="teachers-status" element={<AdminTeachersWithStatus />} />
           <Route path="teachers-status/:status" element={<AdminTeachersWithStatus />} />
-          <Route path="operators" element={<AdminOperators />} />
-        </Route>
-        <Route path="academics" element={<AdminAcademics />}>
-          <Route path="sessions" element={<AdminSessions />} />
-          <Route path="classes" element={<AdminClasses />} />
-          <Route path="sections" element={<AdminSections />} />
-          <Route path="subjects" element={<AdminSubjects />} />
-          <Route path="examinations">
-            <Route index element={<AdminExaminations />} />
-            <Route path="create-datesheet" element={<AdminCreateDatesheet />} />
-            <Route path="view-datesheet" element={<AdminViewDatesheet />} />
-          </Route>
-          <Route path="promotions" element={<AdminPromotions />} />
-          <Route path="notices" element={<AdminNotices />} />
-        </Route>
-        <Route path="students">
-          <Route index element={<AdminStudentsWithStatus />} />
-          <Route path="status" element={<AdminStudentsWithStatus />} />
-          <Route path=":status" element={<AdminStudentsWithStatus />} />
-          <Route path="profile/:studentId" element={<AdminStudentProfile />} />
-        </Route>
-        <Route path="teachers">
-          <Route index element={<AdminTeachersWithStatus />} />
-          <Route path="status" element={<AdminTeachersWithStatus />} />
-          <Route path=":status" element={<AdminTeachersWithStatus />} />
-          <Route path="profile/:teacherId" element={<AdminTeacherProfile />} />
-        </Route>
-        <Route path="timetable" element={<AdminTimeTable />}>
-          <Route path="schedules" element={<AdminSchedules />} />
-          <Route path="view-schedules" element={<AdminViewSchedules />} />
-          <Route path="periods" element={<AdminPeriods />} />
-          <Route path="view-periods" element={<AdminViewPeriods />} />
-          <Route path="calendar" element={<AdminCalendar />} />
-        </Route>
-        <Route path="results">
-          <Route index element={<AdminResults />} />
-          <Route path="create-result" element={<AdminCreateResult />} />
-          <Route path="view-result" element={<AdminViewResult />} />
-          <Route path="performance" element={<AdminStudentPerformance />} />
-        </Route>
-        <Route path="transport" element={<AdminTransport />}>
-          <Route index element={<AdminManageRoutes />} />
-          <Route path="vehicles" element={<AdminManageVehicles />} />
-          <Route path="routes" element={<AdminManageRoutes />} />
-        </Route>
-        <Route path="certificates">
-          <Route index element={<AdminCertificates />} />
           <Route
-            path="transfer-certificate"
-            element={<AdminTransferCertificate />}
+            path="operators"
+            element={
+              <ProtectedRoute roles={["SCHOOL"]} allowOperator={false}>
+                <AdminOperators />
+              </ProtectedRoute>
+            }
           />
           <Route
-            path="bonafide-certificate"
-            element={<AdminBonafideCertificate />}
+            path="operators/logs"
+            element={
+              <ProtectedRoute roles={["SCHOOL"]} allowOperator={false}>
+                <AdminOperatorLogs />
+              </ProtectedRoute>
+            }
           />
         </Route>
-        <Route path="id-cards">
-          <Route index element={<AdminIdCards />} />
-          <Route path="designer" element={<AdminIdCardDesigner />} />
-          <Route path="students" element={<AdminStudentIds />} />
-          <Route path="teachers" element={<AdminTeacherIds />} />
-        </Route>
-        <Route path="reports">
-          <Route index element={<AdminReports />} />
-          <Route path="students" element={<AdminStudentsReport />} />
-          <Route path="teachers" element={<AdminTeachersReport />} />
-          <Route path="accounts" element={<AdminAccountsReport />} />
-          <Route path="fees" element={<AdminFeesReport />} />
-          <Route path="payroll" element={<AdminPayrollsReport />} />
-          <Route path="attendance" element={<AdminAttendancesReport />} />
-          <Route path="transport" element={<AdminTransportsReport />} />
-        </Route>
-        <Route path="settings" element={<AdminSettings />}>
+        <Route
+          path="settings"
+          element={
+            <ProtectedRoute roles={["SCHOOL"]} allowOperator={false}>
+              <AdminSettings />
+            </ProtectedRoute>
+          }
+        >
           <Route path="school-page" element={<AdminSchoolPageEditor />} />
           <Route path="theme" element={<ThemeSettings />} />
           <Route path="profile" element={<AdminSchoolProfilePage />} />
@@ -332,7 +363,16 @@ const App = () => (
           </ProtectedRoute>
         }
       >
-        <Route index element={<TeacherProfile />} />
+        <Route index element={<TeacherDashboard />} />
+        <Route path="settings/profile" element={<TeacherProfile />} />
+        <Route
+          path="profile"
+          element={<Navigate to="/teacher/settings/profile" replace />}
+        />
+        <Route
+          path="schedule"
+          element={<Navigate to="/teacher/calendar" replace />}
+        />
         <Route path="attendance" element={<TeacherAttendance />}>
           <Route path="self-attendance" element={<TeacherSelfAttendance />} />
           <Route path="mark-attendance" element={<TeacherMarkAttendance />} />
@@ -419,6 +459,9 @@ const App = () => (
         <Route path="payroll" element={<TeacherPayroll />} />
         <Route path="notices" element={<TeacherNotices />} />
         <Route path="leave" element={<TeacherLeaveManagement />} />
+
+        {/* Fallback redirect for any bookmarked /teacher/operator path to Operator Portal */}
+        <Route path="operator/*" element={<Navigate to="/school" replace />} />
       </Route>
 
       {/* Student Routes */}
@@ -431,7 +474,11 @@ const App = () => (
         }
       >
         <Route index element={<StudentDashboard />} />
-        <Route path="profile" element={<StudentProfile />} />
+        <Route path="settings/profile" element={<StudentProfile />} />
+        <Route
+          path="profile"
+          element={<Navigate to="/student/settings/profile" replace />}
+        />
         <Route path="attendance" element={<StudentAttendance />} />
         <Route path="leave" element={<StudentLeaveManagement />} />
         <Route path="classroom">

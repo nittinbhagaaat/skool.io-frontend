@@ -1,17 +1,18 @@
 import {
   Bell,
   BookOpen,
+  Calendar,
   CheckCheck,
   Coins,
   Home,
   List,
   Pen,
-  Calendar,
+  Settings,
 } from "lucide-react";
 
 export const teacherMenuItems = [
   {
-    title: "Profile",
+    title: "Dashboard",
     icon: Home,
     subItems: [],
   },
@@ -46,9 +47,7 @@ export const teacherMenuItems = [
   {
     title: "Payroll",
     icon: Coins,
-    subItems: [
-      { title: "View Payroll", url: "/teacher/payroll" },
-    ],
+    subItems: [{ title: "View Payroll", url: "/teacher/payroll" }],
   },
   {
     title: "Calendar",
@@ -65,11 +64,9 @@ export const teacherMenuItems = [
     icon: Bell,
     subItems: [{ title: "View Notices", url: "/teacher/notices" }],
   },
-  // {
-  //   title: "Settings",
-  //   icon: Settings,
-  //   subItems: [
-  //     { title: "Profile", url: "/teacher/profile" },
-  //   ],
-  // },
+  {
+    title: "Settings",
+    icon: Settings,
+    subItems: [{ title: "Profile", url: "/teacher/settings/profile" }],
+  },
 ];

@@ -1,9 +1,30 @@
+import { useEffect } from "react";
 import { TeacherSidebar } from "@/components/teacher/sidebar/TeacherSidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Outlet } from "react-router-dom";
 import PortalSearchBar from "@/components/common/PortalSearchBar";
+import { getTeacherProfile } from "@/services/teacher.service";
+import { syncTeacherOperatorSession } from "@/utils/operatorPermissions";
 
 export default function TeacherLayout() {
+  useEffect(() => {
+    let active = true;
+    const syncProfile = async () => {
+      try {
+        const profile = await getTeacherProfile();
+        if (active && profile && typeof profile === "object" && "_id" in profile) {
+          syncTeacherOperatorSession(profile);
+        }
+      } catch {
+        // Ignore background sync failures
+      }
+    };
+    syncProfile();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   document.title = "Teacher | KarVidya";
   return (
     <SidebarProvider className="school-portal">

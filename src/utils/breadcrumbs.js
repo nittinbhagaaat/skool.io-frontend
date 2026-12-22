@@ -15,6 +15,7 @@ const SEGMENT_LABELS = {
   "edit-teacher": "Edit Teacher",
   "add-bulk-teachers": "Bulk Teachers",
   classroom: "Classroom",
+  operator: "Operator",
   subject: "Subject",
   quiz: "Quiz",
   tasks: "Student Tasks",
@@ -83,6 +84,7 @@ const SEGMENT_LABELS = {
   edit: "Edit School",
   details: "Details",
   status: "Status",
+  logs: "Activity Logs",
 };
 
 // Routes that have an actual page/index element in App.jsx (safe to render as <Link>)
@@ -114,6 +116,7 @@ const NAVIGABLE_PATHS = new Set([
   "/school/user-management/teachers",
   "/school/user-management/teachers-status",
   "/school/user-management/operators",
+  "/school/user-management/operators/logs",
   "/school/students",
   "/school/teachers",
   "/school/academics/sessions",
@@ -175,8 +178,9 @@ const NAVIGABLE_PATHS = new Set([
   "/teacher/payroll",
   "/teacher/notices",
   "/teacher/leave",
+  "/teacher/settings/profile",
   "/student",
-  "/student/profile",
+  "/student/settings/profile",
   "/student/attendance",
   "/student/leave",
   "/student/classroom",
@@ -263,9 +267,15 @@ export function buildBreadcrumbs(pathname = "/", { title, items } = {}) {
       }
     }
 
+    const mappedSchoolPath = pathUpToHere.startsWith("/teacher/operator/")
+      ? `/school/${pathUpToHere.slice("/teacher/operator/".length)}`
+      : null;
+
     const canNavigate =
       !isLast &&
-      (NAVIGABLE_PATHS.has(pathUpToHere) || isAdminSchoolDetailsIntermediate);
+      (NAVIGABLE_PATHS.has(pathUpToHere) ||
+        Boolean(mappedSchoolPath && NAVIGABLE_PATHS.has(mappedSchoolPath)) ||
+        isAdminSchoolDetailsIntermediate);
 
     crumbs.push({
       label,

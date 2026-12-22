@@ -1,4 +1,8 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  getEffectiveOperatorPermissions,
+  isEffectiveOperator,
+} from "@/utils/operatorPermissions";
 
 /**
  * Hook to check user permissions for specific modules.
@@ -6,6 +10,21 @@ import { useMemo } from "react";
  * @returns {{ canRead: boolean, canAdd: boolean, canEdit: boolean, canDelete: boolean }}
  */
 export const usePermissions = (moduleKey) => {
+  const [syncVersion, setSyncVersion] = useState(0);
+
+  useEffect(() => {
+    const handleSync = () => setSyncVersion((v) => v + 1);
+    window.addEventListener("user-permissions-updated", handleSync);
+    window.addEventListener("storage", handleSync);
+    return () => {
+      window.removeEventListener("user-permissions-updated", handleSync);
+      window.removeEventListener("storage", handleSync);
+    };
+  }, []);
+
+  const userString =
+    typeof window !== "undefined" ? localStorage.getItem("user") : null;
+
   const permissions = useMemo(() => {
     const defaultPermissions = {
       canRead: false,
@@ -15,7 +34,6 @@ export const usePermissions = (moduleKey) => {
     };
 
     try {
-      const userString = localStorage.getItem("user");
       if (!userString) return defaultPermissions;
 
       const user = JSON.parse(userString);
@@ -30,9 +48,10 @@ export const usePermissions = (moduleKey) => {
         };
       }
 
-      // If Operator, check specific module permissions
-      if (user.role === "OPERATOR") {
-        const modulePerms = user.permissions?.[moduleKey];
+      // If Operator or Teacher with Operator access, check specific module permissions
+      if (isEffectiveOperator(user)) {
+        const effectivePerms = getEffectiveOperatorPermissions(user);
+        const modulePerms = effectivePerms?.[moduleKey];
         if (!modulePerms) return defaultPermissions;
 
         return {
@@ -48,7 +67,7 @@ export const usePermissions = (moduleKey) => {
       console.error("Error parsing user permissions", error);
       return defaultPermissions;
     }
-  }, [moduleKey]);
+  }, [moduleKey, userString, syncVersion]);
 
   return permissions;
 };

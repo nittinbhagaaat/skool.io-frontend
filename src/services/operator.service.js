@@ -88,3 +88,49 @@ export const getAllOperators = async () => {
     return [];
   }
 };
+
+// GET Operator Activity Logs
+export const getOperatorLogs = async (params = {}) => {
+  try {
+    const response = await axios.get(`${API_URL}/operator/logs`, { params });
+    if (response.data.success) {
+      return (
+        response.data.data || {
+          logs: [],
+          total: 0,
+          page: 1,
+          limit: 25,
+          totalPages: 1,
+        }
+      );
+    }
+    return { logs: [], total: 0, page: 1, limit: 25, totalPages: 1 };
+  } catch (error) {
+    console.error("Error fetching operator logs:", error);
+    toast.error(
+      error?.response?.data?.message || "Failed to fetch operator logs"
+    );
+    return { logs: [], total: 0, page: 1, limit: 25, totalPages: 1 };
+  }
+};
+
+// CLEAR Operator Activity Logs (by selected IDs or all)
+export const clearOperatorLogs = async ({ mode, ids = [] }) => {
+  try {
+    const response = await axios.delete(`${API_URL}/operator/logs`, {
+      data: { mode, ids },
+    });
+    if (response.data.success) {
+      toast.success(response.data.message || "Operator logs cleared");
+      return response.data.data || { deletedCount: 0 };
+    }
+    toast.error(response.data.message || "Failed to clear operator logs");
+    return null;
+  } catch (error) {
+    console.error("Error clearing operator logs:", error);
+    toast.error(
+      error?.response?.data?.message || "Failed to clear operator logs"
+    );
+    throw error;
+  }
+};

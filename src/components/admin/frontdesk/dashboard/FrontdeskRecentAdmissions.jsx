@@ -1,9 +1,12 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import DataTable from "@/components/common/DataTable";
 import { FileText, Users } from "lucide-react";
 
 const FrontdeskRecentAdmissions = ({ dashboardData }) => {
+  const navigate = useNavigate();
+
   const STATUS_COLORS = {
     active: "bg-emerald-100 text-emerald-800 border-emerald-200",
     inactive: "bg-red-100 text-red-800 border-red-200",
@@ -15,49 +18,43 @@ const FrontdeskRecentAdmissions = ({ dashboardData }) => {
 
   const columns = [
     {
-      key: "index",
-      label: "#",
-      headerClassName: "w-12 text-center",
-      render: (_, index) => (
-        <span className="font-semibold text-xs text-gray-400 text-center block">
-          {index + 1}
-        </span>
-      ),
-    },
-    {
       key: "name",
-      label: "Student Name",
+      label: "Student",
       render: (row) => (
-        <div className="flex items-center gap-2.5 font-semibold text-sm text-gray-900">
-          <div className="w-8 h-8 rounded-full bg-red-100 text-red-700 flex items-center justify-center font-bold text-xs">
+        <button
+          type="button"
+          onClick={() =>
+            row._id && navigate(`/school/user-management/students/profile/${row._id}`)
+          }
+          className={`flex items-center gap-2.5 font-semibold text-sm text-gray-900 text-left ${
+            row._id ? "hover:text-red-700 cursor-pointer" : "cursor-default"
+          }`}
+        >
+          <div className="w-8 h-8 rounded-full bg-red-100 text-red-700 flex items-center justify-center font-bold text-xs shrink-0">
             {row.name ? row.name.charAt(0).toUpperCase() : "S"}
           </div>
-          <span>{row.name}</span>
-        </div>
+          <div>
+            <p className="font-semibold text-sm leading-tight">{row.name}</p>
+            <p className="text-[11px] text-gray-500 font-normal">{row.date || "-"}</p>
+          </div>
+        </button>
       ),
     },
     {
       key: "class",
-      label: "Class",
+      label: "Class / Section",
       render: (row) => (
-        <Badge variant="outline" className="bg-gray-50 font-medium text-xs">
-          {row.class}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-1">
+          <Badge variant="outline" className="bg-gray-50 font-medium text-xs">
+            {row.class}
+          </Badge>
+          {row.section && row.section !== "N/A" && (
+            <Badge variant="outline" className="bg-gray-50 font-normal text-xs">
+              {row.section}
+            </Badge>
+          )}
+        </div>
       ),
-    },
-    {
-      key: "section",
-      label: "Section",
-      render: (row) => (
-        <Badge variant="outline" className="bg-gray-50 font-medium text-xs">
-          {row.section}
-        </Badge>
-      ),
-    },
-    {
-      key: "date",
-      label: "Admission Date",
-      className: "text-xs text-gray-600 font-medium",
     },
     {
       key: "status",
@@ -82,9 +79,9 @@ const FrontdeskRecentAdmissions = ({ dashboardData }) => {
     <DataTable
       title="Recent Admissions"
       titleIcon={<FileText className="h-4 w-4" />}
-      headerBadge={`${recentAdmissions.length} Total`}
+      headerBadge={`${recentAdmissions.length} Recent`}
       showViewMore={true}
-      viewMoreLink="/school/frontdesk/admission"
+      viewMoreLink="/school/user-management/students"
       viewMoreLabel="View All"
       columns={columns}
       data={recentAdmissions}

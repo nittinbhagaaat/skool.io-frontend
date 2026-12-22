@@ -1,21 +1,35 @@
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
-import { Calendar } from "lucide-react";
-import React, { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Calendar, ArrowRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const BasicCalendar = ({ loading }) => {
+  const navigate = useNavigate();
   const [date, setDate] = useState(new Date());
   return !loading ? (
-    <Card className="border-gray-200 col-span-2 lg:col-span-1">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Calendar className="h-5 w-5 text-red-700" />
-          Calendar
+    <Card className="border border-[var(--color-border)] bg-white col-span-2 lg:col-span-1 shadow-2xs rounded-xl">
+      <CardHeader className="border-b border-gray-100 bg-gray-50/50 pb-4 flex flex-row items-center justify-between">
+        <CardTitle className="text-base font-bold flex items-center gap-2">
+          <div className="p-2 rounded-lg bg-red-50 text-[var(--color-primary)]">
+            <Calendar className="h-4 w-4" />
+          </div>
+          <span>Calendar</span>
         </CardTitle>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => navigate("/school/timetable/calendar")}
+          className="h-7 text-xs gap-1"
+        >
+          Full View <ArrowRight className="h-3 w-3" />
+        </Button>
       </CardHeader>
-      <CardContent className="space-y-4 h-full">
-        <div className="flex items-center justify-center p-2 bg-linear-to-br bg-red-50 rounded-lg border border-red-100 h-full">
+      <CardContent className="p-4">
+        <div className="flex items-center justify-center p-2 bg-gray-50/70 rounded-xl border border-gray-200/80">
           <CalendarComponent
             mode="single"
             selected={date}
@@ -33,12 +47,10 @@ const BasicCalendar = ({ loading }) => {
 const SkeletonShade = () => (
   <Card className="border-gray-200 col-span-2 lg:col-span-1">
     <CardHeader>
-      <CardTitle className="flex items-center gap-2">
-        <Skeleton className={"w-56 h-12 bg-red-100"} />
-      </CardTitle>
+      <Skeleton className="w-40 h-6 bg-gray-100" />
     </CardHeader>
-    <CardContent className="space-y-4 h-full">
-      <Skeleton className={"w-full h-full bg-red-100"} />
+    <CardContent>
+      <Skeleton className="w-full h-60 bg-gray-100" />
     </CardContent>
   </Card>
 );

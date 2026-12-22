@@ -1,26 +1,29 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  User,
-  MapPin,
-  Users,
-  FileText,
-  Edit,
-  ArrowLeft,
-  List,
-  UserX,
   AlertCircle,
+  ArrowLeft,
+  BookOpen,
+  Coins,
+  Edit,
+  FileText,
+  MapPin,
+  User,
+  Users,
+  UserX,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { getStudent } from "@/services/student.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import CommonHeader from "@/components/common/CommonHeader";
+import { useQueryParam } from "@/hooks/useSearchQueryState";
 import BasicInfo from "@/components/admin/students/student-profile/BasicInfo";
 import PersonalInfo from "@/components/admin/students/student-profile/PersonalInfo";
+import AcademicsAttendanceTab from "@/components/admin/students/student-profile/AcademicsAttendanceTab";
 import FamilyInfo from "@/components/admin/students/student-profile/FamilyInfo";
 import AddressInfo from "@/components/admin/students/student-profile/AddressInfo";
 import DocumentsInfo from "@/components/admin/students/student-profile/DocumentsInfo";
@@ -29,16 +32,15 @@ import AdditionalInfo from "@/components/admin/students/student-profile/Addition
 export function AdminStudentProfile() {
   const { studentId } = useParams();
   const [student, setStudent] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState("personal");
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useQueryParam("tab", "personal");
   const navigate = useNavigate();
 
   const fetchStudentData = async () => {
     try {
       setLoading(true);
-      let student = await getStudent(studentId);
-      setStudent(student);
-      setLoading(false);
+      const data = await getStudent(studentId);
+      setStudent(data);
     } catch (error) {
       console.error("Error fetching student data:", error);
     } finally {
@@ -46,20 +48,11 @@ export function AdminStudentProfile() {
     }
   };
 
-  // Fetch student data
   useEffect(() => {
     if (studentId) {
       fetchStudentData();
     }
   }, [studentId]);
-
-  const handleEditStudent = () => {
-    navigate(`/school/frontdesk/edit-student/${student._id}`);
-  };
-
-  const goBack = () => {
-    navigate(-1);
-  };
 
   if (loading) {
     return <LoadingComponent />;
@@ -67,7 +60,7 @@ export function AdminStudentProfile() {
 
   if (!student) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[var(--color-background)] flex items-center justify-center p-4">
         <div className="text-center">
           <User className="mx-auto h-16 w-16 text-gray-300 mb-4" />
           <h3 className="text-xl font-medium text-gray-900 mb-2">
@@ -76,7 +69,7 @@ export function AdminStudentProfile() {
           <p className="text-gray-500 mb-6">
             The requested student profile could not be found.
           </p>
-          <Button variant="outline" onClick={goBack}>
+          <Button variant="outline" onClick={() => navigate(-1)}>
             <ArrowLeft className="h-4 w-4 mr-2" />
             Go Back
           </Button>
@@ -88,18 +81,18 @@ export function AdminStudentProfile() {
   const isWithdrawn = student.status === "withdrawn";
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-[var(--color-background)] p-4 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
         <CommonHeader
           title={student.name || "Student Profile"}
+          description="Student academic record, attendance, fee ledger, family & documents"
           elements={[
             ...(isWithdrawn
               ? [
                   <Badge
                     key="withdrawn"
-                    variant="destructive"
-                    className="bg-gray-500 hover:bg-gray-600"
+                    variant="outline"
+                    className="bg-amber-50 text-amber-800 border-amber-200"
                   >
                     <UserX className="h-3 w-3 mr-1" />
                     Withdrawn
@@ -108,96 +101,65 @@ export function AdminStudentProfile() {
               : []),
             <Button
               key="edit"
+              variant="primary"
               size="sm"
-              onClick={handleEditStudent}
-              className="bg-red-700 hover:bg-red-800 text-white"
+              onClick={() => navigate(`/school/frontdesk/edit-student/${student._id}`)}
               disabled={isWithdrawn}
             >
-              <Edit className="h-4 w-4 mr-1.5" />
+              <Edit className="h-4 w-4" />
               Edit Profile
             </Button>,
           ]}
         />
 
-        {/* Withdrawn Alert Banner */}
         {isWithdrawn && (
-          <Card className="bg-orange-50 border-orange-200 p-4">
+          <Card className="bg-amber-50 border-amber-200 p-4">
             <div className="flex items-start gap-3">
-              <AlertCircle className="h-5 w-5 text-orange-600 mt-0.5" />
+              <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5" />
               <div className="flex-1">
-                <h3 className="font-semibold text-orange-900">
+                <h3 className="font-semibold text-amber-900">
                   Student Withdrawn
                 </h3>
-                <p className="text-sm text-orange-700 mt-1">
-                  This student has been marked as withdrawn. Student can not
-                  access to their account.
+                <p className="text-sm text-amber-700 mt-1">
+                  This student has been marked as withdrawn and cannot access their portal account.
                 </p>
               </div>
             </div>
           </Card>
         )}
 
-        {/* Main Student Info Card */}
         <BasicInfo student={student} />
 
-        {/* Tabs Section */}
-        <Card className="shadow-lg border bg-red-50 border-red-200 p-0 overflow-hidden">
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            {/* TAB TRIGGERS */}
-            <div className="border-b border-gray-200">
-              <TabsList className="grid w-full grid-cols-3 h-auto p-0 bg-white rounded-none">
-                <TabsTrigger
-                  value="personal"
-                  className="data-[state=active]:border-b-2 cursor-pointer data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
-                >
-                  <User className="h-4 w-4 mr-2" />
-                  <span className="hidden sm:inline-block">Personal</span>
-                </TabsTrigger>
-                <TabsTrigger
-                  value="family"
-                  className="data-[state=active]:border-b-2 cursor-pointer data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
-                >
-                  <Users className="h-4 w-4 mr-2" />
-                  <span className="hidden sm:inline-block">Family</span>
-                </TabsTrigger>
-                <TabsTrigger
-                  value="address"
-                  className="data-[state=active]:border-b-2 cursor-pointer data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
-                >
-                  <MapPin className="h-4 w-4 mr-2" />
-                  <span className="hidden sm:inline-block">Address</span>
-                </TabsTrigger>
-                <TabsTrigger
-                  value="documents"
-                  className="data-[state=active]:border-b-2 cursor-pointer data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
-                >
-                  <FileText className="h-4 w-4 mr-2" />
-                  <span className="hidden sm:inline-block">Documents</span>
-                </TabsTrigger>
-                <TabsTrigger
-                  value="additionalInfo"
-                  className="data-[state=active]:border-b-2 cursor-pointer data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
-                >
-                  <List className="h-4 w-4 mr-2" />
-                  <span className="hidden sm:inline-block">Additional</span>
-                </TabsTrigger>
+        <Card className="shadow-sm border border-[var(--color-border)] bg-white p-0 overflow-hidden">
+          <Tabs value={activeTab || "personal"} onValueChange={setActiveTab}>
+            <div className="border-b border-gray-200 bg-gray-50">
+              <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 h-auto p-0 bg-transparent rounded-none">
+                {[
+                  { value: "personal", label: "Personal", Icon: User },
+                  { value: "academics", label: "Academics & Attendance", Icon: BookOpen },
+                  { value: "additionalInfo", label: "Fees & Transport", Icon: Coins },
+                  { value: "family", label: "Family", Icon: Users },
+                  { value: "address", label: "Address", Icon: MapPin },
+                  { value: "documents", label: "Documents", Icon: FileText },
+                ].map(({ value, label, Icon }) => (
+                  <TabsTrigger
+                    key={value}
+                    value={value}
+                    className="data-[state=active]:bg-[var(--color-primary)] data-[state=active]:text-white py-3.5 px-3 rounded-none text-xs sm:text-sm font-medium"
+                  >
+                    <Icon className="h-4 w-4 mr-1.5 shrink-0" />
+                    <span className="truncate">{label}</span>
+                  </TabsTrigger>
+                ))}
               </TabsList>
             </div>
 
-            {/* Personal Info Tab */}
             <PersonalInfo student={student} />
-
-            {/* Family Info Tab */}
-            <FamilyInfo student={student} />
-
-            {/* Address Tab */}
-            <AddressInfo student={student} />
-
-            {/* Documents Tab */}
-            <DocumentsInfo student={student} />
-
-            {/* Additional Info Tab */}
+            <AcademicsAttendanceTab student={student} />
             <AdditionalInfo student={student} />
+            <FamilyInfo student={student} />
+            <AddressInfo student={student} />
+            <DocumentsInfo student={student} />
           </Tabs>
         </Card>
       </div>

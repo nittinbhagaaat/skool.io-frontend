@@ -1,66 +1,72 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  ArrowRight,
   BookOpen,
   Bus,
   GraduationCap,
   IndianRupee,
   Target,
   Users,
-  TrendingUp,
 } from "lucide-react";
-import React from "react";
+import { useNavigate } from "react-router-dom";
 
 const StatCards = ({ school, formatCurrency, loading }) => {
-  // Enhanced Stats Data
+  const navigate = useNavigate();
+  const stats = school?.stats || {};
+  const ops = school?.operationalSummary || {};
+
   const statsData = [
     {
       title: "Total Students",
-      value: school?.stats?.totalStudents || 0,
-      subtext: "Enrolled in active sessions",
+      value: stats.totalStudents || 0,
+      subtext: "View & manage enrolled students",
       icon: Users,
-      accentColor: "border-t-4 border-t-red-600",
-      iconBg: "bg-red-50 text-red-700",
+      iconBg: "bg-red-50 text-[var(--color-primary)]",
+      to: "/school/user-management/students",
     },
     {
       title: "Total Teachers",
-      value: school?.stats?.totalTeachers || 0,
-      subtext: "Active teaching faculty",
+      value: stats.totalTeachers || 0,
+      subtext: `${stats.totalOperators || 0} staff operator(s)`,
       icon: GraduationCap,
-      accentColor: "border-t-4 border-t-red-700",
-      iconBg: "bg-red-50 text-red-700",
+      iconBg: "bg-blue-50 text-blue-700",
+      to: "/school/user-management/teachers",
     },
     {
       title: "Active Classes",
-      value: school?.stats?.totalClasses || 0,
-      subtext: "Classes and sections",
+      value: stats.totalClasses || 0,
+      subtext: `${stats.totalSubjects || 0} active subject(s)`,
       icon: BookOpen,
-      accentColor: "border-t-4 border-t-gray-800",
-      iconBg: "bg-gray-100 text-gray-800",
+      iconBg: "bg-violet-50 text-violet-700",
+      to: "/school/academics/classes",
     },
     {
       title: "Monthly Revenue",
-      value: formatCurrency(school?.stats?.monthlyRevenue || 0),
-      subtext: "Total fees collected",
+      value: formatCurrency(stats.monthlyRevenue || 0),
+      subtext:
+        (ops.pendingFeesAmount || 0) > 0
+          ? `${formatCurrency(ops.pendingFeesAmount)} dues pending`
+          : "Current month collections",
       icon: IndianRupee,
-      accentColor: "border-t-4 border-t-emerald-600",
       iconBg: "bg-emerald-50 text-emerald-700",
+      to: "/school/accounts/fees",
     },
     {
       title: "Transport Routes",
-      value: school?.stats?.transportRoutes || 0,
-      subtext: "Active bus/van routes",
+      value: stats.transportRoutes || 0,
+      subtext: "Active bus & van routes",
       icon: Bus,
-      accentColor: "border-t-4 border-t-gray-700",
-      iconBg: "bg-gray-100 text-gray-700",
+      iconBg: "bg-cyan-50 text-cyan-700",
+      to: "/school/transport/routes",
     },
     {
       title: "Avg Attendance",
-      value: `${school?.stats?.avgAttendance || 0}%`,
-      subtext: "Overall attendance rate",
+      value: `${stats.avgAttendance || 0}%`,
+      subtext: "Current session student rate",
       icon: Target,
-      accentColor: "border-t-4 border-t-amber-600",
       iconBg: "bg-amber-50 text-amber-700",
+      to: "/school/attendance/student",
     },
   ];
 
@@ -68,25 +74,30 @@ const StatCards = ({ school, formatCurrency, loading }) => {
     <div className="mb-8">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="text-xl font-bold text-gray-900 tracking-tight">Key Metrics</h2>
-          <p className="text-xs text-gray-500">Live operational and academic statistics</p>
+          <h2 className="text-xl font-bold text-gray-900 tracking-tight">
+            Key Metrics
+          </h2>
+          <p className="text-xs text-gray-500">
+            Live operational and academic statistics — click any card to open
+          </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-        {statsData.map((stat, index) => {
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        {statsData.map((stat) => {
           const Icon = stat.icon;
 
           return !loading ? (
             <Card
-              key={index}
-              className={`bg-white border p-0 border-gray-200/80 shadow-2xs rounded-xl overflow-hidden`}
+              key={stat.title}
+              onClick={() => navigate(stat.to)}
+              className="cursor-pointer bg-white border p-0 border-gray-200/90 hover:border-[var(--color-primary)]/40 hover:shadow-md transition-all rounded-xl overflow-hidden group"
             >
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 pt-4 px-5">
                 <CardTitle className="text-xs font-semibold uppercase tracking-wider text-gray-500">
                   {stat.title}
                 </CardTitle>
-                <div className={`p-2 rounded-xl ${stat.iconBg} shadow-2xs`}>
+                <div className={`p-2 rounded-xl ${stat.iconBg}`}>
                   <Icon className="h-5 w-5" />
                 </div>
               </CardHeader>
@@ -96,12 +107,12 @@ const StatCards = ({ school, formatCurrency, loading }) => {
                 </div>
                 <div className="flex items-center justify-between text-xs text-gray-500">
                   <span>{stat.subtext}</span>
-                  <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
+                  <ArrowRight className="h-3.5 w-3.5 text-gray-400 group-hover:text-[var(--color-primary)] group-hover:translate-x-0.5 transition-all" />
                 </div>
               </CardContent>
             </Card>
           ) : (
-            <SkeletonShade key={index} />
+            <SkeletonShade key={stat.title} />
           );
         })}
       </div>

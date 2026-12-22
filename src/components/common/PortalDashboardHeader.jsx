@@ -1,61 +1,67 @@
-import React, { useEffect, useState } from "react";
-import { getSchool } from "@/services/school.service";
-import { Skeleton } from "@/components/ui/skeleton";
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Bell, CircleUserRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import CommonHeader from "@/components/common/CommonHeader";
+import axios from "axios";
+import { API_URL } from "@/utils/constants";
 
 export default function PortalDashboardHeader({
   role = "teacher",
+  school = null,
   onNoticeClick,
   onProfileClick,
 }) {
   const navigate = useNavigate();
-  const [school, setSchool] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [schoolMeta, setSchoolMeta] = useState(school);
 
   useEffect(() => {
-    async function fetchSchoolData() {
+    if (school) {
+      setSchoolMeta(school);
+      return;
+    }
+
+    let cancelled = false;
+    async function loadSchoolMeta() {
       try {
-        setLoading(true);
-        const data = await getSchool();
-        setSchool(data || {});
-      } catch (err) {
-        console.error(
-          "Error fetching school data in PortalDashboardHeader:",
-          err
-        );
-      } finally {
-        setLoading(false);
+        const res = await axios.get(`${API_URL}/school/theme`);
+        if (!cancelled && res.data?.success && res.data.data) {
+          setSchoolMeta((prev) => ({
+            ...(prev || {}),
+            name: res.data.data.schoolName || prev?.name,
+          }));
+        }
+      } catch {
+        // Optional metadata; avoid showing error toasts on dashboard header
       }
     }
-    fetchSchoolData();
-  }, []);
+    loadSchoolMeta();
+    return () => {
+      cancelled = true;
+    };
+  }, [school]);
 
   const isTeacher = role === "teacher";
   const defaultNoticePath = isTeacher ? "/teacher/notices" : "/student/notices";
-  const defaultProfilePath = isTeacher ? "/teacher/profile" : "/student/profile";
+  const defaultProfilePath = isTeacher
+    ? "/teacher/settings/profile"
+    : "/student/settings/profile";
 
   const rightControls = (
     <div className="flex items-center gap-2">
-      {!loading ? (
-        <div className="flex items-center gap-2 bg-gray-50/80 px-2.5 py-1 rounded-lg border border-gray-200/70">
-          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-            Session:
-          </span>
-          <Badge
-            variant="outline"
-            className="bg-white border-red-200 text-gray-900 font-bold px-2.5 py-0.5 text-xs shadow-2xs flex items-center gap-1.5"
-          >
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>{school?.session || "2025-2026"}</span>
-          </Badge>
-        </div>
-      ) : (
-        <Skeleton className="h-8 w-36 bg-gray-100 rounded-lg" />
-      )}
+      <div className="hidden sm:flex items-center gap-2 bg-gray-50 px-2.5 py-1 rounded-lg border border-gray-200">
+        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+          Session:
+        </span>
+        <Badge
+          variant="outline"
+          className="bg-white border-gray-200 text-gray-900 font-bold px-2.5 py-0.5 text-xs flex items-center gap-1.5"
+        >
+          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          <span>{schoolMeta?.session || "2026-27"}</span>
+        </Badge>
+      </div>
 
       <Button
         variant="ghost"
@@ -63,16 +69,17 @@ export default function PortalDashboardHeader({
         className="relative h-8 w-8 border border-gray-200 rounded-lg hover:bg-gray-100"
         onClick={onNoticeClick || (() => navigate(defaultNoticePath))}
         title="Notices"
+        aria-label="Notices"
       >
         <Bell className="h-4 w-4 text-gray-600" />
-        <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-600 rounded-full"></span>
       </Button>
       <Button
         variant="ghost"
         size="icon"
         className="h-8 w-8 border border-gray-200 rounded-lg hover:bg-gray-100"
         onClick={onProfileClick || (() => navigate(defaultProfilePath))}
-        title="Profile"
+        title="Profile Settings"
+        aria-label="Profile Settings"
       >
         <CircleUserRound className="h-4 w-4 text-gray-600" />
       </Button>
@@ -80,8 +87,14 @@ export default function PortalDashboardHeader({
   );
 
   return (
-    <div className="mb-4">
-      <CommonHeader title="Dashboard" elements={[rightControls]} />
-    </div>
+    <CommonHeader
+      title={isTeacher ? "Teacher Dashboard" : "Student Dashboard"}
+      description={
+        schoolMeta?.name
+          ? `${schoolMeta.name}${schoolMeta.board ? ` • ${schoolMeta.board}` : ""}`
+          : undefined
+      }
+      elements={[rightControls]}
+    />
   );
 }

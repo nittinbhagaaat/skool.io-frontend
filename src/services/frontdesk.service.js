@@ -6,11 +6,9 @@ export const getDashboardData = async () => {
   // Simulate API call
   try {
     const response = await axios.get(`${API_URL}/frontdesk`);
-    console.log(response)
     return response.data.data;
   } catch (error) {
-    toast.error(error.response.data.message || "Error fetching frontdesk dashboard data")
-    console.error("Error fetching examinations:", error);
+    toast.error(error.response?.data?.message || "Error fetching frontdesk dashboard data");
     throw error;
   }
 };

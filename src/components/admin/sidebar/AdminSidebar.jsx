@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronDown, LogOut } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "@/context/ThemeProvider";
@@ -24,85 +24,34 @@ import {
 } from "@/components/ui/collapsible";
 
 import { Button } from "@/components/ui/button";
+import PortalSwitch from "@/components/common/PortalSwitch";
 import { schoolMenuItems } from "@/utils/schoolNavigation";
+import {
+  filterOperatorMenuItems,
+  getEffectiveOperatorPermissions,
+  isEffectiveOperator,
+} from "@/utils/operatorPermissions";
 
 const getFilteredMenuItems = () => {
-  const userString = localStorage.getItem("user");
-  const user = userString ? JSON.parse(userString) : null;
+  let user = null;
+  try {
+    const userString = localStorage.getItem("user");
+    user = userString ? JSON.parse(userString) : null;
+  } catch {
+    user = null;
+  }
 
   if (!user) return [];
 
   // School Admin has full access to all items
   if (user.role === "SCHOOL") return schoolMenuItems;
 
-  // For Operators, filter items based on permissions
-  if (user.role === "OPERATOR") {
-    const permissions = user.permissions || {};
-
-    return schoolMenuItems
-      .map((item) => {
-        // Clone the item to avoid mutating global array
-        const newItem = { ...item };
-
-        // Handle subItems filtering
-        if (newItem.subItems && newItem.subItems.length > 0) {
-          newItem.subItems = newItem.subItems.filter((subItem) => {
-            const path = subItem.url.toLowerCase();
-
-            // Ignore operators management for operators
-            if (path.includes("/user-management/operators")) return false;
-
-            if (path.includes("/user-management/students")) return permissions.students?.read;
-            if (path.includes("/user-management/teachers")) return permissions.teachers?.read;
-
-            if (path.includes("/frontdesk")) return permissions.frontdesk?.read;
-            if (path.includes("/hr")) return permissions.hr?.read;
-            
-            if (path.includes("/accounts/income")) return permissions.accounts?.read;
-            if (path.includes("/accounts/expense")) return permissions.accounts?.read;
-            if (path.includes("/accounts/fees")) return permissions.accounts?.read;
-            if (path.includes("/accounts/payroll")) return permissions.accounts?.read;
-            if (path.includes("/accounts")) return permissions.accounts?.read;
-
-            if (path.includes("/academics")) return permissions.academics?.read;
-            
-            if (path.includes("/students/active")) return permissions.students?.read;
-            if (path.includes("/students/inactive")) return permissions.students?.read;
-            if (path.includes("/students/withdrawn")) return permissions.students?.read;
-            if (path.includes("/students/passout")) return permissions.students?.read;
-            if (path.includes("/students/transferred")) return permissions.students?.read;
-
-            if (path.includes("/teachers/active")) return permissions.teachers?.read;
-            if (path.includes("/teachers/inactive")) return permissions.teachers?.read;
-
-            if (path.includes("/attendance")) return permissions.attendance?.read;
-            if (path.includes("/timetable")) return permissions.timetable?.read;
-            if (path.includes("/results")) return permissions.results?.read;
-            if (path.includes("/transport")) return permissions.transport?.read;
-            if (path.includes("/certificates")) return permissions.certificates?.read;
-            if (path.includes("/id-cards")) return permissions.idCards?.read;
-            if (path.includes("/reports")) return permissions.reports?.read;
-
-            // Settings is reserved for School Admin
-            if (path.includes("/settings")) return false;
-
-            return true;
-          });
-        }
-
-        // If the menu item has sub-items but none are permitted, hide the parent item!
-        if (item.subItems && item.subItems.length > 0 && newItem.subItems.length === 0) {
-          return null;
-        }
-
-        // Hide main dashboard or specific menus
-        if (item.title === "Settings") {
-          return null; // Hide Settings completely from Operator
-        }
-
-        return newItem;
-      })
-      .filter(Boolean);
+  // For Operators & dual Teacher-Operators, filter items based on granted permissions
+  if (isEffectiveOperator(user)) {
+    return filterOperatorMenuItems(getEffectiveOperatorPermissions(user), {
+      basePath: "/school",
+      includeDashboard: true,
+    });
   }
 
   return [];
@@ -110,15 +59,28 @@ const getFilteredMenuItems = () => {
 
 export function AdminSidebar() {
   const [openItem, setOpenItem] = useState(null);
+  const [syncVersion, setSyncVersion] = useState(0);
   const location = useLocation();
   const navigate = useNavigate();
   const { isMobile, setOpenMobile } = useSidebar();
   const { theme, logoUrl } = useTheme();
 
+  useEffect(() => {
+    const handleSync = () => setSyncVersion((v) => v + 1);
+    window.addEventListener("user-permissions-updated", handleSync);
+    window.addEventListener("storage", handleSync);
+    return () => {
+      window.removeEventListener("user-permissions-updated", handleSync);
+      window.removeEventListener("storage", handleSync);
+    };
+  }, []);
+
+  void syncVersion;
+
   const primaryBg = getPrimaryColor(theme);
 
   const user = JSON.parse(localStorage.getItem("user") || "{}");
-  const displayName = user.role === "OPERATOR" ? user.name : "Admin";
+  const displayName = isEffectiveOperator(user) ? user.name : "Admin";
   const filteredMenuItems = getFilteredMenuItems();
 
   const handleMenuClick = (url) => {
@@ -288,11 +250,8 @@ export function AdminSidebar() {
         </SidebarMenu>
       </SidebarContent>
 
-      <SidebarFooter className="p-6 bg-white border-t border-gray-200">
-        {/* <div className="text-center mb-3">
-          <span className="text-sm font-medium text-gray-700">Admin Panel</span>
-          <span className="block text-xs text-red-700 font-semibold">v1.0</span>
-        </div> */}
+      <SidebarFooter className="p-4 sm:p-5 bg-white border-t border-gray-200 space-y-2.5">
+        <PortalSwitch variant="sidebar" />
         <Button
           variant="outline"
           className="w-full border-red-700 text-red-700 hover:bg-red-700 hover:text-white! transition-all duration-200 font-medium"

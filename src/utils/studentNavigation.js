@@ -1,4 +1,14 @@
-import { Bell, BookAlertIcon, Calendar, CheckCheck, Coins, Home, List, Pen, User } from "lucide-react";
+import {
+  Bell,
+  BookAlertIcon,
+  Calendar,
+  CheckCheck,
+  Coins,
+  Home,
+  List,
+  Pen,
+  Settings,
+} from "lucide-react";
 
 export const studentMenuItems = [
   // DASHBOARD
@@ -6,12 +16,6 @@ export const studentMenuItems = [
     title: "Dashboard",
     icon: Home,
     subItems: [],
-  },
-  // PROFILE
-  {
-    title: "Profile",
-    icon: User,
-    subItems: [{ title: "My Profile", url: "/student/profile" }],
   },
   // ATTENDANCE
   {
@@ -49,22 +53,24 @@ export const studentMenuItems = [
   {
     title: "Fees",
     icon: Coins,
-    subItems: [
-      { title: "View Fees", url: "/student/fees" },
-    ],
+    subItems: [{ title: "View Fees", url: "/student/fees" }],
   },
   // SCHEDULES
   {
     title: "Calendar",
     icon: List,
-    subItems: [
-      { title: "View Calendar", url: "/student/calendar" },
-    ],
+    subItems: [{ title: "View Calendar", url: "/student/calendar" }],
   },
   // NOTICES
   {
     title: "Notices",
     icon: Bell,
     subItems: [{ title: "View Notices", url: "/student/notices" }],
+  },
+  // SETTINGS
+  {
+    title: "Settings",
+    icon: Settings,
+    subItems: [{ title: "Profile", url: "/student/settings/profile" }],
   },
 ];

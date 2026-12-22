@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -17,9 +18,11 @@ import {
   MoreVertical,
   GraduationCap,
   AtSign,
+  ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import DeleteModal from "./DeleteModal";
+import TeacherOperatorModal from "@/components/admin/user-management/TeacherOperatorModal";
 import { TEACHER_PATH, getImageUrl } from "@/utils/constants";
 import { usePermissions } from "@/hooks/usePermissions";
 
@@ -38,6 +41,16 @@ const formatDob = (dob) => {
 const TeacherCard = ({ teacher, refresh }) => {
   const navigate = useNavigate();
   const { canEdit, canDelete } = usePermissions("teachers");
+  const [operatorModalOpen, setOperatorModalOpen] = useState(false);
+
+  const currentUser = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("user") || "{}");
+    } catch {
+      return {};
+    }
+  })();
+  const isStrictAdmin = currentUser?.role === "SCHOOL";
 
   const handleEditNavigate = () => {
     navigate(`/school/hr/edit-teacher/${teacher._id}`);
@@ -58,6 +71,15 @@ const TeacherCard = ({ teacher, refresh }) => {
     >
       {/* Card Header */}
       <div className="relative bg-[var(--color-primary)] px-4 pt-5 pb-4 text-white">
+        {teacher?.isOperator && (
+          <Badge
+            variant="outline"
+            className="absolute top-3 left-3 text-[10px] font-semibold uppercase tracking-wide border-0 px-2 py-0.5 bg-amber-400 text-slate-950 gap-1"
+          >
+            <ShieldCheck className="h-3 w-3" />
+            Operator
+          </Badge>
+        )}
         {teacher?.status !== undefined && (
           <Badge
             variant="outline"
@@ -187,10 +209,25 @@ const TeacherCard = ({ teacher, refresh }) => {
                 Edit Teacher
               </DropdownMenuItem>
             )}
+            {isStrictAdmin && (
+              <DropdownMenuItem onClick={() => setOperatorModalOpen(true)}>
+                <ShieldCheck className="h-4 w-4 mr-2 text-red-700" />
+                {teacher?.isOperator ? "Manage Operator" : "Make Operator"}
+              </DropdownMenuItem>
+            )}
             {canDelete && <DeleteModal teacher={teacher} refresh={refresh} />}
           </DropdownMenuContent>
         </DropdownMenu>
       </CardFooter>
+
+      {isStrictAdmin && (
+        <TeacherOperatorModal
+          isOpen={operatorModalOpen}
+          onClose={() => setOperatorModalOpen(false)}
+          teacher={teacher}
+          onSaved={() => refresh?.()}
+        />
+      )}
     </Card>
   );
 };

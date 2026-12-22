@@ -1,298 +1,445 @@
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import React from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
+  BookOpen,
+  Calendar,
+  Clock,
   ExternalLink,
   FileText,
   Globe,
   GraduationCap,
+  IndianRupee,
   MapPin,
   Phone,
   PhoneCall,
   Send,
+  ShieldCheck,
   User,
+  UserCheck,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import TeacherDocumentsInfo from "./TeacherDocumentsInfo";
+import {
+  calculateAgeYears,
+  formatAddressParts,
+  formatDisplayDate,
+  formatInr,
+  getSectionLabel,
+} from "@/utils/profileFormatters";
 
-const TeacherTabsSection = ({
+export default function TeacherTabsSection({
   teacher,
   activeTab,
   setActiveTab,
   handleCall,
   handleEmail,
-}) => {
+}) {
+  const summary = teacher?.profileSummary || {};
+  const assignedSubjects = summary.assignedSubjects || [];
+  const classTeacherOf = summary.classTeacherOf || [];
+  const weeklySchedule = summary.weeklySchedule || [];
+  const attendance = summary.attendance || {};
+  const payroll = summary.payroll || {};
+  const address = teacher?.address || {};
+  const age = calculateAgeYears(teacher?.dob);
+
   return (
-    <Card className="shadow-lg border bg-red-50 border-red-200 p-0 overflow-hidden">
+    <Card className="shadow-sm border border-[var(--color-border)] bg-white p-0 overflow-hidden">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <div className="border-b border-gray-200 bg-gray-50">
-          <TabsList className="grid w-full grid-cols-4 h-auto p-0 bg-white rounded-none">
-            <TabsTrigger
-              value="personal"
-              className="data-[state=active]:border-b-2 data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
-            >
-              <User className="h-4 w-4 mr-2" />
-              <span className="hidden sm:inline">Personal Info</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="professional"
-              className="data-[state=active]:border-b-2 data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
-            >
-              <GraduationCap className="h-4 w-4 mr-2" />
-              <span className="hidden sm:inline">Professional</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="address"
-              className="data-[state=active]:border-b-2 data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
-            >
-              <MapPin className="h-4 w-4 mr-2" />
-              <span className="hidden sm:inline">Address</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="documents"
-              className="data-[state=active]:border-b-2 data-[state=active]:bg-red-700 data-[state=active]:text-gray-50 py-4 px-6 rounded-none"
-            >
-              <FileText className="h-4 w-4 mr-2" />
-              <span className="hidden sm:inline">Documents</span>
-            </TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5 h-auto p-0 bg-transparent rounded-none">
+            {[
+              { value: "personal", label: "Personal Info", Icon: User },
+              { value: "professional", label: "Academics & Subjects", Icon: BookOpen },
+              { value: "attendancePayroll", label: "Attendance & Payroll", Icon: IndianRupee },
+              { value: "address", label: "Address", Icon: MapPin },
+              { value: "documents", label: "Documents", Icon: FileText },
+            ].map(({ value, label, Icon }) => (
+              <TabsTrigger
+                key={value}
+                value={value}
+                className="data-[state=active]:bg-[var(--color-primary)] data-[state=active]:text-white py-3.5 px-4 rounded-none text-xs sm:text-sm font-medium"
+              >
+                <Icon className="h-4 w-4 mr-1.5 shrink-0" />
+                <span className="truncate">{label}</span>
+              </TabsTrigger>
+            ))}
           </TabsList>
         </div>
 
-        {/* Personal Info Tab */}
-        <TabsContent value="personal" className="p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-            <div className="space-y-4 bg-red-100 p-6 rounded-lg border border-red-500">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <User className="h-5 w-5 text-red-700" />
+        {/* Personal Info */}
+        <TabsContent value="personal" className="p-5 sm:p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div className="space-y-4 bg-gray-50/80 p-5 rounded-xl border border-gray-200">
+              <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2 uppercase tracking-wide">
+                <User className="h-4 w-4 text-[var(--color-primary)]" />
                 Basic Information
               </h3>
-              <div className="space-y-3">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Full Name:</span>
-                  <span className="font-medium">{teacher.name || "Not Specified"}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Username:</span>
-                  <span className="font-medium">
-                    {teacher.username || "Not Specified"}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Gender:</span>
-                  <span className="font-medium">{teacher.gender || "Not Specified"}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Date of Birth:</span>
-                  <span className="font-medium">
-                    {teacher.dob
-                      ? new Date(teacher.dob).toLocaleDateString()
-                      : "Not Specified"}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Blood Group:</span>
-                  <span className="font-medium">
-                    {teacher.bloodGroup || "Not Specified"}
-                  </span>
-                </div>
+              <div className="space-y-3 text-sm">
+                {[
+                  { label: "Full Name", value: teacher.name },
+                  { label: "Username / ID", value: teacher.username },
+                  { label: "Gender", value: teacher.gender },
+                  {
+                    label: "Date of Birth",
+                    value: teacher.dob
+                      ? `${formatDisplayDate(teacher.dob)}${
+                          age !== null ? ` (${age} yrs)` : ""
+                        }`
+                      : "Not specified",
+                  },
+                  { label: "Blood Group", value: teacher.bloodGroup },
+                ].map((item) => (
+                  <div key={item.label} className="flex justify-between gap-2">
+                    <span className="text-gray-500">{item.label}</span>
+                    <span className="font-medium text-gray-900 text-right">
+                      {item.value || "Not specified"}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div className="space-y-4 bg-red-100 p-6 rounded-lg border border-red-500">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <Globe className="h-5 w-5 text-red-700" />
-                Identity Information
+            <div className="space-y-4 bg-gray-50/80 p-5 rounded-xl border border-gray-200">
+              <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2 uppercase tracking-wide">
+                <Globe className="h-4 w-4 text-[var(--color-primary)]" />
+                Identity & Compliance
               </h3>
-              <div className="space-y-3">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Category:</span>
-                  <span className="font-medium">
-                    {teacher.category || "Not Specified"}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Aadhar Number:</span>
-                  <span className="font-medium font-mono">
-                    {teacher.aadharNumber || "Not Specified"}
-                  </span>
-                </div>
+              <div className="space-y-3 text-sm">
+                {[
+                  { label: "Qualification", value: teacher.qualification },
+                  {
+                    label: "Experience",
+                    value: `${teacher.experience || 0} year(s)`,
+                  },
+                  { label: "Category", value: teacher.category },
+                  { label: "Aadhar Number", value: teacher.aadharNumber },
+                  {
+                    label: "RFID Card",
+                    value: teacher.rfidCardId || "Unassigned",
+                  },
+                ].map((item) => (
+                  <div key={item.label} className="flex justify-between gap-2">
+                    <span className="text-gray-500">{item.label}</span>
+                    <span className="font-medium text-gray-900 text-right font-mono text-xs sm:text-sm">
+                      {item.value || "Not specified"}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div className="space-y-4 bg-red-100 p-6 rounded-lg border border-red-500">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <Phone className="h-5 w-5 text-red-700" />
-                Contact Information
+            <div className="space-y-4 bg-gray-50/80 p-5 rounded-xl border border-gray-200">
+              <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2 uppercase tracking-wide">
+                <Phone className="h-4 w-4 text-[var(--color-primary)]" />
+                Contact Details
               </h3>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Email:</span>
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-sm">
-                      {teacher.email || "Not Specified"}
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between items-center gap-2">
+                  <span className="text-gray-500">Email</span>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-medium text-gray-900 truncate">
+                      {teacher.email || "Not specified"}
                     </span>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleEmail(teacher.email)}
-                      className="h-8 w-8 p-0 border-blue-500 text-blue-600 hover:bg-blue-50"
-                    >
-                      <Send className="h-3 w-3" />
-                    </Button>
+                    {teacher.email && handleEmail && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleEmail(teacher.email)}
+                        className="h-7 w-7 p-0 shrink-0"
+                        aria-label="Send email"
+                      >
+                        <Send className="h-3 w-3" />
+                      </Button>
+                    )}
                   </div>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Phone:</span>
+                <div className="flex justify-between items-center gap-2">
+                  <span className="text-gray-500">Phone</span>
                   <div className="flex items-center gap-2">
-                    <span className="font-medium">
-                      {teacher.phone || "Not Specified"}
+                    <span className="font-medium text-gray-900">
+                      {teacher.phone || "Not specified"}
                     </span>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleCall(teacher.phone)}
-                      className="h-8 w-8 p-0 border-green-500 text-green-600 hover:bg-green-50"
-                    >
-                      <PhoneCall className="h-3 w-3" />
-                    </Button>
+                    {teacher.phone && handleCall && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleCall(teacher.phone)}
+                        className="h-7 w-7 p-0 shrink-0"
+                        aria-label="Call teacher"
+                      >
+                        <PhoneCall className="h-3 w-3" />
+                      </Button>
+                    )}
                   </div>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-gray-500">Joining Date</span>
+                  <span className="font-medium text-gray-900">
+                    {formatDisplayDate(teacher.joiningDate)}
+                  </span>
                 </div>
               </div>
             </div>
           </div>
         </TabsContent>
 
-        {/* Professional Info Tab */}
-        <TabsContent value="professional" className="p-6">
-          <div className="space-y-8">
-            {/* Qualifications & Experience */}
-            <div className="bg-blue-100 border border-blue-500 rounded-lg p-6">
-              <h3 className="text-lg font-semibold text-blue-800 mb-4 flex items-center gap-2">
-                <GraduationCap className="h-5 w-5" />
-                Education & Experience
+        {/* Academics, Assigned Subjects & Timetable Load */}
+        <TabsContent value="professional" className="p-5 sm:p-6 space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div className="p-5 rounded-xl border border-gray-200 bg-gray-50/70 space-y-3">
+              <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2 uppercase tracking-wide">
+                <ShieldCheck className="h-4 w-4 text-[var(--color-primary)]" />
+                Class Teacher Responsibilities ({classTeacherOf.length})
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Qualification:</span>
-                    <span className="font-medium text-right">
-                      {teacher.qualification || "Not Specified"}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Experience:</span>
-                    <span className="font-medium">
-                      {teacher.experience || 0} years
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Joining Date:</span>
-                    <span className="font-medium">
-                      {teacher.joiningDate
-                        ? new Date(teacher.joiningDate).toLocaleDateString()
-                        : "Not Specified"}
-                    </span>
-                  </div>
+              {classTeacherOf.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {classTeacherOf.map((cls) => {
+                    const sec = getSectionLabel(cls.section);
+                    return (
+                      <div
+                        key={cls._id}
+                        className="px-3.5 py-2 rounded-lg border border-gray-200 bg-white flex items-center gap-2"
+                      >
+                        <GraduationCap className="h-4 w-4 text-[var(--color-primary)]" />
+                        <span className="font-semibold text-sm text-gray-900">
+                          {cls.className}
+                          {sec ? ` (${sec})` : ""}
+                        </span>
+                        {cls.classCode && (
+                          <Badge variant="outline" className="text-[10px]">
+                            {cls.classCode}
+                          </Badge>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
-                <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Status:</span>
-                    <Badge
-                      className={
-                        teacher.status === "active"
-                          ? "bg-green-100 text-green-800"
-                          : "bg-red-100 text-red-800"
-                      }
+              ) : (
+                <p className="text-sm text-gray-500">
+                  Not assigned as a primary class teacher yet.
+                </p>
+              )}
+            </div>
+
+            <div className="p-5 rounded-xl border border-gray-200 bg-gray-50/70 space-y-3">
+              <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2 uppercase tracking-wide">
+                <BookOpen className="h-4 w-4 text-[var(--color-primary)]" />
+                Assigned Subjects ({assignedSubjects.length})
+              </h3>
+              {assignedSubjects.length > 0 ? (
+                <div className="space-y-2">
+                  {assignedSubjects.map((sub) => (
+                    <div
+                      key={sub._id}
+                      className="p-3 rounded-lg border border-gray-200 bg-white flex items-center justify-between gap-2"
                     >
-                      {teacher.status || "Not Specified"}
+                      <div>
+                        <p className="font-semibold text-sm text-gray-900">
+                          {sub.subjectName}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          Classes:{" "}
+                          {(sub.classes || []).length > 0
+                            ? sub.classes.map((c) => c.className).join(", ")
+                            : "School-wide"}
+                        </p>
+                      </div>
+                      {sub.subjectCode && (
+                        <Badge variant="outline" className="font-mono text-xs">
+                          {sub.subjectCode}
+                        </Badge>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500">
+                  No subjects directly assigned yet.
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Weekly Timetable Slots */}
+          <div className="p-5 rounded-xl border border-gray-200 bg-white space-y-3">
+            <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2 uppercase tracking-wide">
+              <Clock className="h-4 w-4 text-[var(--color-primary)]" />
+              Weekly Timetable Slots ({weeklySchedule.length})
+            </h3>
+            {weeklySchedule.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                {weeklySchedule.map((p) => (
+                  <div
+                    key={p._id}
+                    className="p-3 rounded-lg border border-gray-200 bg-gray-50/60 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-semibold text-xs text-gray-900 truncate">
+                        {p.subject?.subjectName || "Subject"}
+                      </p>
+                      <p className="text-[11px] text-gray-500 truncate">
+                        {p.class?.className || "Class"} • {p.day}
+                      </p>
+                    </div>
+                    <Badge variant="outline" className="text-[11px] bg-white shrink-0">
+                      {p.startTime}–{p.endTime}
                     </Badge>
                   </div>
-                </div>
+                ))}
               </div>
+            ) : (
+              <p className="text-sm text-gray-500">
+                No timetable periods scheduled for this teacher yet.
+              </p>
+            )}
+          </div>
+        </TabsContent>
+
+        {/* Attendance & Payroll Summary */}
+        <TabsContent value="attendancePayroll" className="p-5 sm:p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div className="p-5 rounded-xl border border-gray-200 bg-gray-50/70 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2 uppercase tracking-wide">
+                  <UserCheck className="h-4 w-4 text-[var(--color-primary)]" />
+                  Attendance Summary
+                </h3>
+                <Badge variant="outline" className="bg-white font-semibold">
+                  {attendance.ratePercent ?? 0}% Overall
+                </Badge>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                {[
+                  { label: "Present", val: attendance.present ?? 0, tone: "text-emerald-700" },
+                  { label: "Half Day", val: attendance.halfDay ?? 0, tone: "text-amber-600" },
+                  { label: "Absent", val: attendance.absent ?? 0, tone: "text-red-600" },
+                  { label: "On Leave", val: attendance.leave ?? 0, tone: "text-blue-600" },
+                ].map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="p-3 rounded-lg bg-white border border-gray-200"
+                  >
+                    <p className={`text-lg font-bold ${stat.tone}`}>{stat.val}</p>
+                    <p className="text-[11px] text-gray-500">{stat.label}</p>
+                  </div>
+                ))}
+              </div>
+              {attendance.lastAttendanceDate && (
+                <p className="text-xs text-gray-600 flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5 text-gray-400" />
+                  Last scan/entry: {formatDisplayDate(attendance.lastAttendanceDate)} (
+                  <span className="capitalize font-medium">{attendance.lastStatus}</span>
+                  {attendance.lastSource ? ` via ${attendance.lastSource.toUpperCase()}` : ""})
+                </p>
+              )}
+            </div>
+
+            <div className="p-5 rounded-xl border border-gray-200 bg-gray-50/70 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2 uppercase tracking-wide">
+                  <IndianRupee className="h-4 w-4 text-[var(--color-primary)]" />
+                  Payroll Overview
+                </h3>
+                <span className="font-bold text-base text-gray-900">
+                  {formatInr(teacher?.salary)} / mo
+                </span>
+              </div>
+              {(payroll.recentPayrolls || []).length > 0 ? (
+                <div className="space-y-2">
+                  {payroll.recentPayrolls.map((pay) => (
+                    <div
+                      key={pay._id}
+                      className="p-3 rounded-lg bg-white border border-gray-200 flex items-center justify-between text-xs"
+                    >
+                      <div>
+                        <p className="font-semibold text-gray-900">{pay.month}</p>
+                        <p className="text-gray-500">
+                          {pay.paymentDate
+                            ? `Paid on ${formatDisplayDate(pay.paymentDate)}`
+                            : `Due ${formatDisplayDate(pay.dueDate)}`}
+                        </p>
+                      </div>
+                      <div className="text-right space-y-1">
+                        <p className="font-bold text-gray-900">
+                          {formatInr(pay.amount)}
+                        </p>
+                        <Badge
+                          variant="outline"
+                          className={
+                            pay.isPaid || pay.status === "paid"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : "bg-amber-50 text-amber-700 border-amber-200"
+                          }
+                        >
+                          {pay.status || (pay.isPaid ? "paid" : "pending")}
+                        </Badge>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500">
+                  No payroll entries generated yet.
+                </p>
+              )}
             </div>
           </div>
         </TabsContent>
 
-        {/* Address Tab */}
-        <TabsContent value="address" className="p-6">
-          <div className="bg-red-100 border border-red-500 rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <MapPin className="h-5 w-5 text-red-700" />
+        {/* Address */}
+        <TabsContent value="address" className="p-5 sm:p-6">
+          <div className="bg-gray-50/80 border border-gray-200 rounded-xl p-5 space-y-4">
+            <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2 uppercase tracking-wide">
+              <MapPin className="h-4 w-4 text-[var(--color-primary)]" />
               Residential Address
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-3">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Street Address:</span>
-                  <span className="font-medium text-right">
-                    {teacher.address.street || "Not Specified"}
-                  </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+              {[
+                { label: "Street Address", value: address.street },
+                { label: "City", value: address.city },
+                { label: "State", value: address.state },
+                { label: "Pincode", value: address.pincode },
+              ].map((item) => (
+                <div key={item.label} className="p-3 rounded-lg bg-white border border-gray-200">
+                  <p className="text-xs text-gray-500 mb-0.5">{item.label}</p>
+                  <p className="font-medium text-gray-900">
+                    {item.value || "Not specified"}
+                  </p>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">City:</span>
-                  <span className="font-medium">
-                    {teacher.address.city || "Not Specified"}
-                  </span>
-                </div>
-              </div>
-              <div className="space-y-3">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">State:</span>
-                  <span className="font-medium">
-                    {teacher.address.state || "Not Specified"}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Pincode:</span>
-                  <span className="font-medium font-mono">
-                    {teacher.address.pincode || "Not Specified"}
-                  </span>
-                </div>
-              </div>
+              ))}
             </div>
 
-            {/* Full Address Display */}
-            <div className="mt-6 p-4 bg-white rounded-lg border border-gray-600">
-              <div className="flex items-start gap-3">
-                <MapPin className="h-5 w-5 text-red-700 mt-0.5 shrink-0" />
-                <div>
-                  <h4 className="font-medium text-gray-900 mb-1">
-                    Complete Address
-                  </h4>
-                  <p className="text-gray-700">
-                    {teacher.address.street || "Not Specified"},{" "}
-                    {teacher.address.city || "Not Specified"},{" "}
-                    {teacher.address.state || "Not Specified"} -{" "}
-                    {teacher.address.pincode || "Not Specified"}
-                  </p>
-                  {teacher.address.street && teacher.address.city && (
-                    <Button
-                      variant="link"
-                      size="sm"
-                      className="mt-2 p-0 inline-flex items-center gap-1 text-red-700"
-                      asChild
-                    >
-                      <a
-                        href={`https://www.google.com/maps?q=${teacher.address.street},${teacher.address.city}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        View on Google Maps <ExternalLink className="h-4 w-4" />
-                      </a>
-                    </Button>
-                  )}
-                </div>
+            <div className="p-4 bg-white rounded-xl border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h4 className="font-semibold text-sm text-gray-900">
+                  Full Mailing Address
+                </h4>
+                <p className="text-sm text-gray-600 mt-0.5">
+                  {formatAddressParts(address)}
+                </p>
               </div>
+              {address.city && address.state && (
+                <Button variant="outline" size="sm" asChild>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                      formatAddressParts(address)
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Google Maps <ExternalLink className="h-3.5 w-3.5 ml-1" />
+                  </a>
+                </Button>
+              )}
             </div>
           </div>
         </TabsContent>
 
-        {/* Documents Tab */}
+        {/* Documents */}
         <TeacherDocumentsInfo teacher={teacher} />
       </Tabs>
     </Card>
   );
-};
-
-export default TeacherTabsSection;
+}

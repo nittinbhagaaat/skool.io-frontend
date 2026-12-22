@@ -164,8 +164,33 @@ export const updateTeacherStatus = async (teacherId, data) => {
     }
     return response.data;
   } catch (error) {
-    toast.error(error?.response.data.message || "Failed to update status")
+    toast.error(error?.response?.data?.message || "Failed to update status");
     console.error("Error updating teacher status:", error);
+    throw error;
+  }
+};
+
+export const updateTeacherOperatorAccess = async (
+  teacherId,
+  { isOperator, operatorPermissions }
+) => {
+  try {
+    const response = await axios.put(
+      `${API_URL}/teacher/${teacherId}/operator-access`,
+      { isOperator, operatorPermissions }
+    );
+    if (response.data.success) {
+      toast.success(
+        response.data.message || "Teacher operator access updated successfully"
+      );
+      return response.data.data;
+    }
+    toast.error(response.data.message || "Failed to update operator access");
+    return null;
+  } catch (error) {
+    toast.error(
+      error?.response?.data?.message || "Failed to update teacher operator access"
+    );
     throw error;
   }
 };

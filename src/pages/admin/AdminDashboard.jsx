@@ -4,6 +4,7 @@ import { Compass } from "lucide-react";
 import DashboardHeader from "@/components/admin/dashboard/DashboardHeader";
 import QuickActions from "@/components/admin/dashboard/QuickActions";
 import StatCards from "@/components/admin/dashboard/StatCards";
+import CampusOperationsSection from "@/components/admin/dashboard/CampusOperationsSection";
 import UserDistribution from "@/components/admin/dashboard/UserDistribution";
 import RevenueChart from "@/components/admin/dashboard/RevenueChart";
 import TodayBirthdays from "@/components/admin/dashboard/TodayBirthdays";
@@ -20,14 +21,19 @@ export function AdminDashboard() {
 
   async function getSchoolData() {
     setLoading(true);
-    let school = await getSchool();
-    setSchool(school || {});
-    setLoading(false);
+    try {
+      const data = await getSchool();
+      setSchool(data || {});
+    } catch (error) {
+      console.error("Failed to fetch school dashboard data:", error);
+    } finally {
+      setLoading(false);
+    }
   }
 
-  // Format currency
   const formatCurrency = (value) => {
-    return `₹${value.toLocaleString("en-IN")}`;
+    const num = Number(value) || 0;
+    return `₹${num.toLocaleString("en-IN")}`;
   };
 
   useEffect(() => {
@@ -54,50 +60,41 @@ export function AdminDashboard() {
   return (
     <div className={`${styles.page} overflow-x-hidden`}>
       <div className={styles.container}>
-        {/* Header */}
-          <div data-tour="admin-header">
-            <DashboardHeader
-              school={school}
-              getSchoolData={getSchoolData}
-              loading={loading}
-            />
-          </div>
+        <div data-tour="admin-header">
+          <DashboardHeader
+            school={school}
+            getSchoolData={getSchoolData}
+            loading={loading}
+          />
+        </div>
 
-          {/* Quick Actions */}
-          <div data-tour="admin-quick-actions">
-            <QuickActions loading={loading} />
-          </div>
+        <div data-tour="admin-quick-actions">
+          <QuickActions loading={loading} />
+        </div>
 
-          {/* Stats Cards - Enhanced 6 Cards */}
-          <div data-tour="admin-stats">
-            <StatCards
-              school={school}
-              formatCurrency={formatCurrency}
-              loading={loading}
-            />
-          </div>
+        <div data-tour="admin-stats">
+          <StatCards
+            school={school}
+            formatCurrency={formatCurrency}
+            loading={loading}
+          />
+        </div>
 
-          {/* User Distribution & Revenue Chart Section */}
-          <div data-tour="admin-charts" className="grid lg:grid-cols-3 gap-2 mb-2">
-            {/* User Distribution Chart */}
-            <UserDistribution school={school} loading={loading} />
+        <div data-tour="admin-charts" className="grid lg:grid-cols-3 gap-3 mb-4">
+          <UserDistribution school={school} loading={loading} />
+          <RevenueChart
+            school={school}
+            formatCurrency={formatCurrency}
+            loading={loading}
+          />
+        </div>
 
-            {/* ✅ Revenue Chart with Real API Data */}
-            <RevenueChart
-              school={school}
-              formatCurrency={formatCurrency}
-              loading={loading}
-            />
-          </div>
+        <CampusOperationsSection school={school} loading={loading} />
 
-          {/* Bottom Section with Birthdays & Calendar */}
-          <div data-tour="admin-bottom-widgets" className="grid gap-2 lg:grid-cols-3">
-            {/* Today's Birthdays */}
-            <TodayBirthdays school={school} loading={loading} />
-
-            {/* Calendar */}
-            <BasicCalendar loading={loading} />
-          </div>
+        <div data-tour="admin-bottom-widgets" className="grid gap-3 lg:grid-cols-3">
+          <TodayBirthdays school={school} loading={loading} />
+          <BasicCalendar loading={loading} />
+        </div>
       </div>
 
       <button
@@ -106,7 +103,7 @@ export function AdminDashboard() {
           tourRef.current?.destroy();
           tourRef.current = startDashboardTour({ role: tourRole, force: true });
         }}
-        className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full bg-red-700 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition-all hover:bg-red-800 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+        className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition-all hover:opacity-95 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
         title="Replay Dashboard Tour"
       >
         <Compass className="h-4 w-4" />

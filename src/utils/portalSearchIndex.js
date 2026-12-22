@@ -299,6 +299,16 @@ const ADMIN_ITEMS = [
     icon: Shield,
     keywords: ["add staff", "add operator", "create operator", "permissions", "rbac"],
   },
+  {
+    id: "operator-activity-logs",
+    title: "Operator Activity Logs",
+    description: "Audit trail of operator and dual teacher-operator activity",
+    category: "User Management",
+    url: "/school/user-management/operators/logs",
+    adminOnly: true,
+    icon: Shield,
+    keywords: ["operator logs", "audit trail", "activity logs", "history"],
+  },
 
   // Academics
   {
@@ -691,13 +701,22 @@ const ADMIN_ITEMS = [
 
 const TEACHER_ITEMS = [
   {
-    id: "teacher-profile",
-    title: "My Profile & Password",
-    description: "View your profile, documents and change password",
+    id: "teacher-dashboard",
+    title: "Teacher Dashboard",
+    description: "Overview of today's classes, attendance rate, quizzes, tasks & notices",
     category: "Overview",
     url: "/teacher",
+    icon: Home,
+    keywords: ["home", "dashboard", "overview"],
+  },
+  {
+    id: "teacher-profile",
+    title: "Profile & Settings",
+    description: "View your profile, academic load, RFID card & change password",
+    category: "Settings",
+    url: "/teacher/settings/profile",
     icon: User,
-    keywords: ["home", "profile", "change password"],
+    keywords: ["profile", "settings", "password", "change password"],
   },
   {
     id: "teacher-self-attendance",
@@ -875,12 +894,12 @@ const STUDENT_ITEMS = [
   },
   {
     id: "student-profile",
-    title: "My Profile & Password",
+    title: "Profile & Settings",
     description: "View profile, transport & change password",
-    category: "Account",
-    url: "/student/profile",
+    category: "Settings",
+    url: "/student/settings/profile",
     icon: User,
-    keywords: ["profile", "guardian", "change password"],
+    keywords: ["profile", "settings", "guardian", "change password"],
   },
   {
     id: "student-attendance",
@@ -1010,26 +1029,45 @@ export function getSearchableFeaturesForUser(user) {
   if (role === "SUPER_ADMIN") {
     return SUPERADMIN_ITEMS;
   }
-  if (role === "TEACHER") {
-    return TEACHER_ITEMS;
-  }
   if (role === "STUDENT") {
     return STUDENT_ITEMS;
   }
 
-  // SCHOOL or OPERATOR
-  if (role === "OPERATOR") {
-    const perms = user?.permissions || {};
-    return ADMIN_ITEMS.filter((item) => {
-      if (item.adminOnly) return false;
-      if (!item.module) return true;
-      const modPerms = perms[item.module];
+  const filterOperatorAdminItems = (perms, basePath = "/school") =>
+    ADMIN_ITEMS.filter((item) => {
+      if (item.adminOnly || !item.url || item.url === "/school") return false;
+      if (!item.module) return false;
+      const modPerms = perms?.[item.module];
       if (!modPerms) return false;
       if (item.action === "add") {
         return Boolean(modPerms.add || modPerms.read);
       }
       return Boolean(modPerms.read);
-    });
+    }).map((item) => ({
+      ...item,
+      id: `${basePath === "/school" ? "" : "op-"}${item.id}`,
+      category: basePath === "/school" ? item.category : `Operator • ${item.category}`,
+      url:
+        basePath !== "/school" && item.url.startsWith("/school/")
+          ? `${basePath}${item.url.slice("/school".length)}`
+          : item.url,
+    }));
+
+  if (role === "TEACHER") {
+    if (user?.isOperator) {
+      const perms = user?.operatorPermissions || user?.permissions || {};
+      return [...TEACHER_ITEMS, ...filterOperatorAdminItems(perms, "/school")];
+    }
+    return TEACHER_ITEMS;
+  }
+
+  // SCHOOL or OPERATOR
+  if (role === "OPERATOR") {
+    const perms = user?.permissions || {};
+    return [
+      ...ADMIN_ITEMS.filter((item) => !item.adminOnly && !item.module),
+      ...filterOperatorAdminItems(perms, "/school"),
+    ];
   }
 
   return ADMIN_ITEMS;

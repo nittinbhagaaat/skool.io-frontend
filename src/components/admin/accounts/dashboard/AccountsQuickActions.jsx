@@ -15,7 +15,7 @@ export default function AccountsQuickActions() {
     {
       title: "Fee Collection",
       description: "Manage & collect student fees",
-      link: "/school/accounts/fees/list",
+      link: "/school/accounts/fees",
       icon: CreditCard,
       bgColor: "bg-red-50 text-red-700 border-red-100",
     },
@@ -29,58 +29,64 @@ export default function AccountsQuickActions() {
     {
       title: "Add Expense",
       description: "Log operational costs & expenses",
-      link: "/school/accounts/expenses",
+      link: "/school/accounts/expense",
       icon: ArrowDownRight,
       bgColor: "bg-amber-50 text-amber-700 border-amber-100",
     },
     {
       title: "Staff Payroll",
       description: "Manage salaries & payroll history",
-      link: "/school/accounts/payroll/list",
+      link: "/school/accounts/payroll",
       icon: Wallet,
       bgColor: "bg-purple-50 text-purple-700 border-purple-100",
     },
     {
       title: "Fee Structure",
       description: "Configure grade fee breakdowns",
-      link: "/school/accounts/fees/structure",
+      link: "/school/accounts/fees/create",
       icon: IndianRupee,
       bgColor: "bg-blue-50 text-blue-700 border-blue-100",
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
-      {actions.map((action, index) => {
-        const Icon = action.icon;
-        return (
-          <Link key={index} to={action.link} className="block group">
-            <Card className="border p-0 border-gray-200/80 shadow-2xs hover:shadow-md hover:-translate-y-1 transition-all duration-300 rounded-xl overflow-hidden bg-white h-full">
-              <CardContent className="p-4 flex flex-col justify-between h-full">
-                <div className="flex items-start justify-between mb-3">
-                  <div
-                    className={`p-2.5 rounded-xl border ${action.bgColor} flex items-center justify-center transition-transform group-hover:scale-105`}
-                  >
-                    <Icon className="h-5 w-5" />
+    <div>
+      <div className="mb-3">
+        <h2 className="text-lg font-bold text-gray-900 tracking-tight">Quick Actions</h2>
+        <p className="text-xs text-gray-500">Jump directly to fees, payroll & ledger tools</p>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        {actions.map((action, index) => {
+          const Icon = action.icon;
+          return (
+            <Link key={index} to={action.link} className="block group">
+              <Card className="border p-0 border-gray-200/80 shadow-2xs hover:shadow-md hover:border-red-300 hover:-translate-y-0.5 transition-all duration-200 rounded-xl overflow-hidden bg-white h-full">
+                <CardContent className="p-4 flex flex-col justify-between h-full">
+                  <div className="flex items-start justify-between mb-3">
+                    <div
+                      className={`p-2.5 rounded-xl border ${action.bgColor} flex items-center justify-center transition-transform group-hover:scale-105`}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div className="p-1 rounded-full bg-gray-50 text-gray-400 group-hover:text-red-700 group-hover:bg-red-50 transition-colors">
+                      <ChevronRight className="h-4 w-4" />
+                    </div>
                   </div>
-                  <div className="p-1 rounded-full bg-gray-50 text-gray-400 group-hover:text-gray-700 group-hover:bg-gray-100 transition-colors">
-                    <ChevronRight className="h-4 w-4" />
-                  </div>
-                </div>
 
-                <div>
-                  <h4 className="text-sm font-bold text-gray-900 group-hover:text-red-700 transition-colors">
-                    {action.title}
-                  </h4>
-                  <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">
-                    {action.description}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        );
-      })}
+                  <div>
+                    <h4 className="text-sm font-bold text-gray-900 group-hover:text-red-700 transition-colors">
+                      {action.title}
+                    </h4>
+                    <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">
+                      {action.description}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          );
+        })}
+      </div>
     </div>
   );
 }

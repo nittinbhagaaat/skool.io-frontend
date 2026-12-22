@@ -19,57 +19,48 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
+  Activity,
   Users,
   Shield,
-  Key,
+  ShieldCheck,
   Mail,
   Phone,
   Edit,
   Trash2,
   Plus,
-  X,
-  Lock,
   User,
   Power,
-  Check,
-  CheckSquare,
-  Square,
   Search,
+  UserCog,
 } from "lucide-react";
 import { toast } from "sonner";
 import AdminUserManagementOperatorHeader from "@/components/admin/user-management/AdminUserManagementOperatorHeader";
+import PermissionsMatrixTable from "@/components/admin/user-management/PermissionsMatrixTable";
+import TeacherOperatorModal from "@/components/admin/user-management/TeacherOperatorModal";
+import { getOperatorLogColumns } from "@/components/admin/user-management/operatorLogColumns";
+import {
+  OperatorLogClearActions,
+  useOperatorLogSelection,
+} from "@/components/admin/user-management/OperatorLogClearControls";
+import {
+  OPERATOR_MODULES,
+  createEmptyOperatorPermissions,
+} from "@/utils/operatorPermissions";
 import {
   getAllOperators,
+  getOperatorLogs,
   createOperator,
   updateOperator,
   toggleOperatorStatus,
   deleteOperator,
 } from "@/services/operator.service";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  getTeachersWithQuery,
+  updateTeacherOperatorAccess,
+} from "@/services/teacher.service";
 
-const modulesList = [
-  { key: "frontdesk", label: "Front Desk" },
-  { key: "hr", label: "Human Resource" },
-  { key: "academics", label: "Academics" },
-  { key: "students", label: "Students" },
-  { key: "teachers", label: "Teachers" },
-  { key: "attendance", label: "Attendance" },
-  { key: "timetable", label: "Timetable" },
-  { key: "results", label: "Results" },
-  { key: "transport", label: "Transport" },
-  { key: "certificates", label: "Certificates" },
-  { key: "idCards", label: "ID Cards" },
-  { key: "accounts", label: "Accounts" },
-  { key: "reports", label: "Reports" },
-];
-
-const initialPermissionState = () => {
-  const perm = {};
-  modulesList.forEach((m) => {
-    perm[m.key] = { read: false, add: false, edit: false, delete: false };
-  });
-  return perm;
-};
+const modulesList = OPERATOR_MODULES;
+const initialPermissionState = createEmptyOperatorPermissions;
 
 const initialFormState = {
   name: "",
@@ -82,9 +73,17 @@ const initialFormState = {
 
 export default function AdminOperators() {
   const [operators, setOperators] = useState([]);
+  const [teachers, setTeachers] = useState([]);
+  const [recentLogs, setRecentLogs] = useState([]);
+  const [totalLogs, setTotalLogs] = useState(0);
   const [loading, setLoading] = useState(true);
+  const logSelection = useOperatorLogSelection(recentLogs);
   const [searchQuery, setSearchQuery] = useQueryParam("search", "");
   const [statusFilter, setStatusFilter] = useQueryParam("status", "ALL");
+
+  // Teacher-Operator Modal States
+  const [teacherOpModalOpen, setTeacherOpModalOpen] = useState(false);
+  const [selectedTeacherForOp, setSelectedTeacherForOp] = useState(null);
 
   // Form States
   const [form, setForm] = useState(initialFormState);
@@ -227,21 +226,31 @@ export default function AdminOperators() {
   ];
 
   useEffect(() => {
-    fetchOperators();
+    fetchAllData();
   }, []);
 
-  const fetchOperators = async () => {
+  const fetchAllData = async () => {
     setLoading(true);
     try {
-      const data = await getAllOperators();
-      setOperators(data || []);
+      const [opData, teacherData, logsData] = await Promise.all([
+        getAllOperators(),
+        getTeachersWithQuery({}).catch(() => []),
+        getOperatorLogs({ limit: 6 }).catch(() => ({ logs: [], total: 0 })),
+      ]);
+      setOperators(opData || []);
+      setTeachers(teacherData || []);
+      setRecentLogs(logsData?.logs || []);
+      setTotalLogs(logsData?.total || 0);
     } catch (error) {
       console.error("Failed to load operators:", error);
       setOperators([]);
+      setRecentLogs([]);
     } finally {
       setLoading(false);
     }
   };
+
+  const fetchOperators = fetchAllData;
 
   const handleInputChange = (e) => {
     const { id, value } = e.target;
@@ -382,21 +391,159 @@ export default function AdminOperators() {
     return matchesSearch && matchesStatus;
   });
 
+  const teacherOperators = teachers.filter((t) => Boolean(t.isOperator));
+
+  const filteredTeacherOperators = teacherOperators.filter((t) => {
+    const matchesSearch =
+      t.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      t.username?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (t.email && t.email.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesStatus =
+      statusFilter === "ALL" || String(t.status || "").toUpperCase() === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  const handleRevokeTeacherOperator = async (teacher) => {
+    const updated = await updateTeacherOperatorAccess(teacher._id, {
+      isOperator: false,
+      operatorPermissions: teacher.operatorPermissions,
+    });
+    if (updated) {
+      fetchAllData();
+    }
+  };
+
+  const teacherOperatorColumns = [
+    {
+      key: "index",
+      label: "#",
+      headerClassName: "w-12 text-center",
+      render: (_, index) => (
+        <span className="font-semibold text-xs text-gray-400 text-center block">
+          {index + 1}
+        </span>
+      ),
+    },
+    {
+      key: "name",
+      label: "Teacher (Dual Role)",
+      render: (t) => (
+        <div>
+          <div className="font-bold text-gray-900 flex items-center gap-2">
+            <span>{t.name}</span>
+            <Badge className="bg-amber-100 text-amber-800 border border-amber-200 text-[10px]">
+              Faculty
+            </Badge>
+          </div>
+          <div className="text-xs text-gray-500 flex items-center gap-1 mt-1">
+            <User className="h-3 w-3" />
+            {t.username}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: "contact",
+      label: "Contact",
+      render: (t) => (
+        <div className="space-y-1 text-xs text-gray-600">
+          {t.email && <div>{t.email}</div>}
+          {t.phone && <div>{t.phone}</div>}
+        </div>
+      ),
+    },
+    {
+      key: "operatorPermissions",
+      label: "Granted Operator Modules",
+      className: "max-w-md",
+      render: (t) => {
+        const activePermissions = Object.entries(t.operatorPermissions || {})
+          .filter(([_, perms]) => perms?.read || perms?.add || perms?.edit || perms?.delete)
+          .map(([key]) => modulesList.find((ml) => ml.key === key)?.label || key);
+
+        return (
+          <div className="flex flex-wrap gap-1.5">
+            {activePermissions.length === 0 ? (
+              <span className="text-xs text-gray-400 italic">No modules</span>
+            ) : activePermissions.length === modulesList.length ? (
+              <Badge className="bg-red-50 text-red-700 border border-red-200">
+                Full Control
+              </Badge>
+            ) : (
+              activePermissions.map((label) => (
+                <Badge
+                  key={label}
+                  variant="secondary"
+                  className="text-[10px] bg-slate-50 border border-slate-200 text-slate-700"
+                >
+                  {label}
+                </Badge>
+              ))
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      key: "actions",
+      label: "Actions",
+      headerClassName: "text-right",
+      className: "text-right",
+      render: (t) => (
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setSelectedTeacherForOp(t);
+              setTeacherOpModalOpen(true);
+            }}
+            className="h-8 text-xs gap-1"
+          >
+            <Edit className="h-3.5 w-3.5" />
+            Permissions
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => handleRevokeTeacherOperator(t)}
+            className="h-8 text-xs text-red-700 border-red-200 hover:bg-red-50"
+          >
+            Revoke
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
   return (
-    <div className="min-h-screen bg-linear-to-br from-gray-50 via-red-50/10 to-indigo-50/10 p-4 md:p-6">
+    <div className="min-h-screen bg-[var(--color-background)] p-4 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         <AdminUserManagementOperatorHeader
           elements={[
             <Button
+              key="assign-teacher-op"
+              variant="outline"
+              onClick={() => {
+                setSelectedTeacherForOp(null);
+                setTeacherOpModalOpen(true);
+              }}
+              className="gap-1.5"
+            >
+              <UserCog className="h-4 w-4 text-red-700" />
+              Assign Teacher
+            </Button>,
+            <Button
               key="add-operator"
+              variant="primary"
               onClick={() => {
                 setIsEditing(false);
                 setForm(initialFormState);
                 setIsModalOpen(true);
               }}
-              className="h-9 text-xs bg-red-700 hover:bg-red-800 text-white shadow-2xs shrink-0"
+              className="gap-1.5"
             >
-              <Plus className="h-3.5 w-3.5 mr-1.5" />
+              <Plus className="h-4 w-4" />
               Add Operator
             </Button>,
           ]}
@@ -442,6 +589,45 @@ export default function AdminOperators() {
           itemsPerPage={10}
           emptyMessage="No operators found matching your criteria"
           emptyIcon={<Users className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          cardWrapper={true}
+        />
+
+        {/* Teachers with Dual Operator Privileges */}
+        <DataTable
+          title="Teachers with Operator Access"
+          titleIcon={<ShieldCheck className="h-4 w-4" />}
+          headerBadge={`${filteredTeacherOperators.length} Active`}
+          columns={teacherOperatorColumns}
+          data={filteredTeacherOperators}
+          isLoading={loading}
+          itemsPerPage={8}
+          emptyMessage="No teachers have been assigned operator privileges yet. Click 'Assign Teacher' or update from Teachers directory."
+          emptyIcon={<ShieldCheck className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
+          cardWrapper={true}
+        />
+
+        {/* Top Recent Operator Logs */}
+        <DataTable
+          title="Recent Operator Logs"
+          titleIcon={<Activity className="h-4 w-4" />}
+          headerBadge={`${totalLogs} Total`}
+          headerActions={
+            <OperatorLogClearActions
+              selectedIds={logSelection.selectedIds}
+              totalCount={totalLogs}
+              clearSelection={logSelection.clearSelection}
+              onCleared={fetchAllData}
+            />
+          }
+          showViewMore={true}
+          viewMoreLink="/school/user-management/operators/logs"
+          viewMoreLabel="View All Logs"
+          columns={getOperatorLogColumns({ selection: logSelection })}
+          data={recentLogs}
+          isLoading={loading}
+          itemsPerPage={6}
+          emptyMessage="No operator activity logs recorded yet"
+          emptyIcon={<Activity className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
           cardWrapper={true}
         />
       </div>
@@ -571,160 +757,29 @@ export default function AdminOperators() {
                   description: "Assign CRUD access across school modules",
                   content: (
                     <div className="bg-gray-50/50 p-4 rounded-xl border border-gray-100">
-                      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-gray-200/80 pb-3 mb-3">
-                        <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-1.5">
-                          <Shield className="h-4 w-4 text-red-700" />
-                          Module Permissions Matrix
-                        </h4>
-
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs text-gray-500 font-medium">
-                            Presets:
-                          </span>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => applyPreset("full")}
-                            className="h-7 text-[10px] px-2.5 border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800"
-                          >
-                            Full Control
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => applyPreset("read")}
-                            className="h-7 text-[10px] px-2.5 border-slate-200 text-slate-700 hover:bg-slate-50"
-                          >
-                            Read Only
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => applyPreset("clear")}
-                            className="h-7 text-[10px] px-2.5 border-slate-200 text-slate-700 hover:bg-slate-50"
-                          >
-                            Clear All
-                          </Button>
-                        </div>
-                      </div>
-
-                      <div className="border border-gray-200 rounded-lg overflow-hidden bg-white">
-                        <Table>
-                          <TableHeader className="bg-slate-50">
-                            <TableRow>
-                              <TableHead className="font-semibold text-slate-800 w-1/3">
-                                Module
-                              </TableHead>
-                              <TableHead className="font-semibold text-slate-800 text-center">
-                                Read / View
-                              </TableHead>
-                              <TableHead className="font-semibold text-slate-800 text-center">
-                                Add / Create
-                              </TableHead>
-                              <TableHead className="font-semibold text-slate-800 text-center">
-                                Edit / Update
-                              </TableHead>
-                              <TableHead className="font-semibold text-slate-800 text-center">
-                                Delete
-                              </TableHead>
-                            </TableRow>
-                          </TableHeader>
-                          <TableBody>
-                            {modulesList.map((m) => {
-                              const modulePerms = form.permissions[m.key] || {
-                                read: false,
-                                add: false,
-                                edit: false,
-                                delete: false,
-                              };
-
-                              return (
-                                <TableRow
-                                  key={m.key}
-                                  className="hover:bg-slate-50/50"
-                                >
-                                  <TableCell className="font-semibold text-slate-900 text-sm">
-                                    {m.label}
-                                  </TableCell>
-
-                                  <TableCell className="text-center">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        handlePermissionToggle(m.key, "read")
-                                      }
-                                      className="inline-flex p-1 rounded-md text-gray-500 hover:bg-gray-100"
-                                    >
-                                      {modulePerms.read ? (
-                                        <CheckSquare className="h-5 w-5 text-red-700 fill-red-50" />
-                                      ) : (
-                                        <Square className="h-5 w-5 text-gray-300" />
-                                      )}
-                                    </button>
-                                  </TableCell>
-
-                                  <TableCell className="text-center">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        handlePermissionToggle(m.key, "add")
-                                      }
-                                      className="inline-flex p-1 rounded-md text-gray-500 hover:bg-gray-100"
-                                    >
-                                      {modulePerms.add ? (
-                                        <CheckSquare className="h-5 w-5 text-red-700 fill-red-50" />
-                                      ) : (
-                                        <Square className="h-5 w-5 text-gray-300" />
-                                      )}
-                                    </button>
-                                  </TableCell>
-
-                                  <TableCell className="text-center">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        handlePermissionToggle(m.key, "edit")
-                                      }
-                                      className="inline-flex p-1 rounded-md text-gray-500 hover:bg-gray-100"
-                                    >
-                                      {modulePerms.edit ? (
-                                        <CheckSquare className="h-5 w-5 text-red-700 fill-red-50" />
-                                      ) : (
-                                        <Square className="h-5 w-5 text-gray-300" />
-                                      )}
-                                    </button>
-                                  </TableCell>
-
-                                  <TableCell className="text-center">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        handlePermissionToggle(m.key, "delete")
-                                      }
-                                      className="inline-flex p-1 rounded-md text-gray-500 hover:bg-gray-100"
-                                    >
-                                      {modulePerms.delete ? (
-                                        <CheckSquare className="h-5 w-5 text-red-700 fill-red-50" />
-                                      ) : (
-                                        <Square className="h-5 w-5 text-gray-300" />
-                                      )}
-                                    </button>
-                                  </TableCell>
-                                </TableRow>
-                              );
-                            })}
-                          </TableBody>
-                        </Table>
-                      </div>
+                      <PermissionsMatrixTable
+                        permissions={form.permissions}
+                        onChange={(updatedPermissions) =>
+                          setForm((prev) => ({ ...prev, permissions: updatedPermissions }))
+                        }
+                      />
                     </div>
                   ),
                 },
               ]}
             />
       </Modal>
+
+      <TeacherOperatorModal
+        isOpen={teacherOpModalOpen}
+        onClose={() => {
+          setTeacherOpModalOpen(false);
+          setSelectedTeacherForOp(null);
+        }}
+        teacher={selectedTeacherForOp}
+        teachersList={teachers}
+        onSaved={() => fetchAllData()}
+      />
 
       {/* Delete Confirmation Alert Dialog */}
       <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
