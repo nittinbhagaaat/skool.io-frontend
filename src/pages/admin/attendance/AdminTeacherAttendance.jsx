@@ -7,15 +7,11 @@ import {
   CheckCheck,
   CheckCircle2,
   Clock,
-  Copy,
   CreditCard,
   Eye,
-  KeyRound,
-  RefreshCw,
   Save,
   ScanLine,
   Search,
-  Settings,
   UserCheck,
   Users,
   XCircle,
@@ -34,11 +30,8 @@ import {
   assignTeacherRfidCard,
   bulkMarkTeacherAttendance,
   getTeacherAttendanceByDate,
-  getTeacherRfidConfig,
-  rotateTeacherRfidKey,
   scanTeacherRfidCard,
 } from "@/services/attendance.service";
-import { API_URL } from "@/utils/constants";
 
 const STATUS_OPTIONS = [
   {
@@ -92,12 +85,6 @@ export default function AdminTeacherAttendance() {
   const [deviceIdInput, setDeviceIdInput] = useState("MAIN-GATE-READER");
   const [scanning, setScanning] = useState(false);
   const [lastScanResult, setLastScanResult] = useState(null);
-
-  // RFID Hardware Setup modal
-  const [setupOpen, setSetupOpen] = useState(false);
-  const [rfidConfig, setRfidConfig] = useState(null);
-  const [loadingConfig, setLoadingConfig] = useState(false);
-  const [rotatingKey, setRotatingKey] = useState(false);
 
   const loadRoster = async (dateStr = selectedDate) => {
     setLoading(true);
@@ -221,40 +208,6 @@ export default function AdminTeacherAttendance() {
       // Toast handled in service
     } finally {
       setScanning(false);
-    }
-  };
-
-  const openSetupModal = async () => {
-    setSetupOpen(true);
-    setLoadingConfig(true);
-    try {
-      const data = await getTeacherRfidConfig();
-      setRfidConfig(data || null);
-    } catch {
-      // Toast handled in service
-    } finally {
-      setLoadingConfig(false);
-    }
-  };
-
-  const handleRotateKey = async () => {
-    setRotatingKey(true);
-    try {
-      const rotated = await rotateTeacherRfidKey();
-      setRfidConfig((prev) => ({ ...(prev || {}), ...rotated }));
-    } catch {
-      // Toast handled in service
-    } finally {
-      setRotatingKey(false);
-    }
-  };
-
-  const copyValue = async (val, label) => {
-    try {
-      await navigator.clipboard.writeText(val);
-      toast.success(`${label} copied`);
-    } catch {
-      toast.error(`Failed to copy ${label}`);
     }
   };
 
@@ -448,8 +401,6 @@ export default function AdminTeacherAttendance() {
     },
   ];
 
-  const webhookUrl = `${API_URL}${rfidConfig?.endpointPath || "/teacher-attendance/rfid/scan"}`;
-
   return (
     <div className="min-h-screen bg-[var(--color-background)] p-4 md:p-6">
       <div className="max-w-7xl mx-auto space-y-4 md:space-y-6">
@@ -457,15 +408,6 @@ export default function AdminTeacherAttendance() {
           title="Teacher Attendance & RFID System"
           description="Monitor hardware RFID check-ins/outs, bind RFID cards to teachers, or manually record faculty attendance."
           elements={[
-            <Button
-              key="rfid-setup"
-              variant="outline"
-              size="sm"
-              onClick={openSetupModal}
-            >
-              <Settings className="h-4 w-4" />
-              RFID Setup
-            </Button>,
             <Button
               key="rfid-kiosk"
               variant="outline"
@@ -723,137 +665,6 @@ export default function AdminTeacherAttendance() {
               </Button>
             </div>
           </form>
-        </Modal>
-
-        {/* RFID Hardware Setup & Recent Scans Modal */}
-        <Modal
-          isOpen={setupOpen}
-          onClose={() => setSetupOpen(false)}
-          title="Hardware RFID Reader Setup"
-          subtitle="Configure your ESP32 / Raspberry Pi / bridge service to POST card scans directly to your school server."
-          maxWidth="max-w-2xl"
-        >
-          <div className="space-y-4">
-            {loadingConfig ? (
-              <p className="text-sm text-gray-500 py-4">Loading scanner configuration...</p>
-            ) : (
-              <>
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-gray-600 uppercase">
-                    Scanner Webhook Endpoint (POST)
-                  </Label>
-                  <div className="flex items-center gap-2">
-                    <Input
-                      readOnly
-                      value={webhookUrl}
-                      className="font-mono text-xs bg-gray-50"
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => copyValue(webhookUrl, "Endpoint URL")}
-                    >
-                      <Copy className="h-3.5 w-3.5" />
-                      Copy
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-gray-600 uppercase">
-                    Device API Key Header (x-rfid-key)
-                  </Label>
-                  <div className="flex items-center gap-2">
-                    <Input
-                      readOnly
-                      value={rfidConfig?.rfidApiKey || ""}
-                      className="font-mono text-xs bg-gray-50"
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        copyValue(rfidConfig?.rfidApiKey || "", "RFID API Key")
-                      }
-                      disabled={!rfidConfig?.rfidApiKey}
-                    >
-                      <Copy className="h-3.5 w-3.5" />
-                      Copy
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={handleRotateKey}
-                      disabled={rotatingKey}
-                    >
-                      <RefreshCw
-                        className={`h-3.5 w-3.5 ${
-                          rotatingKey ? "animate-spin" : ""
-                        }`}
-                      />
-                      Rotate
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs space-y-1.5">
-                  <p className="font-semibold text-gray-800 flex items-center gap-1.5">
-                    <KeyRound className="h-3.5 w-3.5 text-[var(--color-primary)]" />
-                    Sample Scanner Request Body
-                  </p>
-                  <pre className="font-mono text-[11px] text-gray-700 overflow-x-auto">
-{`{
-  "rfidCardId": "AB12CD34",
-  "deviceId": "STAFF-GATE-1"
-}`}
-                  </pre>
-                </div>
-
-                {rfidConfig?.recentScans?.length > 0 && (
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold text-gray-600 uppercase">
-                      Recent Hardware / Kiosk Scans
-                    </Label>
-                    <div className="max-h-40 overflow-y-auto divide-y divide-gray-100 border border-gray-200 rounded-lg">
-                      {rfidConfig.recentScans.map((scan) => (
-                        <div
-                          key={scan._id}
-                          className="px-3 py-2 flex items-center justify-between text-xs"
-                        >
-                          <div>
-                            <span className="font-semibold text-gray-900">
-                              {scan.teacher?.name || "Teacher"}
-                            </span>{" "}
-                            <span className="text-gray-500 font-mono">
-                              ({scan.rfidCardId || scan.teacher?.rfidCardId || "RFID"})
-                            </span>
-                          </div>
-                          <span className="text-gray-500">
-                            {moment(scan.updatedAt || scan.checkInTime).format(
-                              "DD MMM, hh:mm A"
-                            )}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
-
-            <div className="flex justify-end pt-2">
-              <Button
-                type="button"
-                variant="primary"
-                onClick={() => setSetupOpen(false)}
-              >
-                Done
-              </Button>
-            </div>
-          </div>
         </Modal>
       </div>
     </div>

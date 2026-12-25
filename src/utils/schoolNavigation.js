@@ -183,6 +183,7 @@ export const schoolMenuItems = [
     subItems: [
       { title: "Public School Page", url: "/school/settings/school-page" },
       { title: "Theme & Branding", url: "/school/settings/theme" },
+      { title: "RFID Settings", url: "/school/settings/rfid" },
       // { title: "Payments", url: "/school/settings/payments" },
       { title: "Profile", url: "/school/settings/profile" },
       { title: "Contact for Query", url: "/school/settings/query" },

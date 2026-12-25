@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import DeleteModal from "./DeleteModal";
+import CopyButton from "@/components/common/CopyButton";
 import { STUDENT_PATH, getImageUrl } from "@/utils/constants";
 import { usePermissions } from "@/hooks/usePermissions";
 
@@ -80,20 +81,17 @@ const StudentCard = ({ student, refresh }) => {
                 student.studentImage
                   ? getImageUrl(student.studentImage, STUDENT_PATH)
                   : `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                      student.name || "S"
+                      student.name || "S",
                     )}&background=991b1b&color=fff&size=200`
               }
               alt={student.name}
               className="w-20 h-20 rounded-full object-cover border-3 border-white/90 shadow-md"
               onError={(e) => {
                 e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                  student.name || "S"
+                  student.name || "S",
                 )}&background=991b1b&color=fff&size=150`;
               }}
             />
-            <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-white text-[var(--color-primary)] rounded-full flex items-center justify-center shadow-xs">
-              <GraduationCap className="w-3.5 h-3.5" />
-            </div>
           </div>
 
           <h3 className="font-bold text-base tracking-tight text-white line-clamp-1">
@@ -124,26 +122,17 @@ const StudentCard = ({ student, refresh }) => {
       {/* Student Details */}
       <CardContent className="p-4 flex-1 flex flex-col justify-between gap-3">
         <div className="space-y-3">
-          {/* Username & Admission No */}
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <div className="rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-1.5 min-w-0">
+          {/* Username & Copy */}
+          <div className="rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-1.5 min-w-0 flex items-center justify-between gap-2">
+            <div className="min-w-0">
               <span className="text-[10px] uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                <AtSign className="h-3 w-3 text-[var(--color-primary)] shrink-0" />
                 Username
               </span>
-              <p className="font-semibold text-slate-900 truncate mt-0.5">
+              <p className="font-semibold text-slate-900 text-sm truncate mt-0.5">
                 {student.username || "N/A"}
               </p>
             </div>
-            <div className="rounded-lg bg-slate-50 border border-slate-200/80 px-2.5 py-1.5 min-w-0">
-              <span className="text-[10px] uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                <Hash className="h-3 w-3 text-[var(--color-primary)] shrink-0" />
-                Adm. No
-              </span>
-              <p className="font-semibold text-slate-900 truncate mt-0.5">
-                {student.admissionNumber || "N/A"}
-              </p>
-            </div>
+            <CopyButton value={student.username} label="Username" />
           </div>
 
           {/* Contact & DOB */}

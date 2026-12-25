@@ -678,6 +678,16 @@ const ADMIN_ITEMS = [
     keywords: ["colors", "branding", "custom css"],
   },
   {
+    id: "rfid-settings",
+    title: "RFID Hardware Settings",
+    description: "Configure scanner webhook endpoint, API key & recent scans",
+    category: "Settings",
+    url: "/school/settings/rfid",
+    adminOnly: true,
+    icon: Settings,
+    keywords: ["rfid", "scanner", "webhook", "api key", "hardware"],
+  },
+  {
     id: "school-profile",
     title: "School Profile & Password",
     description: "View school details, documents & change password",

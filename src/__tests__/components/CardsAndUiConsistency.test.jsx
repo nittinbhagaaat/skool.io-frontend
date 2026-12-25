@@ -81,7 +81,10 @@ describe("UI Consistency: Unified Button, Teacher/Student Cards, ID Cards & Repo
     }
   });
 
-  it("renders TeacherCard with username, phone, DOB, and guards invalid DOB", () => {
+  it("renders TeacherCard with username, copy button, phone, DOB, and guards invalid DOB", () => {
+    const writeTextMock = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText: writeTextMock } });
+
     const teacher = {
       _id: "tch-1",
       name: "Prof. Arvinderjeet Singh",
@@ -104,9 +107,15 @@ describe("UI Consistency: Unified Button, Teacher/Student Cards, ID Cards & Repo
     expect(screen.getByText("9876543210")).toBeInTheDocument();
     expect(screen.getByText(/14 May 1988/i)).toBeInTheDocument();
     expect(screen.queryByText(/Invalid Date/i)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /copy username/i }));
+    expect(writeTextMock).toHaveBeenCalledWith("TCH202601");
   });
 
-  it("renders StudentCard with username, admission number, phone, DOB, and guardian details", () => {
+  it("renders StudentCard with username, copy button, phone, DOB, and guardian details", () => {
+    const writeTextMock = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText: writeTextMock } });
+
     const student = {
       _id: "stu-1",
       name: "Nitin Bhagat",
@@ -133,12 +142,14 @@ describe("UI Consistency: Unified Button, Teacher/Student Cards, ID Cards & Repo
     );
 
     expect(screen.getByText("STU202601")).toBeInTheDocument();
-    expect(screen.getByText("ADM101")).toBeInTheDocument();
     expect(screen.getByText("9988776655")).toBeInTheDocument();
     expect(screen.getByText(/21 Aug 2010/i)).toBeInTheDocument();
     expect(screen.getByText("Rajesh Bhagat")).toBeInTheDocument();
     expect(screen.getByText("Father")).toBeInTheDocument();
     expect(screen.getByText("9112233445")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /copy username/i }));
+    expect(writeTextMock).toHaveBeenCalledWith("STU202601");
   });
 
   it("generates student ID cards and lets admin filter generated cards", async () => {

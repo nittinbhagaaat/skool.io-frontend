@@ -522,3 +522,26 @@
   }
 }
 
+/* Position Sonner close (cross) button cleanly inside the right end of every toast */
+[data-sonner-toast][data-styled="true"] {
+  padding-right: 2.75rem !important;
+}
+
+[data-sonner-toast][data-styled="true"] [data-close-button] {
+  left: auto !important;
+  right: 10px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  height: 22px !important;
+  width: 22px !important;
+  border-radius: 6px !important;
+  background: color-mix(in srgb, currentColor 10%, transparent) !important;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent) !important;
+  color: inherit !important;
+}
+
+[data-sonner-toast][data-styled="true"] [data-close-button]:hover {
+  background: color-mix(in srgb, currentColor 20%, transparent) !important;
+}
+
+

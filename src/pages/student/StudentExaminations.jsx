@@ -8,13 +8,17 @@ import { Input } from "@/components/ui/input";
 import {
   Calendar,
   Clock,
+  Download,
   Eye,
   Search,
   RefreshCw,
   FileText,
-  ArrowLeft,
 } from "lucide-react";
-import { getStudentExaminations } from "../../services/examination.service";
+import {
+  getStudentExaminations,
+  getStudentAdmitCard,
+} from "../../services/examination.service";
+import AdmitCardPreviewModal from "@/components/student/examination/AdmitCardPreviewModal";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import { useQueryParam } from "@/hooks/useSearchQueryState";
 
@@ -42,6 +46,8 @@ export default function StudentExaminations() {
   const [loading, setLoading] = useState(true);
   const [examinations, setExaminations] = useState([]);
   const [searchQuery, setSearchQuery] = useQueryParam("search", "");
+  const [admitCardData, setAdmitCardData] = useState(null);
+  const [loadingAdmitCardId, setLoadingAdmitCardId] = useState(null);
 
   const fetchData = async () => {
     setLoading(true);
@@ -78,6 +84,18 @@ export default function StudentExaminations() {
 
   const handleBack = () => {
     navigate(-1);
+  };
+
+  const handleOpenAdmitCard = async (examId) => {
+    setLoadingAdmitCardId(examId);
+    try {
+      const data = await getStudentAdmitCard(examId);
+      setAdmitCardData(data);
+    } catch {
+      // Toast handled in service
+    } finally {
+      setLoadingAdmitCardId(null);
+    }
   };
 
   if (loading) {
@@ -159,20 +177,48 @@ export default function StudentExaminations() {
               ),
             },
             {
+              key: "admitCard",
+              label: "Admit Card",
+              render: (exam) =>
+                exam?.admitCard?.isPublished ? (
+                  <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 text-xs">
+                    Available
+                  </Badge>
+                ) : (
+                  <Badge variant="outline" className="text-slate-500 border-slate-200 text-xs">
+                    Not Published
+                  </Badge>
+                ),
+            },
+            {
               key: "actions",
               label: "Actions",
               headerClassName: "text-right",
               className: "text-right",
               render: (exam) => (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => navigate(`/student/examinations/${exam._id}`)}
-                  className="h-8 text-xs border-red-200 text-red-700 hover:text-red-800 hover:bg-red-50"
-                >
-                  <Eye className="h-3.5 w-3.5 mr-1" />
-                  View Datesheets
-                </Button>
+                <div className="flex items-center justify-end gap-2">
+                  {exam?.admitCard?.isPublished && (
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => handleOpenAdmitCard(exam._id)}
+                      disabled={loadingAdmitCardId === exam._id}
+                      className="h-8 text-xs"
+                    >
+                      <Download className="h-3.5 w-3.5 mr-1" />
+                      {loadingAdmitCardId === exam._id ? "Loading..." : "Admit Card"}
+                    </Button>
+                  )}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => navigate(`/student/examinations/${exam._id}`)}
+                    className="h-8 text-xs border-red-200 text-red-700 hover:text-red-800 hover:bg-red-50"
+                  >
+                    <Eye className="h-3.5 w-3.5 mr-1" />
+                    View Datesheets
+                  </Button>
+                </div>
               ),
             },
           ]}
@@ -186,6 +232,12 @@ export default function StudentExaminations() {
           emptyIcon={<Calendar className="h-10 w-10 mx-auto mb-2 text-gray-300" />}
           itemsPerPage={10}
           cardWrapper={true}
+        />
+
+        <AdmitCardPreviewModal
+          isOpen={Boolean(admitCardData)}
+          onClose={() => setAdmitCardData(null)}
+          admitCard={admitCardData}
         />
       </div>
     </div>

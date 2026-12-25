@@ -8,6 +8,7 @@ import TeacherSeeAttendance from "@/components/teacher/attendance/TeacherSeeAtte
 import TeacherSelfAttendance from "@/components/teacher/attendance/TeacherSelfAttendance";
 import StudentAttendance from "@/pages/student/StudentAttendance";
 import AdminTeacherAttendance from "@/pages/admin/attendance/AdminTeacherAttendance";
+import AdminRfidSettings from "@/pages/admin/settings/rfid/AdminRfidSettings";
 import AttendanceDetails from "@/pages/admin/attendance/AttendanceDetails";
 
 const getAttendeeClassesMock = vi.fn();
@@ -335,6 +336,7 @@ describe("Attendance Flows", () => {
       expect(screen.getByText("Meera Nair")).toBeTruthy();
     });
     expect(screen.getByText("AB12CD34")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /RFID Setup/i })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: /Scan RFID Card/i }));
     fireEvent.change(
@@ -423,5 +425,41 @@ describe("Attendance Flows", () => {
     expect(screen.getByText("On Leave")).toBeTruthy();
     const exportBtn = screen.getByRole("button", { name: /Export CSV/i });
     expect(exportBtn.className).toContain("bg-[var(--color-primary)]");
+  });
+
+  it("renders AdminRfidSettings inside Settings with webhook, API key copy/rotation, and recent scans", async () => {
+    getTeacherRfidConfigMock.mockResolvedValue({
+      endpointPath: "/teacher-attendance/rfid/scan",
+      rfidApiKey: "rfid-secret-key-123",
+      recentScans: [
+        {
+          _id: "scan-1",
+          rfidCardId: "AB12CD34",
+          deviceId: "STAFF-GATE-1",
+          teacher: { name: "Meera Nair" },
+          updatedAt: "2026-12-20T08:05:00.000Z",
+        },
+      ],
+    });
+    rotateTeacherRfidKeyMock.mockResolvedValue({ rfidApiKey: "rfid-new-key-999" });
+
+    renderWithProviders(<AdminRfidSettings />, "/school/settings/rfid");
+
+    await waitFor(() => {
+      expect(screen.getByDisplayValue("rfid-secret-key-123")).toBeTruthy();
+    });
+
+    expect(
+      screen.getByRole("heading", { name: "RFID Hardware Settings" })
+    ).toBeTruthy();
+    expect(screen.getByText("Settings")).toBeTruthy();
+    expect(screen.getByText("Meera Nair")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /Rotate Key/i }));
+
+    await waitFor(() => {
+      expect(rotateTeacherRfidKeyMock).toHaveBeenCalledTimes(1);
+      expect(screen.getByDisplayValue("rfid-new-key-999")).toBeTruthy();
+    });
   });
 });

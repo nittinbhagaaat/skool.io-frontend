@@ -26,17 +26,23 @@ import {
   Users,
   Eye,
   ArrowLeft,
+  Download,
 } from "lucide-react";
 import { toast } from "sonner";
-import { getStudentExaminations } from "@/services/examination.service";
+import {
+  getStudentExaminations,
+  getStudentAdmitCard,
+} from "@/services/examination.service";
+import AdmitCardPreviewModal from "@/components/student/examination/AdmitCardPreviewModal";
 import { getDatesheetByExamAndClass } from "@/services/datesheet.service";
 import { useReactToPrint } from "react-to-print";
 import { SCHOOL_PATH, getImageUrl } from "@/utils/constants";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Separator } from "@/components/ui/separator";
 import LoadingComponent from "@/components/common/LoadingComponent";
 
 export default function StudentExaminationDetails() {
+  const { examId: routeExamId } = useParams();
   const [loading, setLoading] = useState(true);
   const [fetchingDatesheet, setFetchingDatesheet] = useState(false);
 
@@ -44,9 +50,11 @@ export default function StudentExaminationDetails() {
   const [examinations, setExaminations] = useState([]);
   const [datesheet, setDatesheet] = useState([]);
   const [schoolData, setSchoolData] = useState({});
+  const [admitCardData, setAdmitCardData] = useState(null);
+  const [loadingAdmitCard, setLoadingAdmitCard] = useState(false);
 
   // Selections
-  const [selectedExam, setSelectedExam] = useState("");
+  const [selectedExam, setSelectedExam] = useState(routeExamId || "");
 
   // Print ref
   const printRef = useRef(null);
@@ -130,6 +138,21 @@ export default function StudentExaminationDetails() {
   };
   const navigate = useNavigate();
 
+  const selectedExamObj = examinations.find((e) => e._id === selectedExam);
+
+  const handleOpenAdmitCard = async () => {
+    if (!selectedExam) return;
+    setLoadingAdmitCard(true);
+    try {
+      const data = await getStudentAdmitCard(selectedExam);
+      setAdmitCardData(data);
+    } catch {
+      // Toast handled in service
+    } finally {
+      setLoadingAdmitCard(false);
+    }
+  };
+
   if (loading) {
     return <LoadingComponent />;
   }
@@ -177,17 +200,30 @@ export default function StudentExaminationDetails() {
                   </span>{" "}
                   {getExamName()}
                 </p>
-                {datesheet.length > 0 && (
-                  <Button
-                    onClick={handlePrint}
-                    className="bg-red-700 hover:bg-red-800"
-                    size="sm"
-                  >
-                    <Printer className="h-4 w-4" />
-                    Print{" "}
-                    <span className="hidden sm:inline-block">Datesheet</span>
-                  </Button>
-                )}
+                <div className="flex items-center gap-2">
+                  {selectedExamObj?.admitCard?.isPublished && (
+                    <Button
+                      onClick={handleOpenAdmitCard}
+                      disabled={loadingAdmitCard}
+                      variant="primary"
+                      size="sm"
+                    >
+                      <Download className="h-4 w-4" />
+                      {loadingAdmitCard ? "Loading..." : "Download Admit Card"}
+                    </Button>
+                  )}
+                  {datesheet.length > 0 && (
+                    <Button
+                      onClick={handlePrint}
+                      className="bg-red-700 hover:bg-red-800"
+                      size="sm"
+                    >
+                      <Printer className="h-4 w-4" />
+                      Print{" "}
+                      <span className="hidden sm:inline-block">Datesheet</span>
+                    </Button>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center justify-between">
@@ -324,6 +360,11 @@ export default function StudentExaminationDetails() {
           </Card>
         )}
       </div>
+      <AdmitCardPreviewModal
+        isOpen={Boolean(admitCardData)}
+        onClose={() => setAdmitCardData(null)}
+        admitCard={admitCardData}
+      />
     </div>
   );
 }

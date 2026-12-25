@@ -121,14 +121,48 @@ export const getTeacherExaminations = async () => {
 };
 
 export const getStudentExaminations = async () => {
-  // Simulate API call
   try {
     const response = await axios.get(`${API_URL}/examination/student`);
-    console.log(response);
     return response.data.data;
   } catch (error) {
     console.error("Error fetching examinations:", error);
     toast.error(error?.response?.data?.message || "Failed to get examinations");
+    throw error;
+  }
+};
+
+export const publishAdmitCard = async (examId, payload) => {
+  try {
+    const response = await axios.patch(
+      `${API_URL}/examination/admit-card/${examId}`,
+      payload
+    );
+    if (response.data?.success) {
+      toast.success(response.data.message || "Admit card settings updated");
+      return response.data.data;
+    }
+    toast.error(response.data?.message || "Failed to update admit card");
+    return null;
+  } catch (error) {
+    console.error("Error publishing admit card:", error);
+    toast.error(
+      error?.response?.data?.message || "Failed to publish admit card"
+    );
+    throw error;
+  }
+};
+
+export const getStudentAdmitCard = async (examId) => {
+  try {
+    const response = await axios.get(
+      `${API_URL}/examination/student/${examId}/admit-card`
+    );
+    return response.data?.data || null;
+  } catch (error) {
+    console.error("Error fetching student admit card:", error);
+    toast.error(
+      error?.response?.data?.message || "Admit card is not available yet"
+    );
     throw error;
   }
 };

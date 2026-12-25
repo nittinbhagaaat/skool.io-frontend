@@ -15,7 +15,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Switch } from "@/components/ui/switch";
-import { Plus, Edit, Trash2, FileText } from "lucide-react";
+import { Plus, Edit, Trash2, FileText, TicketCheck } from "lucide-react";
 import { toast } from "sonner";
 import {
   getAllExaminations,
@@ -23,6 +23,7 @@ import {
   updateExaminationById,
   deleteExaminationById,
   updateExaminationStatus,
+  publishAdmitCard,
 } from "@/services/examination.service";
 import LoadingComponent from "@/components/common/LoadingComponent";
 import AdminExaminationsHeader from "@/components/admin/academics/examinations/AdminExaminationsHeader";
@@ -54,6 +55,12 @@ export default function AdminExaminations() {
   // Delete dialog state
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [deletingExam, setDeletingExam] = useState(null);
+
+  // Admit Card publish modal state
+  const [admitCardExam, setAdmitCardExam] = useState(null);
+  const [admitIncludeDatesheet, setAdmitIncludeDatesheet] = useState(true);
+  const [admitInstructions, setAdmitInstructions] = useState("");
+  const [publishingAdmitCard, setPublishingAdmitCard] = useState(false);
 
   const { canAdd, canEdit, canDelete } = usePermissions("academics");
 
@@ -101,6 +108,30 @@ export default function AdminExaminations() {
     setForm(initialFormState);
     setIsEditing(false);
     setEditingId(null);
+  };
+
+  const handleOpenAdmitCardModal = (exam) => {
+    setAdmitCardExam(exam);
+    setAdmitIncludeDatesheet(exam?.admitCard?.includeDatesheet ?? true);
+    setAdmitInstructions(exam?.admitCard?.instructions || "");
+  };
+
+  const handlePublishAdmitCard = async (nextPublished) => {
+    if (!admitCardExam) return;
+    setPublishingAdmitCard(true);
+    try {
+      await publishAdmitCard(admitCardExam._id, {
+        isPublished: nextPublished,
+        includeDatesheet: admitIncludeDatesheet,
+        instructions: admitInstructions,
+      });
+      setAdmitCardExam(null);
+      fetchExaminations();
+    } catch {
+      // Error toast handled in service
+    } finally {
+      setPublishingAdmitCard(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -246,6 +277,7 @@ export default function AdminExaminations() {
                 <div className="flex items-center gap-2">
                   <Switch
                     checked={exam.isActive}
+                    disabled={!canEdit}
                     onCheckedChange={() => handleToggleStatus(exam._id, exam.isActive)}
                     className={`${
                       exam.isActive
@@ -266,12 +298,39 @@ export default function AdminExaminations() {
               ),
             },
             {
+              key: "admitCard",
+              label: "Admit Card",
+              render: (exam) =>
+                exam?.admitCard?.isPublished ? (
+                  <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 text-[11px]">
+                    {exam.admitCard.includeDatesheet
+                      ? "Published · With Datesheet"
+                      : "Published · No Datesheet"}
+                  </Badge>
+                ) : (
+                  <Badge variant="outline" className="text-slate-500 border-slate-200 text-[11px]">
+                    Not Published
+                  </Badge>
+                ),
+            },
+            {
               key: "actions",
               label: "Actions",
               headerClassName: "text-right",
               className: "text-right space-x-1",
               render: (exam) => (
                 <div className="flex justify-end gap-1.5">
+                  {canEdit && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleOpenAdmitCardModal(exam)}
+                      className="h-8 text-xs border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                    >
+                      <TicketCheck className="h-3.5 w-3.5 mr-1" />
+                      {exam?.admitCard?.isPublished ? "Admit Card" : "Publish Admit Card"}
+                    </Button>
+                  )}
                   {canEdit && (
                     <Button
                       size="sm"
@@ -404,6 +463,105 @@ export default function AdminExaminations() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+
+        {/* ADMIT CARD PUBLISH MODAL */}
+        <Modal
+          isOpen={Boolean(admitCardExam)}
+          onClose={() => setAdmitCardExam(null)}
+          title="Publish Examination Admit Card"
+          subtitle={`Configure student admit card release for "${admitCardExam?.name || ""}"`}
+          maxWidth="max-w-lg"
+        >
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label className="text-xs font-bold text-gray-800">
+                Datesheet Inclusion Option
+              </Label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setAdmitIncludeDatesheet(true)}
+                  className={`text-left rounded-lg border p-3 transition-colors ${
+                    admitIncludeDatesheet
+                      ? "border-[var(--color-primary)] bg-[var(--color-primary-light)]"
+                      : "border-gray-200 bg-white hover:bg-gray-50"
+                  }`}
+                >
+                  <p className="font-semibold text-xs text-gray-900">
+                    Publish With Datesheet
+                  </p>
+                  <p className="text-[11px] text-gray-500 mt-1">
+                    Attaches the student's class subject schedule & timings directly on the admit card.
+                  </p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAdmitIncludeDatesheet(false)}
+                  className={`text-left rounded-lg border p-3 transition-colors ${
+                    !admitIncludeDatesheet
+                      ? "border-[var(--color-primary)] bg-[var(--color-primary-light)]"
+                      : "border-gray-200 bg-white hover:bg-gray-50"
+                  }`}
+                >
+                  <p className="font-semibold text-xs text-gray-900">
+                    Publish Without Datesheet
+                  </p>
+                  <p className="text-[11px] text-gray-500 mt-1">
+                    Publishes candidate hall ticket details & instructions without timetable rows.
+                  </p>
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold text-gray-800">
+                Exam Hall Instructions (Optional)
+              </Label>
+              <textarea
+                rows={3}
+                value={admitInstructions}
+                onChange={(e) => setAdmitInstructions(e.target.value)}
+                placeholder="e.g., Report 15 minutes early with valid school ID card..."
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/30"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-gray-100">
+              {admitCardExam?.admitCard?.isPublished && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => handlePublishAdmitCard(false)}
+                  disabled={publishingAdmitCard}
+                  className="text-red-600 border-red-200 hover:bg-red-50 mr-auto"
+                >
+                  Unpublish
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setAdmitCardExam(null)}
+                disabled={publishingAdmitCard}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                onClick={() => handlePublishAdmitCard(true)}
+                disabled={publishingAdmitCard}
+              >
+                <TicketCheck className="h-4 w-4" />
+                {publishingAdmitCard
+                  ? "Publishing..."
+                  : admitCardExam?.admitCard?.isPublished
+                    ? "Update Admit Card"
+                    : "Publish Admit Card"}
+              </Button>
+            </div>
+          </div>
+        </Modal>
       </div>
     </div>
   );

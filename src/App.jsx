@@ -40,6 +40,7 @@ import AdminOperators from "./pages/admin/user-management/AdminOperators";
 import AdminOperatorLogs from "./pages/admin/user-management/AdminOperatorLogs";
 import AdminSchoolProfilePage from "./pages/admin/settings/profile/AdminSchoolProfilePage";
 import AdminSchoolQuery from "./pages/admin/settings/query/AdminSchoolQuery";
+import AdminRfidSettings from "./pages/admin/settings/rfid/AdminRfidSettings";
 import ThemeSettings from "./components/admin/settings/ThemeSettings";
 import TeacherProfile from "./pages/teacher/TeacherProfile";
 import TeacherExaminationDetails from "./components/teacher/examination/TeacherExaminationDetails";
@@ -344,6 +345,7 @@ const App = () => (
         >
           <Route path="school-page" element={<AdminSchoolPageEditor />} />
           <Route path="theme" element={<ThemeSettings />} />
+          <Route path="rfid" element={<AdminRfidSettings />} />
           <Route path="profile" element={<AdminSchoolProfilePage />} />
 
           <Route path="query" element={<AdminSchoolQuery />} />

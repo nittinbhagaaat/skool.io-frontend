@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import DeleteModal from "./DeleteModal";
+import CopyButton from "@/components/common/CopyButton";
 import TeacherOperatorModal from "@/components/admin/user-management/TeacherOperatorModal";
 import { TEACHER_PATH, getImageUrl } from "@/utils/constants";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -125,13 +126,16 @@ const TeacherCard = ({ teacher, refresh }) => {
       {/* Teacher Details */}
       <CardContent className="p-4 flex-1 flex flex-col justify-between gap-3">
         <div className="rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-2 flex items-center justify-between gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 text-slate-500 font-medium">
-            <AtSign className="h-3.5 w-3.5 text-[var(--color-primary)] shrink-0" />
-            Username
-          </span>
-          <span className="font-semibold text-slate-900 truncate">
-            {teacher?.username || "N/A"}
-          </span>
+          <div className="min-w-0">
+            <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-slate-400 font-medium">
+              <AtSign className="h-3 w-3 text-[var(--color-primary)] shrink-0" />
+              Username
+            </span>
+            <p className="font-semibold text-slate-900 text-sm truncate mt-0.5">
+              {teacher?.username || "N/A"}
+            </p>
+          </div>
+          <CopyButton value={teacher?.username} label="Username" />
         </div>
 
         <div className="space-y-2 text-xs">

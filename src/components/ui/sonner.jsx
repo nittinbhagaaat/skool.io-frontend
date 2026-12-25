@@ -2,6 +2,7 @@ import { useTheme } from "next-themes"
 import { Toaster as Sonner } from "sonner";
 
 const Toaster = ({
+  closeButton = true,
   ...props
 }) => {
   const { theme = "system" } = useTheme()
@@ -9,6 +10,7 @@ const Toaster = ({
   return (
     (<Sonner
       theme={theme}
+      closeButton={closeButton}
       className="toaster group"
       style={
         {
